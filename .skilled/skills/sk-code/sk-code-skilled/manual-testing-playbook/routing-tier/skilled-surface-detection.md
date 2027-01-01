@@ -8,7 +8,7 @@ expected_surface_role: fallback
 expected_detection_markers:
   - .skilled/
   - .opencode/
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # OC-012: SKILLED surface detection
@@ -116,7 +116,7 @@ the detection prose excerpt from step 2.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../../references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing` | Feature-catalog entry whose declared surface-detection order this scenario checks |
+| `../../../references/feature-catalog/features--routing.md#two-axis-registry-driven-routing` | Feature-catalog entry whose declared surface-detection order this scenario checks |
 
 ### Implementation And Test Anchors
 

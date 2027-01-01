@@ -24,6 +24,7 @@ import {
   createDiscordTransport,
   DISCORD_CLOSE_AUTH_FAILED,
   DISCORD_CLOSE_WAIT_MS,
+  DISCORD_HEARTBEAT_MAX_MS,
   DISCORD_INTERACTION_EDIT_MS,
   DISCORD_IDENTIFY_STOP,
   DISCORD_IDENTIFY_WAIT_STEP_MS,
@@ -730,6 +731,25 @@ describe('a silent Gateway', () => {
     expect(opened).toHaveLength(2);
     expect(second.closes).toEqual([]);
     expect(transport.status().running).toBe(true);
+
+    await transport.stop();
+    await vi.advanceTimersByTimeAsync(DISCORD_CLOSE_WAIT_MS);
+    await running;
+  });
+
+  it('does not beat without a pause when the server asks for a wait no timer can hold', async () => {
+    vi.useFakeTimers();
+    const world = temporaryStateRoot();
+    storeToken(world.stateRoot, world.identity);
+    const opened: SilentSocket[] = [];
+    const transport = silentTransport(world, world.identity, scriptedFetch().fetch, opened);
+    const running = transport.start({ push: () => {} });
+    await vi.advanceTimersByTimeAsync(0);
+    const timers = vi.spyOn(globalThis, 'setTimeout');
+    vi.spyOn(Math, 'random').mockReturnValue(1);
+    (opened[0] as SilentSocket).deliver({ op: 10, d: { heartbeat_interval: 2 ** 40 } });
+    expect(timers.mock.calls.map((call) => call[1])).toContain(DISCORD_HEARTBEAT_MAX_MS);
+    vi.restoreAllMocks();
 
     await transport.stop();
     await vi.advanceTimersByTimeAsync(DISCORD_CLOSE_WAIT_MS);

@@ -1,0 +1,26 @@
+{
+  "specFolder": "system-skilled-bots/014-bots-server-hosting/026-code-scan-alerts",
+  "description": "The code scan of the public bots repository lists 29 open alerts, 9 of them in code that runs",
+  "keywords": [
+    "code",
+    "scan",
+    "public",
+    "bots",
+    "repository",
+    "lists",
+    "open",
+    "alerts",
+    "them",
+    "runs"
+  ],
+  "lastUpdated": "2027-01-01T13:14:23.276Z",
+  "specId": "026",
+  "folderSlug": "code-scan-alerts",
+  "parentChain": [
+    "system-skilled-bots",
+    "014-bots-server-hosting"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

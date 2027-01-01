@@ -1,7 +1,7 @@
 ---
 title: "BOT-297 -- A person asks for a weekday schedule and pauses it"
 description: "This scenario validates the schedule conversation for `BOT-297`. It follows a person who asks for a weekday schedule and then pauses it, and proves the end state with one block."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-297 -- A person asks for a weekday schedule and pauses it
@@ -125,8 +125,8 @@ The conversation turns, the preview and install outputs with their exits, the pa
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/weekday-schedule-conversation-pause.md` | Canonical per-feature execution contract |
-| [launchd installer](../../references/feature-catalog/features.md#launchd-installer) | Feature-catalog source for the install |
-| [Stop switches](../../references/feature-catalog/feature-catalog.md#stop-switches) | Feature-catalog source for the pause switch |
+| [launchd installer](../../references/feature-catalog/features--schedules.md#launchd-installer) | Feature-catalog source for the install |
+| [Stop switches](../../references/feature-catalog/features--schedules.md#stop-switches) | Feature-catalog source for the pause switch |
 
 ### Implementation And Test Anchors
 

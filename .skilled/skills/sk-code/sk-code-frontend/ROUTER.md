@@ -6,7 +6,7 @@ trigger_phrases:
   - "figma to code routing"
 importance_tier: normal
 contextType: general
-version: 1.2.2.0
+version: 1.2.0.0
 router_state: active
 skill_pointer: SKILL.md
 ---

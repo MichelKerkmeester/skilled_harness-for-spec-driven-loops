@@ -43,7 +43,7 @@ mode_overrides:
     development_philosophy:
       principle: Confirm taxonomy and scope before writing the catalog
       approach: Normalize -> Discover -> Preview -> Generate -> Validate -> Report
-      mandate: Ask for approval at the category/feature plan and root-catalog preview checkpoints
+      mandate: Ask for approval at the category/feature plan and index preview checkpoints
 
 checkpoint_options:
   applies_to: confirm
@@ -105,10 +105,10 @@ request_analysis_framework:
   solution_flow:
     - "Parse command arguments and normalize execution mode"
     - "Verify create/update semantics against the real target path"
-    - "Load the creation reference, root index template, and category file template before writing"
-    - "Derive category and feature inventory plus the detail home for each feature from the selected source strategy. Under confirm, propose it before generation"
+    - "Load the creation reference, the index template and the detail file template before writing"
+    - "Derive category and feature inventory plus the detail file for each feature from the selected source strategy. Under confirm, propose it before generation"
     - "Generate the rooted catalog package using current-reality content. Under confirm, only after checkpoint approval"
-    - "Validate file structure, links and heading anchors, category size, and layout consistency"
+    - "Validate file structure, links and heading anchors, file size and the reading layout"
   pre_change_validation:
     items:
       - "create_agent_verified is true"
@@ -155,7 +155,7 @@ documentation_level:
     - plan.md
     - tasks.md
     - acceptance-criteria.md
-  note: "Feature catalog package creation typically needs verification because it spans the root index and category or pinned detail files"
+  note: "Feature catalog package creation typically needs verification because it spans the index and its detail files"
 
 defaults:
   skill_path: .skilled/skills/
@@ -166,18 +166,17 @@ defaults:
 operation_router:
   create:
     requires_existing_catalog: false
-    detail_home_default: category_file
     output_scope:
       - references/feature-catalog/feature-catalog.md
-      - references/feature-catalog/features--category-name.md
-      - references/feature-catalog/features--category-name-feature-name.md
+      - references/feature-catalog/features.md
+      - references/feature-catalog/features--subject.md
   update:
     requires_existing_catalog: true
-    existing_layout_rule: "Follow the layout already present. When a catalog still uses one file per feature in the old feature-catalog/ folder, keep its pinned feature files and links and do not convert it during the update."
+    existing_layout_rule: "Follow the layout already present. When a catalog still uses one file per feature in the old feature-catalog/ folder, keep those files and links and do not convert it during the update."
     output_scope:
       - references/feature-catalog/feature-catalog.md
-      - references/feature-catalog/features--category-name.md
-      - references/feature-catalog/features--category-name-feature-name.md
+      - references/feature-catalog/features.md
+      - references/feature-catalog/features--subject.md
 
 reference_sources:
   specific_creation: .skilled/skills/sk-doc/sk-create-skill/references/catalog/README.md
@@ -185,42 +184,48 @@ reference_sources:
   validation: .skilled/skills/sk-doc/shared/references/validation.md
 
 template_sources:
-  root_index: .skilled/skills/sk-doc/sk-create-skill/assets/catalog/feature-catalog-template.md
-  category_file: .skilled/skills/sk-doc/sk-create-skill/assets/catalog/feature-catalog-snippet-template.md
+  index: .skilled/skills/sk-doc/sk-create-skill/assets/catalog/feature-catalog-template.md
+  detail_file: .skilled/skills/sk-doc/sk-create-skill/assets/catalog/feature-catalog-snippet-template.md
 
 validation_scripts:
   validate_document: .skilled/skills/sk-doc/shared/scripts/validate_document.py
+  validate_catalog_package: .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py
   extract_structure: .skilled/skills/sk-doc/shared/scripts/extract_structure.py
   check_markdown_links: .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs
 
 quality_standards:
   template_first: required
   frontmatter_required: true
-  root_requirements:
-    - "H2 is a category heading"
-    - "H3 is a feature entry with a short summary and one link to features--<category>.md#<feature-slug>, or folded detail with no detail link"
+  index_requirements:
+    - "Overview with two sentences on the system and a table of Category, Features and Details"
+    - "one H2 per category in normal case, with one table of Feature and What it does"
+    - "the name in a row links to features.md#<feature-slug> or features--<subject>.md#<feature-slug>"
+    - "the sentence in a row has at most 160 characters and no link"
+    - "optional Notes at the end for what is true for the whole system"
     - "no Table of Contents"
-  detail_homes:
-    - "category file: references/feature-catalog/features--<category>.md beside the root index, default home, one H2 per feature, at most 40,000 bytes"
-    - "folded in root: one-feature category, root stays within 40,000 bytes, skill does not route catalog files through a leaf manifest, and an Implementation heading sits one level below the root H3"
-    - "single detail file: references/feature-catalog/features.md, when one file holds every detail section"
-    - "pinned feature file: references/feature-catalog/features--<category>-<feature>.md, a category file that holds one feature, used only when a router or export rule names the path. A catalog still in the old feature-catalog/ folder keeps feature-catalog/<category>/<feature>.md until it is converted"
+  detail_files:
+    - "single detail file: references/feature-catalog/features.md, when one file holds every feature"
+    - "several detail files: references/feature-catalog/features--<subject>.md, each at most 40,000 bytes"
+    - "a router or export rule may ask for a file with one feature, named features--<subject>.md as well"
+    - "an app that is not a skill keeps the same files in feature-catalog/ at its root"
   feature_section_requirements:
-    - "overview text directly under the feature heading at level L"
-    - "level L+1 How It Works with sub-headings from L+2"
-    - "level L+1 Implementation with a | File | Layer | Role | table"
-    - "level L+1 Validation And Tests with a | File | Type | Role | table when tests exist"
-    - "level L+1 Related, optional"
-    - "no numbered sections"
-    - "no SOURCE METADATA section and no per-feature frontmatter inside a category file"
+    - "a line under the H1 links to the index and to every feature in the file"
+    - "one H2 per feature with the text of its index row, and a horizontal rule before it"
+    - "an opening that says what someone uses the feature for, with one real command under Example when there is one"
+    - "How it works: short bullets with one fact each, no paragraph over 90 words"
+    - "Limits, optional: exceptions, refusals and gaps"
+    - "Source: one table | File | Type | Role | with the types Code, Config, Document, Test, Playbook, Fixture and Benchmark, and the line No test. when none covers the feature"
+    - "Related, optional: links that name their subject"
+    - "no numbered sections, no SOURCE METADATA section and no frontmatter for a single feature"
   one_home_per_fact:
-    - "short description lives in the root only"
-    - "trigger phrases for all features of a category live in the category file frontmatter"
+    - "the one sentence on a feature stands in the index only"
+    - "everything else on a feature stands in its detail file only"
+    - "trigger phrases for every feature stand in the frontmatter of its detail file"
   current_reality_rule: "Describe shipped behavior, not speculative roadmap content"
   validation_pipeline:
     - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/feature-catalog.md"
-    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/features--<category>.md"
-    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/features--<category>-<feature>.md for pinned feature files only"
+    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/<detail-file>.md"
+    - "python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py --package <package-id> for a catalog below .skilled/skills/"
     - "node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs"
 
 gate_logic:
@@ -238,7 +243,7 @@ gate_logic:
       description: "Generated package must match the current feature catalog layout contract"
       fail_action: "Return to generation and fix the structure before continuing"
     H4_validation_gate:
-      description: "Root, category, link, heading, and layout checks must pass"
+      description: "Index, detail file, link, heading and layout checks must pass"
       fail_action: "Run fix-and-revalidate loop"
   soft:
     S1_source_strategy:
@@ -252,11 +257,11 @@ workflow_overview:
     - id: step_1b_spec_folder_setup
       purpose: "Resolve spec_choice into spec_path and create/confirm the documentation folder for tracking this work"
     - id: step_2_source_discovery
-      purpose: "Resolve inventory sources, category taxonomy, and each feature detail home"
+      purpose: "Resolve inventory sources, category taxonomy, and the detail file of each feature"
     - id: step_3_template_loading
-      purpose: "Load references, root index template, and category file template"
+      purpose: "Load references, the index template and the detail file template"
     - id: step_4_package_generation
-      purpose: "Create or update the root index, category files, folded entries, and any pinned feature files"
+      purpose: "Create or update the index and its detail files"
     - id: step_5_validation
       purpose: "Run file validation, link and heading checks, and layout checks"
     - id: step_5b_save_context
@@ -344,18 +349,18 @@ workflow:
         - abort
 
   step_2_source_discovery:
-    purpose: Resolve source strategy, inventory inputs, and the detail home for each feature
+    purpose: Resolve source strategy, inventory inputs and the detail file for each feature
     activities:
       - If source_strategy prefers playbook, inspect "[skill_path]/[skill_name]/manual-testing-playbook/"
       - Otherwise inspect current README/docs and operator-provided inventory
       - Build provisional category list and feature entry list
-      - Choose the detail home for each feature. Default to a category file at references/feature-catalog/features--<category>.md. Fold only when the category has one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest. Pin a feature file at references/feature-catalog/features--<category>-<feature>.md only when a router or export rule names its path
-      - In update mode, inspect the existing catalog layout and keep it. If the catalog still uses one file per feature, follow that pinned layout and do not convert it
+      - Choose the detail file for each feature. Use features.md when one file holds them all. Use features--<subject>.md when there are more, merge small categories until a file holds about 20,000 to 40,000 bytes, and give a feature a file of its own only when a router or export rule names its path
+      - In update mode, inspect the existing catalog layout and keep it. If the catalog still uses one file per feature, follow that layout and do not convert it
       - Preserve stable names, heading text, and slugs if update mode
     outputs:
       - category_plan
       - feature_entry_plan
-      - detail_home_plan
+      - detail_file_plan
       - existing_layout_state
     checkpoint:
       applies_to: confirm
@@ -370,9 +375,9 @@ workflow:
     purpose: Load standards and templates before generation
     activities:
       - Read references/README.md
-      - Read feature-catalog-template.md for the root index and folded entry shape
-      - Read feature-catalog-snippet-template.md for the category file scaffold
-      - Extract the root index, category file, and feature section contracts
+      - Read feature-catalog-template.md for the index
+      - Read feature-catalog-snippet-template.md for a detail file
+      - Extract the contracts for the index, the detail file and the feature section
     outputs:
       - template_contract_loaded
 
@@ -380,25 +385,19 @@ workflow:
     purpose: "Generate or update the rooted catalog package. Under confirm, draft it for the checkpoint and write it only after the checkpoint is approved"
     activities:
       - Ensure catalog_root exists
-      - Create or update feature-catalog.md with H2 category headings and H3 feature entries. Each linked H3 carries a short summary and one link to features--<category>.md#<slug> or features--<category>-<topic>.md#<slug>
-      - Create or update category files at references/feature-catalog/features--<category>.md. Name the file features.md when it is the only detail file. Merge small categories into one file until it holds about 20,000 to 40,000 bytes. Use features--<category>-<topic>.md when a big category splits, and keep each file at or below 40,000 bytes
-      - Write category file frontmatter with title, description, trigger_phrases for all features in the category, importance_tier, contextType and version
-      - Write one H2 per feature in the category file. The H2 text must equal the root H3 text
-      - Write each feature section with overview text directly under the heading, then unnumbered How It Works, Implementation, Validation And Tests when tests exist, and optional Related
-      - Do not add per-feature frontmatter, numbered sections, or SOURCE METADATA inside a category file
-      - Fold an entry into the root only when its category has one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest. Put the detail under the root H3 and add no detail link
-      - Create a pinned feature file at references/feature-catalog/features--<category>-<feature>.md only when a router or export rule names its path. In update mode, preserve any existing pinned layout in the old feature-catalog/ folder without converting it
-      - Keep the short feature description in the root only and route detail into the chosen home
+      - Create or update the detail files from feature-catalog-snippet-template.md, with the link line under the H1, one H2 per feature and the parts Opening, How it works, Limits, Source and Related
+      - Write the frontmatter of each detail file with title, description, trigger_phrases for all its features, importance_tier, contextType and version
+      - Create or update feature-catalog.md from feature-catalog-template.md, with the category table and one feature table per category
+      - Write the sentence in each index row last. Keep it at or below 160 characters and do not repeat it in the detail file
+      - In update mode, keep a catalog that has one file per feature in that layout
     outputs:
-      - generated_root_catalog
-      - generated_category_files
-      - generated_folded_sections
-      - generated_pinned_feature_files
-      - generated_root_catalog_preview (under confirm, shown at the checkpoint)
-      - generated_detail_home_plan (under confirm, shown at the checkpoint)
+      - generated_index
+      - generated_detail_files
+      - generated_index_preview (under confirm, shown at the checkpoint)
+      - generated_detail_file_plan (under confirm, shown at the checkpoint)
     checkpoint:
       applies_to: confirm
-      question: "Review the root index preview, category files, and folded or pinned detail plan?"
+      question: "Review the index preview and the detail files?"
       options:
         - proceed
         - review
@@ -408,18 +407,13 @@ workflow:
   step_5_validation:
     purpose: Verify the generated package
     activities:
-      - Run validate_document.py on feature-catalog.md
-      - Run validate_document.py on each category file and each pinned feature file
+      - Run validate_document.py on feature-catalog.md and on each detail file
+      - Run validate_catalog_package.py for a catalog below .skilled/skills/. It checks tables, names, parts, source paths, types, tests, file names and file size
       - Run check-markdown-links.cjs to verify markdown links and catalog headings
-      - Check every category file is at most 40,000 bytes
-      - Check each root H3 text equals its category file H2 text and each root link anchor resolves
-      - Check category feature sections are unnumbered and have no SOURCE METADATA or per-feature frontmatter
-      - Check each feature detail lives in exactly one home and the short description appears only in the root
-      - Check category file frontmatter carries trigger phrases for all features in that category
-      - Check category file names and pinned paths use descriptive kebab-case names with no numeric prefix
+      - Compare each feature with its source file and its test by hand, because no check knows if a sentence is true
     outputs:
-      - root_validation_passed
-      - category_validation_passed
+      - index_validation_passed
+      - detail_file_validation_passed
       - link_and_heading_checks_passed
       - layout_checks_passed
       - consistency_checks_passed
@@ -476,14 +470,14 @@ error_recovery:
     action: "Stop and recommend reroute to create. Under confirm, offer the reroute"
   existing_catalog_on_create:
     action: "Stop and recommend reroute to update"
-  missing_category_file_template:
-    action: "Stop because the category file contract cannot be enforced"
+  missing_detail_file_template:
+    action: "Stop because the detail file contract cannot be enforced"
   root_validation_failure:
     action: "Enter the fix-and-revalidate loop: fix and re-run validation and the link and heading check before completion"
 
 circuit_breaker:
   trigger_threshold: 3
-  reset_condition: "Root and category validation passes, links and catalog headings resolve, and layout checks pass. Under confirm, a checkpoint is approved as well"
+  reset_condition: "Index and detail file validation passes, links and catalog headings resolve, and layout checks pass. Under confirm, a checkpoint is approved as well"
   actions:
     - "Stop generation"
     - "Report the failing gate and affected path"
@@ -522,10 +516,10 @@ completion_report_template: |
   Context saved: [yes/no]
 
   Validation:
-  - Root and category file validation: [passed/failed]
+  - Index and detail file validation: [passed/failed]
   - Link and catalog heading checks: [passed/failed]
   - Layout and 40,000 byte checks: [passed/failed]
-  - Detail home and count checks: [passed/failed]
+  - Feature rows and sections match: [passed/failed]
 
   STATUS=[OK|CANCELLED|FAIL] PATH=[catalog_root]
 
@@ -539,18 +533,18 @@ termination:
 
 rules:
   must:
-    - "Load the creation reference, root index template, and category file template before writing"
-    - "Use category files at references/feature-catalog/features--<category>.md as the default detail home and keep the root as a short index"
-    - "Fold a feature into the root only when its category holds one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest"
-    - "Pin a feature file at references/feature-catalog/features--<category>-<feature>.md only when a router or export rule names its path. An update preserves a catalog still in the old feature-catalog/ folder"
-    - "Keep each category file at or below 40,000 bytes and split big categories into features--<category>-<topic>.md"
-    - "Match each category file H2 text to its root H3 text and link the root to features--<category>.md#<feature-slug>"
-    - "Keep one home per fact: the short feature description lives in the root only and trigger phrases for all features of a category live in the category file frontmatter"
+    - "Load the creation reference, the index template and the detail file template before writing"
+    - "Give every feature one index row and one section with the same name in a detail file"
+    - "Name the detail file features.md when it is the only one, and features--<subject>.md when there are more"
+    - "Keep each detail file at or below 40,000 bytes and split by subject"
+    - "Open the source file and the test of a feature before describing it"
+    - "Name one existing file in each Test or Playbook row, or write No test."
+    - "Keep one home per fact"
     - "Follow the existing layout in update mode, including one file per feature when that is what the catalog uses"
   must_not:
-    - "Invent speculative features"
-    - "Collapse all feature detail back into the root file except qualifying folded entries"
+    - "Invent features, source files or tests"
+    - "Put feature detail in the index"
     - "Convert an existing one-file-per-feature catalog during update"
-    - "Add numbered sections, SOURCE METADATA, or per-feature frontmatter inside a category file"
-    - "Duplicate the root short description inside a category file"
-    - "Start a new catalog in the old feature-catalog/ folder layout"
+    - "Add numbered sections, SOURCE METADATA, or frontmatter for a single feature"
+    - "Repeat the index sentence in a detail file"
+    - "Start a new catalog in the old folder layout with one file per feature"

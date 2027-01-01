@@ -1,6 +1,6 @@
 ---
 title: Feature Catalog Creation References
-description: "Route map for the catalog reference overflow of sk-create-skill: a worked layout walkthrough and a deep-dive pitfalls companion, with the primary workflow in catalog-workflow.md."
+description: "Map of the catalog references in sk-create-skill: the workflow, a worked example and the defects a check does not see."
 trigger_phrases:
   - "feature catalog references"
   - "feature catalog reference map"
@@ -9,49 +9,37 @@ trigger_phrases:
   - "create feature catalog reference index"
 importance_tier: normal
 contextType: implementation
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Feature Catalog References
 
-Route map for the catalog reference set of the `sk-create-skill-catalog` mode in `sk-create-skill`. The primary authoring contract lives in [`catalog-workflow.md`](catalog-workflow.md). These references carry only the overflow depth that does not belong inline.
+Map of the references for the `sk-create-skill-catalog` mode of `sk-create-skill`. The contract stands in [the catalog workflow](catalog-workflow.md). Read that first and open the others when you need them.
 
 ---
 
 ## 1. OVERVIEW
 
-[`catalog-workflow.md`](catalog-workflow.md) is the single source of truth for the feature-catalog workflow and rules: when to build a catalog, the three detail homes, the unnumbered section shape, root and category file requirements, the catalog/playbook boundary, and the ALWAYS, NEVER, and ESCALATE rules. Read it first. Load a reference below only when you need the extra depth it names. The workflow is not restated here.
-
-**Core Principle**: Keep the workflow and contract in `catalog-workflow.md`. Keep worked depth, such as a worked example and extended pitfall fixes, in single-concern references.
-
-Two scaffolds live in `../../assets/catalog/` and are the starting point for actual files:
-
-- `feature-catalog-template.md`: root index scaffold, plus its when-to-create table, detail home design, authoring notes, and publishing checklist. It also shows the folded root entry shape.
-- `feature-catalog-snippet-template.md`: category file scaffold, the default detail home, plus its frontmatter contract, authoring notes, and checklist.
-
-A new catalog always stands in its own subfolder, `references/feature-catalog/`: the root index at `references/feature-catalog/feature-catalog.md`, category files at `references/feature-catalog/features--<category>.md`, and pinned feature files at `references/feature-catalog/features--<category>-<feature>.md`. When one file holds every detail section, its name is `features.md`. A pinned feature file is a category file that holds one feature. Use it only when a router or export rule names the path. A catalog still in the old `feature-catalog/` folder keeps its per-feature files at `feature-catalog/<category>/<feature>.md` until it is converted.
+A catalog has an index, `feature-catalog.md`, and one or more detail files. One detail file is named `features.md`. Several are named `features--<subject>.md`. All stand in `references/feature-catalog/`, or in `feature-catalog/` for an app.
 
 ---
 
 ## 2. REFERENCE MAP
 
-Load the file that matches the current task:
-
-| Concern | Reference | Load When |
-| --- | --- | --- |
-| **The workflow and rules**: when to create, detail homes, package shape, creation workflow, root and category requirements, section shape, playbook boundary, ALWAYS/NEVER/ESCALATE | [catalog-workflow.md](catalog-workflow.md) | Authoring or updating any catalog: this is the primary contract, read it first |
-| **A worked example**: root index anatomy, category file anatomy, folded entry, pinned file, reading one feature cheaply, heading slugs | [examples.md](examples.md) | Modeling a new catalog on the current layout, or checking what a good root entry and category section look like |
-| **Deep-dive pitfalls**: layout choice, duplicated facts, heading drift, size limit, source anchors, roadmap drift, and the template-versus-reference split | [common-pitfalls.md](common-pitfalls.md) | A catalog drifts toward roadmap, loses source anchors, breaks slugs, or reads as a wall of prose. Also for review of a freshly authored catalog |
+| Question | Reference |
+| --- | --- |
+| Which files, which parts, which steps and which rules? | [Catalog workflow](catalog-workflow.md) |
+| What does a good index and a good feature look like? | [Worked example](examples.md) |
+| The checks pass, but does the catalog help a reader? | [Common pitfalls](common-pitfalls.md) |
 
 ---
 
 ## 3. RELATED RESOURCES
 
-### Catalog Set
+### Templates
 
-- [catalog-workflow.md](catalog-workflow.md) - the primary feature-catalog workflow and rules contract
-- [../../assets/catalog/feature-catalog-template.md](../../assets/catalog/feature-catalog-template.md) - root index scaffold and folded entry shape
-- [../../assets/catalog/feature-catalog-snippet-template.md](../../assets/catalog/feature-catalog-snippet-template.md) - category file scaffold
+- [Index template](../../assets/catalog/feature-catalog-template.md)
+- [Detail file template](../../assets/catalog/feature-catalog-snippet-template.md)
 
 ### Shared sk-doc backbone
 

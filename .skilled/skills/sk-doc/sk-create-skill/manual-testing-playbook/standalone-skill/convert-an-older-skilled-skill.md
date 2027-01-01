@@ -1,7 +1,7 @@
 ---
 title: "SKL-010 -- Convert an older Skilled skill"
 description: "This scenario validates the router move for `SKL-010`. It focuses on the plan, the apply gate, the backup, the router proof, the strict format gate and the no-op rerun."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # SKL-010 -- Convert an older Skilled skill
@@ -83,7 +83,7 @@ Capture the prompt, the clean start, the whole plan, the apply gate line, the ba
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root package policy and scenario index |
-| [Skill Format Check And Convert](../../../references/feature-catalog/feature-catalog.md#skill-format-check-and-convert) | Catalog entry for the check and convert command |
+| [Skill Format Check And Convert](../../../references/feature-catalog/features--skill-format.md#skill-format-check-and-convert) | Catalog entry for the check and convert command |
 
 ### Implementation And Test Anchors
 

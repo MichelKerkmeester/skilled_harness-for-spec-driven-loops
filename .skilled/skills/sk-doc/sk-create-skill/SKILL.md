@@ -2,7 +2,7 @@
 name: sk-create-skill
 description: Scaffold OpenCode skills and two-axis sk-doc parent hubs, including standalone, nested workflow, and surface packets.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.16.9.0
+version: 1.16.10.0
 ---
 
 # Create Skill
@@ -19,7 +19,7 @@ Use this packet when the request involves:
 - Creating or rebuilding an OpenCode skill under `.skilled/skills/`.
 - Running `/create:sk-skill` for a standalone skill with its own advisor identity.
 - Running `/create:skill-parent` for a parent hub with nested workflow or surface packets.
-- Running `/create:feature-catalog` for a feature catalog with a root index and category files.
+- Running `/create:feature-catalog` for a feature catalog with an index and detail files.
 - Authoring or repairing `SKILL.md`, `README.md`, `references/`, `assets/`, `scripts/`, or `changelog/` for a skill package.
 - Creating parent-hub router files such as `mode-registry.json`, `hub-router.json`, `description.json`, or hub-level `graph-metadata.json`.
 - Validating and packaging a skill with `scripts/package_skill.py`.
@@ -43,7 +43,7 @@ This packet may create and edit skill artifacts. It does not own the sk-doc hub 
 ## 2. SMART ROUTING
 
 The `sk-doc` hub routes skill-authoring requests here: a request to create, rebuild or repair a skill or a parent hub, and the hub's `sk-create-skill`, `sk-create-skill-parent` or `sk-create-skill-catalog` signal selects this packet.
-Choose `create-skill` for one skill with one advisor identity and one runtime contract, `create-skill-parent` for one advisor-routable hub that dispatches to nested workflow or surface packets, and `create-skill-catalog` for a canonical feature inventory with a root index and category files.
+Choose `create-skill` for one skill with one advisor identity and one runtime contract, `create-skill-parent` for one advisor-routable hub that dispatches to nested workflow or surface packets, and `create-skill-catalog` for a canonical feature inventory with an index and detail files.
 Ask one focused clarification before authoring when that choice is unclear.
 
 `references/README.md` is the route map, and the fallback when the mode is unclear.
@@ -241,7 +241,7 @@ standalone shape apply identically here.
 
 ### Feature Catalog Workflow
 
-Use the catalog path when the request is a canonical feature inventory for a shipped system. The full workflow, package contract, content rules and validation live in [`references/catalog/catalog-workflow.md`](references/catalog/catalog-workflow.md). The short version: the root index at `references/feature-catalog/feature-catalog.md` lists features by category with one link each, category files at `references/feature-catalog/features--<category>.md` hold the detail, a single detail file is `features.md`, and `scripts/validate_catalog_package.py` proves the package.
+Use the catalog path when the request is a canonical feature inventory for a shipped system. The full workflow, package contract, content rules and validation live in [`references/catalog/catalog-workflow.md`](references/catalog/catalog-workflow.md). The short version: the index at `references/feature-catalog/feature-catalog.md` lists every feature in tables, one sentence each. Detail files beside it hold the rest, `features.md` when there is one and `features--<subject>.md` when there are more. `scripts/validate_catalog_package.py` checks the package.
 
 ### Validation And Packaging Gate
 
@@ -348,12 +348,13 @@ Use these only for overflow detail, exhaustive examples, or schema checks beyond
 - `assets/skill/skill-router-template.md` - sibling `ROUTER.md` template for a standalone skill or mode packet.
 - `assets/skill/skill-procedure-template.md` - private procedure card templates and guidelines.
 - `assets/parent-skill/parent-skill-*` - parent hub templates.
-- `assets/catalog/feature-catalog-template.md` - feature catalog root index scaffold.
-- `assets/catalog/feature-catalog-snippet-template.md` - feature catalog category file scaffold.
+- `assets/catalog/feature-catalog-template.md` - feature catalog index scaffold.
+- `assets/catalog/feature-catalog-snippet-template.md` - feature catalog detail file scaffold.
 - `scripts/init_skill.py` - standalone skill scaffold helper.
 - `scripts/package_skill.py` - validation and packaging helper.
 - `scripts/validate_catalog_package.py` - feature catalog package validator.
-- `scripts/consolidate_catalog.py` - feature catalog consolidation helper.
+- `scripts/consolidate_catalog.py` - first step for an old catalog: one file per feature becomes flat detail files.
+- `scripts/catalog_layout.py` - second step: flat files get the tables, feature lists and Source tables.
 - `scripts/leaf-route-replay.cjs` - zero-call stage-two keyword replay and read recount. It scores the `ROUTER.md` keyword block against the committed gold scenarios. `--transcripts` recounts reads and `--prose` compares the prose arm.
 - `.skilled/commands/doctor/sk-skill.md` - the `/doctor:sk-skill` router outside this packet. Its `check` target reports how far one skill, or the whole fleet, is from this format row by row, or `--into-hub <hub>` reports the eleven surfaces a skill or mode still needs under that hub, and its `convert` target converts an older Skilled skill in place or a plain agent skill into a class S standalone root after a plan and a yes. Both are read-only until `convert` receives `--apply`.
 - `../shared/references/core-standards.md` - shared markdown standards.

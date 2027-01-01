@@ -1,0 +1,21 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/010-reading-layout",
+  "description": "A reader had to work to find a feature",
+  "keywords": [
+    "reader",
+    "work",
+    "find",
+    "feature"
+  ],
+  "lastUpdated": "2027-01-01T13:03:00.564Z",
+  "specId": "010",
+  "folderSlug": "reading-layout",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -87,6 +87,9 @@ jobs:
       - name: Run the catalog validator fixture tests
         run: python3 .skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_validator_fixtures.py
 
+      - name: Run the catalog layout tests
+        run: python3 .skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_catalog_layout.py
+
   # The render ledger and its staged sets may only shrink, and every skill must
   # package under --strict. Staged findings print as advisory warnings, so the
   # sweep fails only on an enforced render finding or another contract break.

@@ -419,7 +419,7 @@ export function createStateService(options: StateServiceOptions): StateService {
 
   function authenticate(header: string | string[] | undefined): string | null {
     if (typeof header !== 'string') return null;
-    const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+    const match = /^Bearer\s+(\S.*)$/i.exec(header.trim());
     if (match === null) return null;
     const given = Buffer.from(match[1] as string, 'utf8');
     for (const entry of credentials) {

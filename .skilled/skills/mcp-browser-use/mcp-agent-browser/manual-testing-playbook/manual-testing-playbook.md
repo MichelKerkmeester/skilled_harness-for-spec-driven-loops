@@ -1,7 +1,7 @@
 ---
 title: "mcp-agent-browser: Manual Testing Playbook"
 description: "Operator playbook for the mcp-agent-browser mode: page work by snapshot and by eye, sessions and kept login, the headless start and its refusals, the MCP server, install, health and updates."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # mcp-agent-browser: Manual Testing Playbook
@@ -301,10 +301,10 @@ Each scenario maps to the feature-catalog entry that describes the behavior it v
 | AGB-006 | Tabs frames and dialogs | Sessions And Tabs | [AGB-006](sessions-and-tabs/tabs-frames-and-dialogs.md) | [Tabs frames and dialogs](../references/feature-catalog/features.md#tabs-frames-and-dialogs) |
 | AGB-007 | Start without a window | Start And Guardrails | [AGB-007](start-and-guardrails/start-without-a-window.md) | [Start without a window](../references/feature-catalog/features.md#start-without-a-window) |
 | AGB-008 | Refused arguments | Start And Guardrails | [AGB-008](start-and-guardrails/refused-arguments.md) | [Refused arguments](../references/feature-catalog/features.md#refused-arguments) |
-| AGB-009 | MCP server | Transport | [AGB-009](transport/mcp-server.md) | [MCP server](../references/feature-catalog/feature-catalog.md#mcp-server) |
+| AGB-009 | MCP server | Transport | [AGB-009](transport/mcp-server.md) | [MCP server](../references/feature-catalog/features.md#mcp-server) |
 | AGB-010 | Install | Install And Health | [AGB-010](install-and-health/install.md) | [Install](../references/feature-catalog/features.md#install) |
 | AGB-011 | Health check | Install And Health | [AGB-011](install-and-health/health-check.md) | [Health check](../references/feature-catalog/features.md#health-check) |
 | AGB-012 | Automatic update and way back | Install And Health | [AGB-012](install-and-health/automatic-update-and-way-back.md) | [Automatic update and way back](../references/feature-catalog/features.md#automatic-update-and-way-back) |
-| AGB-013 | Limits and hand over | Limits And Safety | [AGB-013](limits-and-safety/limits-and-hand-over.md) | [Limits and hand over](../references/feature-catalog/feature-catalog.md#limits-and-hand-over) |
+| AGB-013 | Limits and hand over | Limits And Safety | [AGB-013](limits-and-safety/limits-and-hand-over.md) | [Limits and hand over](../references/feature-catalog/features.md#limits-and-hand-over) |
 
 Catalog entries with no scenario of their own: none. Each entry has one scenario and AGB-010 to AGB-012 carry the not run state until the install on this Mac exists.

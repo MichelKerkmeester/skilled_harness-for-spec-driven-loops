@@ -80,6 +80,17 @@ function extractDurableSlice(content) {
   return logIndex >= 0 ? body.slice(0, logIndex) : body;
 }
 
+/** Remove HTML comments until none is left, because removing one can join its neighbours into another. */
+function stripHtmlComments(text) {
+  let current = text;
+  let previous;
+  do {
+    previous = current;
+    current = current.replace(HTML_COMMENT_PATTERN, '');
+  } while (current !== previous);
+  return current;
+}
+
 /**
  * The slice as it is sent in chat: the durable slice with anchor markers,
  * scaffold comments, `---` dividers and heading section numbers removed and
@@ -89,8 +100,7 @@ function extractDurableSlice(content) {
  * @returns {string} Chat-ready text.
  */
 function renderChatSlice(content) {
-  return extractDurableSlice(content)
-    .replace(HTML_COMMENT_PATTERN, '')
+  return stripHtmlComments(extractDurableSlice(content))
     .replace(/\n---\n/g, '\n')
     .replace(HEADING_SECTION_NUMBER_PATTERN, '$1')
     .replace(/\n{3,}/g, '\n\n')
@@ -207,8 +217,7 @@ function selectCriteriaWithin(criteria, budgetChars) {
  * @returns {string} `sha256:<hex>` of the normalized slice.
  */
 function durableSliceHash(content) {
-  const normalized = extractDurableSlice(content)
-    .replace(HTML_COMMENT_PATTERN, '')
+  const normalized = stripHtmlComments(extractDurableSlice(content))
     .replace(/\s+/g, ' ')
     .trim();
   return `sha256:${createHash('sha256').update(normalized, 'utf8').digest('hex')}`;

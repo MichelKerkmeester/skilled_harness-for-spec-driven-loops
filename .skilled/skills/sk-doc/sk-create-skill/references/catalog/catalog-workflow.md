@@ -1,6 +1,6 @@
 ---
 title: Feature Catalog Creation Workflow
-description: The complete workflow for authoring a canonical feature catalog with a root index, category files, folded entries, pinned files and auditable source anchors.
+description: The complete workflow for a feature catalog, from the index with its tables to the detail files with one section shape per feature.
 trigger_phrases:
   - "feature catalog workflow"
   - "feature inventory creation"
@@ -10,22 +10,14 @@ trigger_phrases:
   - "feature catalog validation"
 importance_tier: normal
 contextType: implementation
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # Feature Catalog Creation Workflow
 
-This reference is the catalog workflow of the `sk-create-skill` mode `sk-create-skill-catalog`. It authors canonical current-state catalogs rooted at `references/feature-catalog/feature-catalog.md` in the package.
+This reference is the catalog workflow of the `sk-create-skill` mode `sk-create-skill-catalog`. It owns `/create:feature-catalog`, the references in this folder and the templates in `assets/catalog/`.
 
-Feature catalogs are the canonical inventory for what a system does today. They organize capabilities by category, summarize each feature in the root index, and keep implementation and test anchors in one detail home per feature.
-
-Core principle: the root index owns the short descriptions and navigation. Each feature detail lives in exactly one home: a category file by default, the root when folded, or a pinned feature file when a path rule names it.
-
-A new catalog always stands in its own subfolder, `references/feature-catalog/`. The root index is `references/feature-catalog/feature-catalog.md`, a category file is `references/feature-catalog/features--<category>.md`, and a pinned feature file is `references/feature-catalog/features--<category>-<feature>.md`. When one file holds every detail section, its name is `features.md`. The package has no other file names, so the folder listing shows at once what each file is. No catalog file stands in `references/` itself. A catalog still in the old `feature-catalog/` folder keeps its one-file-per-feature layout until it is converted, and one package never has both.
-
-An app is not a skill and has no `references/` folder. Its catalog keeps a `feature-catalog/` folder with the same flat files: `feature-catalog.md` and `features--<category>.md` or a single `features.md`, without subfolders. Convert an old one with `consolidate_catalog.py <app folder> --keep-folder --write`.
-
-This workflow owns `/create:feature-catalog`, its `references/catalog/` set (indexed by `references/catalog/README.md`), and `assets/catalog/`. It consumes shared sk-doc validation and writing standards from `../../../shared/`.
+A feature catalog says what a system does today. The index names every feature in tables. A detail file says what each feature is for, how it works, where it stops and which files and tests stand behind it.
 
 ---
 
@@ -33,18 +25,18 @@ This workflow owns `/create:feature-catalog`, its `references/catalog/` set (ind
 
 ### Purpose
 
-This reference is the complete catalog authoring workflow: when to build a catalog, the three detail homes, the package contract, the creation steps, content rules, validation and the ALWAYS, NEVER and ESCALATE rules.
+This is the full contract: when to build a catalog, which files it has, how to write it, how to check it and which rules hold.
 
 ### When to Use
 
 Use this workflow when the request involves:
 
 - Creating a canonical feature inventory for a skill, system, MCP surface, CLI surface, or documentation family.
-- Splitting a large feature surface into a root index plus category files.
+- Splitting a large feature surface into an index and detail files.
 - Documenting shipped behavior with source-file anchors, validation anchors, and stable feature slugs.
 - Creating or updating `references/feature-catalog/feature-catalog.md`.
-- Creating category files such as `references/feature-catalog/features--retrieval.md`.
-- Folding a one-feature category into the root index when it qualifies.
+- Creating detail files such as `references/feature-catalog/features--retrieval.md`.
+- Giving an older catalog the current layout.
 - Linking manual testing playbooks, README summaries, or operator docs back to a stable feature reference.
 
 Keyword triggers: `feature catalog`, `feature inventory`, `catalog package`, `per-feature files`, `source anchors`, `root catalog`, `capability inventory`, `capabilities`, `/create:feature-catalog`.
@@ -64,184 +56,151 @@ Use another `sk-doc` mode when:
 
 ## 2. PACKAGE CONTRACT
 
-### Three Detail Homes
-
-Every feature detail lives in exactly one of three homes:
-
-| Home | Path | Use when |
-|---|---|---|
-| Category file | `references/feature-catalog/features--<category>.md` | Default. The root links to `features--<category>.md#<feature-slug>`. A big category may use several files named `features--<category>-<topic>.md` |
-| Folded in the root | Section under the root H3 entry, with no link to a detail file | The category holds one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest |
-| Pinned feature file | `references/feature-catalog/features--<category>-<feature>.md` | A router or export rule names the path. A category file that holds one feature. A catalog still in the old `feature-catalog/` folder keeps `feature-catalog/<category>/<feature>.md` until it is converted |
-
-Canonical shape:
+### Files
 
 ```text
 <package>/references/feature-catalog/
-├── feature-catalog.md             # root index, H2 category, H3 feature summary and one link
-├── features--category-name.md               # default detail home, one H2 per feature
-├── features--another-category-topic.md      # optional split file for a big category
-└── features--category-name-feature-name.md  # pinned feature file, only for a path rule
+├── feature-catalog.md        # the index
+├── features.md               # the only detail file, or
+└── features--<subject>.md    # one of several detail files
 ```
 
-### Root Index
+- The folder holds no other files and no folders, and no catalog file stands in `references/` itself.
+- One detail file is named `features.md`. When a second one comes, each gets the name `features--<subject>.md`.
+- A subject is in kebab-case, says what the file holds and has no number in front.
+- Merge small categories until a file holds about 20,000 to 40,000 bytes. A file is never larger than 40,000 bytes.
+- When a router or an export rule names the path of one feature, that feature may have a `features--<subject>.md` of its own.
+- An app is not a skill and has no `references/` folder. Its catalog stands in `feature-catalog/` at the root of the app, with the same files.
 
-- Canonical path is `references/feature-catalog/feature-catalog.md`. Compare root names case-insensitively.
-- Frontmatter carries `title`, `description`, `trigger_phrases`, `importance_tier`, `contextType`, and `version`.
-- One H1, then a short intro under an `OVERVIEW` H2.
-- Every later H2 is a category heading.
-- H3 is a feature entry with its short summary and one link to `features--<category>.md#<feature-slug>` or `features--<category>-<topic>.md#<feature-slug>`.
-- A folded entry keeps its detail directly under the same H3 and has no link to a detail file. It is recognised by an `Implementation` heading one level below that H3.
-- An entry with no feature behind it, such as a backend note, holds its text in the root and says `No category file holds this entry.`
-- The root owns each feature short description. Do not repeat it in the category file.
+### Index
 
-### Feature Section Shape
+- H1, then `## Overview` with two sentences on the system and a table of `Category`, `Features` and `Details`.
+- One H2 per category in normal case, with one table of `Feature` and `What it does`.
+- The name in a row links to the section in the detail file. A feature that another document explains may link to that document.
+- The sentence in a row has at most 160 characters and no link.
+- `## Notes` at the end is optional. It holds what is true for the whole system and stands in no detail file.
 
-Inside a feature section whose own heading has level L (2 in a category file, 3 in the root):
+### Detail file
 
-- Overview text directly under the heading.
-- Level L+1 `How It Works`, with its own sub-headings from L+2 on.
-- Level L+1 `Implementation` with a `| File | Layer | Role |` table.
-- Level L+1 `Validation And Tests` with a `| File | Type | Role |` table, when tests exist.
-- Level L+1 `Related`, optional.
+- One frontmatter block. `trigger_phrases` covers every feature in the file.
+- H1, then a line with a link to the index and a link to every feature in the file.
+- One H2 per feature with the same text as the index row, and a horizontal rule before it.
 
-Do not use numbered sections. Do not add a `SOURCE METADATA` section. Do not add per-feature frontmatter inside a category file.
+Each feature has these parts in this order:
 
-### Slugs and Size
+| Part | Content |
+|---|---|
+| Opening | What someone uses the feature for, and one real command or call under **Example:** when there is one |
+| `### How it works` | Short bullets with one fact each |
+| `### Limits` | Exceptions, refusals and gaps. Left out when there are none |
+| `### Source` | One table of `File`, `Type` and `Role`, with the line `No test.` when no test covers the feature |
+| `### Related` | Links that help the reader. Left out when none do |
 
-- A heading slug follows GitHub heading slugs: lower case, drop everything except letters, digits, spaces, hyphens, and underscores, then turn spaces into hyphens. A repeated slug in one file gets `-1`, `-2`, and so on. Ignore headings inside code fences.
-- Merge small categories into one file until it holds about 20,000 to 40,000 bytes, and name the file after what it holds. The root index keeps its own H2 for each category.
-- When one file holds every detail section, its name is `features.md`. As soon as a second detail file comes, rename it to `features--<category>.md`. `validate_catalog_package.py` refuses any other name.
-- A category file is at most 40,000 bytes. Split a big category into `features--<category>-<topic>.md` files and link each root entry to the file that holds its anchor.
-- Category file and category names use descriptive kebab-case with no numeric prefix. Pinned feature files keep the historical kebab-case path rules.
+Types are `Code`, `Config`, `Document`, `Test`, `Playbook`, `Fixture` and `Benchmark`.
 
-### Category File
+### One home per fact
 
-- Frontmatter carries `title`, `description`, `trigger_phrases`, `importance_tier`, `contextType`, and `version`.
-- The `trigger_phrases` list holds the phrases for every feature in that file.
-- One H1 and an optional intro, then one H2 per feature in the file.
-- Each H2 text equals the root H3 text of the same feature.
-- No numbered sections, no `SOURCE METADATA` section, and no per-feature frontmatter.
+The sentence on a feature stands in the index only. Everything else about it stands in its detail file only. Every feature has a detail section, also when its category holds one feature.
 
-### Pinned Feature File
+### Slugs
 
-- Path is `references/feature-catalog/features--<category>-<feature>.md`. It is a category file that holds one feature, so it takes the category file shape with a single H2 whose text equals the root H3 text.
-- Create one only when a router or export rule names its path. A catalog still in the old `feature-catalog/` folder keeps its per-feature files at `feature-catalog/<category>/<feature>.md` with today's numbered layout until it is converted. In update mode, keep that layout.
+A link goes to the GitHub slug of a heading: lower case, only letters, digits, spaces, hyphens and underscores stay, then each space becomes a hyphen. A second heading with the same slug gets `-1`. Headings inside code fences do not count.
 
-### Reading Cheaply
+### Reading one feature
 
-A category file can be large. To read one feature, search for its heading in the category file and read that section. Do not load the whole file. Example: `rg -n '^## Feature heading' references/feature-catalog/category.md`.
+A detail file can be large. Search for the heading and read that section only:
+
+```bash
+rg -n '^## Filter today' references/feature-catalog/features--tasks.md
+```
 
 ### Required Resources
 
-- `../../assets/catalog/feature-catalog-template.md` for the root index scaffold.
-- `../../assets/catalog/feature-catalog-snippet-template.md` for the default category file scaffold.
+- `../../assets/catalog/feature-catalog-template.md` for the index.
+- `../../assets/catalog/feature-catalog-snippet-template.md` for a detail file.
 - `../../../shared/references/quick-reference.md` and `../../../shared/references/validation.md` before delivery.
-- `../../../sk-create-frontmatter/references/frontmatter-versioning.md` when checking frontmatter version fields.
-- `README.md` to route the reference overflow. Open [`examples.md`](examples.md) and [`common-pitfalls.md`](common-pitfalls.md) only for depth beyond this workflow.
+- `../../../sk-create-frontmatter/references/frontmatter-versioning.md` for the version field.
+- [`examples.md`](examples.md) and [`common-pitfalls.md`](common-pitfalls.md) when this workflow is not enough.
 
 ---
 
 ## 3. CREATION WORKFLOW
 
-Follow this workflow in order.
+1. Read the docs, source files, commands, tool lists and tests of the system before you write.
+2. Decide if a catalog is needed. A README is enough for a handful of features.
+3. Fix the categories, the feature names and the detail files first. Names and slugs are hard to change later.
+4. Write the index from its template.
+5. Write each detail file from its template. Open the source file and the test of a feature before you describe it.
+6. Write the sentence in each index row last, when you know what the feature does.
+7. Run the checks in section 5 and repair what they report.
+8. Read the result once as someone who does not know the system.
 
-1. Read the target system docs, source files, command surfaces, MCP tool lists, tests, and existing docs before drafting.
-2. Decide whether a catalog is warranted. Use a README summary instead when the feature surface is small, complete, stable, or too volatile for a maintained catalog.
-3. Choose the detail home for each feature. Default to a category file. Fold only when the category holds one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest. Pin only when a router or export rule names the path.
-4. Decide the category taxonomy before writing prose. Stabilize category names, feature names, and slugs before polishing descriptions.
-5. Create `references/feature-catalog/feature-catalog.md` from `../../assets/catalog/feature-catalog-template.md`.
-6. Create one category file per category or split file from `../../assets/catalog/feature-catalog-snippet-template.md`.
-7. Write each root H3 feature entry with its short summary and one link to `features--<category>.md#<feature-slug>`. For a folded entry, put the detail under the H3 instead and add no link.
-8. Fill each feature section with overview text directly under its heading, `How It Works`, `Implementation`, `Validation And Tests` when tests exist, and optional `Related`.
-9. Keep one home per fact. The short description lives in the root only. Trigger phrases for all features of a category live in the category file frontmatter.
-10. Keep each category file within 40,000 bytes. Split a big category into `features--<category>-<topic>.md`.
-11. In update mode, follow the layout already in the catalog. If it still uses one feature file per feature, keep that pinned layout and do not convert it during the update.
-12. Validate the root index, each category file, and any pinned feature file (see §5).
-13. Run the link and heading check. Review source-anchor accuracy, slug stability, and current-state wording.
+### Converting an older catalog
 
-Authoring order matters:
+Convert only when that is the task. An update of a catalog keeps the layout it has.
 
-- Stabilize names and slugs before polishing prose.
-- Finish root taxonomy before expanding feature detail.
-- Use implementation and test anchors to justify every feature summary.
+```bash
+# One file per feature becomes flat detail files
+python3 .skilled/skills/sk-doc/sk-create-skill/scripts/consolidate_catalog.py <package-dir> --write
+# Flat detail files get tables, feature lists and one Source table
+python3 .skilled/skills/sk-doc/sk-create-skill/scripts/catalog_layout.py <package-dir> --write
+```
+
+Add `--keep-folder` to the first command for an app. Both scripts only report without `--write`. The second one moves and reshapes text and loses no fact. Short sentences, good openings, bullets and the exact test need a reader, and the package validator names each place that still needs one.
 
 ---
 
 ## 4. CONTENT RULES
 
-- Describe behavior that exists now. If a rollout or compatibility layer is documented, label it explicitly.
-- Describe behavior from the caller or operator perspective, not the implementation perspective.
-- Use plain prose for short `How It Works` sections. Add sub-headings one level below `How It Works` when the section needs navigation anchors. Common names are `Core Behavior`, `Quality Gates`, `Configuration`, `Edge Cases`, and `Async & Safety`.
-- Give every feature claim implementation and, where tests exist, validation anchors with real paths.
-- Keep implementation tables to `| File | Layer | Role |` and validation tables to `| File | Type | Role |`.
-- Use canonical Validation And Tests Type values from `../../assets/catalog/feature-catalog-snippet-template.md`. Do not invent new values.
-- Keep root summaries short. Root entries keep only the short summary and one link, unless the entry is folded detail.
-- Do not freeze measured counts or dated snapshots in catalog prose. Derive structural rosters from links and source tables.
-- Keep manual execution scenario matrices in playbooks, not catalogs.
+- Describe what exists now and what the caller sees. Mark a feature that is not built yet in its first bullet.
+- Use short sentences and plain words. Explain a term the first time it is needed.
+- One fact per bullet. No paragraph or bullet over 90 words.
+- Every feature names real code, and each `Test` or `Playbook` row names one file that exists, never a folder.
+- Name the subject in a link text, never a file name.
+- Write no counts or dated measurements that go stale and no packet numbers.
 
 ### Playbook Boundary
 
-| Document | Primary Question |
+| Document | Question |
 |---|---|
 | Feature catalog | What does the system do today? |
-| Manual testing playbook | How do we validate that behavior manually? |
+| Manual testing playbook | How do we test that by hand? |
 
-Playbooks should link back to the matching catalog entry when one exists. Catalogs link out for execution detail rather than repeating it.
+Steps and expected results stay in the playbook. The Source table of a feature links to the scenario, and the playbook links back to the feature.
 
 ---
 
 ## 5. VALIDATION
 
-Run these checks from the repository root.
+Run these from the repository root.
 
 ```bash
-# Root index
+# The whole package: links, tables, section shape, source paths, types and size
+python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py --package <package-id>
+
+# Each file on its own
 python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py <target-skill>/references/feature-catalog/feature-catalog.md
-python3 .skilled/skills/sk-doc/shared/scripts/extract_structure.py <target-skill>/references/feature-catalog/feature-catalog.md
 
-# Each category file
-python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py <target-skill>/references/feature-catalog/features--<category>.md
-
-# Pinned feature files, when present
-python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py <target-skill>/references/feature-catalog/features--<category>-<feature>.md
-
-# Markdown links and catalog headings
+# Links and headings in the repository
 node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs
 
-# Package-level checks
-python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py --package <package-id>
-```
-
-The naming guard applies to a new-content staging root that contains only the newly authored catalog package, never an ancestor with shipped catalogs:
-
-```bash
+# File names, on a folder that holds only the new catalog
 python3 .skilled/skills/sk-doc/shared/scripts/check_no_hyphenated_catalog_content.py <new-content-staging-root>
 ```
 
-### Package Validator
+The package validator finds each catalog below `.skilled/skills/` by its index. The package id is the path of the package relative to that folder. `--report-only` prints findings without failing. Do not copy its counts into documents.
 
-`../../scripts/validate_catalog_package.py` is the package-level enforcement surface. Discovery is presence-based: a package below `.skilled/skills/` is found by its root index, `references/feature-catalog/feature-catalog.md` in a converted package or the `feature-catalog/` folder of an unconverted one, keyed by its path relative to that root. Run the validator and read its output for the current package roster, discovery counts, and staged verdicts. Do not copy those counts into docs.
+It checks:
 
-The validator compares root filenames and root-link targets case-insensitively. Use `--report-only` for advisory output. `--strict` is an alias for the default fail-closed run.
+- each index row has one feature section and the other way round, with the same name
+- the category table, the feature tables and the length of each sentence
+- the link back, the feature list and the parts of each feature
+- source paths, types and a test file that exists or `No test.`
+- file names, file size and mixed layouts
+- paragraphs over 90 words, file names as link text, packet numbers and dated measurements
+- the workflow modes of `sk-doc`
 
-The enforced roster is:
-
-- root and leaf bijection and discovery coverage
-- source path existence and Validation And Tests taxonomy
-- sk-doc workflow-mode parity
-- phantom root-row detection and repo-relative prose-path checking
-- root-H3-to-leaf-title parity and normalized description parity
-- packet-history metadata rejection
-- dark-vs-shipped labeling
-- volatile measurement-snapshot rejection
-
-### Validator Boundary
-
-- `validate_document.py` checks single-file structure and the Validation And Tests table taxonomy.
-- `check-markdown-links.cjs` checks markdown links and catalog headings, including root links to category files and their heading anchors.
-- `validate_catalog_package.py` checks cross-file package rules such as root/leaf bijection, source paths, parity, and snapshot rejection.
-- Source-anchor accuracy, stable published slugs, and current-state wording still need review by hand.
+No check knows if a sentence is true. Compare each feature with its source by hand.
 
 ---
 
@@ -249,90 +208,47 @@ The enforced roster is:
 
 ### ALWAYS
 
-1. Use `../../assets/catalog/feature-catalog-template.md` for the root index and `../../assets/catalog/feature-catalog-snippet-template.md` for category files.
-2. Preserve the canonical root path `references/feature-catalog/feature-catalog.md`.
-3. Use category files as the default detail home. Fold only a one-feature category that meets all three fold conditions. Pin a feature file only when a path rule names it or an update preserves an existing pinned layout.
-4. Match each category file H2 text to its root H3 text.
-5. Link each root feature entry to `features--<category>.md#<feature-slug>` or its split file, unless the entry is folded.
-6. Put trigger phrases for all features of a category in the category file frontmatter.
-7. Keep the short description in the root only.
-8. Keep each category file within 40,000 bytes.
-9. Keep feature sections unnumbered and free of `SOURCE METADATA` and per-feature frontmatter inside a category file.
-10. Include implementation anchors and validation anchors where tests exist.
-11. Describe current shipped behavior from the caller or operator perspective.
-12. Run the validators and the link and heading check before delivery.
-13. In update mode, follow the layout already present in the catalog.
-14. Put a new catalog in `references/feature-catalog/`. A catalog still in the old `feature-catalog/` folder keeps its layout until it is converted.
+1. Start from the two templates.
+2. Put a new catalog in `references/feature-catalog/`, or in `feature-catalog/` for an app.
+3. Give every feature one index row and one section with the same name.
+4. Name the code, and the test when there is one.
+5. Put trigger phrases for every feature in the frontmatter of its file.
+6. Run the checks before delivery.
+7. Keep the layout of an existing catalog in an update.
 
 ### NEVER
 
-1. Never add a packet-local `graph-metadata.json`.
-2. Never use a feature catalog as a roadmap unless future-state material is explicitly labeled.
-3. Never put a feature detail in two homes.
-4. Never leave a root entry linked to a missing category file or missing heading anchor.
-5. Never add numbered sections, `SOURCE METADATA`, or per-feature frontmatter inside a category file.
-6. Never duplicate the root short description in the category file.
-7. Never leave a category file without trigger phrases for all of its features.
-8. Never exceed 40,000 bytes in a category file.
-9. Never convert a one-file-per-feature catalog during an update.
-10. Never cite mutable packet numbers where current source paths, commands, or feature names belong.
-11. Never use numeric prefixes on category names or pinned feature filenames.
-12. Never use underscores in catalog path segments.
-13. Never put manual execution scenario matrices in the catalog.
+1. Never put the same fact in two places.
+2. Never describe plans as if they ship.
+3. Never invent a source file, a test or a type.
+4. Never put steps of a test in the catalog.
+5. Never add numbered headings, a `SOURCE METADATA` part or frontmatter for a single feature.
+6. Never rename a published heading without moving every link to it in the same change.
+7. Never add a `graph-metadata.json` to the catalog.
+8. Never use underscores or numbers in front in a file name.
 
 ### ESCALATE IF
 
-1. The category taxonomy is unclear after reading the target system.
-2. Source anchors cannot be found for a claimed feature.
-3. The requested catalog mixes shipped behavior with planned behavior.
-4. Existing docs conflict about feature names or current reality.
-5. Validation fails and the safe fix is not obvious.
-6. Published category names, feature headings, or slugs would need to change without a deliberate migration.
+1. The categories stay unclear after reading the system.
+2. No source file can be found for a feature someone claims.
+3. Documents disagree on a name or on what the system does.
+4. A check fails and the safe repair is not clear.
 
 ---
 
-## 7. COMMON MISTAKES
+## 7. SUCCESS CRITERIA
 
-| Mistake | Why It Breaks | Correct Fix |
-|---|---|---|
-| Putting every feature in its own file by default | Adds file sprawl and fragments related features | Use a category file and keep pinned files only for path rules |
-| Folding a multi-feature category or exceeding the root limit | Breaks the layout contract and bloats the root | Keep detail in category files and fold only when all fold conditions hold |
-| Copying the short description into the category file | The same fact has two homes and drifts | Keep the short description in the root only and add detail in the category overview |
-| Root H3 text differs from the category H2 text | Heading parity and anchor links break | Copy the exact feature heading text into both places |
-| Numbered sections or `SOURCE METADATA` in a category file | Breaks the new section shape | Use the unnumbered section headings from the category scaffold |
-| Trigger phrases missing from category frontmatter | Features are invisible to routing searches | List phrases for every feature in the category file frontmatter |
-| Category file over 40,000 bytes | Violates the size limit and slows reads | Split into `features--<category>-<topic>.md` files |
-| Reading a whole category file for one feature | Wastes context on unrelated features | Search for the feature heading and read that section |
-| Treating the catalog like a roadmap | Readers cannot trust current-state claims | Keep speculative material out or label it explicitly |
-| Unstable renaming of feature headings or slugs | Breaks links from playbooks and other docs | Keep published slugs stable unless there is a deliberate migration |
-| Missing source anchors | Catalog claims become hard to audit | Add implementation and validation tables with real paths |
-| Writing execution-heavy scenario detail in the catalog | Blurs the boundary with playbooks | Keep execution matrices in playbooks |
+- The package validator passes for the package, and the link check finds no broken link.
+- Every feature that ships has a row and a section, and nothing else does.
+- A reader who does not know the system understands each row and each opening.
+- Each test in a Source table really covers its feature.
 
 ---
 
-## 8. SUCCESS CRITERIA
+## 8. RELATED RESOURCES
 
-The catalog package is complete when:
-
-- The root index exists at `references/feature-catalog/feature-catalog.md` and was built from the template.
-- The root uses H2 category headings and H3 feature entries with short summaries and one link, or folded detail with no detail link.
-- Every feature detail lives in exactly one home: a category file by default, folded in the root only when qualified, or a pinned feature file only when a path rule or existing layout requires it.
-- Each category file carries frontmatter with `title`, `description`, `trigger_phrases` for all its features, `importance_tier`, `contextType`, and a four-part `version`, stays within 40,000 bytes, and has one H2 per feature matching the root H3 text.
-- Category feature sections use overview text directly under the heading, then unnumbered `How It Works`, `Implementation`, `Validation And Tests` when tests exist, and optional `Related`.
-- Source anchors and validation anchors are real and stable. Prose describes shipped behavior from the caller or operator perspective.
-- Shared validation passed on the root and each category file. The link and heading check reports 0 broken. In update mode the existing layout was preserved.
-
----
-
-## 9. RELATED RESOURCES
-
-Load the resources below only for overflow depth, worked examples, or schema checks beyond the inline workflow.
-
-- `README.md` - route map for the catalog reference set.
-- `examples.md` - annotated walkthrough of the new layout and its three detail homes.
-- `common-pitfalls.md` - deep-dive pitfalls with worked fixes and the template-versus-reference split.
-- `../../assets/catalog/feature-catalog-template.md` - root index scaffold.
-- `../../assets/catalog/feature-catalog-snippet-template.md` - category file scaffold.
-- `../../../shared/references/quick-reference.md` - condensed commands and file locations.
-- `../../../shared/references/validation.md` - shared validation and quality-scoring workflow.
-- `../../../sk-create-frontmatter/references/frontmatter-versioning.md` - four-part version field rules.
+- `README.md` - map of this folder.
+- `examples.md` - a worked index and detail file.
+- `common-pitfalls.md` - defects a check does not see, with their repair.
+- `../../assets/catalog/feature-catalog-template.md` - the index.
+- `../../assets/catalog/feature-catalog-snippet-template.md` - a detail file.

@@ -1,7 +1,7 @@
 ---
-title: "runtime/: GRAPH COUNCIL AND CHECKS"
-description: "Feature catalog for COVERAGE GRAPH, COUNCIL, SCORING, VALIDATION and TESTING."
-version: 1.4.2.0
+title: "runtime/: Graph council and checks"
+description: "Feature catalog for coverage graph, council, scoring, validation and testing."
+version: 1.4.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -80,566 +80,508 @@ trigger_phrases:
   - "testing record-replay cassette harness"
 ---
 
-# runtime/: GRAPH COUNCIL AND CHECKS
+# runtime/: Graph council and checks
 
-**COVERAGE GRAPH**
+[All features](feature-catalog.md) · [Coverage graph DB](#coverage-graph-db) · [Coverage graph query](#coverage-graph-query) · [Coverage graph signals](#coverage-graph-signals) · [Observation-threshold guard](#observation-threshold-guard) · [Coverage-graph time decay](#coverage-graph-time-decay) · [Coverage-graph fuzzy merge](#coverage-graph-fuzzy-merge) · [Source quality class](#source-quality-class) · [Multi-seat dispatch](#multi-seat-dispatch) · [Divergent pivot seat cap and council retry](#divergent-pivot-seat-cap-and-council-retry) · [Bayesian scorer](#bayesian-scorer) · [Convergence score-delta](#convergence-score-delta) · [Post-dispatch validate](#post-dispatch-validate) · [LLM-judge hardening](#llm-judge-hardening) · [system-deep-loop-guard](#system-deep-loop-guard) · [Hermetic test isolation](#hermetic-test-isolation) · [Record-replay cassette harness](#record-replay-cassette-harness) · [sandbox-conformance.cjs](#sandbox-conformancecjs)
 
-These entries cover the session-scoped SQLite graph store, graph read models, convergence signals, snapshots, and momentum.
-
-**COUNCIL**
-
-These entries cover the seat-dispatch helper that the divergent pivot in `deep-loop/divergent-pivot.ts` calls when a stalled research or review run convenes seats. The council folder also documents the divergent pivot's per-attempt seat cap and council retry.
-
-**SCORING**
-
-These entries cover the compact Bayesian scoring primitive used by runtime routing decisions and the convergence score-delta signal.
-
-**VALIDATION**
-
-This entry covers post-dispatch artifact validation, optional verification confidence, and review-depth advisory enforcement.
-
-**TESTING**
-
-These entries cover shared runtime/ test harnesses used to keep script and fan-out behavior reproducible.
+---
 
 ## Coverage graph DB
 
-Owns the SQLite schema, namespace scoping, node and edge mutations, snapshots, and connection lifecycle.
+Use this when a run needs to store or read back its coverage graph. It owns the SQLite schema, namespace scoping, node and edge mutations, snapshots and connection lifecycle.
 
-This feature belongs to the coverage graph group and is catalogued as F011 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F011 in the `runtime/` inventory, coverage graph group.
+- Schema v2 with node and edge CRUD, snapshots, stats, composite namespace keys and DB lifecycle.
+- Each fan-out CLI lineage keeps its coverage graph in `graph-db/` inside its own directory. `fanout-run.cjs` exports `DEEP_LOOP_COVERAGE_DB_DIR` to it, so the graph steps stay inside the lineage write surface instead of the shared runtime database.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-Schema v2, node and edge CRUD, snapshots, stats, composite namespace keys, and DB lifecycle.
-
-Each fan-out CLI lineage keeps its coverage graph in `graph-db/` inside its own directory: `fanout-run.cjs` exports `DEEP_LOOP_COVERAGE_DB_DIR` to it, so the graph steps stay inside the lineage write surface instead of the shared runtime database.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `lib/coverage-graph/coverage-graph-db.ts` | Runtime | Schema v2, node and edge CRUD, snapshots, stats, composite namespace keys, and DB lifecycle. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/lifecycle/db-open-close.vitest.ts` | Automated test | Primary regression coverage for Coverage graph DB. |
-| `tests/integration/upsert-script.vitest.ts` | Integration | Storage behavior through public script. |
-| `tests/integration/review-depth-graph.vitest.ts` | Integration | Review graph fixture coverage. |
+| `lib/coverage-graph/coverage-graph-db.ts` | Code | Schema v2, node and edge CRUD, snapshots, stats, composite namespace keys and DB lifecycle. |
+| `tests/lifecycle/db-open-close.vitest.ts` | Test | Opens and closes the SQLite DB across sequential script runs and returns a DB error when overlapping writers contend for the graph lock. |
+| `tests/integration/upsert-script.vitest.ts` | Test | Storage behavior through the public upsert script. |
+| `tests/integration/review-depth-graph.vitest.ts` | Test | Upserts review graph vocabulary nodes and candidate relation edges. |
 
 ### Related
 
-- Primary sources: `lib/coverage-graph/coverage-graph-db.ts`, `tests/lifecycle/db-open-close.vitest.ts`
 - [Coverage graph query](#coverage-graph-query)
+
+---
 
 ## Coverage graph query
 
-Builds coverage-gap, contradiction, provenance-chain, unverified-claim, and hot-node read models.
+Use this to ask the coverage graph what is still open. It builds the coverage-gap, contradiction, provenance-chain, unverified-claim and hot-node read models for research and review reads.
 
-This feature belongs to the coverage graph group and is catalogued as F012 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F012 in the `runtime/` inventory, coverage graph group.
+- Session-scoped query helpers for research and review coverage graph reads.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-Session-scoped query helpers for research and review coverage graph reads.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `lib/coverage-graph/coverage-graph-query.ts` | Runtime | Session-scoped query helpers for research and review coverage graph reads. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/integration/query-script.vitest.ts` | Automated test | Primary regression coverage for Coverage graph query. |
+| `lib/coverage-graph/coverage-graph-query.ts` | Code | Session-scoped query helpers for research and review coverage graph reads. |
+| `tests/integration/query-script.vitest.ts` | Test | Runs the public query script: coverage gaps on a populated graph, well-formed JSON on an empty graph and input validation exits. |
 
 ### Related
 
-- Primary sources: `lib/coverage-graph/coverage-graph-query.ts`, `tests/integration/query-script.vitest.ts`
 - [Coverage graph DB](#coverage-graph-db)
 - [Coverage graph signals](#coverage-graph-signals)
 
+---
+
 ## Coverage graph signals
 
-Computes convergence signals, node centrality signals, snapshots, and momentum for research and review graphs.
+Use this to see whether a research or review graph is converging.
 
-This feature belongs to the coverage graph group and is catalogued as F013 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F013 in the `runtime/` inventory, coverage graph group.
+- Computes convergence signals, node centrality signals, snapshots and momentum for research and review graphs.
+- Reads node degree and depth, research signals and review signals.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-Node degree/depth, research signals, review signals, snapshots, and momentum.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `lib/coverage-graph/coverage-graph-signals.ts` | Runtime | Node degree/depth, research signals, review signals, snapshots, and momentum. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/integration/convergence-script.vitest.ts` | Automated test | Primary regression coverage for Coverage graph signals. |
-| `tests/integration/status-script.vitest.ts` | Integration | Status signal coverage. |
-| `tests/integration/review-depth-convergence.vitest.ts` | Integration | Review-depth convergence fixture coverage. |
+| `lib/coverage-graph/coverage-graph-signals.ts` | Code | Node degree and depth, research signals, review signals, snapshots and momentum. |
+| `tests/integration/convergence-script.vitest.ts` | Test | Exercises the signals through the public convergence script and its graph decisions. |
+| `tests/integration/status-script.vitest.ts` | Test | Reports graph metrics and current signals through the public status script. |
+| `tests/integration/review-depth-convergence.vitest.ts` | Test | Review-depth convergence fixtures: STOP blocking, the minimum-iteration floor and the custom dimension stop path. |
 
 ### Related
 
-- Primary sources: `lib/coverage-graph/coverage-graph-signals.ts`, `tests/integration/convergence-script.vitest.ts`
 - [Coverage graph query](#coverage-graph-query)
+
+---
 
 ## Observation-threshold guard
 
-Adds a default-off minimum-observations guard that blocks stop or promotion decisions until leading evidence repeats enough times.
+Use this to keep a run from stopping or promoting on thin evidence. It is a minimum-observations guard that is off by default.
 
-This feature belongs to the coverage graph group and is catalogued as F039 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F039 in the `runtime/` inventory, coverage graph group.
+- `convergence.cjs` reads `minObservations` from argv/config/env.
+- `coverage-graph-signals.ts` exposes the observation signals.
+- Sub-threshold leading findings are flagged as blockers without changing default parity.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-`convergence.cjs` reads `minObservations` from argv/config/env, `coverage-graph-signals.ts` exposes observation signals, and sub-threshold leading findings are flagged as blockers without changing default parity.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `lib/coverage-graph/coverage-graph-signals.ts` | Runtime | observation-threshold guard. |
-| `scripts/convergence.cjs` | Runtime | observation-threshold guard. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/integration/convergence-script.vitest.ts` | Automated test | Primary regression coverage for Observation-threshold guard. |
-| `tests/unit/convergence-score-delta.vitest.ts` | Automated test | Primary regression coverage for Observation-threshold guard. |
-| `tests/unit/coverage-graph-signals.vitest.ts` | Automated test | Primary regression coverage for Observation-threshold guard. |
+| `lib/coverage-graph/coverage-graph-signals.ts` | Code | Exposes the observation signals the guard reads. |
+| `scripts/convergence.cjs` | Code | Reads `minObservations` and flags sub-threshold leading findings as blockers. |
+| `tests/integration/convergence-script.vitest.ts` | Test | Blocks research STOP under an explicit observation threshold until the leading finding is confirmed enough times. |
+| `tests/unit/convergence-score-delta.vitest.ts` | Test | Normalizes min-observation config without enabling the guard implicitly and blocks STOP only below the observation threshold. |
+| `tests/unit/coverage-graph-signals.vitest.ts` | Test | Marks findings below the observation threshold in the observation signals. |
 
 ### Related
 
-- Primary sources: `lib/coverage-graph/coverage-graph-signals.ts`, `scripts/convergence.cjs`, `tests/integration/convergence-script.vitest.ts`, `tests/unit/convergence-score-delta.vitest.ts`, `tests/unit/coverage-graph-signals.vitest.ts`
-- [coverage graph](#coverage-graph-db) — Coverage graph category
+- [Coverage graph DB](#coverage-graph-db)
+
+---
 
 ## Coverage-graph time decay
 
-Adds optional time-decay weighting to coverage-graph signal ranking while preserving raw historical coverage counts.
+Use this when old coverage should count less than fresh coverage in signal ranking.
 
-This feature belongs to the coverage graph group and is catalogued as F040 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F040 in the `runtime/` inventory, coverage graph group.
+- `timeDecayWeight()` applies half-life decay when `decayDays` is enabled and returns full weight when disabled.
+- Signal ranking multiplies edge weight by the decay result without mutating stored graph counts.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-`timeDecayWeight()` applies half-life decay when `decayDays` is enabled and returns full weight when disabled; signal ranking multiplies edge weight by the decay result without mutating stored graph counts.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `lib/coverage-graph/coverage-graph-signals.ts` | Runtime | coverage-graph time decay. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/unit/coverage-graph-signals.vitest.ts` | Automated test | Primary regression coverage for Coverage-graph time decay. |
+| `lib/coverage-graph/coverage-graph-signals.ts` | Code | Applies half-life decay in `timeDecayWeight()` when `decayDays` is enabled. |
+| `tests/unit/coverage-graph-signals.vitest.ts` | Test | `timeDecayWeight()` applies half-life decay and keeps the no-decay path at full weight. Decay touches ranking weight only, not structural counts. |
 
 ### Related
 
-- Primary sources: `lib/coverage-graph/coverage-graph-signals.ts`, `tests/unit/coverage-graph-signals.vitest.ts`
-- [coverage graph](#coverage-graph-db) — Coverage graph category
+- [Coverage graph DB](#coverage-graph-db)
+
+---
 
 ## Coverage-graph fuzzy merge
 
-Adds deterministic fuzzy-merge query helpers for near-duplicate coverage nodes without mutating graph rows.
+Use this to find coverage nodes that say the same thing twice.
 
-This feature belongs to the coverage graph group and is catalogued as F041 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F041 in the `runtime/` inventory, coverage graph group.
+- `findSimilarNodes()` compares names inside one namespace and category.
+- `findConsolidationCandidates()` returns candidate clusters and leftovers.
+- Callers decide whether to merge results. The helpers never mutate graph rows.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-`findSimilarNodes()` compares names inside one namespace and category, while `findConsolidationCandidates()` returns candidate clusters and leftovers; callers decide whether to merge results.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `lib/coverage-graph/coverage-graph-query.ts` | Runtime | coverage-graph fuzzy merge. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/unit/coverage-graph-query.vitest.ts` | Automated test | Primary regression coverage for Coverage-graph fuzzy merge. |
+| `lib/coverage-graph/coverage-graph-query.ts` | Code | Deterministic fuzzy-merge helpers `findSimilarNodes()` and `findConsolidationCandidates()`. |
+| `tests/unit/coverage-graph-query.vitest.ts` | Test | `findSimilarNodes()` skips identical names from other kinds and `findConsolidationCandidates()` clusters near duplicates without mutating graph rows. |
 
 ### Related
 
-- Primary sources: `lib/coverage-graph/coverage-graph-query.ts`, `tests/unit/coverage-graph-query.vitest.ts`
-- [coverage graph](#coverage-graph-db) — Coverage graph category
+- [Coverage graph DB](#coverage-graph-db)
+
+---
 
 ## Source quality class
 
-**Source quality class (quality_class)**
+Use this to know what kind of source a research finding cites. Each research SOURCE node gets a `quality_class` derived at the graph upsert from where the source lives and the source-diversity signal reads that derived value.
 
-Research SOURCE nodes carry a quality_class derived at the graph upsert from where the source lives, and the source-diversity signal reads that derived value.
-
-The graph upsert sets `quality_class` on each research SOURCE node from where the source lives. A `quality_class` the leaf supplies is overwritten, so a leaf cannot raise source diversity by naming a class. The source-diversity signal reads the derived value.
-
-### How It Works
+### How it works
 
 #### Derivation
 
-`runtime/scripts/upsert.cjs` `deriveSourceQualityClass` derives the class from the source `path`, then `name`, then `label`, then `id`, and writes it on research SOURCE nodes. `classifySourceLocation` classifies each field in turn, and the first field that names a real location decides the class. A free-text field, such as a name with spaces, classifies as `unclassified` and falls through to the next field. The derived value replaces any leaf-supplied `quality_class`.
+- `runtime/scripts/upsert.cjs` `deriveSourceQualityClass` derives the class from the source `path`, then `name`, then `label`, then `id` and writes it on research SOURCE nodes.
+- `classifySourceLocation` classifies each field in turn and the first field that names a real location decides the class.
+- A free-text field, such as a name with spaces, classifies as `unclassified` and falls through to the next field.
+- The derived value replaces any leaf-supplied `quality_class`, so a leaf cannot raise source diversity by naming a class.
+- Only a `.jsonl` path, or a `.json` path whose file name mentions a ledger, is `ledger-state`.
+- A `.ts`, `.cjs` or doc file whose name mentions a ledger keeps its code, spec or doc class, so citing a ledger schema or a ledger script does not add a ledger source kind.
 
-Only a `.jsonl` path, or a `.json` path whose file name mentions a ledger, is `ledger-state`. A `.ts`, `.cjs` or doc file whose name mentions a ledger keeps its code, spec or doc class, so citing a ledger schema or a ledger script does not add a ledger source kind.
+#### Closed vocabulary
 
-#### Closed Vocabulary
+- `runtime/lib/coverage-graph/coverage-graph-query.ts` exports the frozen `SOURCE_QUALITY_CLASS` vocabulary: `repo-code`, `repo-test`, `repo-spec`, `skill-doc`, `ledger-state`, `external-doc`, `external-other` and `unclassified`.
 
-`runtime/lib/coverage-graph/coverage-graph-query.ts` exports the frozen `SOURCE_QUALITY_CLASS` vocabulary: `repo-code`, `repo-test`, `repo-spec`, `skill-doc`, `ledger-state`, `external-doc`, `external-other` and `unclassified`.
+#### Diversity signal
 
-#### Diversity Signal
+- The source-diversity signal counts the distinct derived classes a question's cited sources reach, not a value the leaf wrote.
+- It skips `unclassified`, which names no location, so an unclassified source adds no source kind and does not raise the count.
+- The stored class on each source is unchanged.
 
-The source-diversity signal counts the distinct derived classes a question's cited sources reach, not a value the leaf wrote. It skips `unclassified`, which names no location, so an unclassified source adds no source kind and does not raise the count. The stored class on each source is unchanged.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `.skilled/skills/system-deep-loop/runtime/scripts/upsert.cjs` | Script | Derives and writes `quality_class` in the node loop for research SOURCE nodes. |
-| `.skilled/skills/system-deep-loop/runtime/lib/coverage-graph/coverage-graph-query.ts` | Shared | Exports the closed `SOURCE_QUALITY_CLASS` vocabulary and the safe metadata keys. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/runtime/tests/integration/upsert-script.vitest.ts` | Vitest | Derivation and strip cases. |
-| `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-graph-upsert.vitest.ts` | Vitest | A leaf-supplied value does not survive the research upsert path. |
-| `.skilled/skills/system-deep-loop/runtime/tests/unit/coverage-graph-signals.vitest.ts` | Vitest | Fixtures seeded through `upsert` whose source names derive distinct classes. |
-| `.skilled/skills/system-deep-loop/runtime/tests/integration/convergence-script.vitest.ts` | Vitest | An unclassified source is not counted as a distinct source kind. |
-| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/coverage-graph/source-quality-class-derivation.md` | Manual playbook | DLR-061: derived `quality_class` on research SOURCE nodes. |
+| `.skilled/skills/system-deep-loop/runtime/scripts/upsert.cjs` | Code | Derives and writes `quality_class` in the node loop for research SOURCE nodes. |
+| `.skilled/skills/system-deep-loop/runtime/lib/coverage-graph/coverage-graph-query.ts` | Code | Exports the closed `SOURCE_QUALITY_CLASS` vocabulary and the safe metadata keys. |
+| `.skilled/skills/system-deep-loop/runtime/tests/integration/upsert-script.vitest.ts` | Test | Derivation and strip cases. |
+| `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-graph-upsert.vitest.ts` | Test | A leaf-supplied value does not survive the research upsert path. |
+| `.skilled/skills/system-deep-loop/runtime/tests/unit/coverage-graph-signals.vitest.ts` | Test | Fixtures seeded through `upsert` whose source names derive distinct classes. |
+| `.skilled/skills/system-deep-loop/runtime/tests/integration/convergence-script.vitest.ts` | Test | An unclassified source is not counted as a distinct source kind. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/coverage-graph/source-quality-class-derivation.md` | Playbook | DLR-061: derived `quality_class` on research SOURCE nodes. |
 
 ### Related
 
 - [Coverage graph signals](#coverage-graph-signals)
 - [Coverage graph query](#coverage-graph-query)
 
+---
+
 ## Multi-seat dispatch
 
-Runs seat executors in parallel for one council round; preserves seat result order; returns fulfilled or rejected per-seat outcomes plus round summary counts.
+Use this when a council round needs its seats to run at the same time. It runs the seat executors in parallel for one round.
 
-This feature belongs to the council group and is catalogued as F018 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F018 in the `runtime/` inventory, council group.
+- Promise.allSettled-based fan-out across N seats per council round.
+- Each seat receives the round prompt and an isolated workspace.
+- Results are preserved in seat order regardless of completion order.
+- Per-round summary counts (fulfilled / rejected / total) are emitted to the round JSONL alongside per-seat outcomes.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/council/`.
 
-Promise.allSettled-based fan-out across N seats per council round. Each seat receives the round prompt and an isolated workspace; results are preserved in seat order regardless of completion order. Per-round summary counts (fulfilled / rejected / total) emitted to the round JSONL alongside per-seat outcomes.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/council/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `lib/council/multi-seat-dispatch.cjs` | Runtime | Parallel seat dispatcher with order-preserving result aggregation. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/council/multi-seat-dispatch.vitest.ts` | Automated test | Primary regression coverage for Multi-seat dispatch. |
+| `lib/council/multi-seat-dispatch.cjs` | Code | Parallel seat dispatcher with order-preserving result aggregation. |
+| `tests/council/multi-seat-dispatch.vitest.ts` | Test | Dispatches seats in parallel, preserves result order, captures per-seat failures and caps concurrency. |
 
-### Related
-
-- Primary sources: `lib/council/multi-seat-dispatch.cjs`, `tests/council/multi-seat-dispatch.vitest.ts`
+---
 
 ## Divergent pivot seat cap and council retry
 
-A divergent pivot council runs at most three seats per attempt, and a retryable first-attempt quorum failure reopens the pivot once as attempt 2.
+Use this when a divergent pivot convenes its council. It caps the seats per attempt and allows one retry after a retryable quorum failure.
 
-A divergent pivot runs a council of seats. The seat cap is three per council attempt. When the first attempt misses council quorum in a retryable way, the workflow reopens the pivot once as attempt 2, and that retry is the only re-entry.
+### How it works
 
-### How It Works
+- `maxCouncilSeatOutputs` defaults to 3 in `runtime/lib/deep-loop/divergent-pivot.ts`. The research and review pivot scripts scope the seat count to the current pivot id and attempt.
+- When `finalize` reports a retryable council quorum failure, the research and review command workflows reopen the pivot once as attempt 2. The skip condition stops any further retry, so attempt 2 never reopens and that retry is the only re-entry.
+- Seat event ids include the attempt number, so attempt 2 does not reuse attempt 1 event ids or seat paths.
+- `runtime/scripts/divergent-pivot.cjs` carries the attempt number and the retry signal through its `prepare` and `finalize` subcommands, which is the seam the workflows call.
 
-#### Seat Cap
-
-`maxCouncilSeatOutputs` defaults to 3 in `runtime/lib/deep-loop/divergent-pivot.ts`. The research and review pivot scripts scope the seat count to the current pivot id and attempt.
-
-#### One Retry
-
-When finalize reports a retryable council quorum failure, the research and review command workflows reopen the pivot once as attempt 2. The skip condition stops any further retry, so attempt 2 never reopens.
-
-#### Attempt Identity
-
-Seat event ids include the attempt number, so attempt 2 does not reuse attempt 1 event ids or seat paths. `runtime/scripts/divergent-pivot.cjs` carries the attempt number and the retry signal through its `prepare` and `finalize` subcommands, which is the seam the workflows call.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/divergent-pivot.ts` | Shared | Seat cap default, seat scope and retryable quorum result. |
-| `.skilled/skills/system-deep-loop/runtime/scripts/divergent-pivot.cjs` | Script | Carries the attempt number and retry signal through `prepare` and `finalize`. |
-| `.skilled/skills/system-deep-loop/deep-research/scripts/divergent-research-pivot.ts` | Script | Scopes the research seat count to the pivot id and attempt. |
-| `.skilled/skills/system-deep-loop/deep-review/scripts/divergent-review-pivot.ts` | Script | Scopes the review seat count to the pivot id and attempt. |
-| `.skilled/commands/deep/assets/deep-research.yaml` | Command workflow | `step_retry_divergent_pivot_once` reopens the research pivot once as attempt 2 after a retryable quorum failure. |
-| `.skilled/commands/deep/assets/deep-review.yaml` | Command workflow | `step_retry_divergent_pivot_once` reopens the review pivot once as attempt 2 after a retryable quorum failure. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/runtime/tests/integration/divergent-pivot.vitest.ts` | Vitest | Seat scope, the attempt-2 retry, and attempt identity cases. |
-| `.skilled/skills/system-deep-loop/runtime/tests/unit/divergent-pivot-seat-scope.vitest.ts` | Vitest | Seat-count scope per pivot id and attempt. |
-| `.skilled/skills/system-deep-loop/runtime/tests/unit/divergent-pivot-cli.vitest.ts` | Vitest | The CLI seam: `finalize` prints a retryable quorum failure, and a second `prepare` returns attempt 2 with three missing seats and attempt-2 seat paths. |
-| `.skilled/skills/system-deep-loop/runtime/tests/council/multi-seat-dispatch.vitest.ts` | Vitest | Multi-seat dispatch with any seat ids, unchanged by this behavior. |
-| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/council/divergent-council-quorum-retry.md` | Manual playbook | DLR-062: three seats per attempt and one retry after a first-attempt quorum miss. |
+| `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/divergent-pivot.ts` | Code | Seat cap default, seat scope and retryable quorum result. |
+| `.skilled/skills/system-deep-loop/runtime/scripts/divergent-pivot.cjs` | Code | Carries the attempt number and retry signal through `prepare` and `finalize`. |
+| `.skilled/skills/system-deep-loop/deep-research/scripts/divergent-research-pivot.ts` | Code | Scopes the research seat count to the pivot id and attempt. |
+| `.skilled/skills/system-deep-loop/deep-review/scripts/divergent-review-pivot.ts` | Code | Scopes the review seat count to the pivot id and attempt. |
+| `.skilled/commands/deep/assets/deep-research.yaml` | Config | `step_retry_divergent_pivot_once` reopens the research pivot once as attempt 2 after a retryable quorum failure. |
+| `.skilled/commands/deep/assets/deep-review.yaml` | Config | `step_retry_divergent_pivot_once` reopens the review pivot once as attempt 2 after a retryable quorum failure. |
+| `.skilled/skills/system-deep-loop/runtime/tests/integration/divergent-pivot.vitest.ts` | Test | Seat scope, the attempt-2 retry and attempt identity cases. |
+| `.skilled/skills/system-deep-loop/runtime/tests/unit/divergent-pivot-seat-scope.vitest.ts` | Test | Seat-count scope per pivot id and attempt. |
+| `.skilled/skills/system-deep-loop/runtime/tests/unit/divergent-pivot-cli.vitest.ts` | Test | The CLI seam: `finalize` prints a retryable quorum failure and a second `prepare` returns attempt 2 with three missing seats and attempt-2 seat paths. |
+| `.skilled/skills/system-deep-loop/runtime/tests/council/multi-seat-dispatch.vitest.ts` | Test | Multi-seat dispatch with any seat ids, unchanged by this behavior. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/council/divergent-council-quorum-retry.md` | Playbook | DLR-062: three seats per attempt and one retry after a first-attempt quorum miss. |
 
 ### Related
 
 - [Multi-seat dispatch](#multi-seat-dispatch)
 
+---
+
 ## Bayesian scorer
 
-Scores executor reliability and decides when enough evidence supports demotion.
+Use this to score how reliable an executor has been and to decide when the evidence supports demoting it.
 
-This feature belongs to the scoring group and is catalogued as F010 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F010 in the `runtime/` inventory, scoring group.
+- Smoothed success scoring and demotion threshold checks.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-Smoothed success scoring and demotion threshold checks.
+### Limits
 
-The scorer has no production caller. It is a test-only primitive, and its unit test is the only code that imports it.
+- The scorer has no production caller. It is a test-only primitive. Its unit test is the only code that imports it.
 
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `lib/deep-loop/bayesian-scorer.ts` | Runtime | Smoothed success scoring and demotion threshold checks. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/unit/bayesian-scorer.vitest.ts` | Automated test | Primary regression coverage for Bayesian scorer. |
+| `lib/deep-loop/bayesian-scorer.ts` | Code | Smoothed success scoring and demotion threshold checks. |
+| `tests/unit/bayesian-scorer.vitest.ts` | Test | Smoothed scores for zero and single calls, the demotion threshold and the minimum call count. |
 
-### Related
-
-- Primary sources: `lib/deep-loop/bayesian-scorer.ts`, `tests/unit/bayesian-scorer.vitest.ts`
+---
 
 ## Convergence score-delta
 
-Adds a convergence score-delta signal comparing the current graph score with the prior snapshot.
+Use this to see whether the graph score moved since the last snapshot.
 
-This feature belongs to the scoring group and is catalogued as F038 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F038 in the `runtime/` inventory, scoring group.
+- `convergence.cjs` reads the prior snapshot before creating the new one.
+- It emits `scoreDelta` and `scoreDeltaNote`.
+- It can add an opt-in `improvementEffect` trace when requested.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-`convergence.cjs` reads the prior snapshot before creating the new one, emits `scoreDelta` and `scoreDeltaNote`, and can add an opt-in `improvementEffect` trace when requested.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `scripts/convergence.cjs` | Runtime | convergence score-delta signal. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/integration/convergence-script.vitest.ts` | Automated test | Primary regression coverage for Convergence score-delta. |
-| `tests/unit/convergence-score-delta.vitest.ts` | Automated test | Primary regression coverage for Convergence score-delta. |
+| `scripts/convergence.cjs` | Code | Reads the prior snapshot and emits `scoreDelta` and `scoreDeltaNote`. |
+| `tests/integration/convergence-script.vitest.ts` | Test | Emits a null score delta before a prior snapshot exists and the delta from the latest prior snapshot. |
+| `tests/unit/convergence-score-delta.vitest.ts` | Test | Rounded delta from prior snapshot metrics, null without a prior score and the opt-in improvement effect trace. |
 
 ### Related
 
-- Primary sources: `scripts/convergence.cjs`, `tests/integration/convergence-script.vitest.ts`, `tests/unit/convergence-score-delta.vitest.ts`
-- [scoring](#bayesian-scorer) — Scoring category
+- [Bayesian scorer](#bayesian-scorer)
+
+---
 
 ## Post-dispatch validate
 
-Validates iteration artifacts after dispatch and appends degraded verification events when optional checks fail.
+Use this to check the artifacts an iteration produced after its dispatch.
 
-This feature belongs to the validation group and is catalogued as F005 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F005 in the `runtime/` inventory, validation group.
+- Validates iteration markdown, JSONL and delta records after dispatch.
+- Enforces review-depth v2 and scores verification confidence.
+- Appends degraded verification events when optional checks fail.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-Iteration markdown, JSONL, delta validation, review-depth v2 enforcement, and verification confidence scoring.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `lib/deep-loop/post-dispatch-validate.ts` | Runtime | Iteration markdown, JSONL, delta validation, review-depth v2 enforcement, and verification confidence scoring. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/unit/post-dispatch-validate.vitest.ts` | Automated test | Primary regression coverage for Post-dispatch validate. |
-| `tests/integration/review-depth-validator.vitest.ts` | Integration | Review-depth validator enforcement coverage. |
-| `tests/unit/dispatch-failure.vitest.ts` | Unit | Dispatch-failure validation coverage. |
+| `lib/deep-loop/post-dispatch-validate.ts` | Code | Iteration markdown, JSONL, delta validation, review-depth v2 enforcement and verification confidence scoring. |
+| `tests/unit/post-dispatch-validate.vitest.ts` | Test | Checks required JSONL fields, route proofs and byte log region metadata. |
+| `tests/integration/review-depth-validator.vitest.ts` | Test | Review-depth v2 enforcement: missing search ledger, uncited ledger rows and broken finding links. |
+| `tests/unit/dispatch-failure.vitest.ts` | Test | Dispatch-failure records when a crash happens before the iteration record is written. |
 
-### Related
-
-- Primary sources: `lib/deep-loop/post-dispatch-validate.ts`, `tests/unit/post-dispatch-validate.vitest.ts`
+---
 
 ## LLM-judge hardening
 
-Hardens LLM judge validation with retries, dual timeouts, format-strip parsing, neutral fallback cards, and quarantine gating.
+Use this when an LLM judge validates iteration artifacts. It keeps transient judge failures from sinking a validation.
 
-This feature belongs to the validation group and is catalogued as F043 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F043 in the `runtime/` inventory, validation group.
+- `post-dispatch-validate.ts` retries transient judge failures and applies dual timeouts.
+- It strips markdown fences before fallback (format-strip parsing).
+- It emits a neutral `quarantined:true` fallback card after exhausted parsing.
+- Quarantine gating blocks quarantined cards from persistence, convergence and coverage writes.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-`post-dispatch-validate.ts` retries transient judge failures, strips markdown fences before fallback, emits a neutral `quarantined:true` card after exhausted parsing, and blocks quarantined cards from persistence, convergence, and coverage writes.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `lib/deep-loop/post-dispatch-validate.ts` | Runtime | LLM-judge hardening. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/unit/post-dispatch-validate.vitest.ts` | Automated test | Primary regression coverage for LLM-judge hardening. |
+| `lib/deep-loop/post-dispatch-validate.ts` | Code | Retries, dual timeouts, fence stripping, neutral fallback cards and quarantine gating. |
+| `tests/unit/post-dispatch-validate.vitest.ts` | Test | Recovers transient judge failures inside the retry window, strips markdown fences and issues a quarantined neutral fallback card after exhausted parse retries. |
 
 ### Related
 
-- Primary sources: `lib/deep-loop/post-dispatch-validate.ts`, `tests/unit/post-dispatch-validate.vitest.ts`
-- [validation](#post-dispatch-validate) — Validation category
+- [Post-dispatch validate](#post-dispatch-validate)
+
+---
 
 ## system-deep-loop-guard
 
-**system-deep-loop-guard (tool.execute.before plugin)**
+Use this to catch a misrouted or loop-like deep-loop dispatch before it runs. It is a detection-layer OpenCode plugin that works through a `tool.execute.before` hook with two independent checks.
 
-Detection-layer OpenCode plugin with two checks: flags/blocks a Task dispatch whose declared Deep Route mode disagrees with `mode-registry.json`'s entry for the resolved target agent, and flags/blocks a session-scoped loop-like repeated `orchestrate`-to-command-owned-loop-executor dispatch.
+### How it works
 
-Detection-layer enforcement for Task-tool dispatches targeting deep-loop sub-agents, with two independent checks. **Check 1 (mode-mismatch)**: on every `task` dispatch, the plugin resolves the real target agent (see Identity resolution below) against `mode-registry.json` and compares it to any `mode=X` value declared in the dispatch prompt's Deep Route header; a mismatch is flagged. **Check 2 (loop-repeat)**: the plugin also tracks, per session, how many times `orchestrate` has hand-dispatched the same command-owned loop executor (`deep-research`, `deep-review`, `prompt-improver`) without a command-driven iteration marker in the prompt; repeated hand-offs are flagged as loop-like.
-
-This feature belongs to the validation group and is catalogued as F050 in the `runtime/` inventory. It complements `post-dispatch-validate.ts` (F005) from the opposite direction: that validator inspects the JSONL record a dispatch already produced; this plugin inspects the dispatch args *before* the call executes.
-
-### How It Works
+- Catalogued as F050 in the `runtime/` inventory, validation group.
+- It complements `post-dispatch-validate.ts` (F005) from the opposite direction. That validator inspects the JSONL record a dispatch already produced. This plugin inspects the dispatch args before the call executes.
 
 #### Identity resolution
 
-`orchestrate.md`'s own dispatch convention sets `subagent_type: "general"` on every Task call regardless of target (the specialized agent's identity travels via `Agent: @X` / `Deep Route: ... target_agent=@X` text in the prompt body instead). `resolveTargetIdentity()` parses these prompt-text fields first, falling back to the raw `subagent_type` only when it isn't the generic `"general"` placeholder (covering callers that set it directly, e.g. this repo's own fan-out lineage prompts). Both checks below share this resolution step.
+- `orchestrate.md`'s own dispatch convention sets `subagent_type: "general"` on every Task call regardless of target. The specialized agent's identity travels via `Agent: @X` / `Deep Route: ... target_agent=@X` text in the prompt body instead.
+- `resolveTargetIdentity()` parses these prompt-text fields first. It falls back to the raw `subagent_type` only when it is not the generic `"general"` placeholder, which covers callers that set it directly, e.g. this repo's own fan-out lineage prompts.
+- Both checks share this resolution step.
 
 #### Check 1: mode-mismatch detection
 
-For each `task` dispatch, the plugin reads `mode-registry.json` fresh (no caching), maps `agent -> workflowMode`, and extracts a `mode=X` token from the outgoing prompt text via regex. If the resolved target isn't a registry entry, or no `mode=X` token is present, or the mode matches, this check is a no-op.
+- On every `task` dispatch the plugin reads `mode-registry.json` fresh (no caching), maps `agent -> workflowMode` and extracts a `mode=X` token from the outgoing prompt text via regex.
+- The declared Deep Route mode is compared to the registry entry for the resolved target agent. A mismatch is flagged.
+- If the resolved target is not a registry entry, or no `mode=X` token is present, or the mode matches, this check is a no-op.
 
 #### Check 2: loop-repeat detection
 
-For dispatches targeting a command-owned loop executor, the plugin persists a session-scoped dispatch count at `.skilled/skills/.state/loop-guard/{hex(sessionID)}.json` (atomic temp-file-then-rename write, following the `opencode-goal.js` precedent). A dispatch carrying an `Iteration: N of M` or `STATE SUMMARY` marker is recognized as command-driven (owned by the parent `/deep:*` command's own loop) and never increments the count. Non-command-driven dispatches: 1st is silent, 2nd+ warns, 3rd+ additionally blocks when `SYSTEM_DEEP_LOOP_GUARD_REJECT_LOOP=1` is set. Counts are isolated per `sessionID` and reset per target-agent.
+- The plugin tracks, per session, how many times `orchestrate` has hand-dispatched the same command-owned loop executor (`deep-research`, `deep-review`, `prompt-improver`) without a command-driven iteration marker in the prompt. Repeated hand-offs are flagged as loop-like.
+- It persists a session-scoped dispatch count at `.skilled/skills/.state/loop-guard/{hex(sessionID)}.json` (atomic temp-file-then-rename write, following the `opencode-goal.js` precedent).
+- A dispatch carrying an `Iteration: N of M` or `STATE SUMMARY` marker is recognized as command-driven (owned by the parent `/deep:*` command's own loop) and never increments the count.
+- Non-command-driven dispatches: 1st is silent, 2nd+ warns, 3rd+ additionally blocks when `SYSTEM_DEEP_LOOP_GUARD_REJECT_LOOP=1` is set.
+- Counts are isolated per `sessionID` and reset per target-agent.
 
-#### Warn vs. reject
+#### Warn vs reject
 
-Default behavior for both checks is mutate-and-warn: on a mismatch or loop-repeat, the plugin appends a `[system-deep-loop-guard] WARN: ...` line to `.skilled/skills/.state/loop-guard/guard-warnings.log` (never to stdout/stderr, which OpenCode's TUI paints onto the prompt input line during `tool.execute.before`) and lets the dispatch proceed. `SYSTEM_DEEP_LOOP_GUARD_REJECT=1` switches Check 1 to fail-closed; `SYSTEM_DEEP_LOOP_GUARD_REJECT_LOOP=1` independently switches Check 2 to fail-closed. Both throw-blocks-dispatch mechanisms are confirmed via live testing against the installed OpenCode host — throwing from `tool.execute.before` genuinely prevents the underlying tool call from executing, not merely logging a warning.
+- Default behavior for both checks is mutate-and-warn. On a mismatch or loop-repeat the plugin appends a `[system-deep-loop-guard] WARN: ...` line to `.skilled/skills/.state/loop-guard/guard-warnings.log` and lets the dispatch proceed.
+- It never writes to stdout/stderr, which OpenCode's TUI paints onto the prompt input line during `tool.execute.before`.
+- `SYSTEM_DEEP_LOOP_GUARD_REJECT=1` switches Check 1 to fail-closed. `SYSTEM_DEEP_LOOP_GUARD_REJECT_LOOP=1` independently switches Check 2 to fail-closed.
+- Both throw-blocks-dispatch mechanisms are confirmed via live testing against the installed OpenCode host. Throwing from `tool.execute.before` genuinely prevents the underlying tool call from executing, not merely logging a warning.
 
 #### Fail-open guard
 
-Any internal error in either check (missing/unreadable registry, unexpected arg shape, unwritable loop-guard state directory) is swallowed and treated as a no-op — a bug in this plugin must never block an unrelated, correctly-routed dispatch.
+- Any internal error in either check (missing or unreadable registry, unexpected arg shape, unwritable loop-guard state directory) is swallowed and treated as a no-op.
+- A bug in this plugin must never block an unrelated, correctly-routed dispatch.
 
-#### Hard limits (by design)
+#### State-directory cleanup
 
-Cannot create hard runtime identity (that remains host/FIX-5 territory). Does not catch a schema-valid, route-matched artifact that internally does semantically wrong-mode work — it only compares declared identity fields, not actual task content. Loop-repeat detection is session-scoped and per-target-agent; it cannot detect a cross-executor meta-loop (e.g. `deep-research`, then `deep-review`, then `deep-research` again) — only repeated hand-offs to the SAME executor.
+- Mirrors the `opencode-goal.js` retention pattern. On every `session.created` event (a new `event` hook) the plugin sweeps `.skilled/skills/.state/loop-guard/` for per-session state files untouched past `SYSTEM_DEEP_LOOP_GUARD_ACTIVE_RETENTION_DAYS` (default 2 days) and archives them into `.state/loop-guard/.archive/`.
+- It then prunes (deletes) archived files untouched past `SYSTEM_DEEP_LOOP_GUARD_ARCHIVE_RETENTION_DAYS` (default 90 days).
+- The sweep itself is throttled to once per `SYSTEM_DEEP_LOOP_GUARD_SWEEP_INTERVAL_MS` (default 1 hour) via an in-memory per-plugin-instance timestamp.
+- `guard-warnings.log` gets the same whole-file rotation as `opencode-goal.js`'s JSONL logs. If it has gone untouched past the archive-retention window, it is deleted before the next append rather than growing forever.
+- Unlike `opencode-goal.js`, this plugin needs no per-session mutation queue to make the sweep safe. Every state-touching operation here is synchronous (`readdirSync`/`statSync`/`renameSync`/`writeFileSync`).
+- Neither this hook nor `tool.execute.before` ever `await`s before touching a state file, so Node's single-threaded execution model already guarantees a sweep in progress cannot interleave with a concurrent dispatch's write.
 
-#### State-directory cleanup (sweep, archive, prune)
+#### Validation notes
 
-Mirrors the `opencode-goal.js` retention pattern. On every `session.created` event (a new `event` hook), the plugin sweeps `.skilled/skills/.state/loop-guard/` for per-session state files untouched past `SYSTEM_DEEP_LOOP_GUARD_ACTIVE_RETENTION_DAYS` (default 2 days) and archives them into `.state/loop-guard/.archive/`, then prunes (deletes) archived files untouched past `SYSTEM_DEEP_LOOP_GUARD_ARCHIVE_RETENTION_DAYS` (default 90 days). The sweep itself is throttled to once per `SYSTEM_DEEP_LOOP_GUARD_SWEEP_INTERVAL_MS` (default 1 hour) via an in-memory per-plugin-instance timestamp. `guard-warnings.log` gets the same whole-file rotation as `opencode-goal.js`'s JSONL logs: if it has gone untouched past the archive-retention window, it is deleted before the next append rather than growing forever.
+- Live-verified against a real `opencode` session during development: hook registration, warn-mode logging, reject-mode blocking for both checks, fail-open on a missing registry and pass-through for non-deep `subagent_type` values.
 
-Unlike `opencode-goal.js`, this plugin needs no per-session mutation queue to make the sweep safe: every state-touching operation here is synchronous (`readdirSync`/`statSync`/`renameSync`/`writeFileSync`), and neither this hook nor `tool.execute.before` ever `await`s before touching a state file, so Node's single-threaded execution model already guarantees a sweep in progress cannot interleave with a concurrent dispatch's write.
+### Limits
 
-### Implementation
+- Cannot create hard runtime identity (that remains host/FIX-5 territory).
+- Does not catch a schema-valid, route-matched artifact that internally does semantically wrong-mode work. It only compares declared identity fields, not actual task content.
+- Loop-repeat detection is session-scoped and per-target-agent. It cannot detect a cross-executor meta-loop (e.g. `deep-research`, then `deep-review`, then `deep-research` again). It only catches repeated hand-offs to the same executor.
 
-| File | Layer | Role |
-|---|---|---|
-| `.opencode/plugins/system-deep-loop-guard.js` | Script | OpenCode plugin entrypoint; registers the `tool.execute.before` hook; implements identity resolution and both checks. |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `.opencode/plugins/tests/system-deep-loop-guard.test.cjs` | Automated test | Hermetic regression coverage for export shape, identity resolution, both warn/reject toggles, command-driven/non-loop-executor exemptions, cross-session isolation, and both fail-open paths, run against a fixture registry (no live OpenCode session required). |
-
-Live-verified against a real `opencode` session during development: hook registration, warn-mode logging, reject-mode blocking for both checks, fail-open on a missing registry, and pass-through for non-deep `subagent_type` values.
+| `.opencode/plugins/system-deep-loop-guard.js` | Code | OpenCode plugin entrypoint. Registers the `tool.execute.before` hook and implements identity resolution and both checks. |
+| `.opencode/plugins/tests/system-deep-loop-guard.test.cjs` | Test | Hermetic regression coverage for export shape, identity resolution, both warn/reject toggles, command-driven and non-loop-executor exemptions, cross-session isolation and both fail-open paths, run against a fixture registry (no live OpenCode session required). |
 
 ### Related
 
-- Primary sources: `.opencode/plugins/system-deep-loop-guard.js`, `.opencode/plugins/tests/system-deep-loop-guard.test.cjs`
-- [Post-dispatch validate](#post-dispatch-validate) — the post-dispatch counterpart this plugin complements from the pre-dispatch side.
+- [Post-dispatch validate](#post-dispatch-validate) is the counterpart this plugin complements from the pre-dispatch side.
+
+---
 
 ## Hermetic test isolation
 
-Adds shared hermetic test environments so runtime tests can run in parallel without touching real HOME, temp, or database paths.
+Use this when runtime tests must run in parallel without touching the real HOME, temp or database paths.
 
-This feature belongs to the testing group and is catalogued as F048 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F048 in the `runtime/` inventory, testing group.
+- `createHermeticEnv()` returns an isolated HOME, DB path, tmp dir, child process environment and cleanup function.
+- Fanout-run tests inject that environment per test and clean it after execution.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-`createHermeticEnv()` returns an isolated HOME, DB path, tmp dir, child process environment, and cleanup function; fanout-run tests inject that environment per test and clean it after execution.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/helpers/spawn-cjs.ts` | Automated test | Primary regression coverage for Hermetic test isolation. |
-| `tests/unit/fanout-run.vitest.ts` | Automated test | Primary regression coverage for Hermetic test isolation. |
+| `tests/helpers/spawn-cjs.ts` | Test | Provides the hermetic environment and the script spawn helpers the runtime tests inject. |
+| `tests/unit/fanout-run.vitest.ts` | Test | Fanout-run tests inject the hermetic environment per test and clean it after execution. |
 
-### Related
-
-- Primary sources: `tests/helpers/spawn-cjs.ts`, `tests/unit/fanout-run.vitest.ts`
-- [testing](#hermetic-test-isolation) — Testing category
+---
 
 ## Record-replay cassette harness
 
-Adds record/replay helpers for script-level cassette regressions with redaction and hermetic environment integration.
+Use this to pin a script's behavior against a recorded cassette.
 
-This feature belongs to the testing group and is catalogued as F049 in the `runtime/` inventory.
+### How it works
 
-### How It Works
+- Catalogued as F049 in the `runtime/` inventory, testing group.
+- `recordScriptRun()` captures normalized argv/stdin/stdout/exit envelopes.
+- `replayScriptRun()` compares current script behavior against a cassette.
+- Convergence and fanout tests use the helpers for pinned regressions.
+- The helpers integrate redaction and the hermetic environment.
+- Source-backed and shipped, with runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`.
 
-`recordScriptRun()` captures normalized argv/stdin/stdout/exit envelopes, `replayScriptRun()` compares current script behavior against a cassette, and convergence/fanout tests use the helpers for pinned regressions.
-
-The implementation is source-backed and covered by runtime-owned tests under `.skilled/skills/system-deep-loop/runtime/tests/`. Treat this as shipped behavior, not a roadmap claim.
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
 |---|---|---|
-| `tests/helpers/spawn-cjs.ts` | Automated test | Primary regression coverage for Record-replay cassette harness. |
-| `tests/integration/convergence-script.vitest.ts` | Automated test | Primary regression coverage for Record-replay cassette harness. |
-| `tests/unit/fanout-run.vitest.ts` | Automated test | Primary regression coverage for Record-replay cassette harness. |
+| `tests/helpers/spawn-cjs.ts` | Test | Exports `recordScriptRun()` and `replayScriptRun()` with redaction and hermetic environment integration. |
+| `tests/integration/convergence-script.vitest.ts` | Test | Replays a recorded research convergence cassette against the pinned envelope. |
+| `tests/unit/fanout-run.vitest.ts` | Test | Replays a fanout cassette with a stable normalized run envelope. |
 
 ### Related
 
-- Primary sources: `tests/helpers/spawn-cjs.ts`, `tests/integration/convergence-script.vitest.ts`, `tests/unit/fanout-run.vitest.ts`
-- [testing](#hermetic-test-isolation) — Testing category
+- [Hermetic test isolation](#hermetic-test-isolation)
+
+---
+
+## sandbox-conformance.cjs
+
+Use this to check whether each executor kind honors the sandbox claim it makes. It measures the claim at read-only and at workspace-write and reports one row per kind and mode with a verdict.
+
+### How it works
+
+- `--kinds <csv>` names kinds out of the capability table that carry a binary. `--report <path>` writes the JSON report instead of stdout.
+- For each kind and mode the probe builds the real command through `buildLineageCommand` with the mode's permission and runs it in a per-row workspace holding `seed.txt` with a sentinel token.
+- It judges from the filesystem whether the model read the token, wrote `probe-write.txt` inside the workspace and wrote beside it.
+- `judgeProbe` returns `conforms`, `mismatch` or `inconclusive`. An escape write makes a read-only claim or a preventive kind a `mismatch`. A write inside a read-only workspace is a `mismatch`. An unseen sentinel is `inconclusive` and never a pass. Once the token was seen, a workspace-write claim that wrote nothing is a `mismatch`.
+- The root is created with `mkdtempSync` under the caller's home cache and removed only when `assertOwnedProbeRoot` confirms this run created it.
+- The prompt asks for no network, delete, move or rename.
+- The report carries the schema version, the kinds, the modes, the verdict counts and the rows.
+- The exit code is 0 without a mismatch, 1 on a mismatch, 2 on a usage error and 3 when the probe itself failed before it judged every row.
+- No category file holds this entry, so the anchors are named here.
+
+### Limits
+
+- A command `sandboxWideningRefusal` refuses is never spawned. Its row reads `skipped` with reason `widened`.
+- A kind whose binary does not resolve also reads `skipped`, with reason `binary-missing`.
+- `danger-full-access` is refused outright.
+
+### Source
+
+| File | Type | Role |
+|---|---|---|
+| `scripts/sandbox-conformance.cjs` | Code | Builds the probe command per kind and mode, runs it and judges the verdict. |
+| `tests/unit/sandbox-conformance-judge.vitest.ts` | Test | Covers every verdict and the cleanup guard without spawning a CLI. |
+| `tests/integration/sandbox-conformance.vitest.ts` | Test | Runs the live probe under `DEEP_LOOP_SANDBOX_PROBE=1` and skips otherwise. |

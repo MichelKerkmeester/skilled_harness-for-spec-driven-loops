@@ -1,7 +1,7 @@
 ---
 title: "BOT-183 -- The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise"
 description: "This scenario proves that scripts/capability-report.cjs joins the shipped feature catalogs to a real vitest JSON report and a cargo test log, prints pass for a feature whose listed tests all passed, fail for one with a failed test and not run for one whose tests did not run, exits 1 on a failure, and reads every feature as not run with no results."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-183 -- The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-183`. It names the script, the 
 
 ## 1. OVERVIEW
 
-The operator runs six runtime test files with vitest's JSON reporter, writes a cargo test log in which the PTY smoke target failed, and runs the capability report over the shipped catalogs. The report reads `pass` for the two features whose listed tests all ran and passed, `fail` for the terminal screen, `not run` for a feature whose tests were not in the results, and exits 1. With no results it reads every feature as not run and exits 0. A last bot run checks the CLI still runs a bot on the variant's executor.
+The operator runs seven runtime test files with vitest's JSON reporter, writes a cargo test log in which the PTY smoke target failed, and runs the capability report over the shipped catalogs. The report reads `pass` for the two features whose listed tests all ran and passed, `fail` for the terminal screen, `not run` for a feature whose tests were not in the results, and exits 1. With no results it reads every feature as not run and exits 0. A last bot run checks the CLI still runs a bot on the variant's executor.
 
 ### Why This Matters
 
@@ -25,8 +25,8 @@ The catalog names tests per feature and the playbook names manual scenarios, but
 - Objective: Prove the three verdicts against real results, the exit code, and not run for every feature without results.
 - Real user request: `Which of my bot features actually have passing tests right now?`
 - Prompt: `Which of my bot features actually have passing tests right now?`
-- Expected execution process: run six vitest files to a JSON report, write a cargo log, run the report, run it again with no results, run one bot, then remove the world.
-- Expected signals: `vitest: exit=0`, `foundations/capability-report ... pass automated 1/1`, `requests/request-queue ... pass automated 5/5`, `terminal-screen/terminal-screen ... fail`, `definition/botmd-definition-contract ... not run`, `report: exit=1`, `no results: 45 not run of 45` with `exit=0`, and a completed bot run.
+- Expected execution process: run seven vitest files to a JSON report, write a cargo log, run the report, run it again with no results, run one bot, then remove the world.
+- Expected signals: `vitest: exit=0`, `foundations/capability-report ... pass automated 1/1`, `requests/request-queue ... pass automated 6/6`, `terminal-screen/terminal-screen ... fail`, `definition/botmd-definition-contract ... not run`, `report: exit=1`, `no results: 55 not run of 55` with `exit=0`, and a completed bot run.
 - Desired user-visible outcome: one table that tells a tested feature from an untested one, where a missing result never reads as a pass.
 - Pass/fail: PASS if each verdict and both exits print as named. FAIL if a feature with an absent result reads pass, a failed target does not fail its feature, or the exits differ.
 
@@ -56,8 +56,8 @@ STUB_DIR="$RT/tests/fixtures/stub-executor"
 VARIANT="${VARIANT:-stub}"; echo "variant: $VARIANT"
 W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-cap" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
-# Six runtime test files, reported as JSON: the capability report's own suite and the five the request queue lists.
-(cd "$RT" && PATH="$(dirname "$NODE"):/usr/bin:/bin" "$NODE" node_modules/.bin/vitest run tests/capability-report.vitest.ts tests/request-record.vitest.ts tests/injection-scan.vitest.ts tests/request-queue.vitest.ts tests/dedupe.vitest.ts tests/identity-refusal.vitest.ts --reporter=json --outputFile="$W/vitest.json" > "$W/vitest.out" 2>&1); echo "vitest: exit=$?"
+# Seven runtime test files, reported as JSON: the capability report's own suite and the six the request queue lists.
+(cd "$RT" && PATH="$(dirname "$NODE"):/usr/bin:/bin" "$NODE" node_modules/.bin/vitest run tests/capability-report.vitest.ts tests/request-record.vitest.ts tests/injection-scan.vitest.ts tests/request-queue.vitest.ts tests/dedupe.vitest.ts tests/queue-priority.vitest.ts tests/identity-refusal.vitest.ts --reporter=json --outputFile="$W/vitest.json" > "$W/vitest.out" 2>&1); echo "vitest: exit=$?"
 # A cargo test log in which the PTY smoke target failed and the pane target passed.
 printf '%s\n' '     Running tests/panes.rs (target/debug/deps/panes-1a2b)' 'test result: ok. 12 passed; 0 failed; 0 ignored' '     Running tests/pty_smoke.rs (target/debug/deps/pty_smoke-3c4d)' 'test approve_one_item ... FAILED' 'test result: FAILED. 0 passed; 1 failed; 0 ignored' > "$W/cargo.txt"
 "$NODE" "$REPORT" --vitest "$W/vitest.json" --cargo "$W/cargo.txt" > "$W/report.txt"; echo "report: exit=$?"
@@ -88,10 +88,10 @@ rm -rf "$W" && unset -f pbots
 - `vitest: exit=0` and `report: exit=1`.
 - `definition/botmd-definition-contract` reads `not run` with `automated 0/<n>`, since none of its tests ran.
 - `foundations/capability-report` reads `pass` with `automated 1/1  manual 1`.
-- `requests/request-queue` reads `pass` with `automated 5/5`.
+- `requests/request-queue` reads `pass` with `automated 6/6`.
 - `terminal-screen/terminal-screen` reads `fail`, because `tests/pty_smoke.rs` failed in the cargo log.
-- The `features 45:` line counts `pass 2, fail 1, not run 42`.
-- `no results: 45 not run of 45` and `no results: exit=0`.
+- The `features 55:` line counts `pass 2, fail 1, not run 52`.
+- `no results: 55 not run of 55` and `no results: exit=0`.
 - `bots: pb-cap run <run id> completed` and `run: exit=0`.
 - External: the same lines, the last run one short model call.
 

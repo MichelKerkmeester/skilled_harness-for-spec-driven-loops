@@ -2,7 +2,7 @@
 name: skilled-bot-creation
 description: "Create mode of system-skilled-bots: write or edit a BOT.md from the template or a recipe. /doctor:bots runs the definition check."
 allowed-tools: [Read, Write, Edit, Grep, Glob]
-version: 0.2.3.0
+version: 0.2.4.0
 ---
 
 # Bots Create

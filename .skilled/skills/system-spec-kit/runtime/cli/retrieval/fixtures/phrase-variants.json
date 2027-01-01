@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a0803aa0c14e9ed07e1bfa03439793618a3eb39df78e1838b8e3df2cd925f7ad",
+  "manifestHash": "3085ec2ed28fddfef75af2325306304fdb76a71c3d1cd54c9eeffd73b91a9540",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3121,6 +3121,9 @@
     ],
     "010 public repo docs alignment": [
       "010 public repo docs alignment"
+    ],
+    "010 reading layout implementation summary": [
+      "010-reading-layout implementation summary"
     ],
     "010 research frontier mode operator decisions": [
       "010-research-frontier-mode operator decisions"
@@ -13819,6 +13822,9 @@
     "approved spec folder": [
       "approved spec folder"
     ],
+    "apps": [
+      "apps"
+    ],
     "apps checker output": [
       "apps checker output"
     ],
@@ -21636,6 +21642,18 @@
     ],
     "catalog re pointing": [
       "catalog re-pointing"
+    ],
+    "catalog reading layout": [
+      "catalog reading layout"
+    ],
+    "catalog reading layout acceptance criteria": [
+      "catalog reading layout acceptance criteria"
+    ],
+    "catalog reading layout plan": [
+      "catalog reading layout plan"
+    ],
+    "catalog reading layout tasks": [
+      "catalog reading layout tasks"
     ],
     "catalog references fixed": [
       "catalog references fixed"
@@ -33976,6 +33994,9 @@
     "conditional budget aware fan in tasks": [
       "conditional budget-aware fan-in tasks"
     ],
+    "conditional compiled front door and legacy fallback": [
+      "conditional compiled front door and legacy fallback"
+    ],
     "conditional fan in implementation": [
       "conditional fan-in implementation"
     ],
@@ -40316,6 +40337,12 @@
     "deep loop 1 0 6 0": [
       "deep-loop 1.0.6.0"
     ],
+    "deep loop 1 0 7 0": [
+      "deep-loop 1.0.7.0"
+    ],
+    "deep loop 1 0 8 0": [
+      "deep-loop 1.0.8.0"
+    ],
     "deep loop agent state jsonl bypass": [
       "deep-loop agent state jsonl bypass"
     ],
@@ -40412,6 +40439,9 @@
     "deep loop board notes": [
       "deep-loop board notes"
     ],
+    "deep loop board pages": [
+      "deep-loop board pages"
+    ],
     "deep loop boundary receipts": [
       "deep-loop boundary receipts"
     ],
@@ -40438,6 +40468,9 @@
     ],
     "deep loop catalog file names": [
       "deep-loop catalog file names"
+    ],
+    "deep loop catalog reading layout": [
+      "deep-loop catalog reading layout"
     ],
     "deep loop certificate verification": [
       "deep-loop certificate verification"
@@ -41559,6 +41592,12 @@
     "deep loop v1 0 6 0": [
       "deep-loop v1.0.6.0"
     ],
+    "deep loop v1 0 7 0": [
+      "deep-loop v1.0.7.0"
+    ],
+    "deep loop v1 0 8 0": [
+      "deep-loop v1.0.8.0"
+    ],
     "deep loop version drift fixture plan": [
       "deep-loop version drift fixture plan"
     ],
@@ -41827,6 +41866,9 @@
     "deep research 1 16 7 0": [
       "deep-research 1.16.7.0"
     ],
+    "deep research 1 16 8 0": [
+      "deep-research 1.16.8.0"
+    ],
     "deep research 1 2 0 0": [
       "deep-research 1.2.0.0"
     ],
@@ -41925,6 +41967,9 @@
     ],
     "deep research catalog file names": [
       "deep-research catalog file names"
+    ],
+    "deep research catalog reading layout": [
+      "deep-research catalog reading layout"
     ],
     "deep research certificates and receipts": [
       "deep research certificates and receipts"
@@ -42561,6 +42606,9 @@
     "deep research v1 16 7 0": [
       "deep-research v1.16.7.0"
     ],
+    "deep research v1 16 8 0": [
+      "deep-research v1.16.8.0"
+    ],
     "deep research v1 2 0 0": [
       "deep-research v1.2.0.0"
     ],
@@ -42718,6 +42766,9 @@
     "deep review 1 13 7 0": [
       "deep-review 1.13.7.0"
     ],
+    "deep review 1 13 8 0": [
+      "deep-review 1.13.8.0"
+    ],
     "deep review 1 2 0 0": [
       "deep-review 1.2.0.0"
     ],
@@ -42823,6 +42874,9 @@
     ],
     "deep review catalog file names": [
       "deep-review catalog file names"
+    ],
+    "deep review catalog reading layout": [
+      "deep-review catalog reading layout"
     ],
     "deep review certificates and receipts": [
       "deep review certificates and receipts"
@@ -43618,6 +43672,9 @@
     ],
     "deep review v1 13 7 0": [
       "deep-review v1.13.7.0"
+    ],
+    "deep review v1 13 8 0": [
+      "deep-review v1.13.8.0"
     ],
     "deep review v1 2 0 0": [
       "deep-review v1.2.0.0"
@@ -50397,6 +50454,9 @@
     "either root verification evidence": [
       "either root verification evidence"
     ],
+    "elements": [
+      "elements"
+    ],
     "elephant goldfish model spec kit": [
       "elephant goldfish model spec kit"
     ],
@@ -55056,6 +55116,9 @@
     "feature catalog defects": [
       "feature catalog defects"
     ],
+    "feature catalog detail file": [
+      "feature catalog detail file"
+    ],
     "feature catalog doc fixes": [
       "feature catalog doc fixes"
     ],
@@ -57339,6 +57402,9 @@
     ],
     "flowchart validator pitfalls": [
       "flowchart validator pitfalls"
+    ],
+    "flows": [
+      "flows"
     ],
     "flywheel diagram": [
       "flywheel diagram"
@@ -64408,6 +64474,9 @@
     ],
     "hierarchical typed budgets tasks": [
       "hierarchical typed budgets tasks"
+    ],
+    "hierarchy": [
+      "hierarchy"
     ],
     "hierarchy tree": [
       "hierarchy tree"
@@ -72063,6 +72132,9 @@
     "local skilled alignment tasks": [
       "local-skilled-alignment tasks"
     ],
+    "local stdio backend registered": [
+      "local stdio backend (registered)"
+    ],
     "local test speedups": [
       "local test speedups"
     ],
@@ -73741,6 +73813,12 @@
     "mcp agent browser 1 1 3 0": [
       "mcp-agent-browser 1.1.3.0"
     ],
+    "mcp agent browser 1 1 4 0": [
+      "mcp-agent-browser 1.1.4.0"
+    ],
+    "mcp agent browser catalog reading layout": [
+      "mcp-agent-browser catalog reading layout"
+    ],
     "mcp agent browser feature catalog folder": [
       "mcp-agent-browser feature catalog folder"
     ],
@@ -73773,6 +73851,9 @@
     ],
     "mcp agent browser v1 1 3 0": [
       "mcp-agent-browser v1.1.3.0"
+    ],
+    "mcp agent browser v1 1 4 0": [
+      "mcp-agent-browser v1.1.4.0"
     ],
     "mcp argument validation tightening": [
       "MCP argument validation tightening"
@@ -73855,8 +73936,14 @@
     "mcp aside devtools 2 0 8 0": [
       "mcp-aside-devtools 2.0.8.0"
     ],
+    "mcp aside devtools 2 0 9 0": [
+      "mcp-aside-devtools 2.0.9.0"
+    ],
     "mcp aside devtools catalog file names": [
       "mcp-aside-devtools catalog file names"
+    ],
+    "mcp aside devtools catalog reading layout": [
+      "mcp-aside-devtools catalog reading layout"
     ],
     "mcp aside devtools feature catalog folder": [
       "mcp-aside-devtools feature catalog folder"
@@ -73957,6 +74044,9 @@
     "mcp aside devtools v2 0 8 0": [
       "mcp-aside-devtools v2.0.8.0"
     ],
+    "mcp aside devtools v2 0 9 0": [
+      "mcp-aside-devtools v2.0.9.0"
+    ],
     "mcp aside devtools workflow mode": [
       "mcp-aside-devtools workflow mode"
     ],
@@ -74011,8 +74101,14 @@
     "mcp bladebro 1 3 5 0": [
       "mcp-bladebro 1.3.5.0"
     ],
+    "mcp bladebro 1 3 6 0": [
+      "mcp-bladebro 1.3.6.0"
+    ],
     "mcp bladebro catalog file names": [
       "mcp-bladebro catalog file names"
+    ],
+    "mcp bladebro catalog reading layout": [
+      "mcp-bladebro catalog reading layout"
     ],
     "mcp bladebro feature catalog folder": [
       "mcp-bladebro feature catalog folder"
@@ -74067,6 +74163,9 @@
     ],
     "mcp bladebro v1 3 5 0": [
       "mcp-bladebro v1.3.5.0"
+    ],
+    "mcp bladebro v1 3 6 0": [
+      "mcp-bladebro v1.3.6.0"
     ],
     "mcp browser use": [
       "mcp-browser-use"
@@ -74299,6 +74398,9 @@
     "mcp chrome devtools 1 0 35 0": [
       "mcp-chrome-devtools 1.0.35.0"
     ],
+    "mcp chrome devtools 1 0 36 0": [
+      "mcp-chrome-devtools 1.0.36.0"
+    ],
     "mcp chrome devtools 1 0 7 0": [
       "mcp-chrome-devtools 1.0.7.0"
     ],
@@ -74307,6 +74409,9 @@
     ],
     "mcp chrome devtools catalog file names": [
       "mcp-chrome-devtools catalog file names"
+    ],
+    "mcp chrome devtools catalog reading layout": [
+      "mcp-chrome-devtools catalog reading layout"
     ],
     "mcp chrome devtools feature catalog": [
       "mcp-chrome-devtools feature catalog"
@@ -74440,6 +74545,9 @@
     "mcp chrome devtools v1 0 35 0": [
       "mcp-chrome-devtools v1.0.35.0"
     ],
+    "mcp chrome devtools v1 0 36 0": [
+      "mcp-chrome-devtools v1.0.36.0"
+    ],
     "mcp chrome devtools v1 0 7 0": [
       "mcp-chrome-devtools v1.0.7.0"
     ],
@@ -74560,6 +74668,9 @@
     "mcp click up 1 2 30 0": [
       "mcp-click-up 1.2.30.0"
     ],
+    "mcp click up 1 2 31 0": [
+      "mcp-click-up 1.2.31.0"
+    ],
     "mcp click up 1 2 4 0": [
       "mcp-click-up 1.2.4.0"
     ],
@@ -74583,6 +74694,9 @@
     ],
     "mcp click up catalog file names": [
       "mcp-click-up catalog file names"
+    ],
+    "mcp click up catalog reading layout": [
+      "mcp-click-up catalog reading layout"
     ],
     "mcp click up feature catalog": [
       "mcp-click-up feature catalog"
@@ -74706,6 +74820,9 @@
     ],
     "mcp click up v1 2 30 0": [
       "mcp-click-up v1.2.30.0"
+    ],
+    "mcp click up v1 2 31 0": [
+      "mcp-click-up v1.2.31.0"
     ],
     "mcp click up v1 2 4 0": [
       "mcp-click-up v1.2.4.0"
@@ -75312,11 +75429,17 @@
     "mcp figma 1 3 3 0": [
       "mcp-figma 1.3.3.0"
     ],
+    "mcp figma 1 3 4 0": [
+      "mcp-figma 1.3.4.0"
+    ],
     "mcp figma browser hub pointer": [
       "mcp-figma browser hub pointer"
     ],
     "mcp figma catalog file names": [
       "mcp-figma catalog file names"
+    ],
+    "mcp figma catalog reading layout": [
+      "mcp-figma catalog reading layout"
     ],
     "mcp figma feature catalog folder": [
       "mcp-figma feature catalog folder"
@@ -75410,6 +75533,9 @@
     ],
     "mcp figma v1 3 3 0": [
       "mcp-figma v1.3.3.0"
+    ],
+    "mcp figma v1 3 4 0": [
+      "mcp-figma v1.3.4.0"
     ],
     "mcp front proxy": [
       "mcp front proxy"
@@ -75519,6 +75645,9 @@
     "mcp mobbin 1 1 12 0": [
       "mcp-mobbin 1.1.12.0"
     ],
+    "mcp mobbin 1 1 13 0": [
+      "mcp-mobbin 1.1.13.0"
+    ],
     "mcp mobbin 1 1 2 0": [
       "mcp-mobbin 1.1.2.0"
     ],
@@ -75545,6 +75674,9 @@
     ],
     "mcp mobbin browser hub pointer": [
       "mcp-mobbin browser hub pointer"
+    ],
+    "mcp mobbin catalog reading layout": [
+      "mcp-mobbin catalog reading layout"
     ],
     "mcp mobbin delivered outcome pitch": [
       "mcp-mobbin delivered-outcome pitch"
@@ -75594,6 +75726,9 @@
     "mcp mobbin v1 1 12 0": [
       "mcp-mobbin v1.1.12.0"
     ],
+    "mcp mobbin v1 1 13 0": [
+      "mcp-mobbin v1.1.13.0"
+    ],
     "mcp mobbin v1 1 2 0": [
       "mcp-mobbin v1.1.2.0"
     ],
@@ -75636,6 +75771,9 @@
     "mcp notion 0 1 1 0": [
       "mcp-notion 0.1.1.0"
     ],
+    "mcp notion 0 1 10 0": [
+      "mcp-notion 0.1.10.0"
+    ],
     "mcp notion 0 1 2 0": [
       "mcp-notion 0.1.2.0"
     ],
@@ -75663,6 +75801,9 @@
     "mcp notion catalog file names": [
       "mcp-notion catalog file names"
     ],
+    "mcp notion catalog reading layout": [
+      "mcp-notion catalog reading layout"
+    ],
     "mcp notion feature catalog folder": [
       "mcp-notion feature catalog folder"
     ],
@@ -75689,6 +75830,9 @@
     ],
     "mcp notion v0 1 1 0": [
       "mcp-notion v0.1.1.0"
+    ],
+    "mcp notion v0 1 10 0": [
+      "mcp-notion v0.1.10.0"
     ],
     "mcp notion v0 1 2 0": [
       "mcp-notion v0.1.2.0"
@@ -75795,6 +75939,9 @@
     "mcp refero 1 1 13 0": [
       "mcp-refero 1.1.13.0"
     ],
+    "mcp refero 1 1 14 0": [
+      "mcp-refero 1.1.14.0"
+    ],
     "mcp refero 1 1 2 0": [
       "mcp-refero 1.1.2.0"
     ],
@@ -75824,6 +75971,9 @@
     ],
     "mcp refero catalog file names": [
       "mcp-refero catalog file names"
+    ],
+    "mcp refero catalog reading layout": [
+      "mcp-refero catalog reading layout"
     ],
     "mcp refero design transport": [
       "mcp-refero design transport"
@@ -75869,6 +76019,9 @@
     ],
     "mcp refero v1 1 13 0": [
       "mcp-refero v1.1.13.0"
+    ],
+    "mcp refero v1 1 14 0": [
+      "mcp-refero v1.1.14.0"
     ],
     "mcp refero v1 1 2 0": [
       "mcp-refero v1.1.2.0"
@@ -76186,6 +76339,9 @@
     "mcp tooling 1 10 8 0": [
       "mcp-tooling 1.10.8.0"
     ],
+    "mcp tooling 1 10 9 0": [
+      "mcp-tooling 1.10.9.0"
+    ],
     "mcp tooling 1 2 0 0": [
       "mcp-tooling 1.2.0.0"
     ],
@@ -76318,6 +76474,9 @@
     "mcp tooling browser pointers tasks": [
       "mcp tooling browser pointers tasks"
     ],
+    "mcp tooling catalog reading layout": [
+      "mcp-tooling catalog reading layout"
+    ],
     "mcp tooling changelog retrofit": [
       "mcp-tooling changelog retrofit"
     ],
@@ -76437,6 +76596,9 @@
     ],
     "mcp tooling v1 10 8 0": [
       "mcp-tooling v1.10.8.0"
+    ],
+    "mcp tooling v1 10 9 0": [
+      "mcp-tooling v1.10.9.0"
     ],
     "mcp tooling v1 2 0 0": [
       "mcp-tooling v1.2.0.0"
@@ -80081,7 +80243,8 @@
       "mistral vibe deep research tasks"
     ],
     "mistral vibe dispatch mode": [
-      "Mistral Vibe Dispatch Mode"
+      "Mistral Vibe Dispatch Mode",
+      "mistral vibe dispatch mode"
     ],
     "mistral vibe in print mode": [
       "mistral vibe in print mode"
@@ -85788,6 +85951,9 @@
     "operability review": [
       "operability review"
     ],
+    "operational doctrine": [
+      "operational doctrine"
+    ],
     "operator action tasks": [
       "operator action tasks"
     ],
@@ -87935,6 +88101,21 @@
     ],
     "page theme build": [
       "page theme build"
+    ],
+    "pages in the packet": [
+      "pages in the packet"
+    ],
+    "pages in the packet goal": [
+      "pages in the packet goal"
+    ],
+    "pages in the packet implementation summary": [
+      "pages in the packet implementation summary"
+    ],
+    "pages in the packet plan": [
+      "pages in the packet plan"
+    ],
+    "pages in the packet tasks": [
+      "pages in the packet tasks"
     ],
     "pain point diagram": [
       "pain point diagram"
@@ -90318,6 +90499,9 @@
     "phase 10 reachability and attribution": [
       "phase 10 reachability and attribution"
     ],
+    "phase 10 reading layout": [
+      "phase 10 reading layout"
+    ],
     "phase 10 readme text diagrams": [
       "phase 10 readme text diagrams"
     ],
@@ -91262,6 +91446,9 @@
     ],
     "phase 19 ollama lane honest and closeout": [
       "phase 19 ollama lane honest and closeout"
+    ],
+    "phase 19 pages in the packet": [
+      "phase 19 pages in the packet"
     ],
     "phase 19 performance audit": [
       "phase 19 performance audit"
@@ -99098,6 +99285,9 @@
     "progress board one command": [
       "progress board one command"
     ],
+    "progress board page in the spec folder": [
+      "progress board page in the spec folder"
+    ],
     "progress board pages": [
       "progress board pages"
     ],
@@ -99711,6 +99901,9 @@
     ],
     "propagate enhances": [
       "propagate enhances"
+    ],
+    "property types": [
+      "property types"
     ],
     "proposal draft skill md": [
       "proposal draft SKILL.md"
@@ -104652,6 +104845,9 @@
     "relation inference backfill tasks": [
       "relation inference backfill tasks"
     ],
+    "relational and computed model": [
+      "relational and computed model"
+    ],
     "relationship traversals": [
       "relationship traversals"
     ],
@@ -106185,6 +106381,9 @@
     ],
     "remind me": [
       "remind me"
+    ],
+    "remote backend recommended by notion": [
+      "remote backend (recommended by notion)"
     ],
     "remote branch allowlist": [
       "remote branch allowlist"
@@ -116332,6 +116531,9 @@
     "screen search refero": [
       "screen search refero"
     ],
+    "screens": [
+      "screens"
+    ],
     "screenshot": [
       "screenshot"
     ],
@@ -118697,6 +118899,9 @@
     "shared design tokens": [
       "shared design tokens"
     ],
+    "shared dispatch inspector and pi authorization gate": [
+      "shared dispatch inspector and pi authorization gate"
+    ],
     "shared embedder logic skill advisor": [
       "shared embedder logic skill-advisor"
     ],
@@ -120308,6 +120513,9 @@
     "sk code 3 12 20 0": [
       "sk-code 3.12.20.0"
     ],
+    "sk code 3 12 21 0": [
+      "sk-code 3.12.21.0"
+    ],
     "sk code 3 12 3 0": [
       "sk-code 3.12.3.0"
     ],
@@ -120577,6 +120785,9 @@
     ],
     "sk code catalog file names": [
       "sk-code catalog file names"
+    ],
+    "sk code catalog reading layout": [
+      "sk-code catalog reading layout"
     ],
     "sk code changelog retrofit": [
       "sk-code changelog retrofit"
@@ -122711,6 +122922,9 @@
     "sk code v3 12 20 0": [
       "sk-code v3.12.20.0"
     ],
+    "sk code v3 12 21 0": [
+      "sk-code v3.12.21.0"
+    ],
     "sk code v3 12 3 0": [
       "sk-code v3.12.3.0"
     ],
@@ -124417,6 +124631,9 @@
     "sk create skill 1 16 1 0": [
       "sk-create-skill 1.16.1.0"
     ],
+    "sk create skill 1 16 10 0": [
+      "sk-create-skill 1.16.10.0"
+    ],
     "sk create skill 1 16 2 0": [
       "sk-create-skill 1.16.2.0"
     ],
@@ -124528,6 +124745,9 @@
     "sk create skill catalog file names": [
       "sk-create-skill catalog file names"
     ],
+    "sk create skill catalog reading layout": [
+      "sk-create-skill catalog reading layout"
+    ],
     "sk create skill catalog subfolder": [
       "sk-create-skill catalog subfolder"
     ],
@@ -124596,6 +124816,9 @@
     ],
     "sk create skill v1 16 1 0": [
       "sk-create-skill v1.16.1.0"
+    ],
+    "sk create skill v1 16 10 0": [
+      "sk-create-skill v1.16.10.0"
     ],
     "sk create skill v1 16 2 0": [
       "sk-create-skill v1.16.2.0"
@@ -125180,6 +125403,9 @@
     "sk design diagram 1 2 14 0": [
       "sk-design-diagram 1.2.14.0"
     ],
+    "sk design diagram 1 2 15 0": [
+      "sk-design-diagram 1.2.15.0"
+    ],
     "sk design diagram 1 2 2 0": [
       "sk-design-diagram 1.2.2.0"
     ],
@@ -125206,6 +125432,9 @@
     ],
     "sk design diagram catalog file names": [
       "sk-design-diagram catalog file names"
+    ],
+    "sk design diagram catalog reading layout": [
+      "sk-design-diagram catalog reading layout"
     ],
     "sk design diagram conversation plan": [
       "sk design diagram conversation plan"
@@ -125272,6 +125501,9 @@
     ],
     "sk design diagram v1 2 14 0": [
       "sk-design-diagram v1.2.14.0"
+    ],
+    "sk design diagram v1 2 15 0": [
+      "sk-design-diagram v1.2.15.0"
     ],
     "sk design diagram v1 2 2 0": [
       "sk-design-diagram v1.2.2.0"
@@ -125348,6 +125580,12 @@
     "sk design loop artifact 1 0 10 0": [
       "sk-design-loop-artifact 1.0.10.0"
     ],
+    "sk design loop artifact 1 0 11 0": [
+      "sk-design-loop-artifact 1.0.11.0"
+    ],
+    "sk design loop artifact 1 0 12 0": [
+      "sk-design-loop-artifact 1.0.12.0"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "sk-design-loop-artifact 1.0.2.0"
     ],
@@ -125375,6 +125613,9 @@
     "sk design loop artifact catalog file names": [
       "sk-design-loop-artifact catalog file names"
     ],
+    "sk design loop artifact catalog reading layout": [
+      "sk-design-loop-artifact catalog reading layout"
+    ],
     "sk design loop artifact feature catalog folder": [
       "sk-design-loop-artifact feature catalog folder"
     ],
@@ -125395,6 +125636,12 @@
     ],
     "sk design loop artifact v1 0 10 0": [
       "sk-design-loop-artifact v1.0.10.0"
+    ],
+    "sk design loop artifact v1 0 11 0": [
+      "sk-design-loop-artifact v1.0.11.0"
+    ],
+    "sk design loop artifact v1 0 12 0": [
+      "sk-design-loop-artifact v1.0.12.0"
     ],
     "sk design loop artifact v1 0 2 0": [
       "sk-design-loop-artifact v1.0.2.0"
@@ -125480,8 +125727,14 @@
     "sk design md generator 1 2 5 0": [
       "sk-design-md-generator 1.2.5.0"
     ],
+    "sk design md generator 1 2 6 0": [
+      "sk-design-md-generator 1.2.6.0"
+    ],
     "sk design md generator catalog file names": [
       "sk-design-md-generator catalog file names"
+    ],
+    "sk design md generator catalog reading layout": [
+      "sk-design-md-generator catalog reading layout"
     ],
     "sk design md generator feature catalog folder": [
       "sk-design-md-generator feature catalog folder"
@@ -125563,6 +125816,9 @@
     ],
     "sk design md generator v1 2 5 0": [
       "sk-design-md-generator v1.2.5.0"
+    ],
+    "sk design md generator v1 2 6 0": [
+      "sk-design-md-generator v1.2.6.0"
     ],
     "sk design metadata cleanup": [
       "sk-design metadata cleanup"
@@ -125957,6 +126213,9 @@
     "sk doc 4 0 6 0": [
       "sk-doc 4.0.6.0"
     ],
+    "sk doc 4 0 7 0": [
+      "sk-doc 4.0.7.0"
+    ],
     "sk doc aligned code readmes": [
       "sk-doc aligned code readmes"
     ],
@@ -125995,6 +126254,9 @@
     ],
     "sk doc catalog file names": [
       "sk-doc catalog file names"
+    ],
+    "sk doc catalog reading layout": [
+      "sk-doc catalog reading layout"
     ],
     "sk doc changelog retrofit": [
       "sk-doc changelog retrofit"
@@ -126515,6 +126777,9 @@
     "sk doc v4 0 6 0": [
       "sk-doc v4.0.6.0"
     ],
+    "sk doc v4 0 7 0": [
+      "sk-doc v4.0.7.0"
+    ],
     "sk doc validation off switch": [
       "sk-doc validation off switch"
     ],
@@ -126633,6 +126898,9 @@
     "sk git 1 11 25 0": [
       "sk-git 1.11.25.0"
     ],
+    "sk git 1 11 26 0": [
+      "sk-git 1.11.26.0"
+    ],
     "sk git 1 11 3 0": [
       "sk-git 1.11.3.0"
     ],
@@ -126749,6 +127017,9 @@
     ],
     "sk git catalog file names": [
       "sk-git catalog file names"
+    ],
+    "sk git catalog reading layout": [
+      "sk-git catalog reading layout"
     ],
     "sk git changelog retrofit": [
       "sk-git changelog retrofit"
@@ -126995,6 +127266,9 @@
     ],
     "sk git v1 11 25 0": [
       "sk-git v1.11.25.0"
+    ],
+    "sk git v1 11 26 0": [
+      "sk-git v1.11.26.0"
     ],
     "sk git v1 11 3 0": [
       "sk-git v1.11.3.0"
@@ -129614,8 +129888,14 @@
     "skilled bot cloud 0 2 3 0": [
       "skilled-bot-cloud 0.2.3.0"
     ],
+    "skilled bot cloud 0 2 4 0": [
+      "skilled-bot-cloud 0.2.4.0"
+    ],
     "skilled bot cloud catalog file names": [
       "skilled-bot-cloud catalog file names"
+    ],
+    "skilled bot cloud catalog reading layout": [
+      "skilled-bot-cloud catalog reading layout"
     ],
     "skilled bot cloud feature catalog": [
       "skilled-bot-cloud feature catalog"
@@ -129647,6 +129927,9 @@
     "skilled bot cloud v0 2 3 0": [
       "skilled-bot-cloud v0.2.3.0"
     ],
+    "skilled bot cloud v0 2 4 0": [
+      "skilled-bot-cloud v0.2.4.0"
+    ],
     "skilled bot creation 0 1 0 0": [
       "skilled-bot-creation 0.1.0.0"
     ],
@@ -129662,8 +129945,14 @@
     "skilled bot creation 0 2 3 0": [
       "skilled-bot-creation 0.2.3.0"
     ],
+    "skilled bot creation 0 2 4 0": [
+      "skilled-bot-creation 0.2.4.0"
+    ],
     "skilled bot creation catalog file names": [
       "skilled-bot-creation catalog file names"
+    ],
+    "skilled bot creation catalog reading layout": [
+      "skilled-bot-creation catalog reading layout"
     ],
     "skilled bot creation feature catalog": [
       "skilled-bot-creation feature catalog"
@@ -129695,6 +129984,9 @@
     "skilled bot creation v0 2 3 0": [
       "skilled-bot-creation v0.2.3.0"
     ],
+    "skilled bot creation v0 2 4 0": [
+      "skilled-bot-creation v0.2.4.0"
+    ],
     "skilled bot execution 0 1 0 0": [
       "skilled-bot-execution 0.1.0.0"
     ],
@@ -129710,8 +130002,14 @@
     "skilled bot execution 0 2 3 0": [
       "skilled-bot-execution 0.2.3.0"
     ],
+    "skilled bot execution 0 2 4 0": [
+      "skilled-bot-execution 0.2.4.0"
+    ],
     "skilled bot execution catalog file names": [
       "skilled-bot-execution catalog file names"
+    ],
+    "skilled bot execution catalog reading layout": [
+      "skilled-bot-execution catalog reading layout"
     ],
     "skilled bot execution feature catalog": [
       "skilled-bot-execution feature catalog"
@@ -129743,6 +130041,9 @@
     "skilled bot execution v0 2 3 0": [
       "skilled-bot-execution v0.2.3.0"
     ],
+    "skilled bot execution v0 2 4 0": [
+      "skilled-bot-execution v0.2.4.0"
+    ],
     "skilled bot scheduling 0 1 0 0": [
       "skilled-bot-scheduling 0.1.0.0"
     ],
@@ -129758,8 +130059,14 @@
     "skilled bot scheduling 0 2 3 0": [
       "skilled-bot-scheduling 0.2.3.0"
     ],
+    "skilled bot scheduling 0 2 4 0": [
+      "skilled-bot-scheduling 0.2.4.0"
+    ],
     "skilled bot scheduling catalog file names": [
       "skilled-bot-scheduling catalog file names"
+    ],
+    "skilled bot scheduling catalog reading layout": [
+      "skilled-bot-scheduling catalog reading layout"
     ],
     "skilled bot scheduling feature catalog": [
       "skilled-bot-scheduling feature catalog"
@@ -129791,6 +130098,9 @@
     "skilled bot scheduling v0 2 3 0": [
       "skilled-bot-scheduling v0.2.3.0"
     ],
+    "skilled bot scheduling v0 2 4 0": [
+      "skilled-bot-scheduling v0.2.4.0"
+    ],
     "skilled bot status 0 1 0 0": [
       "skilled-bot-status 0.1.0.0"
     ],
@@ -129806,8 +130116,14 @@
     "skilled bot status 0 2 3 0": [
       "skilled-bot-status 0.2.3.0"
     ],
+    "skilled bot status 0 2 4 0": [
+      "skilled-bot-status 0.2.4.0"
+    ],
     "skilled bot status catalog file names": [
       "skilled-bot-status catalog file names"
+    ],
+    "skilled bot status catalog reading layout": [
+      "skilled-bot-status catalog reading layout"
     ],
     "skilled bot status feature catalog": [
       "skilled-bot-status feature catalog"
@@ -129838,6 +130154,9 @@
     ],
     "skilled bot status v0 2 3 0": [
       "skilled-bot-status v0.2.3.0"
+    ],
+    "skilled bot status v0 2 4 0": [
+      "skilled-bot-status v0.2.4.0"
     ],
     "skilled bot trailer built": [
       "skilled-bot trailer built"
@@ -137529,6 +137848,9 @@
     "system cli orchestration 2 1 16 0": [
       "system-cli-orchestration 2.1.16.0"
     ],
+    "system cli orchestration 2 1 17 0": [
+      "system-cli-orchestration 2.1.17.0"
+    ],
     "system cli orchestration 2 1 2 0": [
       "system-cli-orchestration 2.1.2.0"
     ],
@@ -137552,6 +137874,9 @@
     ],
     "system cli orchestration 2 1 9 0": [
       "system-cli-orchestration 2.1.9.0"
+    ],
+    "system cli orchestration catalog reading layout": [
+      "system-cli-orchestration catalog reading layout"
     ],
     "system cli orchestration changelog retrofit": [
       "system-cli-orchestration changelog retrofit"
@@ -137735,6 +138060,9 @@
     ],
     "system cli orchestration v2 1 16 0": [
       "system-cli-orchestration v2.1.16.0"
+    ],
+    "system cli orchestration v2 1 17 0": [
+      "system-cli-orchestration v2.1.17.0"
     ],
     "system cli orchestration v2 1 2 0": [
       "system-cli-orchestration v2.1.2.0"
@@ -138060,6 +138388,12 @@
     "system deep loop 2 3 27 0": [
       "system-deep-loop 2.3.27.0"
     ],
+    "system deep loop 2 3 28 0": [
+      "system-deep-loop 2.3.28.0"
+    ],
+    "system deep loop 2 3 29 0": [
+      "system-deep-loop 2.3.29.0"
+    ],
     "system deep loop 2 3 3 0": [
       "system-deep-loop 2.3.3.0"
     ],
@@ -138093,6 +138427,9 @@
     "system deep loop board notes": [
       "system-deep-loop board notes"
     ],
+    "system deep loop board pages": [
+      "system-deep-loop board pages"
+    ],
     "system deep loop broad review": [
       "system-deep-loop broad review"
     ],
@@ -138101,6 +138438,9 @@
     ],
     "system deep loop catalog file names": [
       "system-deep-loop catalog file names"
+    ],
+    "system deep loop catalog reading layout": [
+      "system-deep-loop catalog reading layout"
     ],
     "system deep loop changelog retrofit": [
       "system-deep-loop changelog retrofit"
@@ -138440,6 +138780,12 @@
     ],
     "system deep loop v2 3 27 0": [
       "system-deep-loop v2.3.27.0"
+    ],
+    "system deep loop v2 3 28 0": [
+      "system-deep-loop v2.3.28.0"
+    ],
+    "system deep loop v2 3 29 0": [
+      "system-deep-loop v2.3.29.0"
     ],
     "system deep loop v2 3 3 0": [
       "system-deep-loop v2.3.3.0"
@@ -139131,6 +139477,9 @@
     "system skilled advisor 2 1 16 0": [
       "system-skilled-advisor 2.1.16.0"
     ],
+    "system skilled advisor 2 1 17 0": [
+      "system-skilled-advisor 2.1.17.0"
+    ],
     "system skilled advisor 2 1 2 0": [
       "system-skilled-advisor 2.1.2.0"
     ],
@@ -139157,6 +139506,9 @@
     ],
     "system skilled advisor catalog file names": [
       "system-skilled-advisor catalog file names"
+    ],
+    "system skilled advisor catalog reading layout": [
+      "system-skilled-advisor catalog reading layout"
     ],
     "system skilled advisor cli trusted": [
       "SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED"
@@ -139223,6 +139575,9 @@
     ],
     "system skilled advisor v2 1 16 0": [
       "system-skilled-advisor v2.1.16.0"
+    ],
+    "system skilled advisor v2 1 17 0": [
+      "system-skilled-advisor v2.1.17.0"
     ],
     "system skilled advisor v2 1 2 0": [
       "system-skilled-advisor v2.1.2.0"
@@ -139353,6 +139708,9 @@
     "system skilled bots 0 24 5 0": [
       "system-skilled-bots 0.24.5.0"
     ],
+    "system skilled bots 0 24 6 0": [
+      "system-skilled-bots 0.24.6.0"
+    ],
     "system skilled bots 0 3 0 0": [
       "system-skilled-bots 0.3.0.0"
     ],
@@ -139397,6 +139755,9 @@
     ],
     "system skilled bots catalog file names": [
       "system-skilled-bots catalog file names"
+    ],
+    "system skilled bots catalog reading layout": [
+      "system-skilled-bots catalog reading layout"
     ],
     "system skilled bots feature catalog": [
       "system-skilled-bots feature catalog"
@@ -139529,6 +139890,9 @@
     ],
     "system skilled bots v0 24 5 0": [
       "system-skilled-bots v0.24.5.0"
+    ],
+    "system skilled bots v0 24 6 0": [
+      "system-skilled-bots v0.24.6.0"
     ],
     "system skilled bots v0 3 0 0": [
       "system-skilled-bots v0.3.0.0"
@@ -140220,6 +140584,9 @@
     "system spec kit 2 19 17 0": [
       "system-spec-kit 2.19.17.0"
     ],
+    "system spec kit 2 19 18 0": [
+      "system-spec-kit 2.19.18.0"
+    ],
     "system spec kit 2 19 2 0": [
       "system-spec-kit 2.19.2.0"
     ],
@@ -140351,6 +140718,9 @@
     ],
     "system spec kit catalog file names": [
       "system-spec-kit catalog file names"
+    ],
+    "system spec kit catalog reading layout": [
+      "system-spec-kit catalog reading layout"
     ],
     "system spec kit catalog tool count 54": [
       "system-spec-kit catalog tool count 54"
@@ -140966,6 +141336,9 @@
     ],
     "system spec kit v2 19 17 0": [
       "system-spec-kit v2.19.17.0"
+    ],
+    "system spec kit v2 19 18 0": [
+      "system-spec-kit v2.19.18.0"
     ],
     "system spec kit v2 19 2 0": [
       "system-spec-kit v2.19.2.0"
@@ -151302,7 +151675,8 @@
       "workflow vs transport routing"
     ],
     "workflow vs transport two axis routing": [
-      "workflow vs transport two-axis routing"
+      "workflow vs transport two-axis routing",
+      "workflow-vs-transport two-axis routing"
     ],
     "workflow yaml": [
       "workflow.yaml"

@@ -1,7 +1,7 @@
 ---
 title: "AGB-013 -- Limits and hand over"
 description: "This scenario validates limits and hand over for `AGB-013`. Bound a snapshot reply and fail cleanly on a bad ref and a throwing eval."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # AGB-013 -- Limits and hand over
@@ -86,7 +86,7 @@ The bounded snapshot, both error lines with exit 1 and the close result. The bou
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | The refusals and the missing program exit |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/mcp-wiring.md` | The guard boundary for MCP calls |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog/feature-catalog.md#limits-and-hand-over` | Feature catalog entry: Limits and hand over |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog/features.md#limits-and-hand-over` | Feature catalog entry: Limits and hand over |
 
 ---
 

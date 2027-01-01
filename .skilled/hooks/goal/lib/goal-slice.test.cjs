@@ -81,6 +81,13 @@ test('the durable slice stops at the log anchor and the chat slice drops markup'
   assert.ok(packet.chatSlice.includes('## DURABLE DIRECTIVE'));
 });
 
+test('a comment split around another comment leaves no comment behind', () => {
+  writePacket('specs/x/001-fixture', goalDoc().replace('## 1. DURABLE DIRECTIVE', '<!<!-- a -->-- hidden -->\n## 1. DURABLE DIRECTIVE'));
+  const { chatSlice } = slice.readPacketGoal(workspace, 'specs/x/001-fixture');
+  assert.ok(!chatSlice.includes('<!--') && !chatSlice.includes('hidden'));
+  assert.ok(chatSlice.includes('## DURABLE DIRECTIVE'));
+});
+
 test('the chat slice drops dividers and heading section numbers but keeps the title, tables and bullets', () => {
   const content = [
     '---',

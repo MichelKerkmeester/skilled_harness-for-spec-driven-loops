@@ -11,7 +11,7 @@ trigger_phrases:
   - "generic ai look"
 importance_tier: important
 contextType: implementation
-version: 1.1.2.0
+version: 1.1.0.0
 ---
 
 # Web Visual Hierarchy

@@ -1,7 +1,7 @@
 ---
 title: "BOT-294 -- A metered key in the scheduler's environment is refused"
 description: "This scenario validates the metered key check for `BOT-294`. It focuses on the refusal of an install whose job would start with a metered provider key from the scheduler's own environment, and the install that `--metered` allows."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-294 -- A metered key in the scheduler's environment is refused
@@ -130,7 +130,7 @@ The refusal line with its exit, the zero count, the `--metered` install output w
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/metered-key-refusal.md` | Canonical per-feature execution contract |
-| [launchd installer](../../references/feature-catalog/features.md#launchd-installer) | Feature-catalog source describing the implementation contract |
+| [launchd installer](../../references/feature-catalog/features--schedules.md#launchd-installer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

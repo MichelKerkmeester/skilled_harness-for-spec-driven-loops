@@ -1,7 +1,7 @@
 ---
 title: "RD-004: A UI Review Bundles the Frontend Surface"
 description: "Verify a review request about a UI component returns the review mode first and the frontend surface second, so the reviewer reads the frontend standards as evidence."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # RD-004: A UI Review Bundles the Frontend Surface
@@ -79,7 +79,7 @@ Evidence: `/tmp/skc-RD004-route.txt` (the full route object, with `selectionKind
 - `.skilled/skills/sk-code/mode-registry.json` (the FRONTEND detection block)
 - `.skilled/bin/compiled-route.cjs`
 
-Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, the entry that states how the hub bundles a surface packet beside a workflow mode.
+Catalog: `references/feature-catalog/features--routing.md#two-axis-registry-driven-routing`, the entry that states how the hub bundles a surface packet beside a workflow mode.
 
 ---
 

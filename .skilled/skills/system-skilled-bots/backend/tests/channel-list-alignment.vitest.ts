@@ -462,25 +462,14 @@ function buildSites(): Site[] {
       mustNotContain: ['Telegram, Slack and Signal'],
     },
     {
-      group: 'reference', name: 'feature catalog delivery set', path: 'skilled-bot-execution/references/feature-catalog/feature-catalog.md',
-      view: (text) => paragraphWith(text, 'The shipped channels are'),
-      mode: 'pointer', required: NETWORK, pointerMarkers: ['CHANNEL_NAMES'], checkPartial: false,
-      mustContain: ['desktop'],
-    },
-    {
       group: 'reference', name: 'feature catalog messaging description', path: 'skilled-bot-execution/references/feature-catalog/feature-catalog.md',
       view: (text) => paragraphWith(text, 'Lets a roster member answer a bot'),
       mode: 'rule', mustContain: ['any configured network channel'],
       mustNotContain: ['Telegram, Slack, Signal, WhatsApp or the terminal'],
     },
     {
-      group: 'reference', name: 'feature catalog messaging edit set', path: 'skilled-bot-execution/references/feature-catalog/feature-catalog.md',
-      view: (text) => paragraphWith(text, 'Every channel whose `CAPABILITY_MATRIX` row declares edit'),
-      mode: 'enumerated', required: EDIT_SET,
-    },
-    {
       group: 'reference', name: 'operator catalog messaging description', path: 'skilled-bot-execution/references/feature-catalog/features--messages-and-tickets.md', text: operatorCatalog,
-      view: (text) => paragraphWith(text, 'Lets a roster member answer a bot'),
+      view: (text) => paragraphWith(text, 'let a roster member answer a bot'),
       mode: 'rule', mustContain: ['any configured network channel'],
       mustNotContain: ['Telegram, Slack, Signal, WhatsApp or the terminal'],
     },
@@ -501,7 +490,7 @@ function buildSites(): Site[] {
       mustContain: ['desktop'],
     },
     {
-      group: 'reference', name: 'launchd installer listener rule', path: 'skilled-bot-scheduling/references/feature-catalog/features.md',
+      group: 'reference', name: 'launchd installer listener rule', path: 'skilled-bot-scheduling/references/feature-catalog/features--schedules.md',
       view: (text) => paragraphWith(text, 'The id `listen:<channel>` is one channel'),
       mode: 'rule', mustContain: ['CHANNEL_NAMES', 'terminal', 'listen:imessage'],
       mustNotContain: ['telegram, slack, signal, whatsapp, ntfy, discord, imessage, sms or matrix'],

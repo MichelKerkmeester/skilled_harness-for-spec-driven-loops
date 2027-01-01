@@ -7,14 +7,15 @@
 // The feature catalog names each feature's test files and the playbook names
 // its manual scenarios, but no output said which feature has a passing
 // automated test today and which rests on a manual scenario alone. This script
-// joins the "Validation And Tests" tables of the hub catalog and of every mode's
+// joins the test rows in the Source tables of the hub catalog and of every mode's
 // catalog to a vitest JSON report and a cargo test log and prints one row per
 // feature. It runs no test itself. --catalog reads that one catalog instead.
 //
 // A catalog stands in the references/feature-catalog/ folder of its package: a
-// feature-catalog.md root index, one file per category beside it, and folded entries
-// in the root itself. An unconverted package keeps the old feature-catalog/ folder
-// with one file per feature. Either way a feature is named <category>/<slug>.
+// feature-catalog.md root index with one table of features per category, and the detail
+// files it links to. An unconverted package keeps the old feature-catalog/ folder with
+// one file per feature and a "Validation And Tests" table. Either way a feature is
+// named <category>/<slug>.
 //
 // A feature passes only when every automated test it lists passed in the
 // results given. A failed test fails it. A feature that lists no automated
@@ -69,10 +70,10 @@ function pinnedFeatures(catalog) {
 
 /** The kind of one listed test: vitest, cargo or script are automated, manual is a playbook scenario, null is neither. */
 function kindOf(file, type) {
-  if (type === 'Manual playbook') return 'manual';
+  if (type === 'Manual playbook' || type === 'Playbook') return 'manual';
   if (file.endsWith('.vitest.ts')) return 'vitest';
   if (file.endsWith('.rs') && file.includes('/app/tests/')) return 'cargo';
-  if (type === 'Automated test') return 'script';
+  if (type === 'Automated test' || type === 'Test') return 'script';
   return null;
 }
 
@@ -131,27 +132,23 @@ function headingsIn(text) {
   return { lines, headings };
 }
 
-function sectionEnd(headings, index, limit) {
-  const level = headings[index].level;
-  for (let next = index + 1; next < headings.length; next += 1) {
-    if (headings[next].level <= level) return Math.min(headings[next].line, limit);
-  }
-  return limit;
-}
-
-function childHeading(headings, index, endLine, level, text) {
-  for (let next = index + 1; next < headings.length; next += 1) {
-    if (headings[next].line >= endLine) return -1;
-    if (headings[next].level === level && headings[next].text.toLowerCase() === text.toLowerCase()) return next;
-  }
-  return -1;
+/** The test rows in the Source table of one feature in a detail file, by heading slug. */
+function linkedTests(file, fragment) {
+  const { lines, headings } = headingsIn(fs.readFileSync(file, 'utf8'));
+  const start = headings.findIndex((heading) => heading.level === 2 && heading.slug === fragment);
+  if (start === -1) return [];
+  const rest = headings.slice(start + 1);
+  const own = rest.slice(0, rest.findIndex((heading) => heading.level <= 2) === -1 ? rest.length : rest.findIndex((heading) => heading.level <= 2));
+  const source = own.findIndex((heading) => heading.level === 3 && heading.text === 'Source');
+  if (source === -1) return [];
+  const end = rest[source + 1]?.line ?? lines.length;
+  return listedRows(lines.slice(own[source].line + 1, end));
 }
 
 function listedRows(lines) {
   const rows = [];
   for (const line of lines) {
-    if (line === '---') break;
-    const match = /^\|\s*`([^`]+)`\s*\|\s*([^|]+?)\s*\|/.exec(line);
+    const match = /^\|\s*`([^`]+)`\s*\|\s*([^|]+?)\s*\|/.exec(line) ?? /^\|\s*\[[^\]]*\]\(([^)\s]+)\)\s*\|\s*([^|]+?)\s*\|/.exec(line);
     if (match === null) continue;
     const kind = kindOf(match[1], match[2]);
     if (kind !== null) rows.push({ file: match[1], kind });
@@ -159,126 +156,19 @@ function listedRows(lines) {
   return rows;
 }
 
-function rowsUnderHeading(lines, headings, headingIndex, endLine) {
-  let tableEnd = endLine;
-  const level = headings[headingIndex].level;
-  for (let next = headingIndex + 1; next < headings.length; next += 1) {
-    if (headings[next].line >= endLine) break;
-    if (headings[next].level <= level) {
-      tableEnd = headings[next].line;
-      break;
-    }
-  }
-  return listedRows(lines.slice(headings[headingIndex].line + 1, tableEnd));
-}
-
-/** The detail file a root H3 entry links to, with the fragment that names its heading. Null when the entry links no catalog file. */
-function detailLink(lines, headings, index, endLine, catalog) {
-  // A linked entry carries its one link in the summary area, before any level-4 section such as Related.
-  let limit = endLine;
-  for (let next = index + 1; next < headings.length; next += 1) {
-    if (headings[next].line >= endLine) break;
-    if (headings[next].level >= 4) {
-      limit = headings[next].line;
-      break;
-    }
-  }
-  for (const line of lines.slice(headings[index].line + 1, limit)) {
-    const match = /\]\(\s*([^)\s]+?)\s*(?:\s+"[^"]*")?\)/.exec(line);
-    if (match === null) continue;
-    const raw = match[1];
-    if (/^[a-z]+:/i.test(raw)) continue;
-    const hash = raw.indexOf('#');
-    const target = hash === -1 ? raw : raw.slice(0, hash);
-    let fragment = hash === -1 ? null : raw.slice(hash + 1);
-    let resolved;
-    try {
-      resolved = path.resolve(catalog, decodeURIComponent(target));
-      if (fragment !== null) fragment = decodeURIComponent(fragment);
-    } catch { continue; }
-    // Only a file beside the root index is a category file.
-    if (path.dirname(resolved) !== path.resolve(catalog)) continue;
-    const name = path.basename(resolved).toLowerCase();
-    if (name === ROOT_INDEX || !name.endsWith('.md')) continue;
-    if (!fs.existsSync(resolved)) continue;
-    return { file: resolved, fragment };
-  }
-  return null;
-}
-
-/** The listed tests of the detail file section a root link names, by heading slug. */
-function linkedTests(file, fragment) {
-  let text;
-  try { text = fs.readFileSync(file, 'utf8'); } catch { return []; }
-  const { lines, headings } = headingsIn(text);
-  const index = headings.findIndex((heading) => heading.slug === fragment);
-  if (index === -1) return [];
-  const endLine = sectionEnd(headings, index, lines.length);
-  // The Validation And Tests heading sits one level below the feature heading in a category
-  // file, but a pinned file that keeps its sections under its own H1 carries it deeper, so
-  // accept the first one at any deeper level inside the section.
-  let validationIndex = -1;
-  for (let next = index + 1; next < headings.length; next += 1) {
-    if (headings[next].line >= endLine || headings[next].level <= headings[index].level) break;
-    if (headings[next].text.toLowerCase() === 'validation and tests') {
-      validationIndex = next;
-      break;
-    }
-  }
-  if (validationIndex === -1) return [];
-  return rowsUnderHeading(lines, headings, validationIndex, endLine);
-}
-
-/** Every root H3 entry that links to a detail file, named <category>/<slug> from the root index. */
-function linkedFeatures(text, catalog) {
-  const { lines, headings } = headingsIn(text);
-  const found = [];
-  let category = null;
-  for (let index = 0; index < headings.length; index += 1) {
-    const heading = headings[index];
-    if (heading.level === 2) {
-      category = slugifyHeading(heading.text.replace(/^\s*\d+[.)]?\s+/, ''));
-      continue;
-    }
-    if (heading.level !== 3 || category === null) continue;
-    const endLine = sectionEnd(headings, index, lines.length);
-    // A folded entry holds its detail in the root and is read from there, not from a link.
-    if (childHeading(headings, index, endLine, 4, 'Implementation') !== -1) continue;
-    const link = detailLink(lines, headings, index, endLine, catalog);
-    if (link === null) continue;
-    const fragment = link.fragment ?? heading.slug;
-    found.push({ feature: `${category}/${fragment}`, listed: linkedTests(link.file, fragment) });
-  }
-  return found;
-}
-
-/** Every folded feature of a catalog root, recognized by an Implementation heading one level below its H3. */
-function foldedFeatures(text) {
-  const { lines, headings } = headingsIn(text);
-  const found = [];
-  let category = null;
-  for (let index = 0; index < headings.length; index += 1) {
-    const heading = headings[index];
-    if (heading.level === 2) {
-      category = slugifyHeading(heading.text.replace(/^\s*\d+[.)]?\s+/, ''));
-      continue;
-    }
-    if (heading.level !== 3 || category === null) continue;
-    const endLine = sectionEnd(headings, index, lines.length);
-    if (childHeading(headings, index, endLine, 4, 'Implementation') === -1) continue;
-    const validationIndex = childHeading(headings, index, endLine, 4, 'Validation And Tests');
-    const listed = validationIndex === -1 ? [] : rowsUnderHeading(lines, headings, validationIndex, endLine);
-    found.push({ feature: `${category}/${heading.slug}`, listed });
-  }
-  return found;
-}
-
-/** Every feature of a converted package, read from its root index. */
+/** Every index row that links to a detail file, named <category>/<slug> from the heading above its table. */
 function convertedFeatures(catalog) {
   const rootName = fs.readdirSync(catalog).find((name) => name.toLowerCase() === ROOT_INDEX);
   if (rootName === undefined) return [];
-  const text = fs.readFileSync(path.join(catalog, rootName), 'utf8');
-  return [...foldedFeatures(text), ...linkedFeatures(text, catalog)];
+  const { lines, headings } = headingsIn(fs.readFileSync(path.join(catalog, rootName), 'utf8'));
+  const found = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = /^\|\s*\[[^\]]*\]\(([^)#/\s]+\.md)#([^)\s]+)\)\s*\|/.exec(lines[index]);
+    const category = headings.filter((heading) => heading.level === 2 && heading.line < index).pop();
+    if (match === null || category === undefined || !fs.existsSync(path.join(catalog, match[1]))) continue;
+    found.push({ feature: `${category.slug}/${match[2]}`, listed: linkedTests(path.join(catalog, match[1]), match[2]) });
+  }
+  return found;
 }
 
 /** Every feature of one catalog: from the root index when the package is converted, else from the old one-file-per-feature folder. */

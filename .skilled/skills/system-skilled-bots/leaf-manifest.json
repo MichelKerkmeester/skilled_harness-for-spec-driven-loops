@@ -38,7 +38,8 @@
     {
       "leaves": [
         "references/feature-catalog/feature-catalog.md",
-        "references/feature-catalog/features.md",
+        "references/feature-catalog/features--routines.md",
+        "references/feature-catalog/features--schedules.md",
         "references/schedule-lifecycle.md"
       ],
       "packet": "skilled-bot-scheduling",

@@ -1,7 +1,7 @@
 ---
 title: "BOT-047 -- Status prints the branch and the worktree the last run recorded"
 description: "This scenario proves that `bots status` prints `branch <name>` for a run that recorded a branch and `worktree <path>` for a run that recorded a tree, that `bots status --json` carries `lastRun.branch` and `lastRun.worktreePath` as a string or null, and that a row whose last run recorded neither prints neither."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-047 -- Status prints the branch and the worktree the last run recorded
@@ -147,7 +147,7 @@ All three run lines with their exits, the plain status output, the two part line
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `working-place/status-branch-and-worktree.md` | Canonical per-feature execution contract |
-| [Working place line](../../references/feature-catalog/feature-catalog.md#working-place-line) | Feature-catalog source describing the implementation contract |
+| [Working place line](../../references/feature-catalog/features--run-control-and-results.md#working-place-line) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

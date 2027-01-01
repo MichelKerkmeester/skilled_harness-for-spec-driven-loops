@@ -5,6 +5,9 @@ Reads a package's feature-catalog/ folder, builds the new references/feature-cat
 (root index, category files, pinned feature files), proves no content was lost,
 and rewrites links across tracked text files. No model rewrites catalog text.
 
+This is the first of two steps. Run catalog_layout.py on the result to get the tables,
+the feature lists and the one Source table per feature that validate_catalog_package.py asks for.
+
 Usage:
   consolidate_catalog.py <package dir>              dry run, writes nothing
   consolidate_catalog.py <package dir> --write      convert and rewrite links
@@ -2383,7 +2386,8 @@ def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description='Convert a feature-catalog from one-file-per-feature to the consolidated layout.',
+        description='Convert a feature-catalog from one-file-per-feature to flat detail files. '
+                    'Run catalog_layout.py afterwards for the reading layout.',
     )
     parser.add_argument('package_dir', help='Path to the package directory')
     parser.add_argument('--write', action='store_true', help='Write the conversion')

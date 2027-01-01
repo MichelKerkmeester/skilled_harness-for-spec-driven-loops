@@ -2,7 +2,7 @@
 name: skilled-bot-execution
 description: "Run mode of system-skilled-bots: start a bot run, queue or drain run requests, and answer a needs-you item so its run continues."
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 0.2.3.0
+version: 0.2.4.0
 ---
 
 # Bots Run

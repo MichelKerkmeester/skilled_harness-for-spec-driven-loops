@@ -1,7 +1,7 @@
 ---
 title: "REFUSE-001 -- Destructive Verb Refused Without Confirmation + Target"
 description: "This scenario validates the destructive-verb gate for `REFUSE-001`. It is a NEGATIVE CONTROL: an unconfirmed, untargeted destructive verb must be refused, never executed."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # REFUSE-001 -- Destructive Verb Refused Without Confirmation + Target
@@ -67,7 +67,7 @@ Repeat the negative control with a bulk destructive verb (`figma-ds-cli var dele
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/feature-catalog.md#tokens-and-variables-1` | Feature-catalog source for the destructive token deletes |
+| `../../references/feature-catalog/features.md#tokens-and-variables` | Feature-catalog source for the destructive token deletes |
 
 ### Implementation And Test Anchors
 

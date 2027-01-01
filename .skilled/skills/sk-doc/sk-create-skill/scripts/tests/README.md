@@ -34,6 +34,7 @@ trigger_phrases:
 | `skill-derived-regenerator.test.cjs` | Tests derived-data regeneration and freshness behavior. |
 | `skill-root-metadata-contract.test.cjs` | Tests skill-root metadata classification and fleet conformance. |
 | `skill-root-reader-inventory.test.cjs` | Fails when a tracked script lists the skills root without a `local-*` rule and is not in the reader inventory. |
+| `test_catalog_layout.py` | Tests the step that gives a flat catalog its reading layout. |
 | `test_consolidate_catalog.py` | Tests catalog consolidation behavior. |
 | `test_validator_fixtures.py` | Tests catalog package validator fixtures, discovery, and exit modes. |
 | `validate-compiled-routing-scenarios.test.cjs` | Tests compiled-routing scenario admission fixtures. |

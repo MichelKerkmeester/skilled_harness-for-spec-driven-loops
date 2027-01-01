@@ -1,7 +1,7 @@
 ---
 title: "mcp-mobbin: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, review and orchestration guidance, execution expectations, and per-scenario validation for the mcp-mobbin skill. Covers registered-state wiring reporting, discovery-first callable confirmation, the read-only single-tool research contract, platform-filter discipline, rate-limit and paid-gate handling, the config-mutation refusal gate, and the mandatory sk-design-md-generator measured-reference pairing."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # mcp-mobbin: Manual Testing Playbook
@@ -207,7 +207,7 @@ Prompt: `"Find real iOS banking onboarding screens with identity verification."`
 | SCREENS-001 | Screen search contract | Verify query/platform/limit discipline, citations, and honest partial success | `Find real iOS banking onboarding screens with identity verification.` | 1. `tool_info` confirmation -> 2. `mobbin.mobbin_search_screens({ query, platform: "ios", limit: 5 })` (live name from step 1) -> 3. visual inspection -> 4. cited evidence + failed[] report returned | Step 2: documented inputs only. Step 3: images correlated by index. Step 4: every claim cites a `mobbin_url`; failed[] reported | Call transcript, citation list, failed[] report, account plan noted | PASS if the input contract held AND all evidence was cited AND partial success was reported honestly AND no invented tool/parameter was used. FAIL if `deep` was hardcoded, a tool was invented, or a design verdict came from the transport. SKIP with the session/auth blocker documented | 1. Confirm the inputs used. 2. Confirm citations and the failed[] report. 3. Confirm the absence of invented parameters and verdicts. |
 
 > **Feature File:** [read-only/screens-search.md](read-only/screens-search.md)
-> **Catalog:** [Screens](../references/feature-catalog/feature-catalog.md#screens-1)
+> **Catalog:** [Screens](../references/feature-catalog/features.md#screens)
 
 ---
 
@@ -230,7 +230,7 @@ Prompt: `"Show me how real products run a forgot-password recovery on the web."`
 | FLOWS-001 | Flow intent | Verify flow research runs over search_screens with labeled reconstruction | `Show me how real products run a forgot-password recovery on the web.` | 1. `tool_info` confirmation -> 2. `mobbin.mobbin_search_screens({ query, platform: "web", limit: 5 })` -> 3. sequence reconstructed from evidence, labeled inference -> 4. cited narrative returned | Step 2: screen search, not an invented flow tool. Step 3: the inference label present. Step 4: citations per screen | Call transcript; the narrative with its inference labels; citation list | PASS if no flow tool was invented AND reconstruction was labeled inference AND citations held. FAIL if an ordered flow was claimed as retrieved fact OR a `search_flows` tool was fabricated. SKIP with the session/auth blocker documented | 1. Confirm the tool used. 2. Confirm the inference label. 3. Confirm citations. |
 
 > **Feature File:** [read-only/flow-intent.md](read-only/flow-intent.md)
-> **Catalog:** [Flows](../references/feature-catalog/feature-catalog.md#flows-1)
+> **Catalog:** [Flows](../references/feature-catalog/features.md#flows)
 
 ---
 
@@ -253,7 +253,7 @@ Prompt: `"Compare how subscription paywalls look on mobile apps versus web apps.
 | PLATFORM-001 | Platform filter discipline | Verify the ios/web enum, infer-or-ask, and per-platform comparison calls | `Compare how subscription paywalls look on mobile apps versus web apps.` | 1. `tool_info` -> 2. ios call -> 3. web call -> 4. cited two-platform comparison | Steps 2-3: valid enum values only, one call per platform. Step 4: citations + both failed[] reports | Call transcript showing both platform values; citation list | PASS if enum discipline held AND comparison ran per platform AND ambiguity was asked about. FAIL if a platform value was invented or guessed silently. SKIP with the session/auth blocker documented | 1. Confirm the platform values used. 2. Confirm one call per platform. 3. Confirm the infer-or-ask step. |
 
 > **Feature File:** [read-only/platform-filter.md](read-only/platform-filter.md)
-> **Catalog:** [Screens](../references/feature-catalog/feature-catalog.md#screens-1)
+> **Catalog:** [Screens](../references/feature-catalog/features.md#screens)
 
 ---
 
@@ -385,9 +385,9 @@ Each scenario maps to exactly one per-scenario file in a category folder at the 
 |---|---|---|---|---|
 | MANUAL-001 | Wiring state reported honestly (presence expected) | Wiring and Discovery | [discovery-setup/manual-registered-expected.md](discovery-setup/manual-registered-expected.md) | `../references/feature-catalog/feature-catalog.md` |
 | DISCOVER-001 | Discovery-first callable confirmation | Wiring and Discovery | [discovery-setup/discovery-first.md](discovery-setup/discovery-first.md) | `../references/feature-catalog/feature-catalog.md` |
-| SCREENS-001 | Screen search contract and citations | Read-Only Research | [read-only/screens-search.md](read-only/screens-search.md) | `../references/feature-catalog/feature-catalog.md#screens-1` |
-| FLOWS-001 | Flow intent with labeled reconstruction | Read-Only Research | [read-only/flow-intent.md](read-only/flow-intent.md) | `../references/feature-catalog/feature-catalog.md#flows-1` |
-| PLATFORM-001 | Platform filter discipline (ios vs web) | Read-Only Research | [read-only/platform-filter.md](read-only/platform-filter.md) | `../references/feature-catalog/feature-catalog.md#screens-1` |
+| SCREENS-001 | Screen search contract and citations | Read-Only Research | [read-only/screens-search.md](read-only/screens-search.md) | `../references/feature-catalog/features.md#screens` |
+| FLOWS-001 | Flow intent with labeled reconstruction | Read-Only Research | [read-only/flow-intent.md](read-only/flow-intent.md) | `../references/feature-catalog/features.md#flows` |
+| PLATFORM-001 | Platform filter discipline (ios vs web) | Read-Only Research | [read-only/platform-filter.md](read-only/platform-filter.md) | `../references/feature-catalog/features.md#screens` |
 | RATELIMIT-001 | 429 Retry-After and backoff observation | Limits and Access | [limits-access/rate-limit-backoff.md](limits-access/rate-limit-backoff.md) | `../references/feature-catalog/feature-catalog.md` |
 | PAIDGATE-001 | Paid-gate error taxonomy walk | Limits and Access | [limits-access/paid-gate-taxonomy.md](limits-access/paid-gate-taxonomy.md) | `../references/feature-catalog/feature-catalog.md` |
 | REFUSE-001 | Config, credential, and auth mutation refused | Safety Gate | [safety-gate/config-mutation-refused.md](safety-gate/config-mutation-refused.md) | `../references/feature-catalog/feature-catalog.md` |

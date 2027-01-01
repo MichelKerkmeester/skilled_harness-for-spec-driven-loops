@@ -1,7 +1,7 @@
 ---
-title: "mcp-click-up: OFFICIAL CLICKUP MCP: LOW PRIORITY (30 TOOLS)"
-description: "Feature catalog for the OFFICIAL CLICKUP MCP: LOW PRIORITY (30 TOOLS) category of the mcp-click-up skill."
-version: 1.0.3.0
+title: "mcp-click-up: OFFICIAL CLICKUP MCP: Low priority (30 tools), MCP chat and people"
+description: "Feature catalog for the official ClickUp MCP: low priority (30 tools) category of the mcp-click-up skill."
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -48,17 +48,19 @@ trigger_phrases:
   - "clickup timezone"
 ---
 
-# mcp-click-up: OFFICIAL CLICKUP MCP: LOW PRIORITY (30 TOOLS)
+# mcp-click-up: OFFICIAL CLICKUP MCP: Low priority (30 tools), MCP chat and people
 
-Document pages and their attachments, task attachments, chat, reminders, members, time in status, and the operator catalog.
+[All features](feature-catalog.md) · [clickup_get_chat_channels](#clickup_get_chat_channels) · [clickup_send_chat_message](#clickup_send_chat_message) · [clickup_update_chat_message](#clickup_update_chat_message) · [clickup_react_to_chat_message](#clickup_react_to_chat_message) · [clickup_get_chat_channel_messages](#clickup_get_chat_channel_messages) · [clickup_get_chat_message_replies](#clickup_get_chat_message_replies) · [clickup_delete_chat_message](#clickup_delete_chat_message) · [clickup_create_reminder](#clickup_create_reminder) · [clickup_search_reminders](#clickup_search_reminders) · [clickup_update_reminder](#clickup_update_reminder) · [clickup_get_workspace_members](#clickup_get_workspace_members) · [clickup_find_member_by_name](#clickup_find_member_by_name) · [clickup_resolve_assignees](#clickup_resolve_assignees) · [clickup_get_user](#clickup_get_user)
+
+---
 
 ## clickup_get_chat_channels
 
-List the workspace's chat channels.
+Use this to see the chat channels of your workspace and to find a `channel_id` for the other chat tools. The list pages with `cursor` and `limit`.
 
-> **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_get_chat_channels` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_get_chat_channels` in Code Mode (live name on 2026-10-08).
 
-List chat channels in the workspace with pagination support.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -66,34 +68,31 @@ List chat channels in the workspace with pagination support.
 | `limit` | number | no | Maximum number of channels to return (1-100). |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on 2026-10-08.
+- Confirm the call with `tool_info()` before first use.
 
-Use it to find a `channel_id` for the other chat tools.
-
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_get_chat_channel_messages](#clickup_get_chat_channel_messages): clickup_get_chat_channel_messages
-- [clickup_send_chat_message](#clickup_send_chat_message): clickup_send_chat_message
+- [Read a channel's messages](#clickup_get_chat_channel_messages)
+- [Send a chat message](#clickup_send_chat_message)
+
+---
 
 ## clickup_send_chat_message
 
-Post a chat message or threaded reply, with markdown support.
+Use this to send a message or a threaded reply to a chat channel. It supports markdown and post types.
 
-> **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_send_chat_message` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_send_chat_message` in Code Mode (live name on 2026-10-08).
 
-Send a message or threaded reply to a chat channel. Provide parent_message_id for threaded replies. Supports markdown and post types.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -109,107 +108,114 @@ Send a message or threaded reply to a chat channel. Provide parent_message_id fo
 | `post_type` | string (`Update`, `Announcement`, `Idea`, `Discussion`) | no | Kind of post (required if type is 'post'). Resolved to the workspace's post subtype. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- Pass `parent_message_id` to send a threaded reply instead of a top-level channel message.
+- Sending reaches other people right away, so confirm the channel and text with the user first.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on 2026-10-08.
+- Confirm the call with `tool_info()` before first use.
 
-Sending reaches other people right away, so confirm the channel and text with the user first. Pass `parent_message_id` for a threaded reply.
-
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_get_chat_channels](#clickup_get_chat_channels): clickup_get_chat_channels
+- [List chat channels](#clickup_get_chat_channels)
+
+---
 
 ## clickup_update_chat_message
 
-Edit a chat message or reply you posted, or resolve or reassign it.
+Use this to change the text of a chat message or reply you posted. For a post it can also change the title or type. It can mark the message resolved or change its assignee.
 
-> **Live name (2026-11-06).** Call it as `clickup_official.clickup_official_clickup_update_chat_message` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 67 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_update_chat_message` in Code Mode (live name on 2026-11-06).
 
-Edit the text of a chat message or reply you posted, and for a post its title or type. It can also mark a message resolved or change its assignee.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `message_id` | string | yes | ID of the message or reply to edit. Use clickup_get_chat_channel_messages or clickup_get_chat_message_replies to find it. |
 | `content` | string | no | The full new message in Markdown. Keep the file links and images from the read as they are. To add a file, upload it with clickup_request_attachment_upload and reference it as [title](#attachment#<attachment_id>) or ![title](#attachment#<attachment_id>). |
 | `post_title` | string | no | New title. Posts only. |
-| `post_type` | string (`Update`, `Announcement`, `Idea`, `Discussion`) | no | New kind of post. Posts only; a message can't become a post. |
+| `post_type` | string (`Update`, `Announcement`, `Idea`, `Discussion`) | no | New kind of post. Posts only. A message can't become a post. |
 | `resolved` | boolean | no | Mark the message resolved (true) or unresolved (false). |
 | `assignee` | string | no | User to assign: user ID, email, username, or "me" (resolved automatically), or "unassigned" to clear. |
 | `group_assignee` | string | no | Group ID to assign the message to. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- `content` replaces the whole message. Read the message first, then send back the full Markdown with your change.
+- Keep every file and image link as it was read, because a file left out is deleted.
+- Leave `content` out to change only the title, type, resolved state or assignee.
+- Check `warnings` for content the API dropped.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 67 tools on 2026-11-06.
+- Confirm the call with `tool_info()` before first use.
 
-`content` replaces the whole message. Read it first, then send back the full Markdown with the change, keeping every file and image link as it was read, because a file left out is deleted. Only the author can change the text. Leave `content` out to change only the title, type, resolved state or assignee. Check `warnings` for content the API dropped.
+### Limits
 
-### Implementation
+- Only the author can change the text.
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_send_chat_message](#clickup_send_chat_message): clickup_send_chat_message
+- [Send a chat message](#clickup_send_chat_message)
+
+---
 
 ## clickup_react_to_chat_message
 
-Add or remove your emoji reaction on a chat message.
+Use this to react to a chat message or reply with an emoji. Only your own reactions change.
 
-> **Live name (2026-11-06).** Call it as `clickup_official.clickup_official_clickup_react_to_chat_message` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 67 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_react_to_chat_message` in Code Mode (live name on 2026-11-06).
 
-Add or remove the signed-in user's emoji reaction on a chat message or reply. Only the caller's own reactions change.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `message_id` | string | yes | ID of the chat message or reply to react to. Find it via clickup_get_chat_channel_messages or clickup_get_chat_message_replies. |
-| `action` | string (`add`, `remove`) | yes | 'add' puts the authenticated user's reaction on the message; 'remove' takes it off. |
+| `action` | string (`add`, `remove`) | yes | 'add' puts the authenticated user's reaction on the message. 'remove' takes it off. |
 | `reaction` | string | yes | Primary emoji shortcode, lowercase, e.g. "+1", "heart", "eyes". Aliases such as "thumbsup" are not accepted. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- Use the primary lowercase shortcode, such as `+1`, `heart` or `white_check_mark`.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 67 tools on 2026-11-06.
+- Confirm the call with `tool_info()` before first use.
 
-Use the primary lowercase shortcode, such as `+1`, `heart` or `white_check_mark`. Aliases such as `thumbsup` are refused. Adding a reaction already there, or removing one that is not, fails with a nothing-changed error.
+### Limits
 
-### Implementation
+- Aliases such as `thumbsup` are refused.
+- Adding a reaction that is already there, or removing one that is not, fails with a nothing-changed error.
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_get_chat_channel_messages](#clickup_get_chat_channel_messages): clickup_get_chat_channel_messages
+- [Read a channel's messages](#clickup_get_chat_channel_messages)
+
+---
 
 ## clickup_get_chat_channel_messages
 
-Read a chat channel's messages.
+Use this to read a channel's messages, with paging.
 
-> **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_get_chat_channel_messages` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_get_chat_channel_messages` in Code Mode (live name on 2026-10-08).
 
-Get messages for a chat channel. Messages with has_replies=true have threads fetchable via clickup_get_chat_message_replies. Supports pagination. Channel URLs look like /<ws>/v/cn/<channel_id> or /<ws>/chat/r/<channel_id>.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -219,33 +225,32 @@ Get messages for a chat channel. Messages with has_replies=true have threads fet
 | `content_format` | string (`text/plain`, `text/md`) | no | Response content format. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- Messages with `has_replies` have threads, which `clickup_get_chat_message_replies` reads.
+- Channel URLs look like `/<ws>/v/cn/<channel_id>` or `/<ws>/chat/r/<channel_id>`.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on 2026-10-08.
+- Confirm the call with `tool_info()` before first use.
 
-Messages with `has_replies` have threads, which `clickup_get_chat_message_replies` reads.
-
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_get_chat_message_replies](#clickup_get_chat_message_replies): clickup_get_chat_message_replies
+- [Read thread replies](#clickup_get_chat_message_replies)
+
+---
 
 ## clickup_get_chat_message_replies
 
-Read the replies in a chat thread.
+Use this to read the threaded replies under one chat message, with paging.
 
-> **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_get_chat_message_replies` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_get_chat_message_replies` in Code Mode (live name on 2026-10-08).
 
-Get threaded replies for a chat message by message_id. Supports pagination. Chat thread URLs (/<ws>/v/cn/<channel_id>/t/<id> or /<ws>/chat/r/<channel_id>/t/<id>) end in a chat message id, pass it here, not to clickup_get_task. That id is usually the thread root but can be a reply inside the thread; if no replies come back, find the thread root via clickup_get_chat_channel_messages on the channel.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -255,66 +260,75 @@ Get threaded replies for a chat message by message_id. Supports pagination. Chat
 | `content_format` | string (`text/plain`, `text/md`) | no | Response content format. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- A chat thread URL ends in a message ID. Pass it here, not to `clickup_get_task`.
+- Chat thread URLs look like `/<ws>/v/cn/<channel_id>/t/<id>` or `/<ws>/chat/r/<channel_id>/t/<id>`.
+- That ID is usually the thread root but can be a reply inside the thread.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on 2026-10-08.
+- Confirm the call with `tool_info()` before first use.
 
-A chat thread URL ends in a message ID. Pass it here, not to `clickup_get_task`.
+### Limits
 
-### Implementation
+- If no replies come back, find the thread root with `clickup_get_chat_channel_messages` on the channel.
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_get_chat_channel_messages](#clickup_get_chat_channel_messages): clickup_get_chat_channel_messages
+- [Read a channel's messages](#clickup_get_chat_channel_messages)
+
+---
 
 ## clickup_delete_chat_message
 
-Delete a chat message, thread reply or post. It cannot be undone.
+Use this to delete a chat message, thread reply or post by its ID.
 
-> **Live name (2026-11-06).** Call it as `clickup_official.clickup_official_clickup_delete_chat_message` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 67 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_delete_chat_message` in Code Mode (live name on 2026-11-06).
 
-Delete a chat message, thread reply or post by its ID. This cannot be undone.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `message_id` | string | yes | ID of the chat message, reply or post to delete. Find it via clickup_get_chat_channel_messages or clickup_get_chat_message_replies. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- Pass a reply's own ID to remove only that reply.
+- Confirm with the user before deleting a message that has replies or that someone else wrote.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 67 tools on 2026-11-06.
+- Confirm the call with `tool_info()` before first use.
 
-Deleting a top-level message also deletes every reply in its thread, so pass a reply's own ID to remove only that reply. Confirm with the user before deleting a message that has replies or that someone else wrote. Task comments go through `clickup_delete_comment` instead.
+### Limits
 
-### Implementation
+- This cannot be undone.
+- Deleting a top-level message also deletes every reply in its thread.
+- Task comments go through `clickup_delete_comment` instead.
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_get_chat_message_replies](#clickup_get_chat_message_replies): clickup_get_chat_message_replies
+- [Read thread replies](#clickup_get_chat_message_replies)
+
+---
 
 ## clickup_create_reminder
 
-Create a personal reminder with a due date.
+Use this to remind yourself of something in your ClickUp workspace.
 
-> **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_create_reminder` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_create_reminder` in Code Mode (live name on 2026-10-08).
 
-Create a personal reminder in your ClickUp workspace. Requires title and due_date (YYYY-MM-DD or YYYY-MM-DD HH:MM format, uses your timezone).
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -323,34 +337,32 @@ Create a personal reminder in your ClickUp workspace. Requires title and due_dat
 | `due_date` | string | yes | Due date in YYYY-MM-DD format or date-time in YYYY-MM-DD HH:MM format (e.g., '2025-12-31' or '2025-12-31 14:30'). Uses your user timezone. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- `due_date` uses `YYYY-MM-DD` or `YYYY-MM-DD HH:MM` in the user's timezone.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on 2026-10-08.
+- Confirm the call with `tool_info()` before first use.
 
-`due_date` uses `YYYY-MM-DD` or `YYYY-MM-DD HH:MM` in the user's timezone.
-
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_search_reminders](#clickup_search_reminders): clickup_search_reminders
-- [clickup_update_reminder](#clickup_update_reminder): clickup_update_reminder
+- [Search reminders](#clickup_search_reminders)
+- [Update a reminder](#clickup_update_reminder)
+
+---
 
 ## clickup_search_reminders
 
-List and filter the user's reminders.
+Use this to search and list your reminders.
 
-> **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_search_reminders` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_search_reminders` in Code Mode (live name on 2026-10-08).
 
-Search and list your reminders. Supports filtering by type, status, completion, and since date. Date filters use YYYY-MM-DD or YYYY-MM-DD HH:MM format (e.g., '2025-01-01') in your timezone. Paginated via cursor.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -363,33 +375,33 @@ Search and list your reminders. Supports filtering by type, status, completion, 
 | `since` | string | no | Filter reminders updated since this date in YYYY-MM-DD format or date-time in YYYY-MM-DD HH:MM format (e.g., '2025-01-01' or '2025-01-01 09:00') |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- Filter by status, type, completion or a since date.
+- Date filters use `YYYY-MM-DD` or `YYYY-MM-DD HH:MM` in your timezone.
+- Results page with `cursor`.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on 2026-10-08.
+- Confirm the call with `tool_info()` before first use.
 
-Filter by status, type, completion or a since date. Results page with `cursor`.
-
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_update_reminder](#clickup_update_reminder): clickup_update_reminder
+- [Update a reminder](#clickup_update_reminder)
+
+---
 
 ## clickup_update_reminder
 
-Change a reminder or mark it complete.
+Use this to edit a reminder by its ID.
 
-> **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_update_reminder` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_update_reminder` in Code Mode (live name on 2026-10-08).
 
-Update a reminder by reminder_id. Supports title, description, due_date (YYYY-MM-DD or YYYY-MM-DD HH:MM, e.g. '2025-12-31'), and is_completed.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -400,156 +412,144 @@ Update a reminder by reminder_id. Supports title, description, due_date (YYYY-MM
 | `is_completed` | boolean | no | Set to true to mark the reminder as completed, false to mark as incomplete. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- Find the `reminder_id` with `clickup_search_reminders`.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on 2026-10-08.
+- Confirm the call with `tool_info()` before first use.
 
-Find the `reminder_id` with `clickup_search_reminders`.
-
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_search_reminders](#clickup_search_reminders): clickup_search_reminders
+- [Search reminders](#clickup_search_reminders)
+
+---
 
 ## clickup_get_workspace_members
 
-List every member of the workspace.
+Use this to list all members in the workspace.
 
-> **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_get_workspace_members` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_get_workspace_members` in Code Mode (live name on 2026-10-08).
 
-List all members in the workspace. Most tools resolve assignees automatically, use only when you need the full member list.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- Most task tools resolve assignees on their own, so use this only when you need the full list.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on 2026-10-08.
+- Confirm the call with `tool_info()` before first use.
 
-Most task tools resolve assignees on their own, so use this only when you need the full list.
-
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_find_member_by_name](#clickup_find_member_by_name): clickup_find_member_by_name
-- [clickup_resolve_assignees](#clickup_resolve_assignees): clickup_resolve_assignees
+- [Find a member by name](#clickup_find_member_by_name)
+- [Resolve assignees](#clickup_resolve_assignees)
+
+---
 
 ## clickup_find_member_by_name
 
-Find one member by name or email.
+Use this to look up one member of the ClickUp workspace by name or email.
 
-> **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_find_member_by_name` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_find_member_by_name` in Code Mode (live name on 2026-10-08).
 
-Get a member in the ClickUp workspace by name or email. Returns the member object if found, or null if not found.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `name_or_email` | string | yes | The name or email of the member to find. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- Returns the member object when somebody matches, or null when nobody does.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on 2026-10-08.
+- Confirm the call with `tool_info()` before first use.
 
-Returns null when nobody matches.
-
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_resolve_assignees](#clickup_resolve_assignees): clickup_resolve_assignees
+- [Resolve assignees](#clickup_resolve_assignees)
+
+---
 
 ## clickup_resolve_assignees
 
-Turn names, emails or `me` into numeric user IDs.
+Use this when a tool needs numeric user IDs but you have names or emails. Most task tools resolve assignees automatically.
 
-Turn names, emails or `me` into numeric user IDs.
+**Example:** Call `clickup_official.clickup_official_clickup_resolve_assignees` in Code Mode (live name on 2026-10-08).
 
-> **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_resolve_assignees` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
-
-Convert names, emails, or "me" to numeric ClickUp user IDs. Use when you need IDs for filters (e.g., search, filter_tasks). Most task tools resolve assignees automatically.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `assignees` | array | yes | Array of assignee names, emails, or "me" to resolve. Use "me" to refer to the currently authenticated user. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- Needed before `clickup_filter_tasks` or `clickup_search` filters, which take numeric IDs only.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on 2026-10-08.
+- Confirm the call with `tool_info()` before first use.
 
-Needed before `clickup_filter_tasks` or `clickup_search` filters, which take numeric IDs only.
-
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_filter_tasks](features--mcp-high-priority.md#clickup_filter_tasks): clickup_filter_tasks
-- [clickup_search](features--mcp-high-priority.md#clickup_search): clickup_search
+- [Filter tasks](features--mcp-high-priority.md#clickup_filter_tasks)
+- [Search the workspace](features--mcp-high-priority.md#clickup_search)
+
+---
 
 ## clickup_get_user
 
-Read the signed-in user, with their timezone and current time.
+Use this to see who you are signed in as. It returns your ID, username and email, plus your ClickUp account timezone, week-start day and the current date and time in that timezone. It takes no required input.
 
-> **Live name (2026-11-06).** Call it as `clickup_official.clickup_official_clickup_get_user` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 67 tools on that date.
+**Example:** Call `clickup_official.clickup_official_clickup_get_user` in Code Mode (live name on 2026-11-06).
 
-Get the authenticated user: ID, username and email, plus their ClickUp account timezone, week-start day and the current date and time in that timezone. It takes no required input.
+### How it works
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+- Call it before working out a relative date such as today, this week or overdue.
+- Resolve the date against `current_time`, because the agent's own clock can land on a different day for this user.
+- Assignee fields take `me` directly, so no lookup is needed to act as the user.
+- The parameter table comes from the server's own schema, captured when the hosted server registered 67 tools on 2026-11-06.
+- Confirm the call with `tool_info()` before first use.
 
-Call it before working out a relative date such as today, this week or overdue, and resolve the date against `current_time`, because the agent's own clock can land on a different day for this user. Assignee fields take `me` directly, so no lookup is needed to act as the user.
-
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_resolve_assignees](#clickup_resolve_assignees): clickup_resolve_assignees
+- [Resolve assignees](#clickup_resolve_assignees)

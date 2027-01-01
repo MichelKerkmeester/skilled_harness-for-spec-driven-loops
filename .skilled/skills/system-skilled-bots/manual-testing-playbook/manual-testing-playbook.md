@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its five bot modes, the terminal screen on throwaway bots, the setup and help of the CLI and the software factory, with a table that leads to the playbook of each mode."
-version: 1.3.80.0
+version: 1.3.81.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -252,7 +252,7 @@ Verify `scripts/capability-report.cjs` joins the shipped catalog to a real vites
 #### Scenario Contract
 Prompt: `Which of my bot features actually have passing tests right now?`
 
-Expected signals: `foundations/capability-report ... pass`, `requests/request-queue ... pass automated 5/5`, `terminal-screen/terminal-screen ... fail`, `features 45: pass 2, fail 1, not run 42` with `report: exit=1`, and `no results: 45 not run of 45`.
+Expected signals: `foundations/capability-report ... pass`, `requests/request-queue ... pass automated 6/6`, `terminal-screen/terminal-screen ... fail`, `features 55: pass 2, fail 1, not run 52` with `report: exit=1`, and `no results: 55 not run of 55`.
 
 #### Test Execution
 > **Feature File:** [BOT-183](foundations/capability-report-rows.md)
@@ -1385,14 +1385,14 @@ The hub's feature inventory lives in [`../references/feature-catalog/feature-cat
 
 | Feature ID | Feature Name | Category | Feature File | Catalog Entry |
 |---|---|---|---|---|
-| BOT-001 | New bot request routes to create | Hub Routing | [BOT-001](hub-routing/author-new-bot.md) | [four-mode-hub-routing](../references/feature-catalog/feature-catalog.md#five-mode-hub-routing) |
-| BOT-002 | Run request for a named bot routes to run | Hub Routing | [BOT-002](hub-routing/run-named-bot.md) | [four-mode-hub-routing](../references/feature-catalog/feature-catalog.md#five-mode-hub-routing) |
-| BOT-003 | Weekday schedule request routes to schedule | Hub Routing | [BOT-003](hub-routing/schedule-weekday-bot.md) | [four-mode-hub-routing](../references/feature-catalog/feature-catalog.md#five-mode-hub-routing) |
-| BOT-004 | Status and last run request routes to status | Hub Routing | [BOT-004](hub-routing/status-last-run.md) | [four-mode-hub-routing](../references/feature-catalog/feature-catalog.md#five-mode-hub-routing) |
-| BOT-005 | Bot inbox request routes to status | Hub Routing | [BOT-005](hub-routing/status-bot-inbox.md) | [four-mode-hub-routing](../references/feature-catalog/feature-catalog.md#five-mode-hub-routing) |
-| BOT-006 | Answer to an open bot question routes to run | Hub Routing | [BOT-006](hub-routing/run-answer-question.md) | [four-mode-hub-routing](../references/feature-catalog/feature-catalog.md#five-mode-hub-routing) |
-| BOT-007 | Bot request with no mode defers | Hub Routing | [BOT-007](hub-routing/hub-only-defer.md) | [four-mode-hub-routing](../references/feature-catalog/feature-catalog.md#five-mode-hub-routing) |
-| BOT-008 | Out-of-domain inbox request defers | Hub Routing | [BOT-008](hub-routing/out-of-domain-defer.md) | [four-mode-hub-routing](../references/feature-catalog/feature-catalog.md#five-mode-hub-routing) |
+| BOT-001 | New bot request routes to create | Hub Routing | [BOT-001](hub-routing/author-new-bot.md) | [four-mode-hub-routing](../references/feature-catalog/features--foundations.md#five-mode-hub-routing) |
+| BOT-002 | Run request for a named bot routes to run | Hub Routing | [BOT-002](hub-routing/run-named-bot.md) | [four-mode-hub-routing](../references/feature-catalog/features--foundations.md#five-mode-hub-routing) |
+| BOT-003 | Weekday schedule request routes to schedule | Hub Routing | [BOT-003](hub-routing/schedule-weekday-bot.md) | [four-mode-hub-routing](../references/feature-catalog/features--foundations.md#five-mode-hub-routing) |
+| BOT-004 | Status and last run request routes to status | Hub Routing | [BOT-004](hub-routing/status-last-run.md) | [four-mode-hub-routing](../references/feature-catalog/features--foundations.md#five-mode-hub-routing) |
+| BOT-005 | Bot inbox request routes to status | Hub Routing | [BOT-005](hub-routing/status-bot-inbox.md) | [four-mode-hub-routing](../references/feature-catalog/features--foundations.md#five-mode-hub-routing) |
+| BOT-006 | Answer to an open bot question routes to run | Hub Routing | [BOT-006](hub-routing/run-answer-question.md) | [four-mode-hub-routing](../references/feature-catalog/features--foundations.md#five-mode-hub-routing) |
+| BOT-007 | Bot request with no mode defers | Hub Routing | [BOT-007](hub-routing/hub-only-defer.md) | [four-mode-hub-routing](../references/feature-catalog/features--foundations.md#five-mode-hub-routing) |
+| BOT-008 | Out-of-domain inbox request defers | Hub Routing | [BOT-008](hub-routing/out-of-domain-defer.md) | [four-mode-hub-routing](../references/feature-catalog/features--foundations.md#five-mode-hub-routing) |
 | BOT-043 | The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0 | Terminal Screen | [BOT-043](terminal-screen/screen-refuses-without-binary.md) | [terminal-screen](../references/feature-catalog/features--terminal-screen.md#terminal-screen) |
 | BOT-044 | The inbox pane answers by number and Enter and a closed input writes nothing | Terminal Screen | [BOT-044](terminal-screen/inbox-pane-answers.md) | [terminal-screen](../references/feature-catalog/features--terminal-screen.md#terminal-screen) |
 | BOT-045 | Every bound key is drawn in the frame that binds it | Terminal Screen | [BOT-045](terminal-screen/banner-and-overlay.md) | [terminal-screen](../references/feature-catalog/features--terminal-screen.md#terminal-screen) |
@@ -1467,7 +1467,7 @@ The hub's feature inventory lives in [`../references/feature-catalog/feature-cat
 | BOT-192 | A working run's age stands on its row in the bots list and a held bot says it needs a look | Terminal Screen | [BOT-192](terminal-screen/working-run-age-and-quiet-reason.md) | [terminal-screen](../references/feature-catalog/features--terminal-screen.md#terminal-screen) |
 | BOT-193 | The command menu offers each waiting question as an answer entry and finds a key by its first letters | Terminal Screen | [BOT-193](terminal-screen/menu-answer-entries-and-initials.md) | [terminal-screen](../references/feature-catalog/features--terminal-screen.md#terminal-screen) |
 | BOT-194 | A failed run offers `a Ask why` and opens Chat with an unsent question, setting a typed draft aside | Terminal Screen | [BOT-194](terminal-screen/failed-run-ask-draft.md) | [terminal-screen](../references/feature-catalog/features--terminal-screen.md#terminal-screen) |
-| BOT-198 | The bots command assets match the CLI | Hub Routing | [BOT-198](hub-routing/command-assets-match-cli.md) | [four-mode-hub-routing](../references/feature-catalog/feature-catalog.md#five-mode-hub-routing) |
+| BOT-198 | The bots command assets match the CLI | Hub Routing | [BOT-198](hub-routing/command-assets-match-cli.md) | [four-mode-hub-routing](../references/feature-catalog/features--foundations.md#five-mode-hub-routing) |
 | BOT-209 | Server task request routes to cloud | Hub Routing | [BOT-209](hub-routing/cloud-request-routes-to-cloud.md) | [cloud-agent-work](../skilled-bot-cloud/references/feature-catalog/features.md#cloud-agent-work) |
 | BOT-199 | The chat notice prefers the quarantine cause | Terminal Screen | [BOT-199](terminal-screen/quarantine-cause-line.md) | [terminal-screen](../references/feature-catalog/features--terminal-screen.md#terminal-screen) |
 | BOT-201 | A declined first-run setup step returns one waiting result | Foundations | [BOT-201](foundations/first-run-setup-declined-step-waits.md) | [first-run-setup](../references/feature-catalog/features--foundations.md#first-run-setup) |

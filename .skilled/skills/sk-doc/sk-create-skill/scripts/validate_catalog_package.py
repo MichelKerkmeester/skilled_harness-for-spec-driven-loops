@@ -16,12 +16,14 @@ needs cross-file or cross-directory state:
       markdown link is checked relative to the leaf file's own directory; placeholder
       em-dash rows and unparseable prose are skipped, matching
       `validate_document.py`'s own placeholder-skip convention).
-  (c) Every "Validation And Tests" Type-column value is a member of the canonical
+  (c) Every Source table Type value is a member of the canonical
       taxonomy, by re-running `validate_document.py`'s own `validate_feature_catalog_table`
       check (the taxonomy stays single-sourced in `template-rules.json`; this script
       never redefines it).
   (d) Both live sk-doc workflowMode inventories equal the key set projected by
       sk-doc/mode-registry.json.
+  (e) A flat catalog has the reading layout: feature tables with short summaries in the
+      index, and one shape for every feature section in the detail files.
 
 The default invocation is fail-closed for every package. Pass --report-only for advisory output; --strict remains an alias
 for the default fail-closed behavior.
@@ -52,7 +54,6 @@ from validation_switch import exit_if_validation_off  # type: ignore  # noqa: E4
 # 1. CONSTANTS
 # ───────────────────────────────────────────────────────────────
 
-INDEX_ONLY_SENTENCE = 'No category file holds this entry'
 CATALOG_DIRNAME = CATALOG_ROOT_NAMES[0]  # 'feature-catalog'
 ROOT_CATALOG_FILENAME = 'feature-catalog.md'
 SINGLE_DETAIL_NAME = 'features.md'
@@ -69,12 +70,18 @@ RECORD_TREE_NAMES = frozenset({'.git', 'node_modules', 'specs', 'export'})
 RECORD_TREE_PATHS = frozenset({'benchmark/reports', 'z_benchmark/reports'})
 
 WORKFLOW_MODE_INVENTORY_PATHS = {
-    'root catalog': Path('references') / CATALOG_DIRNAME / ROOT_CATALOG_FILENAME,
-    'packet-authored registry routing': Path('references') / CATALOG_DIRNAME / 'features.md',
+    'packet-authored registry routing': Path('references') / CATALOG_DIRNAME / 'features--modes-and-routing.md',
 }
 
 DASH_VALUES = {'—', '-', '–', ''}
 CATEGORY_FILE_MAX_BYTES = 40000
+SUMMARY_MAX_CHARS = 160
+PARAGRAPH_MAX_WORDS = 90
+# Index headings that hold no features.
+INDEX_TEXT_SECTIONS = frozenset({'overview', 'notes'})
+FEATURE_PARTS = ('How it works', 'Limits', 'Source', 'Related')
+TEST_TYPES = frozenset({'Test', 'Playbook'})
+NO_TEST_LINE_RE = re.compile(r'^No test\.', re.MULTILINE)
 
 MD_LINK_RE = re.compile(r'\]\(([^)]+)\)')
 FULL_MD_LINK_RE = re.compile(r'\[[^\]]*\]\([^)]+\)')
@@ -82,7 +89,7 @@ BARE_PATH_HINT_RE = re.compile(r'\.[A-Za-z0-9]{1,8}$')
 MD_PATH_TOKEN_RE = re.compile(r'(?<![\w])(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.md\b')
 REPO_PATH_TOKEN_RE = re.compile(r'(?<![\w])(?:\.skilled|\.opencode|\.claude|\.codex)/[A-Za-z0-9_./-]+')
 WORKFLOW_MODE_INVENTORY_RE = re.compile(
-    r'`workflowMode`\s+(?:spans|is the public packet key\s+—)\s+(.*?)\.',
+    r'`workflowMode`\s+is the public packet key:\s+(.*?)\.',
     re.DOTALL,
 )
 FRONTMATTER_RE = re.compile(r'\A---\s*\n(.*?)\n---(?:\s*\n|\Z)', re.DOTALL)
@@ -480,12 +487,11 @@ class Feature:
 
 @dataclass
 class _RootEntry:
+    """One row of a feature table in the index."""
     title: str
     line: int
-    text: str
-    description: Optional[str]
-    has_description_heading: bool
-    folded: bool
+    category: str
+    summary: str
     link_refs: List[Tuple[str, str]]
 
 
@@ -548,31 +554,6 @@ def _iter_headings_with_slugs(text: str) -> Iterator[Tuple[int, str, int, int, s
         yield level, title, line_number, line_index, base_slug, slug
 
 
-def _extract_root_description(block: str, has_description_heading: bool) -> Optional[str]:
-    if has_description_heading:
-        match = DESCRIPTION_HEADING_RE.search(block)
-        if match is not None:
-            description_start = match.end()
-            description_end_match = re.search(r'^(?:####|###|##)\s+', block[description_start:], re.MULTILINE)
-            description_end = description_start + description_end_match.start() if description_end_match else len(block)
-            paragraphs = [line.strip() for line in block[description_start:description_end].splitlines()]
-            paragraphs = [line for line in paragraphs if line and line != '---']
-            if paragraphs:
-                return ' '.join(paragraphs)
-        return None
-    summary_lines: List[str] = []
-    for line in block.splitlines():
-        stripped = line.strip()
-        if not stripped:
-            if summary_lines:
-                break
-            continue
-        if stripped.startswith(('#', '|')) or stripped == '---':
-            break
-        summary_lines.append(stripped)
-    return ' '.join(summary_lines) if summary_lines else None
-
-
 def _extract_md_link_refs(text: str) -> List[Tuple[str, str]]:
     """Return (file_part, fragment) pairs for every non-URL markdown link to a .md file."""
     refs: List[Tuple[str, str]] = []
@@ -588,42 +569,37 @@ def _extract_md_link_refs(text: str) -> List[Tuple[str, str]]:
     return refs
 
 
-def _iter_root_entries(root_catalog_path: Path) -> List[_RootEntry]:
-    text = root_catalog_path.read_text(encoding='utf-8')
-    lines = text.splitlines()
-    headings = list(_iter_headings_with_slugs(text))
-    entries: List[_RootEntry] = []
+def _table_cells(line: str) -> List[str]:
+    """Split one table row on the pipes that are not escaped."""
+    return [cell.strip() for cell in re.split(r'(?<!\\)\|', line.strip())[1:-1]]
+
+
+def _index_tables(root_catalog_path: Path) -> Iterator[Tuple[str, int, List[str]]]:
+    """Yield (category heading, line number, cells) for each body row of the tables in the index."""
+    lines = root_catalog_path.read_text(encoding='utf-8').splitlines()
+    headings = {line_index: title for level, title, _line, line_index in _iter_headings('\n'.join(lines)) if level == 2}
     section = ''
-    for index, heading in enumerate(headings):
-        level, raw_title, line_number, line_index, _base_slug, _slug = heading
-        if level == 2:
-            section = _clean_heading_title(raw_title)
-        # Headings below the overview introduce the catalog, they list no feature.
-        if level != 3 or section.casefold() == 'overview':
-            continue
-        end = len(lines)
-        for later in headings[index + 1:]:
-            if later[0] <= 3:
-                end = later[3]
-                break
-        block_headings = [item for item in headings if line_index < item[3] < end]
-        has_description_heading = any(
-            item[0] == 4 and item[1].strip() == 'Description' for item in block_headings
+    for index, line in enumerate(lines):
+        if index in headings:
+            section = _clean_heading_title(headings[index])
+        is_rule = re.match(r'^\|[\s|:\-]+\|$', line.strip())
+        is_header = index + 1 < len(lines) and re.match(r'^\|[\s|:\-]+\|$', lines[index + 1].strip())
+        if line.lstrip().startswith('|') and not is_rule and not is_header:
+            yield section, index + 1, _table_cells(line)
+
+
+def _iter_root_entries(root_catalog_path: Path) -> List[_RootEntry]:
+    return [
+        _RootEntry(
+            title=_clean_heading_title(re.sub(r'^\[(.*)\]\([^)]*\)$', r'\1', cells[0])),
+            line=line,
+            category=section,
+            summary=' '.join(cells[1:]),
+            link_refs=_extract_md_link_refs(cells[0]),
         )
-        folded = any(
-            item[0] == 4 and item[1].strip() == 'Implementation' for item in block_headings
-        )
-        block = '\n'.join(lines[line_index + 1:end])
-        entries.append(_RootEntry(
-            title=_clean_heading_title(raw_title),
-            line=line_number,
-            text='\n'.join(lines[line_index:end]),
-            description=_extract_root_description(block, has_description_heading),
-            has_description_heading=has_description_heading,
-            folded=folded,
-            link_refs=_extract_md_link_refs(block),
-        ))
-    return entries
+        for section, line, cells in _index_tables(root_catalog_path)
+        if section.casefold() not in INDEX_TEXT_SECTIONS and cells
+    ]
 
 
 def _default_root_catalog(catalog_dir: Path) -> Optional[Path]:
@@ -711,7 +687,7 @@ def iter_features(
     catalog_dir: Path,
     root_catalog_path: Optional[Path] = None,
 ) -> Iterator[Feature]:
-    """Yield every feature detail section across all three catalog homes."""
+    """Yield every feature detail section of a catalog, in the flat or the old layout."""
     catalog_dir = Path(catalog_dir)
     if not catalog_dir.exists():
         return
@@ -743,19 +719,6 @@ def iter_features(
             home='pinned',
             level=2,
         )
-    if resolved_root is not None and resolved_root.exists():
-        for entry in _iter_root_entries(resolved_root):
-            if entry.folded:
-                yield Feature(
-                    title=entry.title,
-                    description=entry.description,
-                    text=entry.text,
-                    file=resolved_root,
-                    line=entry.line,
-                    home='folded',
-                    level=3,
-                )
-
 
 def _is_category_feature_file(path: Path, catalog_dir: Path) -> bool:
     resolved = path.resolve()
@@ -776,9 +739,6 @@ def _match_category_feature_links(
     violations: List[Dict[str, Any]] = []
     documents_by_key = {_path_key(document.path): document for document in documents}
     for entry in root_entries:
-        # The links of a folded feature point to related features.
-        if entry.folded:
-            continue
         for file_part, fragment in entry.link_refs:
             target = (root_catalog_path.parent / file_part).resolve()
             key = _path_key(target)
@@ -847,11 +807,11 @@ def check_category_root_matching(
     root_catalog_path: Path,
     documents: Sequence[_CategoryDocument],
 ) -> List[Dict[str, Any]]:
-    """Require every category-file H2 to be linked by exactly one root H3 entry.
+    """Require every category-file H2 to be linked by exactly one row of the index.
 
     Every root link with a fragment must hit a real heading slug in the target
-    category file. Every H2 feature must be linked by exactly one root entry.
-    A root entry without a link is fine only when it is folded.
+    category file. The name in a row is always a link, to a feature section or to
+    another document that exists.
     """
     violations: List[Dict[str, Any]] = []
     root_entries = _iter_root_entries(root_catalog_path)
@@ -900,38 +860,23 @@ def check_category_root_matching(
                         'actual': feature.title,
                         'message': (
                             f'{package_name}/{document.path.name}:{feature.line}: '
-                            f'H2 title {feature.title!r} does not match root H3 {entry.title!r}'
+                            f'H2 title {feature.title!r} does not match index row {entry.title!r}'
                         ),
                     })
 
-    # A root entry that links a category file without a fragment does not count as
-    # a feature link. A root entry with no link at all must be folded, or say that it
-    # stands in the index alone, so a forgotten link still fails.
-    linked_files = {
-        _path_key((root_catalog_path.parent / file_part).resolve())
-        for entry in root_entries
-        for file_part, _fragment in entry.link_refs
-    }
-    document_keys = {_path_key(document.path) for document in documents}
     for entry in root_entries:
-        if entry.folded or INDEX_ONLY_SENTENCE in entry.text:
+        if any((root_catalog_path.parent / file_part).is_file() for file_part, _fragment in entry.link_refs):
             continue
-        entry_links = [
-            (file_part, fragment) for file_part, fragment in entry.link_refs
-            if _path_key((root_catalog_path.parent / file_part).resolve()) in document_keys
-        ]
-        has_feature_link = any(fragment for _file_part, fragment in entry_links)
-        if not has_feature_link and not entry.link_refs:
-            violations.append({
-                'type': 'unlinked_root_entry',
-                'package': package_name,
-                'leaf': str(root_catalog_path),
-                'line': entry.line,
-                'message': (
-                    f'{package_name}/{root_catalog_path.name}:{entry.line}: '
-                    f'root entry {entry.title!r} has no link and is not folded'
-                ),
-            })
+        violations.append({
+            'type': 'unlinked_root_entry',
+            'package': package_name,
+            'leaf': str(root_catalog_path),
+            'line': entry.line,
+            'message': (
+                f'{package_name}/{root_catalog_path.name}:{entry.line}: '
+                f'the name {entry.title!r} links to no existing file'
+            ),
+        })
 
     return violations
 
@@ -939,14 +884,8 @@ def check_category_root_matching(
 def check_phantom_rows(package_name: str, root_catalog_path: Path) -> List[Dict[str, Any]]:
     """Reject root-table rows that mention markdown targets without linking them."""
     violations: List[Dict[str, Any]] = []
-    # A folded feature carries its own tables, whose source paths are plain text.
-    folded_lines = {
-        entry.line + offset
-        for entry in _iter_root_entries(root_catalog_path) if entry.folded
-        for offset in range(len(entry.text.splitlines()))
-    }
     for line_number, line in enumerate(root_catalog_path.read_text(encoding='utf-8').splitlines(), start=1):
-        if line_number in folded_lines or '|' not in line or line.lstrip().startswith('|---'):
+        if '|' not in line or line.lstrip().startswith('|---'):
             continue
         without_links = FULL_MD_LINK_RE.sub('', line)
         for raw_path in MD_PATH_TOKEN_RE.findall(without_links):
@@ -1186,8 +1125,10 @@ def _is_relative_to(path: Path, base: Path) -> bool:
 
 
 def check_taxonomy(package_name: str, catalog_dir: Path, rules: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Check every feature section's Validation And Tests Type values against the taxonomy."""
+    """Check the Type values of every Source table against the taxonomy."""
     violations: List[Dict[str, Any]] = []
+    if not _is_consolidated_layout(catalog_dir):
+        return violations
     doc_type_rules = rules.get('documentTypes', {}).get('feature_catalog', {})
     for feature in iter_features(catalog_dir):
         for err in validate_feature_catalog_table(feature.text, doc_type_rules):
@@ -1284,12 +1225,10 @@ def check_packet_history(package_name: str, catalog_dir: Path) -> List[Dict[str,
 
 
 def _feature_implementation_rows(feature: Feature) -> List[Tuple[str, str, str]]:
-    """Return the File-table rows of one feature section's Implementation subsection.
-
-    The Implementation heading sits one level below the feature's own heading, so a
-    category file holding several features yields one Implementation table per feature
-    rather than only the first one in the file.
-    """
+    """Return the implementation rows of one feature: its Source rows without tests, or the
+    Implementation table of a feature file in the old layout."""
+    if feature.home == 'category':
+        return [row for row in _source_rows(feature) if row[1] not in TEST_TYPES]
     expected_level = feature.level + 1
     prefix = '#' * expected_level
     match = re.search(rf'^{re.escape(prefix)}\s+Implementation\s*$', feature.text, re.MULTILINE)
@@ -1337,7 +1276,132 @@ def check_shipped_labels(package_name: str, catalog_dir: Path) -> List[Dict[str,
 
 
 # ───────────────────────────────────────────────────────────────
-# 9. CHECK (d): SK-DOC WORKFLOW-MODE SET PARITY
+# 9. CHECK (e): READING LAYOUT
+# ───────────────────────────────────────────────────────────────
+
+
+def _feature_parts(feature: Feature) -> List[Tuple[str, str, int]]:
+    """Split a feature into (heading, text, line offset). The opening has an empty heading."""
+    lines = feature.text.splitlines()
+    marks = [(1, '')] + [(index + 1, title) for level, title, _line, index in _iter_headings(feature.text) if level == 3]
+    ends = [start - 1 for start, _title in marks[1:]] + [len(lines)]
+    return [(title, '\n'.join(lines[start:end]), start) for (start, title), end in zip(marks, ends)]
+
+
+def _source_rows(feature: Feature) -> List[Tuple[str, str, str]]:
+    return [row for title, text, _offset in _feature_parts(feature) if title == 'Source' for row in _iter_file_column_rows(text)]
+
+
+def _prose_blocks(text: str) -> Iterator[str]:
+    """Yield each paragraph and each list item outside code fences and tables."""
+    prose = re.sub(r'^(`{3,}|~{3,}).*?^\1\s*$', '', text, flags=re.MULTILINE | re.DOTALL)
+    for block in re.split(r'\n\s*\n|\n(?=\s*(?:[-*+]|\d+\w?[.)])\s)', prose):
+        if block.strip() and not block.lstrip().startswith(('|', '#', '---')):
+            yield block
+
+
+def _test_file_exists(file_cell: str, catalog_dir: Path, repo_root: Path) -> bool:
+    """True when a Test or Playbook row names one file that exists, from the repository, the package or a link."""
+    link = MD_LINK_RE.search(file_cell)
+    raw = link.group(1) if link else file_cell.strip().strip('`')
+    path = LINE_RANGE_SUFFIX_RE.sub('', raw.partition('#')[0])
+    if path.startswith('specs/') and not (repo_root / 'specs').is_dir():
+        return True  # A checkout may leave out specs/, and then it cannot tell whether the file exists.
+    package = catalog_dir.parent.parent if catalog_dir.parent.name == 'references' else catalog_dir.parent
+    bases = [catalog_dir] if link else [repo_root, package, catalog_dir]
+    return bool(path) and any((base / path).is_file() for base in bases)
+
+
+def check_index_layout(package_name: str, root_catalog_path: Path) -> List[Dict[str, Any]]:
+    """Require a category table that is right, and one table of short summaries per category."""
+    found: List[Tuple[str, int, str]] = []
+    entries = _iter_root_entries(root_catalog_path)
+    rows = {cells[0]: cells for section, _line, cells in _index_tables(root_catalog_path)
+            if section.casefold() == 'overview' and len(cells) == 3}
+    for level, raw, line, _index, _base, slug in _iter_headings_with_slugs(root_catalog_path.read_text(encoding='utf-8')):
+        title = _clean_heading_title(raw)
+        if level != 2 or title.casefold() in INDEX_TEXT_SECTIONS:
+            continue
+        own = [entry for entry in entries if entry.category == title]
+        if not own:
+            found.append(('index_without_table', line, f'category {title!r} has no table of features'))
+            continue
+        if title == title.upper() and len(re.findall(r'[A-Z]', title)) > 4:
+            found.append(('heading_in_capitals', line, f'write {title!r} in normal case'))
+        files = {file_part for entry in own for file_part, fragment in entry.link_refs if fragment and '/' not in file_part}
+        row = rows.get(f'[{raw}](#{slug})')
+        if row is None or row[1] != str(len(own)) or {part for part, _ in _extract_md_link_refs(row[2])} != files:
+            found.append(('category_table', line, f'the overview table needs the row [{raw}](#{slug}) with '
+                          f'{len(own)} features and {", ".join(sorted(files)) or "no file"}'))
+    for entry in entries:
+        visible = re.sub(r'\]\([^)]*\)', '', entry.summary).replace('[', '').replace('`', '').strip()
+        if not visible or len(visible) > SUMMARY_MAX_CHARS or re.search(r'[.!?]\s+[A-Z]', visible):
+            found.append(('summary_shape', entry.line, f'the summary of {entry.title!r} is not one sentence of at most '
+                          f'{SUMMARY_MAX_CHARS} characters ({len(visible)})'))
+    return [{'type': kind, 'package': package_name, 'leaf': str(root_catalog_path), 'line': line,
+             'message': f'{package_name}/{root_catalog_path.name}:{line}: {message}'} for kind, line, message in found]
+
+
+def check_detail_layout(
+    package_name: str,
+    catalog_dir: Path,
+    root_catalog_path: Path,
+    documents: Sequence[_CategoryDocument],
+    repo_root: Path,
+) -> List[Dict[str, Any]]:
+    """Require the link back, the feature list and the same parts in every feature section."""
+    violations: List[Dict[str, Any]] = []
+    summaries = {(file_part, fragment): entry.summary
+                 for entry in _iter_root_entries(root_catalog_path) for file_part, fragment in entry.link_refs}
+
+    for document in documents:
+        found: List[Tuple[str, int, str]] = []
+        text = document.path.read_text(encoding='utf-8')
+        before = text.partition('\n## ')[0]
+        targets = set(MD_LINK_RE.findall(before))
+        missing = [target for target in [root_catalog_path.name] + [f'#{feature.slug}' for feature in document.features]
+                   if target not in targets]
+        if missing:
+            found.append(('detail_navigation', 1, f'the text above the first feature lacks links to {", ".join(missing[:3])}'))
+        for feature in document.features:
+            parts = _feature_parts(feature)
+            titles = [title for title, _text, _offset in parts[1:]]
+            if 'Source' not in titles or titles != [part for part in FEATURE_PARTS if part in titles]:
+                found.append(('feature_sections', feature.line, f'{feature.title!r} has the parts {titles}, '
+                              f'allowed are {", ".join(FEATURE_PARTS)} in this order, and Source is required'))
+            opening = parts[0][1].strip().strip('-').strip()
+            summary = _normalized_description(summaries.get((document.path.name, feature.slug or ''), ''))
+            if not opening:
+                found.append(('feature_opening', feature.line, f'{feature.title!r} has no opening text'))
+            elif summary and summary in _normalized_description(opening):
+                found.append(('repeated_summary', feature.line, f'{feature.title!r} opens with the index sentence'))
+            for title, part, offset in parts:
+                if title in ('Source', 'Related'):
+                    continue
+                longest = max((len(block.split()) for block in _prose_blocks(part)), default=0)
+                if longest > PARAGRAPH_MAX_WORDS:
+                    found.append(('long_paragraph', feature.line + offset, f'{feature.title!r} has a paragraph of '
+                                  f'{longest} words, the limit is {PARAGRAPH_MAX_WORDS}'))
+            tests = [row for row in _source_rows(feature) if row[1] in TEST_TYPES]
+            source = next((part for title, part, _offset in parts if title == 'Source'), '')
+            if not tests and not NO_TEST_LINE_RE.search(source):
+                found.append(('missing_test', feature.line, f'{feature.title!r} names no test, add one or the line "No test."'))
+            for file_cell, kind, _role in tests:
+                if not _test_file_exists(file_cell, catalog_dir, repo_root):
+                    found.append(('test_path', feature.line, f'{feature.title!r} names no existing file in the {kind} row {file_cell}'))
+        for line, content in _iter_prose_lines(text):
+            for label in re.findall(r'\[([^\]]+)\]\([^)]+\)', content):
+                if re.fullmatch(r'`?[\w./-]+\.md(?:#[\w-]+)?`?', label):
+                    found.append(('file_name_as_link_text', line, f'name the subject in the link text, not {label}'))
+        violations.extend({
+            'type': kind, 'package': package_name, 'leaf': str(document.path), 'line': line,
+            'message': f'{package_name}/{document.path.name}:{line}: {message}',
+        } for kind, line, message in found)
+    return violations
+
+
+# ───────────────────────────────────────────────────────────────
+# 10. CHECK (d): SK-DOC WORKFLOW-MODE SET PARITY
 # ───────────────────────────────────────────────────────────────
 
 
@@ -1350,7 +1414,7 @@ def _parse_workflow_mode_inventory(text: str) -> Optional[List[str]]:
 
 
 def check_workflow_mode_parity(skills_root: Path) -> List[Dict[str, Any]]:
-    """Require both sk-doc catalog inventories to equal the registry workflowMode set."""
+    """Require the sk-doc catalog inventory to equal the registry workflowMode set."""
     sk_doc_root = skills_root / SK_DOC_NAME
     if not sk_doc_root.exists():
         return []
@@ -1441,7 +1505,7 @@ def check_workflow_mode_parity(skills_root: Path) -> List[Dict[str, Any]]:
 
 
 # ───────────────────────────────────────────────────────────────
-# 10. ORCHESTRATION
+# 11. ORCHESTRATION
 # ───────────────────────────────────────────────────────────────
 
 
@@ -1532,13 +1596,17 @@ def run_all_checks(
         roots = _root_catalog_candidates(catalog_dir) if catalog_dir.exists() else []
         root_catalog = roots[0] if roots else None
         if root_catalog is not None:
-            violations.extend(check_phantom_rows(pkg['name'], root_catalog))
+            if not _is_consolidated_layout(catalog_dir):
+                violations.extend(check_phantom_rows(pkg['name'], root_catalog))
             violations.extend(check_prose_paths(pkg['name'], catalog_dir, repo_root, root_catalog))
             violations.extend(check_root_leaf_parity(pkg['name'], catalog_dir, root_catalog))
             documents = _category_documents(catalog_dir)
             if documents:
                 violations.extend(check_category_file_structure(pkg['name'], documents))
                 violations.extend(check_category_root_matching(pkg['name'], root_catalog, documents))
+            if _is_consolidated_layout(catalog_dir):
+                violations.extend(check_index_layout(pkg['name'], root_catalog))
+                violations.extend(check_detail_layout(pkg['name'], catalog_dir, root_catalog, documents, repo_root))
         if not catalog_dir.exists():
             continue
         violations.extend(check_source_file_paths(pkg['name'], catalog_dir, repo_root))
@@ -1597,7 +1665,7 @@ def format_report(
 
 
 # ───────────────────────────────────────────────────────────────
-# 11. CLI
+# 12. CLI
 # ───────────────────────────────────────────────────────────────
 
 

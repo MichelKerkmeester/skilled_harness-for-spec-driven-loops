@@ -1,7 +1,7 @@
 ---
 title: "BOT-290 -- A schedule previews its next fire times and refuses a start that is not cron"
 description: "This scenario validates the schedule preview for `BOT-290`. It focuses on the next five fire times of a cron bot and the refusal of a start that is not cron."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-290 -- A schedule previews its next fire times and refuses a start that is not cron
@@ -112,7 +112,7 @@ The three preview outputs with their exits, the `calls: none` line, and the two 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/schedule-preview-and-not-cron-refusal.md` | Canonical per-feature execution contract |
-| [launchd installer](../../references/feature-catalog/features.md#launchd-installer) | Feature-catalog source describing the implementation contract |
+| [launchd installer](../../references/feature-catalog/features--schedules.md#launchd-installer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

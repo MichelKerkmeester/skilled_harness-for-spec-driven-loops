@@ -1094,7 +1094,7 @@ function packetLockRoot(workspace) {
 function sanitizeLogCell(value, maxChars) {
   return sanitizeInlineText(value, maxChars)
     .replace(/<!--/g, '<! --')
-    .replace(/-->/g, '-- >')
+    .replace(/--(!?)>/g, '-- $1>')
     .replace(/\|/g, '/');
 }
 

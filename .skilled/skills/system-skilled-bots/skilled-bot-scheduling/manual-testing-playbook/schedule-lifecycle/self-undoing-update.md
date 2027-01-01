@@ -1,7 +1,7 @@
 ---
 title: "BOT-367 -- A server update proves itself or puts the old version back"
 description: "This scenario runs a server update in a throwaway world with stand-in docker and systemctl commands, confirms it when the three proofs hold, and checks that a window that ends without the proofs puts the old version back in order and names the missing proof in the report."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-367 -- A server update proves itself or puts the old version back
@@ -335,7 +335,7 @@ Every command's output with its exit, the record of world A with its mode line, 
 | `.skilled/skills/system-skilled-bots/backend/tests/server-update.vitest.ts` | Automated coverage of every path in this scenario |
 | `.skilled/skills/system-skilled-bots/docker/README.md` | The Update section that documents the flow |
 | `INSTALL-GUIDE.md` section 6 | The manual way back |
-| `skilled-bot-scheduling/references/feature-catalog/features.md#self-undoing-update` | The catalog page of the feature |
+| `skilled-bot-scheduling/references/feature-catalog/features--schedules.md#self-undoing-update` | The catalog page of the feature |
 
 ---
 

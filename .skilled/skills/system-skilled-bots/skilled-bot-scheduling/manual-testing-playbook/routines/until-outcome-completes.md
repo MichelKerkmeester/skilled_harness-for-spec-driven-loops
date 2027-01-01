@@ -1,7 +1,7 @@
 ---
 title: "BOT-037 -- An until check sets completed only when it exits zero"
 description: "This scenario proves that a completed run runs `until_check`, that a non-zero check records `met: false` and leaves the bot enabled, that a zero check records `untilMetAt` and sets the `completed` switch, that a later run is refused `routine-completed`. It also proves that two malformed until blocks are refused by name and that an until with no check runs and never completes."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-037 -- An until check sets completed only when it exits zero
@@ -160,7 +160,7 @@ The three loop lines with their exits, the three record lines, both routine JSON
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `routines/until-outcome-completes.md` | Canonical per-feature execution contract |
-| [Routine layer](../../references/feature-catalog/feature-catalog.md#routine-layer) | Feature-catalog source describing the implementation contract |
+| [Routine layer](../../references/feature-catalog/features--routines.md#routine-layer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

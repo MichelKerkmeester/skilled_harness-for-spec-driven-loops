@@ -3,7 +3,7 @@ id: ci-surface-job-shape
 category: ci_surface
 title: 'The report flags the missing job shape and the templates render it'
 description: "This scenario validates the job shape rules for `ci-surface-job-shape`. It focuses on the six drift flags the report raises for a job with no timeout, permissions, concurrency or switch, and on the workflow and job templates that render the shape from the repository CI profile."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # The report flags the missing job shape and the templates render it
@@ -232,7 +232,7 @@ Command transcript from steps 1 to 5, the report's five lines, the two rendered 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface bundling this packet supplies evidence for; the job shape rules have no separate catalog entry |
+| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog/features--routing.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface bundling this packet supplies evidence for; the job shape rules have no separate catalog entry |
 
 ### Implementation And Test Anchors
 

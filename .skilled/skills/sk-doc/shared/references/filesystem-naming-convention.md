@@ -8,7 +8,7 @@ trigger_phrases:
   - "snake_case exemption boundary"
 importance_tier: important
 contextType: general
-version: 2.1.7.0
+version: 2.1.8.0
 ---
 
 # Filesystem Naming Convention - Kebab-Case Canon
@@ -39,7 +39,7 @@ Use it when you create or rename an in-scope file or directory, when a name look
 
 Kebab-case is chosen because it is the form already mandated by hard convention for OpenCode skill, agent, and command directories and for spec phase-folders (`^[0-9]{3}-[a-z0-9-]+$`). Making it the canon everywhere removes the split-brain where those trees were hyphenated while catalog and playbook content was underscored.
 
-Catalog detail lives in a category file named `references/feature-catalog/<category>.md` with one H2 per feature. A file that holds one feature keeps the pinned name `references/feature-catalog/<category>-<feature>.md` only when a router or export rule names its path. An unconverted catalog keeps its `feature-catalog/<category>/<feature>.md` files until it is converted.
+Catalog detail lives in `references/feature-catalog/features.md`, or in several files named `references/feature-catalog/features--<subject>.md`, with one H2 per feature. An unconverted catalog keeps its `feature-catalog/<category>/<feature>.md` files until it is converted.
 
 ---
 

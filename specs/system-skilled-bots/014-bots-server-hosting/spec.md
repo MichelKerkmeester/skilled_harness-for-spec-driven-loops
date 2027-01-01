@@ -139,6 +139,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 23 | 023-vibe-plan-login/ | A Vibe bot on Linux runs on the Vibe plan | In Progress |
 | 24 | 024-server-disk-care/ | Any bots server gets a cache limit, a disk check and a warning | Complete |
 | 25 | 025-pi-bolt-for-bots/ | Pi-Bolt replaces plain Pi in the containers | In Progress |
+| 26 | 026-code-scan-alerts/ | The open code scan alerts of the public repository are fixed or closed with a reason | In Progress |
 
 ### Phase Transition Rules
 
@@ -178,6 +179,7 @@ Paths without a leading folder are under `.skilled/skills/system-skilled-bots/`.
 | 022-bots-tool-updates | 023-vibe-plan-login | The bots container on the server runs the new image | `022-bots-tool-updates/scratch/server.txt` |
 | 023-vibe-plan-login | 024-server-disk-care | None. The two share only the guides | The log of `024-server-disk-care/goal.md` |
 | 024-server-disk-care | 025-pi-bolt-for-bots | None. The two share only the guides | The log of `025-pi-bolt-for-bots/goal.md` |
+| 025-pi-bolt-for-bots | 026-code-scan-alerts | None. The two share no file | `026-code-scan-alerts/implementation-summary.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -9,7 +9,7 @@ trigger_phrases:
   - "five field frontmatter block"
 importance_tier: important
 contextType: general
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # YAML Frontmatter Templates - Document Type Reference
@@ -531,24 +531,24 @@ version: 1.0.0.0
 
 **Required Fields**: `title`, `description`, `trigger_phrases`, `version`
 
-A catalog root, a category file, and a pinned feature file each carry one block at the top of the file. A new catalog lives in `references/feature-catalog/`: the root index at `references/feature-catalog/feature-catalog.md`, a category file at `references/feature-catalog/<category>.md`, and a pinned feature file at `references/feature-catalog/<category>-<feature>.md`. A catalog still in the old `feature-catalog/` folder keeps its layout until it is converted.
+The index and each detail file carry one block at the top of the file. A catalog lives in `references/feature-catalog/`: the index is `feature-catalog.md`, and the detail files are `features.md` or `features--<subject>.md`. A catalog still in the old `feature-catalog/` folder keeps its layout until it is converted.
 
-Category file, the default detail home. It carries one block for the whole file and lists trigger phrases for every feature in the category:
+Detail file. It carries one block for the whole file and lists trigger phrases for every feature in it:
 
 ```yaml
 ---
-title: "Category name"
-description: "One line on the category scope."
+title: "<skill>: <Subject>"
+description: "One line on what this file covers."
 trigger_phrases:
-  - "the first H3 feature heading from the root catalog"
+  - "the first feature heading"
   - "a natural-language alternate for the first feature"
-  - "the second H3 feature heading from the root catalog"
+  - "the second feature heading"
   - "the tool or command name"
 version: 1.0.0.0
 ---
 ```
 
-Root index, which adds `last_updated`:
+Index, which may add `last_updated`:
 
 ```yaml
 ---
@@ -562,23 +562,9 @@ version: 1.0.0.0
 ---
 ```
 
-Pinned feature file, a category file that holds one feature, used only when a router or export rule names the path. An update preserves a catalog still in the old `feature-catalog/` folder:
-
-```yaml
----
-title: "Feature name"
-description: "One line, the feature short summary."
-trigger_phrases:
-  - "the H3 feature heading from the root catalog"
-  - "a natural-language alternate"
-  - "the tool or command name"
-version: 1.0.0.0
----
-```
-
-- A category file has no per-feature frontmatter inside it. Its single block carries the trigger phrases for all features of the category.
-- The root owns each feature short description. Do not repeat it in the category file.
-- `last_updated` is a root habit rather than a category file field. It is always a quoted ISO date.
+- A detail file has no frontmatter for a single feature. Its one block carries the trigger phrases for all its features.
+- The index owns the sentence on each feature. Do not repeat it in the detail file.
+- `last_updated` belongs in the index, not in a detail file. It is always a quoted ISO date.
 - `importance_tier` is optional and `contextType` is not part of this class.
 - Catalog `trigger_phrases` are what a reader searches on, so match them to the catalog feature headings. The advisor doc-trigger harvest scans `references/` and `assets/` only, so a catalog still in the old `feature-catalog/` folder sits outside that scan, while a converted catalog in `references/` falls inside it.
 - The field-by-field contract lives in `sk-create-skill/assets/catalog/feature-catalog-snippet-template.md` Section 2.

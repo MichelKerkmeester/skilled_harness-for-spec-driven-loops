@@ -288,11 +288,11 @@ def _detect_document_type_with_source(file_path: str, content: str, rules: Dict[
     # A catalog folder holds its root index and the category files beside it. Category
     # files, and per-feature files one level deeper in the older layout, carry the
     # Validation And Tests table whose Type taxonomy and placeholder rows the generic
-    # readme path misses. The root index is a readme.
+    # readme path misses. The root index has an unnumbered Overview and its feature tables.
     if portable_path.suffix == '.md':
         if portable_path.parent.name in CATALOG_DIR_NAMES:
             if portable_path.name == 'feature-catalog.md':
-                return 'readme', 'rule'
+                return 'feature_catalog_index', 'rule'
             if portable_path.name != 'readme.md':
                 return 'feature_catalog', 'rule'
         elif portable_path.parent.parent.name in CATALOG_DIR_NAMES:
@@ -3270,7 +3270,7 @@ def main() -> None:
         epilog=__doc__
     )
     parser.add_argument('file', help='Markdown file to validate')
-    parser.add_argument('--type', choices=['readme', 'code_folder', 'code-folder', 'skill', 'reference', 'asset', 'agent', 'command', 'install_guide', 'security_policy', 'skill_router', 'spec', 'changelog', 'playbook', 'playbook_feature', 'feature_catalog', 'benchmark_companion', 'rule'],
+    parser.add_argument('--type', choices=['readme', 'code_folder', 'code-folder', 'skill', 'reference', 'asset', 'agent', 'command', 'install_guide', 'security_policy', 'skill_router', 'spec', 'changelog', 'playbook', 'playbook_feature', 'feature_catalog', 'feature_catalog_index', 'benchmark_companion', 'rule'],
                         help='Document type (auto-detected if not specified)')
     parser.add_argument('--json', action='store_true', help='Output results as JSON')
     parser.add_argument('--blocking-only', action='store_true', help='Show only blocking errors')

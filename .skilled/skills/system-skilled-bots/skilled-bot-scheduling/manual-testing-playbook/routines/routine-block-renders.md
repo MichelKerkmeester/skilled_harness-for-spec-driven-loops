@@ -1,7 +1,7 @@
 ---
 title: "BOT-035 -- A routine block renders on the routines verb and its conflicts are refused"
 description: "This scenario proves that `bots routines` and `bots routines --json` list every bot carrying a routine block with its what, its parsed start, its does, its until and its switch, and that a routine beside a trigger and a tell beside a delivery target are each refused by name."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-035 -- A routine block renders on the routines verb and its conflicts are refused
@@ -154,7 +154,7 @@ Both empty-list outputs with their exits, the plain row, the whole JSON object, 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `routines/routine-block-renders.md` | Canonical per-feature execution contract |
-| [Routine layer](../../references/feature-catalog/feature-catalog.md#routine-layer) | Feature-catalog source describing the implementation contract |
+| [Routine layer](../../references/feature-catalog/features--routines.md#routine-layer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

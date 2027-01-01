@@ -7,7 +7,7 @@ expected_intent: defer
 expected_resources: []
 expected_workflow_mode: defer
 expected_leaf_resources: []
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-007 -- Bot request with no mode defers
@@ -84,7 +84,7 @@ The exact command, its exit status and the full JSON.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `hub-routing/hub-only-defer.md` | Canonical per-feature execution contract |
-| [Five-mode hub routing](../../references/feature-catalog/feature-catalog.md#five-mode-hub-routing) | Feature-catalog source describing the implementation contract |
+| [Five-mode hub routing](../../references/feature-catalog/features--foundations.md#five-mode-hub-routing) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

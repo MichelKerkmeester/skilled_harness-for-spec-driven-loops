@@ -1,7 +1,7 @@
 ---
 title: "sk-code-frontend: Manual Testing Playbook"
 description: "Corpus for the sk-code-frontend surface: the routing-recall scenarios for its 11 intents, the evidence a run leaves, and the review rules a release reads."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # sk-code-frontend: Manual Testing Playbook
@@ -190,4 +190,4 @@ Global verdict logic lives here. The prompt, the expected signals, the commands 
 | frontend-surface-visual-hierarchy | Visual hierarchy routing | Frontend Surface | [visual-hierarchy](frontend-surface/visual-hierarchy.md) |
 | frontend-surface-motion-interaction | Motion and interaction routing | Frontend Surface | [motion-interaction](frontend-surface/motion-interaction.md) |
 
-The routing rows above belong to the entry `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, which records the surface axis and the advisor-invisible surfaces. The reference families behind the scenarios, which are the core, the web layer, the topic files and the Figma check, have no separate catalog entry, and each scenario's Playbook Sources section says so.
+The routing rows above belong to the entry `references/feature-catalog/features--routing.md#two-axis-registry-driven-routing`, which records the surface axis and the advisor-invisible surfaces. The reference families behind the scenarios, which are the core, the web layer, the topic files and the Figma check, have no separate catalog entry, and each scenario's Playbook Sources section says so.
