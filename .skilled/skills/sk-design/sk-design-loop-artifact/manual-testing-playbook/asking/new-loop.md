@@ -2,7 +2,7 @@
 id: new-loop
 title: "new-loop -- a new loop asks the board question once"
 description: "This scenario validates that a plain request for a progress board of a loop asks the one agreed question exactly once, stores the local answer and leaves the built page on disk."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # new-loop -- a new loop asks the board question once
@@ -83,7 +83,7 @@ A new loop has no stored answer, so the mode offers the board once. Asking twice
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/sk-design/benchmark/reports` so the run lands in the hub report tree.
+2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/sk-design/manual-testing-playbook/z_benchmark/reports` so the run lands in the hub report tree.
 
 ### Expected
 

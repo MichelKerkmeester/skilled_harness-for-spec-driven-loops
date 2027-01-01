@@ -2,7 +2,7 @@
 id: one-command
 title: "one-command -- the show command builds the board and --out moves the page"
 description: "This scenario validates that one command builds the board of a packet and prints where it stands, and that --out puts the one page in another folder without changing the packet."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # one-command -- the show command builds the board and --out moves the page
@@ -101,7 +101,7 @@ A plain board needs one command and no notes. A session that hand-writes a page,
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/sk-design/benchmark/reports` so the run lands in the hub report tree.
+2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/sk-design/manual-testing-playbook/z_benchmark/reports` so the run lands in the hub report tree.
 
 ### Expected
 

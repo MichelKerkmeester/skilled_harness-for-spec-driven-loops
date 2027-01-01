@@ -2,7 +2,7 @@
 id: parent-goal
 title: "parent-goal -- a goal packet asks once and the board lands on the parent"
 description: "This scenario validates that a plain request for a progress board of a goal packet asks the one agreed question exactly once, stores the answer on the owning parent folder and builds the page."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # parent-goal -- a goal packet asks once and the board lands on the parent
@@ -81,7 +81,7 @@ A goal packet owns its board at the parent, not at the phase the request names. 
 
 1. `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/parent-goal.md --runtime vibe --scratch /tmp/board-parent-goal-scratch --out /tmp/board-parent-goal-out`
 
-2. Run the `save results:` command the runner prints last, with `--reports .skilled/skills/sk-design/benchmark/reports`.
+2. Run the `save results:` command the runner prints last, with `--reports .skilled/skills/sk-design/manual-testing-playbook/z_benchmark/reports`.
 
 ### Expected
 

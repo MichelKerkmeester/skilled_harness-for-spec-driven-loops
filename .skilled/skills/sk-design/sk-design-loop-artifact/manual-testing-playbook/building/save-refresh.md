@@ -2,7 +2,7 @@
 id: save-refresh
 title: "save-refresh -- a full-auto save rebuilds the board by itself"
 description: "This scenario validates that a full-auto save of a packet rebuilds its board when the save ends, silently, and leaves the stored answer unchanged."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # save-refresh -- a full-auto save rebuilds the board by itself
@@ -85,7 +85,7 @@ A board that drifts behind the work misleads its reader. The save refreshes it, 
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/sk-design/benchmark/reports` so the run lands in the hub report tree.
+2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/sk-design/manual-testing-playbook/z_benchmark/reports` so the run lands in the hub report tree.
 
 ### Expected
 
