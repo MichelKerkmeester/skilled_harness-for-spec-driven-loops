@@ -338,7 +338,9 @@
         "new benchmark",
         "promote benchmark folder",
         "create benchmark",
-        "behavior_benchmark"
+        "behavior_benchmark",
+        "mcp promotion",
+        "mcp bake-off"
       ]
     },
     "create-changelog-aliases": {

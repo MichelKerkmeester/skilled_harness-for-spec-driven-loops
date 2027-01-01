@@ -58,15 +58,15 @@
       "reason": "It uses semantic lanes for colour roles in a design system. Not the advisor lane."
     },
     {
-      "path": ".skilled/skills/sk-doc/sk-create-benchmark/references/shared/case-studies.md",
+      "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/case-studies.md",
       "reason": "Teaching case studies of past embedder bake-offs for the retired memory server and a code index. Not the advisor lane."
     },
     {
-      "path": ".skilled/skills/sk-doc/sk-create-benchmark/references/shared/README.md",
+      "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/README.md",
       "reason": "Two links point to the embedder bake-off case studies. Not the advisor lane."
     },
     {
-      "path": ".skilled/skills/sk-doc/sk-create-benchmark/SKILL.md",
+      "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/benchmark-workflow.md",
       "reason": "It names an embedder as one example of a promoted default. Not the advisor lane."
     },
     {
