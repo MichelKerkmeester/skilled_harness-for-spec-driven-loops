@@ -7,18 +7,31 @@ trigger_phrases:
   - "what makes a screen look like a template"
 importance_tier: important
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Generic Design Signs
+
+Open this when a screen looks generic or template-like.
+
+---
+
+## 1. OVERVIEW
+
+### Purpose
 
 Check in this order. Friction and truth before looks. Users complain about broken tasks and false claims far more than about style.
 
 A real brand choice wins over a sign on this list. When the product truly uses a pattern, that pattern stays. A healthy screen stays as it is.
 
+### When to Use
+
+- Checking an existing screen against the full list of signs
+- Naming the signs behind a finding
+
 ---
 
-## 1. User friction
+## 2. USER FRICTION
 
 - **Frequent controls moved or buried in settings.** People cannot find what they use daily. Keep frequent controls where they are.
 - **A known gesture reassigned a new meaning.** Muscle memory betrays the user mid-task. Leave standard gestures alone.
@@ -32,7 +45,9 @@ A real brand choice wins over a sign on this list. When the product truly uses a
 - **Read, unread, selected and active states that look identical.** Users cannot see what is new. Give every state its own look.
 - **Layouts where padding and chrome eat most of the screen.** Content shrinks while chrome grows. Hand the space back to the content.
 
-## 2. Untrue content
+---
+
+## 3. UNTRUE CONTENT
 
 - **A failed load presented as an empty state.** A failure looks like absence. Show the error with a retry.
 - **A total computed from a single page of results.** The number misleads. Compute over all data or state the scope.
@@ -44,7 +59,9 @@ A real brand choice wins over a sign on this list. When the product truly uses a
 - **Claims about trust or privacy that the code contradicts.** The claim and the code fight. Bring the code in line with the claim.
 - **Logos that are wrong or approximate.** A wrong logo misrepresents a brand. Use the right asset.
 
-## 3. A website inside a phone
+---
+
+## 4. A WEBSITE INSIDE A PHONE
 
 - **A hamburger menu where the few top destinations should be tabs**. Hiding main destinations slows navigation. Put the top destinations in tabs.
 - **Hero banners, feature grids or footers from marketing inside the app.** Marketing content wastes app space. Keep the app for tasks.
@@ -55,7 +72,9 @@ A real brand choice wins over a sign on this list. When the product truly uses a
 - **Text links doing the job of buttons.** Small targets frustrate taps. Use real buttons.
 - **A single long form on one screen, fields in no sensible order and no input types.** Long forms exhaust. Split the form into steps with good defaults.
 
-## 4. Interaction and states
+---
+
+## 5. INTERACTION AND STATES
 
 - **Tappable things with no pressed state.** Without feedback users wonder if the tap registered. Give every tap a visible pressed state.
 - **Just the happy path, with no loading, empty, error or offline states.** Real data is messy. Design for every state.
@@ -79,7 +98,9 @@ A real brand choice wins over a sign on this list. When the product truly uses a
 - **Right-to-left pages without dir, lang or logical properties**. Right-to-left text breaks. Set the direction and use logical properties.
 - **Placeholders doing the job of labels in form fields**. The label vanishes once the user types. Use real labels.
 
-## 5. The old generated look
+---
+
+## 6. THE OLD GENERATED LOOK
 
 - **The purple-to-pink gradient wash on heroes, buttons and backgrounds**. It reads as the 2023 template. Pick a palette from the product.
 - **Leftovers of the project template: its color as the theme, its start screen, its page title**. Leftovers say unfinished. Replace them with product branding.
@@ -90,7 +111,9 @@ A real brand choice wins over a sign on this list. When the product truly uses a
 - **Cards nested inside other cards**. The nesting adds visual noise. Flatten the hierarchy.
 - **Pill badges on non-status things plus "New" or "Beta" badges written into markup with nothing that turns them off**. Badges that never change mislead. Tie badges to real state.
 
-## 6. The new tasteful default
+---
+
+## 7. THE NEW TASTEFUL DEFAULT
 
 - **An all-white or off-white screen where each group sits in a card with rounded corners, a thin border and a soft drop shadow, all sharing one radius.** Uniform cards flatten hierarchy. Vary the structure to match the content.
 - **A lone blue or black accent, with no other color in the palette doing work.** A single accent does no work. Let color carry meaning.
@@ -113,7 +136,9 @@ A real brand choice wins over a sign on this list. When the product truly uses a
 - **Captions, annotations and callouts with no information in them.** Filler wastes attention. Cut what teaches nothing.
 - **Two buttons that do the same job.** Two controls for one job confuse. Keep a single clear action.
 
-## 7. Copy
+---
+
+## 8. COPY
 
 - **Buzzwords like "seamless", "supercharge", "effortless", "all in one place" or "unlock your potential"**. Empty words say nothing specific. Write what the product does.
 - **"Welcome back!" given the best spot on the screen**. A greeting wastes the prime spot. Lead with the task.
