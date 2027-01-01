@@ -7,7 +7,7 @@ version: 1.16.7.0
 
 # Create Skill
 
-`create-skill` is the skill-authoring workflow packet of the `sk-doc` parent hub. It owns standalone OpenCode skill scaffolding and parent-hub scaffolding through two workflow modes: `create-skill` and `create-skill-parent`.
+`create-skill` is the skill-authoring workflow packet of the `sk-doc` parent hub. It owns standalone OpenCode skill scaffolding, parent-hub scaffolding, and feature-catalog authoring through three workflow modes: `create-skill`, `create-skill-parent`, and `create-skill-catalog`.
 
 ---
 
@@ -19,16 +19,17 @@ Use this packet when the request involves:
 - Creating or rebuilding an OpenCode skill under `.skilled/skills/`.
 - Running `/create:sk-skill` for a standalone skill with its own advisor identity.
 - Running `/create:skill-parent` for a parent hub with nested workflow or surface packets.
+- Running `/create:feature-catalog` for a feature catalog with a root index and category files.
 - Authoring or repairing `SKILL.md`, `README.md`, `references/`, `assets/`, `scripts/`, or `changelog/` for a skill package.
 - Creating parent-hub router files such as `mode-registry.json`, `hub-router.json`, `description.json`, or hub-level `graph-metadata.json`.
 - Validating and packaging a skill with `scripts/package_skill.py`.
 
-Keyword triggers: `create skill`, `/create:sk-skill`, `/create:skill-parent`, `new skill`, `skill scaffold`, `SKILL.md scaffold`, `OpenCode skill`, `sk-skill`, `create sk-`, `reusable capability`, `reusable helper`, `starter reference docs`, `parent skill`, `parent hub`, `mode packet`, `nested workflow packet`, `package skill`.
+Keyword triggers: `create skill`, `/create:sk-skill`, `/create:skill-parent`, `/create:feature-catalog`, `new skill`, `skill scaffold`, `SKILL.md scaffold`, `OpenCode skill`, `sk-skill`, `create sk-`, `reusable capability`, `reusable helper`, `starter reference docs`, `parent skill`, `parent hub`, `mode packet`, `nested workflow packet`, `package skill`, `feature catalog`, `feature inventory`, `catalog package`, `per-feature files`, `source anchors`, `root catalog`, `capability inventory`.
 
 ### When NOT to Use
 
 Use another `sk-doc` packet when:
-- The user asks for agent scaffolding, command scaffolding, README creation, benchmark packages, feature catalogs, manual testing playbooks, flowcharts, or changelogs. Use `create-agent`, `create-command`, `create-readme`, `create-benchmark`, `create-feature-catalog`, `create-manual-testing-playbook`, `create-flowchart`, or `create-changelog`.
+- The user asks for agent scaffolding, command scaffolding, README creation, benchmark packages, manual testing playbooks, flowcharts, or changelogs. Use `create-agent`, `create-command`, `create-readme`, `create-benchmark`, `create-manual-testing-playbook`, `create-flowchart`, or `create-changelog`.
 - The task audits, validates, scores, or optimizes an existing skill document without authoring or rebuilding the skill. Use `create-quality-control`.
 - The task is application code implementation. Route to `sk-code`.
 - The user only needs conceptual advice and no artifact authoring or validation.
@@ -41,8 +42,8 @@ This packet may create and edit skill artifacts. It does not own the sk-doc hub 
 
 ## 2. SMART ROUTING
 
-The `sk-doc` hub routes skill-authoring requests here: a request to create, rebuild or repair a skill or a parent hub, and the hub's `sk-create-skill` or `sk-create-skill-parent` signal selects this packet.
-Choose `create-skill` for one skill with one advisor identity and one runtime contract, and `create-skill-parent` for one advisor-routable hub that dispatches to nested workflow or surface packets.
+The `sk-doc` hub routes skill-authoring requests here: a request to create, rebuild or repair a skill or a parent hub, and the hub's `sk-create-skill`, `sk-create-skill-parent` or `sk-create-skill-catalog` signal selects this packet.
+Choose `create-skill` for one skill with one advisor identity and one runtime contract, `create-skill-parent` for one advisor-routable hub that dispatches to nested workflow or surface packets, and `create-skill-catalog` for a canonical feature inventory with a root index and category files.
 Ask one focused clarification before authoring when that choice is unclear.
 
 `references/README.md` is the route map, and the fallback when the mode is unclear.
@@ -238,6 +239,10 @@ A packet may carry its own `manual-testing-playbook/z_benchmark/` in the same sh
 separately from its hub. The corpus/output pairing and the owning-skill references described under the
 standalone shape apply identically here.
 
+### Feature Catalog Workflow
+
+Use the catalog path when the request is a canonical feature inventory for a shipped system. The full workflow, package contract, content rules and validation live in [`references/catalog/catalog-workflow.md`](references/catalog/catalog-workflow.md). The short version: the root index at `references/feature-catalog.md` lists features by category with one link each, category files at `references/feature-catalog-<category>.md` hold the detail, and `scripts/validate_catalog_package.py` proves the package.
+
 ### Validation And Packaging Gate
 
 Run the completion gate before any completion claim:
@@ -272,7 +277,7 @@ scripts/package_skill.py <path/to/skill-folder> <output-directory>
 ### ✅ ALWAYS
 
 1. Read existing target skill or hub files before editing them.
-2. Select `create-skill` or `create-skill-parent` before authoring.
+2. Select `create-skill`, `create-skill-parent`, or `create-skill-catalog` before authoring.
 3. Build the skill for another AI agent instance to execute; include information that is beneficial and non-obvious.
 4. Use local templates under `assets/skill/` rather than inventing file shapes from memory.
 5. Keep `SKILL.md` within the Size Limits table in `assets/skill/skill-md-template.md` and focused on activation, routing, core workflow, rules, and success criteria.
@@ -308,7 +313,7 @@ scripts/package_skill.py <path/to/skill-folder> <output-directory>
 
 ## 5. SUCCESS CRITERIA
 
-- The correct workflow mode was selected: `create-skill` or `create-skill-parent`.
+- The correct workflow mode was selected: `create-skill`, `create-skill-parent`, or `create-skill-catalog`.
 - Concrete trigger examples, boundaries, tool needs, and output contracts are reflected in the artifact.
 - Standalone skills contain valid frontmatter, executable `SKILL.md` workflow content, useful resources, and no placeholder examples.
 - Parent hubs contain one hub identity, one `modes[]` registry, valid router metadata, one root `ROUTER.md` in a valid `stage1-only` or `active` state, and nested packets without packet-local graph metadata.
@@ -333,6 +338,8 @@ Use these only for overflow detail, exhaustive examples, or schema checks beyond
 - `references/parent-skill/parent-hub-router-schema.md` - full router and registry schema.
 - `references/parent-skill/compiled-routing-architecture.md` - which hubs the compiled router serves, the shadow-child-to-cohort chain, and why `--compiled-routing ready` mints onboarding evidence, not compiled-serving.
 - `references/parent-skill/skill-hub-routing.md` - the two routing stages to check before reporting a hub mode as routed.
+- `references/catalog/catalog-workflow.md` - the feature-catalog workflow, package contract, content rules and validation.
+- `references/catalog/README.md` - route map for the catalog reference set.
 - `assets/skill/skill-md-template.md` - standalone skill SKILL.md template.
 - `../sk-create-readme/assets/skill-readme-template.md` - skill README template, owned by the `sk-create-readme` mode that writes the README step.
 - `assets/skill/skill-reference-template.md` - reference markdown template.
@@ -341,8 +348,12 @@ Use these only for overflow detail, exhaustive examples, or schema checks beyond
 - `assets/skill/skill-router-template.md` - sibling `ROUTER.md` template for a standalone skill or mode packet.
 - `assets/skill/skill-procedure-template.md` - private procedure card templates and guidelines.
 - `assets/parent-skill/parent-skill-*` - parent hub templates.
+- `assets/catalog/feature-catalog-template.md` - feature catalog root index scaffold.
+- `assets/catalog/feature-catalog-snippet-template.md` - feature catalog category file scaffold.
 - `scripts/init_skill.py` - standalone skill scaffold helper.
 - `scripts/package_skill.py` - validation and packaging helper.
+- `scripts/validate_catalog_package.py` - feature catalog package validator.
+- `scripts/consolidate_catalog.py` - feature catalog consolidation helper.
 - `scripts/leaf-route-replay.cjs` - zero-call stage-two keyword replay and read recount. It scores the `ROUTER.md` keyword block against the committed gold scenarios. `--transcripts` recounts reads and `--prose` compares the prose arm.
 - `.skilled/commands/doctor/sk-skill.md` - the `/doctor:sk-skill` router outside this packet. Its `check` target reports how far one skill, or the whole fleet, is from this format row by row, or `--into-hub <hub>` reports the eleven surfaces a skill or mode still needs under that hub, and its `convert` target converts an older Skilled skill in place or a plain agent skill into a class S standalone root after a plan and a yes. Both are read-only until `convert` receives `--apply`.
 - `../shared/references/core-standards.md` - shared markdown standards.

@@ -9,12 +9,12 @@ trigger_phrases:
   - "template versus reference split"
 importance_tier: normal
 contextType: implementation
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Feature Catalog Common Pitfalls
 
-The deep-dive companion to the Common Mistakes table in `SKILL.md`. The table names each defect in one line. This reference expands the load-bearing ones with a worked fix so the failure mode is recognizable during authoring and review.
+The deep-dive companion to the Common Mistakes table in [`catalog-workflow.md`](catalog-workflow.md). The table names each defect in one line. This reference expands the load-bearing ones with a worked fix so the failure mode is recognizable during authoring and review.
 
 ---
 
@@ -120,7 +120,7 @@ A feature catalog fails quietly. Structure validation passes, links resolve, and
 
 **Why it breaks**: That is a manual testing playbook's job. Mixing it in blurs the boundary and bloats the inventory the catalog is supposed to keep scannable.
 
-**Fix**: Keep execution matrices in the playbook. In the catalog, describe what the behavior is and link to the playbook for how to validate it. See the catalog/playbook boundary in [../SKILL.md](../SKILL.md).
+**Fix**: Keep execution matrices in the playbook. In the catalog, describe what the behavior is and link to the playbook for how to validate it. See the catalog/playbook boundary in [catalog-workflow.md](catalog-workflow.md).
 
 ### Playbook cross-references drifting from catalog names
 
@@ -157,19 +157,19 @@ trigger_phrases:
 
 ## 3. TEMPLATE VS REFERENCE SPLIT
 
-The packet ships two kinds of authoring aids. Using the wrong one for the wrong question wastes effort:
+The mode ships two kinds of authoring aids. Using the wrong one for the wrong question wastes effort:
 
-- Use the **templates** in `../assets/` to scaffold the actual files: the root index shape in `feature-catalog-template.md` and the category file shape in `feature-catalog-snippet-template.md`.
-- Use the **references** here and the primary contract in `SKILL.md` to decide what belongs where: which claims live in the root versus the category file, when to fold, when to pin, how to keep slugs stable, and how to keep the package aligned with current standards.
+- Use the **templates** in `../../assets/catalog/` to scaffold the actual files: the root index shape in `feature-catalog-template.md` and the category file shape in `feature-catalog-snippet-template.md`.
+- Use the **references** here and the primary contract in [`catalog-workflow.md`](catalog-workflow.md) to decide what belongs where: which claims live in the root versus the category file, when to fold, when to pin, how to keep slugs stable, and how to keep the package aligned with current standards.
 
-In short, templates answer "what does the file look like?". `SKILL.md` and these references answer "what should it say and why?". Scaffold from the template, then judge the content against the contract.
+In short, templates answer "what does the file look like?". `catalog-workflow.md` and these references answer "what should it say and why?". Scaffold from the template, then judge the content against the contract.
 
 ---
 
 ## 4. RELATED RESOURCES
 
-- [../SKILL.md](../SKILL.md) - the Common Mistakes table this reference expands, and the full rules
+- [catalog-workflow.md](catalog-workflow.md) - the Common Mistakes table this reference expands, and the full rules
 - [examples.md](examples.md) - a worked catalog in the new layout that avoids these pitfalls
-- [../assets/feature-catalog-template.md](../assets/feature-catalog-template.md) - root index scaffold and folded entry shape
-- [../assets/feature-catalog-snippet-template.md](../assets/feature-catalog-snippet-template.md) - category file scaffold with its authoring notes
-- [create-manual-testing-playbook references](../../sk-create-manual-testing-playbook/references/README.md) - the playbook side of the catalog/playbook boundary
+- [../../assets/catalog/feature-catalog-template.md](../../assets/catalog/feature-catalog-template.md) - root index scaffold and folded entry shape
+- [../../assets/catalog/feature-catalog-snippet-template.md](../../assets/catalog/feature-catalog-snippet-template.md) - category file scaffold with its authoring notes
+- [create-manual-testing-playbook references](../../../sk-create-manual-testing-playbook/references/README.md) - the playbook side of the catalog/playbook boundary

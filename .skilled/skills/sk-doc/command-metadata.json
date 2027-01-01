@@ -198,7 +198,7 @@
   },
   {
     "command": "/create:feature-catalog",
-    "ownerMode": "sk-create-feature-catalog",
+    "ownerMode": "sk-create-skill-catalog",
     "description": "Create or update feature catalog packages via one unified command. Modes :auto, :confirm.",
     "argumentHint": "<skill-name> [create|update] [--path <dir>] [:auto|:confirm]",
     "mutating": "mutates",
@@ -221,7 +221,7 @@
       {
         "order": 2,
         "skill": "create-feature-catalog",
-        "resource": ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
+        "resource": ".skilled/skills/sk-doc/sk-create-skill/SKILL.md",
         "action": "load the feature-catalog authoring mode contract, then apply the workflow to $ARGUMENTS"
       },
       {

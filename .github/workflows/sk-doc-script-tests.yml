@@ -82,10 +82,10 @@ jobs:
           python-version: '3.x'
 
       - name: Validate every feature catalog package
-        run: python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py
+        run: python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py
 
       - name: Run the catalog validator fixture tests
-        run: python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/tests/test_validator_fixtures.py
+        run: python3 .skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_validator_fixtures.py
 
   # The render ledger and its staged sets may only shrink, and every skill must
   # package under --strict. Staged findings print as advisory warnings, so the

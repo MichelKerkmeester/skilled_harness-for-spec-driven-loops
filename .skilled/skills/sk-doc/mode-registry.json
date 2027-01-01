@@ -196,7 +196,7 @@
       }
     },
     {
-      "workflowMode": "sk-create-feature-catalog",
+      "workflowMode": "sk-create-skill-catalog",
       "packetKind": "workflow",
       "backendKind": "template-scaffold",
       "toolSurface": {
@@ -214,8 +214,8 @@
         "mutatesWorkspace": true,
         "bashAllowlist": []
       },
-      "packet": "sk-create-feature-catalog",
-      "packetSkillName": "sk-create-feature-catalog",
+      "packet": "sk-create-skill",
+      "packetSkillName": "sk-create-skill",
       "grandfatheredFolderMismatch": false,
       "command": "/create:feature-catalog",
       "aliases": [

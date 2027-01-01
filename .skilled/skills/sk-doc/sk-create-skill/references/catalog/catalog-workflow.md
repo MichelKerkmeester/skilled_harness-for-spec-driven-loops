@@ -1,13 +1,21 @@
 ---
-name: sk-create-feature-catalog
-description: Create sk-doc feature-catalog packages with a root index, category files, pinned files and auditable source anchors.
-allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.0.13.0
+title: Feature Catalog Creation Workflow
+description: The complete workflow for authoring a canonical feature catalog with a root index, category files, folded entries, pinned files and auditable source anchors.
+trigger_phrases:
+  - "feature catalog workflow"
+  - "feature inventory creation"
+  - "catalog package authoring"
+  - "root catalog creation"
+  - "category file authoring"
+  - "feature catalog validation"
+importance_tier: normal
+contextType: implementation
+version: 1.0.14.0
 ---
 
-# Create Feature Catalog
+# Feature Catalog Creation Workflow
 
-`create-feature-catalog` is the feature-inventory workflow packet of the `sk-doc` parent hub. It authors canonical current-state catalogs rooted at `references/feature-catalog.md` in the package references folder.
+This reference is the catalog workflow of the `sk-create-skill` mode `sk-create-skill-catalog`. It authors canonical current-state catalogs rooted at `references/feature-catalog.md` in the package references folder.
 
 Feature catalogs are the canonical inventory for what a system does today. They organize capabilities by category, summarize each feature in the root index, and keep implementation and test anchors in one detail home per feature.
 
@@ -15,13 +23,19 @@ Core principle: the root index owns the short descriptions and navigation. Each 
 
 A new catalog lives in the package `references/` folder with no folder of its own. The root index is `references/feature-catalog.md`, a category file is `references/feature-catalog-<category>.md`, and a pinned feature file is `references/feature-catalog-<category>-<feature>.md`. Other files in `references/` are not catalog files. A catalog still in the old `feature-catalog/` folder keeps its one-file-per-feature layout until it is converted, and one package never has both.
 
-This packet owns `/create:feature-catalog`, its `references/` set (indexed by `references/README.md`), and `assets/`. It consumes shared sk-doc validation and writing standards from `../shared/`.
+An app is not a skill and has no `references/` folder. Its catalog keeps a `feature-catalog/` folder with the same flat files: `feature-catalog.md` and `feature-catalog-<category>.md`, without subfolders. Convert an old one with `consolidate_catalog.py <app folder> --keep-folder --write`.
+
+This workflow owns `/create:feature-catalog`, its `references/catalog/` set (indexed by `references/catalog/README.md`), and `assets/catalog/`. It consumes shared sk-doc validation and writing standards from `../../../shared/`.
 
 ---
 
-## 1. WHEN TO USE
+## 1. OVERVIEW
 
-### Activation Triggers
+### Purpose
+
+This reference is the complete catalog authoring workflow: when to build a catalog, the three detail homes, the package contract, the creation steps, content rules, validation and the ALWAYS, NEVER and ESCALATE rules.
+
+### When to Use
 
 Use this workflow when the request involves:
 
@@ -35,9 +49,9 @@ Use this workflow when the request involves:
 
 Keyword triggers: `feature catalog`, `feature inventory`, `catalog package`, `per-feature files`, `source anchors`, `root catalog`, `capability inventory`, `capabilities`, `/create:feature-catalog`.
 
-### When NOT to Use
+### When Not to Use
 
-Use another `sk-doc` packet when:
+Use another `sk-doc` mode when:
 
 - The system has only a small feature list that fits accurately in a README.
 - The user needs manual validation scenarios. Use `create-manual-testing-playbook`.
@@ -48,18 +62,7 @@ Use another `sk-doc` packet when:
 
 ---
 
-## 2. SMART ROUTING
-
-The `sk-doc` hub routes a current-state feature inventory here: the request names a feature catalog, a feature inventory or a catalog package, and the hub's `sk-create-feature-catalog` mode signal selects this packet.
-It creates a catalog only when the surface is too large for a trustworthy README summary and other docs need one stable list of feature names and links.
-
-`references/README.md` is the fallback route map. Authoring starts from `assets/feature-catalog-template.md` for the root index and `assets/feature-catalog-snippet-template.md` for each category file.
-Read [`ROUTER.md`](./ROUTER.md) before selecting skill-local resources and open only the matched files.
-When nothing matches, report `UNKNOWN_FALLBACK` with the router's disambiguation checklist.
-
----
-
-## 3. PACKAGE CONTRACT
+## 2. PACKAGE CONTRACT
 
 ### Three Detail Homes
 
@@ -129,15 +132,15 @@ A category file can be large. To read one feature, search for its heading in the
 
 ### Required Resources
 
-- `assets/feature-catalog-template.md` for the root index scaffold.
-- `assets/feature-catalog-snippet-template.md` for the default category file scaffold.
-- `../shared/references/quick-reference.md` and `../shared/references/validation.md` before delivery.
-- `../sk-create-frontmatter/references/frontmatter-versioning.md` when checking frontmatter version fields.
-- `references/README.md` to route the reference overflow. Open [`examples.md`](references/examples.md) and [`common-pitfalls.md`](references/common-pitfalls.md) only for depth beyond this workflow.
+- `../../assets/catalog/feature-catalog-template.md` for the root index scaffold.
+- `../../assets/catalog/feature-catalog-snippet-template.md` for the default category file scaffold.
+- `../../../shared/references/quick-reference.md` and `../../../shared/references/validation.md` before delivery.
+- `../../../sk-create-frontmatter/references/frontmatter-versioning.md` when checking frontmatter version fields.
+- `README.md` to route the reference overflow. Open [`examples.md`](examples.md) and [`common-pitfalls.md`](common-pitfalls.md) only for depth beyond this workflow.
 
 ---
 
-## 4. HOW IT WORKS: CREATION WORKFLOW
+## 3. CREATION WORKFLOW
 
 Follow this workflow in order.
 
@@ -145,14 +148,14 @@ Follow this workflow in order.
 2. Decide whether a catalog is warranted. Use a README summary instead when the feature surface is small, complete, stable, or too volatile for a maintained catalog.
 3. Choose the detail home for each feature. Default to a category file. Fold only when the category holds one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest. Pin only when a router or export rule names the path.
 4. Decide the category taxonomy before writing prose. Stabilize category names, feature names, and slugs before polishing descriptions.
-5. Create `references/feature-catalog.md` from `assets/feature-catalog-template.md`.
-6. Create one category file per category or split file from `assets/feature-catalog-snippet-template.md`.
+5. Create `references/feature-catalog.md` from `../../assets/catalog/feature-catalog-template.md`.
+6. Create one category file per category or split file from `../../assets/catalog/feature-catalog-snippet-template.md`.
 7. Write each root H3 feature entry with its short summary and one link to `feature-catalog-<category>.md#<feature-slug>`. For a folded entry, put the detail under the H3 instead and add no link.
 8. Fill each feature section with overview text directly under its heading, `How It Works`, `Implementation`, `Validation And Tests` when tests exist, and optional `Related`.
 9. Keep one home per fact. The short description lives in the root only. Trigger phrases for all features of a category live in the category file frontmatter.
 10. Keep each category file within 40,000 bytes. Split a big category into `feature-catalog-<category>-<topic>.md`.
 11. In update mode, follow the layout already in the catalog. If it still uses one feature file per feature, keep that pinned layout and do not convert it during the update.
-12. Validate the root index, each category file, and any pinned feature file (see §6).
+12. Validate the root index, each category file, and any pinned feature file (see §5).
 13. Run the link and heading check. Review source-anchor accuracy, slug stability, and current-state wording.
 
 Authoring order matters:
@@ -163,14 +166,14 @@ Authoring order matters:
 
 ---
 
-## 5. CONTENT RULES
+## 4. CONTENT RULES
 
 - Describe behavior that exists now. If a rollout or compatibility layer is documented, label it explicitly.
 - Describe behavior from the caller or operator perspective, not the implementation perspective.
 - Use plain prose for short `How It Works` sections. Add sub-headings one level below `How It Works` when the section needs navigation anchors. Common names are `Core Behavior`, `Quality Gates`, `Configuration`, `Edge Cases`, and `Async & Safety`.
 - Give every feature claim implementation and, where tests exist, validation anchors with real paths.
 - Keep implementation tables to `| File | Layer | Role |` and validation tables to `| File | Type | Role |`.
-- Use canonical Validation And Tests Type values from `assets/feature-catalog-snippet-template.md`. Do not invent new values.
+- Use canonical Validation And Tests Type values from `../../assets/catalog/feature-catalog-snippet-template.md`. Do not invent new values.
 - Keep root summaries short. Root entries keep only the short summary and one link, unless the entry is folded detail.
 - Do not freeze measured counts or dated snapshots in catalog prose. Derive structural rosters from links and source tables.
 - Keep manual execution scenario matrices in playbooks, not catalogs.
@@ -186,7 +189,7 @@ Playbooks should link back to the matching catalog entry when one exists. Catalo
 
 ---
 
-## 6. VALIDATION
+## 5. VALIDATION
 
 Run these checks from the repository root.
 
@@ -205,7 +208,7 @@ python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py <target-skill
 node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs
 
 # Package-level checks
-python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py --package <package-id>
+python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py --package <package-id>
 ```
 
 The naming guard applies to a new-content staging root that contains only the newly authored catalog package, never an ancestor with shipped catalogs:
@@ -216,7 +219,7 @@ python3 .skilled/skills/sk-doc/shared/scripts/check_no_hyphenated_catalog_conten
 
 ### Package Validator
 
-`scripts/validate_catalog_package.py` is the package-level enforcement surface. Discovery is presence-based: a package below `.skilled/skills/` is found by its root index, `references/feature-catalog.md` in a converted package or the `feature-catalog/` folder of an unconverted one, keyed by its path relative to that root. Run the validator and read its output for the current package roster, discovery counts, and staged verdicts. Do not copy those counts into docs.
+`../../scripts/validate_catalog_package.py` is the package-level enforcement surface. Discovery is presence-based: a package below `.skilled/skills/` is found by its root index, `references/feature-catalog.md` in a converted package or the `feature-catalog/` folder of an unconverted one, keyed by its path relative to that root. Run the validator and read its output for the current package roster, discovery counts, and staged verdicts. Do not copy those counts into docs.
 
 The validator compares root filenames and root-link targets case-insensitively. Use `--report-only` for advisory output. `--strict` is an alias for the default fail-closed run.
 
@@ -240,11 +243,11 @@ The enforced roster is:
 
 ---
 
-## 7. RULES
+## 6. RULES
 
 ### ALWAYS
 
-1. Use `assets/feature-catalog-template.md` for the root index and `assets/feature-catalog-snippet-template.md` for category files.
+1. Use `../../assets/catalog/feature-catalog-template.md` for the root index and `../../assets/catalog/feature-catalog-snippet-template.md` for category files.
 2. Preserve the canonical root path `references/feature-catalog.md`.
 3. Use category files as the default detail home. Fold only a one-feature category that meets all three fold conditions. Pin a feature file only when a path rule names it or an update preserves an existing pinned layout.
 4. Match each category file H2 text to its root H3 text.
@@ -286,7 +289,7 @@ The enforced roster is:
 
 ---
 
-## 8. COMMON MISTAKES
+## 7. COMMON MISTAKES
 
 | Mistake | Why It Breaks | Correct Fix |
 |---|---|---|
@@ -305,11 +308,11 @@ The enforced roster is:
 
 ---
 
-## 9. SUCCESS CRITERIA
+## 8. SUCCESS CRITERIA
 
 The catalog package is complete when:
 
-- The root index exists at `references/feature-catalog.md` and was built from the packet template.
+- The root index exists at `references/feature-catalog.md` and was built from the template.
 - The root uses H2 category headings and H3 feature entries with short summaries and one link, or folded detail with no detail link.
 - Every feature detail lives in exactly one home: a category file by default, folded in the root only when qualified, or a pinned feature file only when a path rule or existing layout requires it.
 - Each category file carries frontmatter with `title`, `description`, `trigger_phrases` for all its features, `importance_tier`, `contextType`, and a four-part `version`, stays within 40,000 bytes, and has one H2 per feature matching the root H3 text.
@@ -319,15 +322,15 @@ The catalog package is complete when:
 
 ---
 
-## 10. REFERENCES
+## 9. RELATED RESOURCES
 
-The primary contract is this `SKILL.md`. Load the resources below only for overflow depth, worked examples, or schema checks beyond the inline workflow.
+Load the resources below only for overflow depth, worked examples, or schema checks beyond the inline workflow.
 
-- `references/README.md` - route map for the packet reference set.
-- `references/examples.md` - annotated walkthrough of the new layout and its three detail homes.
-- `references/common-pitfalls.md` - deep-dive pitfalls with worked fixes and the template-versus-reference split.
-- `assets/feature-catalog-template.md` - root index scaffold.
-- `assets/feature-catalog-snippet-template.md` - category file scaffold.
-- `../shared/references/quick-reference.md` - condensed commands and file locations.
-- `../shared/references/validation.md` - shared validation and quality-scoring workflow.
-- `../sk-create-frontmatter/references/frontmatter-versioning.md` - four-part version field rules.
+- `README.md` - route map for the catalog reference set.
+- `examples.md` - annotated walkthrough of the new layout and its three detail homes.
+- `common-pitfalls.md` - deep-dive pitfalls with worked fixes and the template-versus-reference split.
+- `../../assets/catalog/feature-catalog-template.md` - root index scaffold.
+- `../../assets/catalog/feature-catalog-snippet-template.md` - category file scaffold.
+- `../../../shared/references/quick-reference.md` - condensed commands and file locations.
+- `../../../shared/references/validation.md` - shared validation and quality-scoring workflow.
+- `../../../sk-create-frontmatter/references/frontmatter-versioning.md` - four-part version field rules.

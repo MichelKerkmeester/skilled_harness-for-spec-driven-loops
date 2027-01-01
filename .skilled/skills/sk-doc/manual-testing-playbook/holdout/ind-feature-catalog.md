@@ -2,15 +2,15 @@
 id: SD-H13
 title: 'Independent holdout — FEATURE_CATALOG (keyword-blind)'
 description: "Routing-gold scenario SD-H13: Independent holdout — FEATURE_CATALOG (keyword-blind)."
-expected_intent: sk-create-feature-catalog
+expected_intent: sk-create-skill-catalog
 expected_resources:
-  - sk-create-feature-catalog/references/README.md
-expected_workflow_mode: sk-create-feature-catalog
+  - sk-create-skill/references/catalog/README.md
+expected_workflow_mode: sk-create-skill-catalog
 expected_leaf_resources:
-  - workflow_mode: sk-create-feature-catalog
-    leaf_resource_id: references/README.md
+  - workflow_mode: sk-create-skill-catalog
+    leaf_resource_id: references/catalog/README.md
 stage: holdout
-version: 2.1.1.0
+version: 2.1.2.0
 ---
 
 # SD-H13: FEATURE_CATALOG Independent Holdout
@@ -31,11 +31,11 @@ Authored blind to the router keyword list.
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: confirm the router selects `sk-create-feature-catalog` for a keyword-blind phrasing
+- Objective: confirm the router selects `sk-create-skill-catalog` for a keyword-blind phrasing
 - Prompt: `Can you go through the payments service and write up everything it can actually do, grouped by area, so a new engineer has one place to understand all its capabilities? Right now that knowledge is scattered across the code and a few people's heads.`
-- Expected signals: intent resolves to `sk-create-feature-catalog`; expected resources load
+- Expected signals: intent resolves to `sk-create-skill-catalog`; expected resources load
 - Desired user-visible outcome: the router trace names the expected intent and resources
-- Pass/fail: PASS when the routed intent matches `sk-create-feature-catalog`; FAIL on a wrong intent
+- Pass/fail: PASS when the routed intent matches `sk-create-skill-catalog`; FAIL on a wrong intent
 
 ---
 

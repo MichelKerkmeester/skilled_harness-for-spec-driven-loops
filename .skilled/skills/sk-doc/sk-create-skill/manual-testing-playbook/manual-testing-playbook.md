@@ -1,20 +1,23 @@
 ---
 title: "sk-create-skill: Manual Testing Playbook"
-description: "Operator-facing scenarios for scaffolding standalone skills, building parent hubs, validating root metadata and preserving routing boundaries."
-version: 1.2.5.0
+description: "Operator-facing scenarios for scaffolding standalone skills, building parent hubs, authoring feature catalogs, validating root metadata and preserving routing boundaries."
+version: 1.2.6.0
 ---
 
 # sk-create-skill: Manual Testing Playbook
 
-This playbook defines the operator contract for `sk-create-skill`. It covers standalone skill creation, root metadata classes, parent-hub routing files, compiled-routing readiness and packet identity boundaries.
+This playbook defines the operator contract for `sk-create-skill`. It covers standalone skill creation, root metadata classes, parent-hub routing files, feature catalog authoring, compiled-routing readiness and packet identity boundaries.
 
-The root file owns shared skill-authoring policy. Category files own scenario execution truth. This package has no feature catalog of its own. SKL-001 to SKL-006 say so in their source tables. SKL-008 links the sk-doc hub catalog entry for its script.
+The root file owns shared skill-authoring policy. Category files own scenario execution truth. This package has no feature catalog of its own. SKL-001 to SKL-006 say so in their source tables. SKL-008 links the sk-doc hub catalog entry for its script. FCR-001 to FCR-006 cover the `sk-create-skill-catalog` mode, which shares this folder and loads `references/catalog/` and `assets/catalog/`.
 
 Canonical package artifacts:
 
 - `manual-testing-playbook.md`
 - `standalone-skill/`
 - `parent-hub/`
+- `catalog-structure/`
+- `catalog-scope-and-validation/`
+- `catalog-source-traceability/`
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into the owning skill's `manual-testing-playbook/z_benchmark/reports/` folder. Use `SKIP` only with a specific sandbox or runtime blocker.
@@ -23,9 +26,9 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and r
 
 ## 1. OVERVIEW
 
-This package tests the authoring paths owned by `sk-create-skill` and `/doctor:sk-skill`, the command that brings an existing skill onto them. It checks the standalone scaffold and its metadata, the handoff to quality control, parent-hub registry and router parity, the `ready` boundary, the single-advisor-identity rule and the format check with its conversion of a skill that already exists.
+This package tests the authoring paths owned by `sk-create-skill`, `sk-create-skill-parent`, `sk-create-skill-catalog` and `/doctor:sk-skill`, the command that brings an existing skill onto them. It checks the standalone scaffold and its metadata, the handoff to quality control, parent-hub registry and router parity, the `ready` boundary, the single-advisor-identity rule, the format check with its conversion of a skill that already exists, and the feature catalog layout with its root index, category files, source anchors and package validation.
 
-Coverage is split into eleven scenarios across two categories. Seven scenarios cover standalone skills. Four cover parent hubs.
+Coverage is split into seventeen scenarios across five categories. Seven scenarios cover standalone skills. Four cover parent hubs. Six cover feature catalogs across three categories: catalog structure, catalog scope and validation, and catalog source traceability.
 
 ### Realistic Test Model
 
@@ -36,7 +39,7 @@ Coverage is split into eleven scenarios across two categories. Seven scenarios c
 
 ### Coverage Boundary
 
-The mode must create skill artifacts from the selected standalone or parent path. It must leave existing-document quality audits to `sk-create-quality-control`. It must keep one advisor identity at a parent hub and must not claim compiled serving from a fresh `ready` manifest. Its leaf-route replay must call no model and its replay verdict must stop when the prose arm covers too few gold rows.
+The mode must create skill artifacts from the selected standalone or parent path. It must leave existing-document quality audits to `sk-create-quality-control`. It must keep one advisor identity at a parent hub and must not claim compiled serving from a fresh `ready` manifest. Its leaf-route replay must call no model and its replay verdict must stop when the prose arm covers too few gold rows. The catalog mode must place a new catalog in `references/` with `feature-catalog.md` as root and `feature-catalog-<category>.md` as the default detail home, keep one heading per feature, link each root entry to its heading anchor, and keep each category file within 40,000 bytes.
 
 ---
 
@@ -47,6 +50,7 @@ The mode must create skill artifacts from the selected standalone or parent path
 3. Use a clean target path for scaffold scenarios and record the recovery path.
 4. Keep generated files under the correct producer and do not hand-edit generated manifests.
 5. A scenario may end as `SKIP` only when a named sandbox or runtime blocker prevents execution.
+6. Catalog scenarios read `references/catalog/catalog-workflow.md` for the layout rules before authoring or validating a catalog. A new catalog lives at `references/feature-catalog.md` with category files at `references/feature-catalog-<category>.md`. Each category file stays within 40,000 bytes.
 
 ---
 
@@ -115,7 +119,7 @@ The root owns shared class, validation and runtime-boundary policy. A scenario f
 
 ### Purpose
 
-Wave planning keeps standalone scaffolding separate from parent-hub routing work. It does not replace the root class gate.
+Wave planning keeps standalone scaffolding separate from parent-hub routing work and catalog authoring. It does not replace the root class gate.
 
 ### Operational Rules
 
@@ -123,7 +127,8 @@ Wave planning keeps standalone scaffolding separate from parent-hub routing work
 2. Check generated freshness after authored metadata is complete.
 3. Run parent registry and router checks against the named hub path.
 4. Keep `ready` manifest inspection separate from compiled-serving claims.
-5. Record the exact package path and final status for each scenario.
+5. Run catalog structure scenarios before catalog source-traceability and scope-and-validation scenarios.
+6. Record the exact package path and final status for each scenario.
 
 ### What Belongs In Per-Feature Files
 
@@ -371,7 +376,139 @@ Desired user-visible outcome: the per-hub replay counts and a plain statement th
 
 ---
 
-## 9. AUTOMATED TEST CROSS-REFERENCE
+## 9. CATALOG STRUCTURE (`FCR-001..FCR-002`)
+
+### FCR-001 | Create the root catalog package
+
+#### Description
+
+Verify that a new catalog uses `references/feature-catalog.md` as the root index and `references/feature-catalog-<category>.md` as the default detail home, with one heading per feature and a root link to each heading anchor.
+
+#### Scenario Contract
+
+Prompt: `Create a feature catalog for this skill. Start with the root index at references/feature-catalog.md, define descriptive categories and put each feature detail in a category file at references/feature-catalog-<category>.md.`
+
+The mode should read `references/catalog/catalog-workflow.md` and both catalog templates, inspect the target surface, stabilize categories and slugs, author the root index first with H2 category headings and H3 feature entries, then create one category file per category with one H2 per feature matching the root H3 text. Each root entry links to `feature-catalog-<category>.md#<feature-slug>`.
+
+Desired user-visible outcome: a navigable current-state catalog with the root index and category files in the package `references/` folder.
+
+#### Test Execution
+
+> **Feature File:** [FCR-001](catalog-structure/create-root-catalog-package.md)
+> **Catalog:** no feature-catalog entry applies to this package.
+
+---
+
+### FCR-002 | Preserve root-to-leaf bijection
+
+#### Description
+
+Verify that every root link resolves to one heading anchor in a category file and every category file H2 appears in the root inventory.
+
+#### Scenario Contract
+
+Prompt: `Check the feature catalog root against its category files. Find missing links and orphaned headings in both directions, then report the exact files that need repair.`
+
+The mode should read the root index and each category file, resolve every root link to its target file and heading anchor, compare the root-link set with the category-file heading set, and report any mismatch before publication.
+
+Desired user-visible outcome: a precise parity report that names every mismatch.
+
+#### Test Execution
+
+> **Feature File:** [FCR-002](catalog-structure/preserve-root-leaf-bijection.md)
+> **Catalog:** no feature-catalog entry applies to this package.
+
+---
+
+## 10. CATALOG SCOPE AND VALIDATION (`FCR-005..FCR-006`)
+
+### FCR-005 | Leave execution matrices to the playbook
+
+#### Description
+
+Verify that the catalog states current behavior and links to manual validation instead of embedding step-by-step scenarios.
+
+#### Scenario Contract
+
+Prompt: `Review this catalog addition. Keep current behavior and source anchors in the catalog, but move manual command sequences, evidence rules and pass criteria to the matching manual testing playbook.`
+
+The mode should recognize execution detail, keep the catalog to current behavior and source anchors, and link to the playbook for execution steps.
+
+Desired user-visible outcome: a concise catalog entry with a clear validation link.
+
+#### Test Execution
+
+> **Feature File:** [FCR-005](catalog-scope-and-validation/leave-execution-matrices-to-playbook.md)
+> **Catalog:** no feature-catalog entry applies to this package.
+
+---
+
+### FCR-006 | Validate a leaf from the repository root
+
+#### Description
+
+Verify that the root index and each category file are validated with the shared validator and the package validator from the repository root.
+
+#### Scenario Contract
+
+Prompt: `Validate this feature catalog from the repository root. Run the shared validator on the root and a category file, then run the package validator for cross-file parity and source-path checks.`
+
+The mode should run `validate_document.py` on `references/feature-catalog.md` and on a category file at `references/feature-catalog-<category>.md`, then run `validate_catalog_package.py` for cross-file rules.
+
+Desired user-visible outcome: structural and cross-file checks that exercise the category file contract.
+
+#### Test Execution
+
+> **Feature File:** [FCR-006](catalog-scope-and-validation/validate-leaf-from-repository-root.md)
+> **Catalog:** no feature-catalog entry applies to this package.
+
+---
+
+## 11. CATALOG SOURCE TRACEABILITY (`FCR-003..FCR-004`)
+
+### FCR-003 | Anchor a feature in source and tests
+
+#### Description
+
+Verify that every feature claim has a real implementation row and a validation or test anchor in its category file section.
+
+#### Scenario Contract
+
+Prompt: `Document this shipped feature in the catalog. Add an Implementation table and a Validation And Tests table with real stable paths in the category file section. Do not use placeholders.`
+
+The mode should read the snippet template, fill the Implementation table with `File | Layer | Role` rows and the Validation And Tests table with `File | Type | Role` rows using canonical Type values, then check that every cited path exists.
+
+Desired user-visible outcome: a catalog section that a reviewer can verify without guessing.
+
+#### Test Execution
+
+> **Feature File:** [FCR-003](catalog-source-traceability/anchor-feature-in-source-and-tests.md)
+> **Catalog:** no feature-catalog entry applies to this package.
+
+---
+
+### FCR-004 | Keep published slugs stable
+
+#### Description
+
+Verify that category file names and feature heading slugs are treated as linkable interfaces and are not renamed without a deliberate migration.
+
+#### Scenario Contract
+
+Prompt: `Review these proposed catalog renames. Keep published category file names and feature heading slugs stable unless the change includes a deliberate link migration. Explain why the root index owns display order.`
+
+The mode should refuse numeric prefixes as a sorting shortcut, keep category file names and heading slugs as bare kebab-case, and require a migration that updates every referrer for a genuine rename.
+
+Desired user-visible outcome: stable links and a root index that controls display order.
+
+#### Test Execution
+
+> **Feature File:** [FCR-004](catalog-source-traceability/keep-published-slugs-stable.md)
+> **Catalog:** no feature-catalog entry applies to this package.
+
+---
+
+## 12. AUTOMATED TEST CROSS-REFERENCE
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
@@ -382,12 +519,17 @@ Desired user-visible outcome: the per-hub replay counts and a plain statement th
 | `.skilled/skills/sk-doc/sk-create-skill/scripts/tests/leaf-route-replay.test.cjs` | Router parsing, keyword scoring, gold loading and row scoring, the read recount, the replay verdict and the baseline and verdict math | SKL-008 |
 | `.skilled/commands/doctor/scripts/tests/sk-skill-check.test.cjs` | The thirteen rows, the fleet form, the JSON shape, the exit statuses and the fixtures for a plain, pre-migration, canon, dual-declaration and outside-root skill | SKL-009 and SKL-012 |
 | `.skilled/commands/doctor/scripts/tests/sk-skill-convert.test.cjs` | The golden router move, idempotence, the refusals, no-replace, the rollback, the preservation check and the temp-repo integration cases | SKL-010, SKL-011 and SKL-012 |
+| `.skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py` | Root-to-leaf bijection, source path existence, validation taxonomy, heading parity and package discovery | FCR-001, FCR-002, FCR-003 and FCR-006 |
+| `.skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_consolidate_catalog.py` | Catalog consolidation from one-file-per-feature to the category-file layout | FCR-001 and FCR-002 |
+| `.skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_validator_fixtures.py` | Paired positive and negative fixtures for each package validator rule | FCR-002, FCR-003 and FCR-006 |
+| `.skilled/skills/sk-doc/shared/scripts/validate_document.py` | Single-file structure and Validation And Tests table taxonomy for root and category files | FCR-001 and FCR-006 |
+| `.skilled/skills/sk-doc/shared/scripts/check_no_hyphenated_catalog_content.py` | Kebab-case naming guard for new catalog content | FCR-001 and FCR-004 |
 
 The gates prove file and schema state. They do not by themselves prove that a new mode is reachable from every routing surface or that a ready manifest serves compiled traffic.
 
 ---
 
-## 10. FEATURE CATALOG CROSS-REFERENCE INDEX
+## 13. FEATURE CATALOG CROSS-REFERENCE INDEX
 
 This package has no feature catalog of its own. The root index below is the source of scenario membership.
 
@@ -404,3 +546,9 @@ This package has no feature catalog of its own. The root index below is the sour
 | SKL-010 | Convert an older Skilled skill | STANDALONE SKILL | [SKL-010](standalone-skill/convert-an-older-skilled-skill.md) |
 | SKL-011 | Convert a plain skill | STANDALONE SKILL | [SKL-011](standalone-skill/convert-a-plain-skill.md) |
 | SKL-012 | Refuse a hub candidate | STANDALONE SKILL | [SKL-012](standalone-skill/refuse-a-hub-candidate.md) |
+| FCR-001 | Create the root catalog package | CATALOG STRUCTURE | [FCR-001](catalog-structure/create-root-catalog-package.md) |
+| FCR-002 | Preserve root-to-leaf bijection | CATALOG STRUCTURE | [FCR-002](catalog-structure/preserve-root-leaf-bijection.md) |
+| FCR-003 | Anchor a feature in source and tests | CATALOG SOURCE TRACEABILITY | [FCR-003](catalog-source-traceability/anchor-feature-in-source-and-tests.md) |
+| FCR-004 | Keep published slugs stable | CATALOG SOURCE TRACEABILITY | [FCR-004](catalog-source-traceability/keep-published-slugs-stable.md) |
+| FCR-005 | Leave execution matrices to the playbook | CATALOG SCOPE AND VALIDATION | [FCR-005](catalog-scope-and-validation/leave-execution-matrices-to-playbook.md) |
+| FCR-006 | Validate a leaf from the repository root | CATALOG SCOPE AND VALIDATION | [FCR-006](catalog-scope-and-validation/validate-leaf-from-repository-root.md) |

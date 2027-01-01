@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 37,
-    "missing-frontmatter": 6498,
-    "ok": 22864,
+    "missing-frontmatter": 6495,
+    "ok": 22863,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 30973,
+  "documentsScanned": 30969,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "23b2e4fd520a58ecd4ec8da7cbedcab7785970ceb28c71b2fe833d5f2bcf9902",
+  "manifestHash": "a3fdcc01336801b729918f3b2649f8f71da209f488779b9b4b0d673fe5c7840a",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50243,
+      "ok": 50246,
       "prose-sentence": 24,
       "single-token": 153,
       "stop-word-only": 1,
@@ -20573,60 +20573,6 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/manual-testing-playbook/catalog-structure/create-root-catalog-package.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/manual-testing-playbook/catalog-structure/preserve-root-leaf-bijection.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/manual-testing-playbook/manual-testing-playbook.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/manual-testing-playbook/scope-and-validation/leave-execution-matrices-to-playbook.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/manual-testing-playbook/scope-and-validation/validate-leaf-from-repository-root.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/manual-testing-playbook/source-traceability/anchor-feature-in-source-and-tests.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/manual-testing-playbook/source-traceability/keep-published-slugs-stable.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/sk-doc/sk-create-frontmatter/SKILL.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -21097,6 +21043,42 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/sk-doc/sk-create-skill/assets/skill/skill-scaffold-template.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-doc/sk-create-skill/manual-testing-playbook/catalog-scope-and-validation/leave-execution-matrices-to-playbook.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-doc/sk-create-skill/manual-testing-playbook/catalog-scope-and-validation/validate-leaf-from-repository-root.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-doc/sk-create-skill/manual-testing-playbook/catalog-source-traceability/anchor-feature-in-source-and-tests.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-doc/sk-create-skill/manual-testing-playbook/catalog-source-traceability/keep-published-slugs-stable.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-doc/sk-create-skill/manual-testing-playbook/catalog-structure/create-root-catalog-package.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-doc/sk-create-skill/manual-testing-playbook/catalog-structure/preserve-root-leaf-bijection.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -50863,10 +50845,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts/fixtures",
-      "reason": "excluded directory"
-    },
-    {
       "path": ".skilled/skills/sk-doc/sk-create-frontmatter/assets/fixtures",
       "reason": "excluded directory"
     },
@@ -50876,6 +50854,10 @@
     },
     {
       "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/fixtures",
+      "reason": "excluded directory"
+    },
+    {
+      "path": ".skilled/skills/sk-doc/sk-create-skill/scripts/fixtures",
       "reason": "excluded directory"
     },
     {

@@ -14,5 +14,12 @@
       "assets/parent-skill",
       "references/parent-skill"
     ]
+  },
+  {
+    "workflowMode": "sk-create-skill-catalog",
+    "leafScopes": [
+      "assets/catalog",
+      "references/catalog"
+    ]
   }
 ]

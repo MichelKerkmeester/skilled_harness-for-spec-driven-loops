@@ -158,6 +158,46 @@ def _is_reference_layout(catalog_dir: Path) -> bool:
     return catalog_dir.name == 'references'
 
 
+def _catalog_layout(catalog_dir: Path) -> str:
+    """Classify a feature-catalog/ directory as 'flat', 'old', or 'mixed'.
+
+    Flat: the converted layout kept in feature-catalog/ instead of references/.
+    The root index and feature-catalog-*.md category files sit directly in the
+    folder, with no category subfolders holding Markdown files.
+    Old: category subfolders hold one Markdown file per feature.
+    Mixed: both shapes stand in the same folder, which is a failure.
+    """
+    if not catalog_dir.is_dir() or catalog_dir.name != CATALOG_DIRNAME:
+        return 'old'
+    root_name = ROOT_CATALOG_FILENAME.casefold()
+    entries = list(catalog_dir.iterdir())
+    has_root = any(p.is_file() and p.name.casefold() == root_name for p in entries)
+    if not has_root:
+        return 'old'
+    has_flat_files = any(
+        p.is_file() and p.suffix == '.md'
+        and p.name.casefold() != root_name
+        and p.name.casefold().startswith('feature-catalog-')
+        for p in entries
+    )
+    has_subfolder_md = any(
+        p.is_dir() and any(f.suffix == '.md' for f in p.rglob('*.md'))
+        for p in entries
+    )
+    if has_flat_files and has_subfolder_md:
+        return 'mixed'
+    if has_flat_files:
+        return 'flat'
+    return 'old'
+
+
+def _is_consolidated_layout(catalog_dir: Path) -> bool:
+    """True for a references/ catalog or a flat feature-catalog/ kept folder."""
+    if _is_reference_layout(catalog_dir):
+        return True
+    return _catalog_layout(catalog_dir) == 'flat'
+
+
 def _package_id(catalog_dir: Path, skills_root: Path) -> str:
     return catalog_dir.parent.relative_to(skills_root).as_posix()
 
@@ -356,10 +396,11 @@ def _iter_leaf_files(catalog_dir: Path) -> Iterator[Path]:
     """Yield every catalog leaf .md file, for either the old or the new layout.
 
     Old layout (feature-catalog/ directory): every .md file below the directory.
-    New layout (references/ directory): only feature-catalog*.md files sitting
-    directly in references/; other references files are not catalog files.
+    New layout (references/ directory or flat feature-catalog/): only
+    feature-catalog*.md files sitting directly in the folder; other files are
+    not catalog files.
     """
-    if _is_reference_layout(catalog_dir):
+    if _is_consolidated_layout(catalog_dir):
         root_name = ROOT_CATALOG_FILENAME.casefold()
         for path in sorted(catalog_dir.iterdir()):
             if not path.is_file() or path.suffix != '.md':
@@ -625,12 +666,13 @@ def _direct_category_file_paths(catalog_dir: Path) -> List[Path]:
     """Category files sitting directly under the catalog root, either layout.
 
     Old layout: any .md directly in feature-catalog/ except the root index.
-    New layout: feature-catalog-*.md directly in references/ except the root index.
+    New layout: feature-catalog-*.md directly in references/ or in a flat
+    feature-catalog/ folder, except the root index.
     """
     if not catalog_dir.exists():
         return []
     root_name = ROOT_CATALOG_FILENAME.casefold()
-    if _is_reference_layout(catalog_dir):
+    if _is_consolidated_layout(catalog_dir):
         return sorted(
             (path.resolve() for path in catalog_dir.iterdir()
              if path.is_file() and path.suffix == '.md'
@@ -648,10 +690,10 @@ def _direct_category_file_paths(catalog_dir: Path) -> List[Path]:
 def _pinned_feature_paths(catalog_dir: Path) -> List[Path]:
     """Pinned feature files in subdirectories (old layout only).
 
-    The new layout keeps every detail file directly in references/, so a converted
-    package has no pinned files in subdirectories.
+    The consolidated layout keeps every detail file directly in the catalog
+    folder, so a converted package has no pinned files in subdirectories.
     """
-    if not catalog_dir.exists() or _is_reference_layout(catalog_dir):
+    if not catalog_dir.exists() or _is_consolidated_layout(catalog_dir):
         return []
     resolved_catalog = catalog_dir.resolve()
     root_name = ROOT_CATALOG_FILENAME.casefold()
@@ -1459,6 +1501,21 @@ def _apply_severity(violations: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return violations
 
 
+def check_mixed_layout(package_name: str, catalog_dir: Path) -> List[Dict[str, Any]]:
+    """Reject a feature-catalog/ folder that mixes old and flat layouts."""
+    if _catalog_layout(catalog_dir) != 'mixed':
+        return []
+    return [{
+        'type': 'mixed_catalog_layout',
+        'package': package_name,
+        'path': str(catalog_dir),
+        'message': (
+            f'{package_name}: feature-catalog/ mixes category subfolders with '
+            f'flat feature-catalog-*.md files; pick one layout'
+        ),
+    }]
+
+
 def run_all_checks(
     skills_root: Path,
     repo_root: Path,
@@ -1476,6 +1533,7 @@ def run_all_checks(
     violations.extend(check_root_catalog_bijection(skills_root, packages))
     for pkg in packages:
         catalog_dir = Path(pkg['catalog_dir'])
+        violations.extend(check_mixed_layout(pkg['name'], catalog_dir))
         roots = _root_catalog_candidates(catalog_dir) if catalog_dir.exists() else []
         root_catalog = roots[0] if roots else None
         if root_catalog is not None:

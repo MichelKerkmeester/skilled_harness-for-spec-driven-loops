@@ -8,7 +8,7 @@ trigger_phrases:
   - "surface router pattern"
 importance_tier: important
 contextType: implementation
-version: 2.4.21.0
+version: 2.4.22.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -24,7 +24,7 @@ The machine router for [`SKILL.md`](./SKILL.md). `SKILL.md` keeps the short rout
 This is sk-doc's second-layer (surface) router, first-class at the hub root as
 `ROUTER.md`. The hub selects a workflow mode in [`hub-router.json`](hub-router.json)
 (sk-create-skill, sk-create-skill-parent, sk-create-readme, sk-create-agent, sk-create-command,
-sk-create-feature-catalog, sk-create-manual-testing-playbook, sk-create-benchmark,
+sk-create-skill-catalog, sk-create-manual-testing-playbook, sk-create-benchmark,
 sk-create-changelog, sk-create-repo-rule, sk-create-frontmatter,
 sk-create-goal, sk-create-with-human-voice, or sk-create-quality-control);
 this doc maps a request's documentation/authoring intent to the exact packet-local
@@ -110,7 +110,8 @@ router never re-decides the mode.
   playbook", so that one phrase scores the playbook intent twice, and at equal
   weight a request naming both a playbook and a conversation would load only the
   playbook README. At double weight the two tie and both leaf sets load.
-- **feature-catalog leaves** — the feature-catalog README a request to inventory a
+- **feature-catalog leaves** — the catalog README at
+  `sk-create-skill/references/catalog/README.md` a request to inventory a
   project's features / capabilities loads. Fired by "feature catalog / feature
   inventory / capabilities" requests.
 - **readme-creation leaves** — the readme README and readme template a request to
@@ -279,7 +280,7 @@ RESOURCE_MAP = {
         "sk-create-manual-testing-playbook/assets/manual-testing-playbook-conversation-snippet-template.md"
     ],
     "FEATURE_CATALOG": [
-        "sk-create-feature-catalog/references/README.md"
+        "sk-create-skill/references/catalog/README.md"
     ],
     "README_CREATION": [
         "sk-create-readme/references/README.md",
@@ -381,11 +382,11 @@ RESOURCE_MAP = {
         "sk-create-command/references/common-pitfalls.md",
         "sk-create-command/references/router-presentation-split.md",
         "sk-create-command/references/worked-example.md",
-        "sk-create-feature-catalog/assets/feature-catalog-snippet-template.md",
-        "sk-create-feature-catalog/assets/feature-catalog-template.md",
-        "sk-create-feature-catalog/references/README.md",
-        "sk-create-feature-catalog/references/common-pitfalls.md",
-        "sk-create-feature-catalog/references/examples.md",
+        "sk-create-skill/assets/catalog/feature-catalog-snippet-template.md",
+        "sk-create-skill/assets/catalog/feature-catalog-template.md",
+        "sk-create-skill/references/catalog/README.md",
+        "sk-create-skill/references/catalog/common-pitfalls.md",
+        "sk-create-skill/references/catalog/examples.md",
         "sk-create-manual-testing-playbook/assets/manual-testing-playbook-conversation-snippet-template.md",
         "sk-create-manual-testing-playbook/assets/manual-testing-playbook-snippet-template.md",
         "sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md",
@@ -516,7 +517,7 @@ REGISTRY = SKILL_ROOT / "mode-registry.json"
 HUB_ROUTER = SKILL_ROOT / "hub-router.json"
 
 UNKNOWN_FALLBACK_CHECKLIST = [
-    "Confirm whether this is sk-create-skill, sk-create-skill-parent, sk-create-readme, sk-create-agent, sk-create-command, sk-create-feature-catalog, sk-create-manual-testing-playbook, sk-create-benchmark, sk-create-changelog, sk-create-repo-rule, sk-create-frontmatter, sk-create-goal, sk-create-with-human-voice, or sk-create-quality-control work",
+    "Confirm whether this is sk-create-skill, sk-create-skill-parent, sk-create-readme, sk-create-agent, sk-create-command, sk-create-skill-catalog, sk-create-manual-testing-playbook, sk-create-benchmark, sk-create-changelog, sk-create-repo-rule, sk-create-frontmatter, sk-create-goal, sk-create-with-human-voice, or sk-create-quality-control work",
     "Confirm the target document or component being authored, scaffolded, or reviewed",
     "Provide the available inputs: existing doc, source material, or scaffold parameters",
     "Confirm the validation expectations before completion (DQI/HVR scoring, validate.sh, or packet-specific checks)",

@@ -32,7 +32,7 @@ Keyword triggers: `create readme`, `/create:readme`, `readme`, `folder readme`, 
 Use another `sk-doc` packet when:
 
 - The user wants to audit, validate, score, or optimize an existing README or another existing document without authoring or refreshing it. Use `create-quality-control`.
-- The user wants to scaffold a skill, agent, command, benchmark package, feature catalog, testing playbook, flowchart, or changelog. Use `create-skill`, `create-agent`, `create-command`, `create-benchmark`, `create-feature-catalog`, `create-manual-testing-playbook`, `create-flowchart`, or `create-changelog`.
+- The user wants to scaffold a skill, agent, command, benchmark package, feature catalog, testing playbook, flowchart, or changelog. Use `create-skill`, `create-agent`, `create-command`, `create-benchmark`, the catalog mode of `sk-create-skill`, `create-manual-testing-playbook`, `create-flowchart`, or `create-changelog`.
 - The target is not markdown.
 - The folder is self-explanatory and a parent README or inline comments already give enough orientation.
 

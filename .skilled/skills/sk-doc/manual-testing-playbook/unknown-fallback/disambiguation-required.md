@@ -3,14 +3,14 @@ id: SD-009
 title: 'FEATURE_CATALOG vs PLAYBOOK tie within delta=1'
 description: "This scenario validates FEATURE_CATALOG and PLAYBOOK disambiguation for SD-009."
 stage: routing
-expected_intent: sk-create-feature-catalog+sk-create-manual-testing-playbook
+expected_intent: sk-create-skill-catalog+sk-create-manual-testing-playbook
 expected_resources:
-  - sk-create-feature-catalog/references/README.md
+  - sk-create-skill/references/catalog/README.md
   - sk-create-manual-testing-playbook/references/README.md
-expected_workflow_mode: sk-create-feature-catalog+sk-create-manual-testing-playbook
+expected_workflow_mode: sk-create-skill-catalog+sk-create-manual-testing-playbook
 expected_leaf_resources:
-  - workflow_mode: sk-create-feature-catalog
-    leaf_resource_id: references/README.md
+  - workflow_mode: sk-create-skill-catalog
+    leaf_resource_id: references/catalog/README.md
   - workflow_mode: sk-create-manual-testing-playbook
     leaf_resource_id: references/README.md
 version: 2.1.4.0

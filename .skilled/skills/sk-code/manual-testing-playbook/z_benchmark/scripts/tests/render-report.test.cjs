@@ -10,7 +10,7 @@
 // record value must reach the files that carry it, and the check command must name the file it
 // finds stale. Git ignores the raw records, so the golden records fixture keeps the fields the
 // renderer reads from each one.
-// Run: node --test .skilled/skills/sk-code/benchmark/scripts/tests/render-report.test.cjs
+// Run: node --test .skilled/skills/sk-code/manual-testing-playbook/z_benchmark/scripts/tests/render-report.test.cjs
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. IMPORTS

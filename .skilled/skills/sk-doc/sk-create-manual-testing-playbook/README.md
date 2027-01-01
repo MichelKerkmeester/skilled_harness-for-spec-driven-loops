@@ -6,7 +6,7 @@ trigger_phrases:
   - "/create:manual-testing-playbook"
   - "deterministic scenario"
   - "release readiness"
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # create-manual-testing-playbook
@@ -30,7 +30,7 @@ version: 1.0.9.0
 
 The mode authors a `manual-testing-playbook/` package for a skill or a system that needs repeatable manual validation. The root file `manual-testing-playbook/manual-testing-playbook.md` holds shared policy: the global preconditions, the evidence requirements, the review protocol and the release criteria. Each feature gets one file in a kebab-case category folder. That file is the only home of its execution truth, which covers the exact prompt, the exact command sequence, the expected signals, the evidence to capture and the pass or fail bar. A second operator can rerun the scenario from that file alone.
 
-The entry point is `/create:manual-testing-playbook`. A request for a capability inventory rather than executable scenarios belongs to `create-feature-catalog`. A request to audit or score a playbook that already exists belongs to `create-quality-control`.
+The entry point is `/create:manual-testing-playbook`. A request for a capability inventory rather than executable scenarios belongs to the catalog mode of `sk-create-skill`. A request to audit or score a playbook that already exists belongs to `create-quality-control`.
 
 ### Why This Skill Exists
 
@@ -138,7 +138,7 @@ Reach for this mode when five or more distinct features need manual validation o
 
 | Skill | Relationship |
 |---|---|
-| `create-feature-catalog` | Owns the capability inventory. A scenario links to its catalog entry when one exists. |
+| `sk-create-skill-catalog` | Owns the capability inventory. A scenario links to its catalog entry when one exists. |
 | `create-quality-control` | Audits, scores or optimizes a playbook that already exists, without adding scenarios. |
 | `system-spec-kit` | Owns the spec folder and its checklist, which holds validation that does not need a full package. |
 

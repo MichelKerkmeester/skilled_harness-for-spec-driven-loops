@@ -9,7 +9,7 @@ trigger_phrases:
   - "worked feature catalog"
 importance_tier: normal
 contextType: implementation
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Feature Catalog Examples - New Layout Walkthrough
@@ -22,11 +22,11 @@ A section-by-section reading of the current feature catalog layout so a new cata
 
 ### Purpose
 
-The packet `SKILL.md` states the contract. This reference shows a worked instance of its content model. Every path below is illustrative and shows the shape a catalog in the new layout should take.
+The workflow in [`catalog-workflow.md`](catalog-workflow.md) states the contract. This reference shows a worked instance of its content model. Every path below is illustrative and shows the shape a catalog in the new layout should take.
 
 ### When to Use
 
-Read this alongside the two scaffolds in `../assets/`. The root index scaffold is `../assets/feature-catalog-template.md`. The category file scaffold is `../assets/feature-catalog-snippet-template.md`. The templates give you the empty shape. This walkthrough shows the shape filled in well.
+Read this alongside the two scaffolds in `../../assets/catalog/`. The root index scaffold is `../../assets/catalog/feature-catalog-template.md`. The category file scaffold is `../../assets/catalog/feature-catalog-snippet-template.md`. The templates give you the empty shape. This walkthrough shows the shape filled in well.
 
 ---
 
@@ -254,7 +254,7 @@ Overview text for the one feature this file holds.
 
 ## 7. RELATED RESOURCES
 
-- [../SKILL.md](../SKILL.md) - root index, category file, folded entry, and pinned file rules this example illustrates
+- [catalog-workflow.md](catalog-workflow.md) - root index, category file, folded entry, and pinned file rules this example illustrates
 - [common-pitfalls.md](common-pitfalls.md) - the defects this example avoids, with fixes
-- [../assets/feature-catalog-template.md](../assets/feature-catalog-template.md) - the empty root index shape and the folded entry shape
-- [../assets/feature-catalog-snippet-template.md](../assets/feature-catalog-snippet-template.md) - the empty category file shape
+- [../../assets/catalog/feature-catalog-template.md](../../assets/catalog/feature-catalog-template.md) - the empty root index shape and the folded entry shape
+- [../../assets/catalog/feature-catalog-snippet-template.md](../../assets/catalog/feature-catalog-snippet-template.md) - the empty category file shape

@@ -1,8 +1,8 @@
 ---
 title: "sk-doc: Feature Catalog"
-description: "Current-state inventory for the sk-doc hub, covering its packet-authored, registry-projected routing across thirteen documentation-authoring packets, the default-on compiled-routing fast path that resolves ahead of it, the stage-two leaf route replay with its keep rule, the shared validator's changelog entry check and render checks, the render ledger and rewrite guard, the advisory goal-criteria lint and the skill format check that converts a skill in place."
+description: "Current-state inventory for the sk-doc hub, covering its packet-authored, registry-projected routing across twelve documentation-authoring packets, the default-on compiled-routing fast path that resolves ahead of it, the stage-two leaf route replay with its keep rule, the shared validator's changelog entry check and render checks, the render ledger and rewrite guard, the advisory goal-criteria lint and the skill format check that converts a skill in place."
 last_updated: "2026-11-05"
-version: 2.3.13.0
+version: 2.3.14.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -30,18 +30,18 @@ trigger_phrases:
 
 # sk-doc: Feature Catalog
 
-This catalog inventories the live `sk-doc` hub surface. The skill advisor routes any documentation- or component-authoring query to the single identity `sk-doc`; the hub resolves one of fourteen workflow modes — spread across thirteen packets, since one packet backs two modes — whose routing vocabulary is authored at the packet and projected into `mode-registry.json`/`hub-router.json` at runtime. A default-on, flag-gated compiled-routing fast path can resolve the same decision ahead of this registry-driven routing without changing what it resolves to. The hub's shared validator also holds every changelog entry to its search metadata. Its render checks flag a doc that reads wrong once rendered, and a render ledger with a rewrite guard covers the docs code depends on and proves a form-only rewrite kept every claim. An advisory lint in `sk-create-goal` flags goal criteria a reader cannot check from the line alone. The skill format command reads one skill against that same surface, row by row, or reports its gaps against a parent hub, and converts one skill after a plan and a yes.
+This catalog inventories the live `sk-doc` hub surface. The skill advisor routes any documentation- or component-authoring query to the single identity `sk-doc`; the hub resolves one of fourteen workflow modes — spread across twelve packets, since one packet backs three modes — whose routing vocabulary is authored at the packet and projected into `mode-registry.json`/`hub-router.json` at runtime. A default-on, flag-gated compiled-routing fast path can resolve the same decision ahead of this registry-driven routing without changing what it resolves to. The hub's shared validator also holds every changelog entry to its search metadata. Its render checks flag a doc that reads wrong once rendered, and a render ledger with a rewrite guard covers the docs code depends on and proves a form-only rewrite kept every claim. An advisory lint in `sk-create-goal` flags goal criteria a reader cannot check from the line alone. The skill format command reads one skill against that same surface, row by row, or reports its gaps against a parent hub, and converts one skill after a plan and a yes.
 
 ## OVERVIEW
 
-Use this catalog as the current-state inventory for the `sk-doc` hub. The hub does not author documentation itself — it resolves which of its fourteen workflow modes (across thirteen packets) a request belongs to and hands off.
+Use this catalog as the current-state inventory for the `sk-doc` hub. The hub does not author documentation itself — it resolves which of its fourteen workflow modes (across twelve packets) a request belongs to and hands off.
 
 ## PACKET ROUTING
 
 ### Packet-Authored, Registry-Projected Routing
 
-Each of the hub's thirteen packets owns a single `Keyword triggers:` line as the source of truth for its routing vocabulary. Modes and packets are separately addressable: the `sk-create-skill` packet backs two modes (`sk-create-skill` and `sk-create-skill-parent`), so the fourteen workflow modes span thirteen packets rather than mapping one-to-one. `mode-registry.json` and `hub-router.json` are synchronized runtime projections, not an independently-maintained second source.
-`workflowMode` spans `sk-create-skill`, `sk-create-skill-parent`, `sk-create-readme`, `sk-create-agent`, `sk-create-command`, `sk-create-feature-catalog`, `sk-create-manual-testing-playbook`, `sk-create-benchmark`, `sk-create-changelog`, `sk-create-frontmatter`, `sk-create-repo-rule`, `sk-create-with-human-voice`, `sk-create-goal`, and `sk-create-quality-control`. Every packet is `packetKind: "workflow"` — there is no surface axis at this hub.
+Each of the hub's twelve packets owns a single `Keyword triggers:` line as the source of truth for its routing vocabulary. Modes and packets are separately addressable: the `sk-create-skill` packet backs three modes (`sk-create-skill`, `sk-create-skill-parent` and `sk-create-skill-catalog`), so the fourteen workflow modes span twelve packets rather than mapping one-to-one. `mode-registry.json` and `hub-router.json` are synchronized runtime projections, not an independently-maintained second source.
+`workflowMode` spans `sk-create-skill`, `sk-create-skill-parent`, `sk-create-readme`, `sk-create-agent`, `sk-create-command`, `sk-create-skill-catalog`, `sk-create-manual-testing-playbook`, `sk-create-benchmark`, `sk-create-changelog`, `sk-create-frontmatter`, `sk-create-repo-rule`, `sk-create-with-human-voice`, `sk-create-goal`, and `sk-create-quality-control`. Every packet is `packetKind: "workflow"` — there is no surface axis at this hub.
 
 See [feature-catalog-packet-authored-registry-routing-packet-authored-registry-routing.md](feature-catalog-packet-authored-registry-routing-packet-authored-registry-routing.md#packet-authored-registry-projected-routing)
 

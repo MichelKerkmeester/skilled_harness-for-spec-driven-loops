@@ -10,6 +10,7 @@ Usage:
   consolidate_catalog.py <package dir> --write      convert and rewrite links
   consolidate_catalog.py <package dir> --check REF  compare disk vs git ref
   consolidate_catalog.py <package dir> --topics FILE.json
+  consolidate_catalog.py <package dir> --keep-folder  stay in feature-catalog/ instead of references/
 """
 
 import argparse
@@ -434,6 +435,12 @@ class ConversionPlan:
     file_problems: List[str] = field(default_factory=list)
     rewritten_in_text: int = 0
     old_file_count: int = 0
+    keep_folder: bool = False
+
+    @property
+    def target_dir(self) -> str:
+        """Directory name the converted catalog lands in."""
+        return 'feature-catalog' if self.keep_folder else 'references'
 
 
 def find_package_id(package_dir: Path, repo_root: Path) -> str:
@@ -797,7 +804,7 @@ def find_catalog_file_problems(plan: ConversionPlan, catalog_dir: Path) -> List[
     return problems
 
 
-def build_plan(package_dir: Path, topics_map: Optional[Dict] = None) -> ConversionPlan:
+def build_plan(package_dir: Path, topics_map: Optional[Dict] = None, keep_folder: bool = False) -> ConversionPlan:
     """Build the full conversion plan without writing anything."""
     package_dir = package_dir.resolve()
     repo_root = find_repo_root(package_dir)
@@ -812,6 +819,7 @@ def build_plan(package_dir: Path, topics_map: Optional[Dict] = None) -> Conversi
         root_title='',
         root_h1='',
         root_preamble=[],
+        keep_folder=keep_folder,
     )
 
     if not catalog_dir.exists():
@@ -848,7 +856,7 @@ def build_plan(package_dir: Path, topics_map: Optional[Dict] = None) -> Conversi
     # An index that would grow past the size limit hands its largest folded
     # feature back to a category file until it fits or nothing is folded.
     sizes = {f'{ff.category_dir}/{ff.stem}': len(ff.raw_text) for c in categories for _, ff in c.features}
-    root_relpath = 'references/feature-catalog.md'
+    root_relpath = f'{plan.target_dir}/feature-catalog.md'
     while True:
         build_target_files(plan, topics_map)
         if not plan.folded_features or len(plan.target_files[root_relpath].encode('utf-8')) <= CATEGORY_FILE_MAX_BYTES:
@@ -1279,7 +1287,7 @@ def build_root_index(plan: ConversionPlan) -> ContentBuilder:
             else:
                 target = plan.feature_targets.get(key)
                 if target is not None:
-                    name = target.relpath.replace('references/', '')
+                    name = target.relpath.replace(f'{plan.target_dir}/', '')
                     b.line(f'See [{name}]({name}#{target.slug})')
                 else:
                     # An oversize category without a topics map has no record yet;
@@ -1525,14 +1533,15 @@ def rewrite_line_links(line: str, old_base: Path, ctx: RewriteContext, skip_head
 
 def rewrite_builder_links(b: ContentBuilder, plan: ConversionPlan, current_new_abs: Path) -> List[str]:
     """Rewrite the links of one built file, honoring each block's old base directory."""
+    target_base = (plan.package_dir / plan.target_dir).resolve()
     ctx = RewriteContext(
         link_map=plan.link_map,
         link_titles=plan.link_titles,
         package_dir=plan.package_dir,
         repo_root=find_repo_root(plan.package_dir),
         catalog_dir=(plan.package_dir / 'feature-catalog').resolve(),
-        references_dir=(plan.package_dir / 'references').resolve(),
-        new_base=(plan.package_dir / 'references').resolve(),
+        references_dir=target_base,
+        new_base=target_base,
         current_new_abs=current_new_abs,
         external=False,
     )
@@ -1603,14 +1612,15 @@ def compute_external_edits(plan: ConversionPlan, repo_root: Path) -> Tuple[Dict[
     hand_edits: List[Tuple[str, int]] = []
     link_count = 0
     catalog_dir = (plan.package_dir / 'feature-catalog').resolve()
+    target_base = (plan.package_dir / plan.target_dir).resolve()
     ctx = RewriteContext(
         link_map=plan.link_map,
         link_titles=plan.link_titles,
         package_dir=plan.package_dir,
         repo_root=repo_root,
         catalog_dir=catalog_dir,
-        references_dir=(plan.package_dir / 'references').resolve(),
-        new_base=(plan.package_dir / 'references').resolve(),
+        references_dir=target_base,
+        new_base=target_base,
         current_new_abs=catalog_dir,
         external=True,
     )
@@ -1667,7 +1677,7 @@ def build_link_map(plan: ConversionPlan) -> Dict[Path, Tuple[Path, Optional[str]
             new_abs = (plan.package_dir / target.relpath).resolve()
             link_map[ff.path.resolve()] = (new_abs, target.slug)
             plan.link_titles[ff.path.resolve()] = entry.title
-    root_new = (plan.package_dir / 'references' / 'feature-catalog.md').resolve()
+    root_new = (plan.package_dir / plan.target_dir / 'feature-catalog.md').resolve()
     link_map[plan.root_index_path.resolve()] = (root_new, None)
     return link_map
 
@@ -1730,12 +1740,12 @@ def build_target_files(plan: ConversionPlan, topics_map: Optional[Dict]) -> None
         regular = [(e, f) for e, f in cat_features if (e, f) not in pinned and (e, f) not in folded]
 
         for entry, ff in pinned:
-            relpath = f'references/feature-catalog-{ff.category_dir}-{ff.stem}.md'
+            relpath = f'{plan.target_dir}/feature-catalog-{ff.category_dir}-{ff.stem}.md'
             builders[relpath] = build_pinned_file(plan, entry, ff)
 
         if regular:
             cat_stem = regular[0][1].category_dir
-            single_relpath = f'references/feature-catalog-{cat_stem}.md'
+            single_relpath = f'{plan.target_dir}/feature-catalog-{cat_stem}.md'
             single = build_category_file(plan, category, regular)
             single_bytes = len(single.text().encode('utf-8'))
 
@@ -1757,14 +1767,14 @@ def build_target_files(plan: ConversionPlan, topics_map: Optional[Dict]) -> None
                         topic_features = [(e, f) for e, f in regular if f.stem in feature_stems]
                         if not topic_features:
                             continue
-                        relpath = f'references/feature-catalog-{cat_stem}-{topic_slug}.md'
+                        relpath = f'{plan.target_dir}/feature-catalog-{cat_stem}-{topic_slug}.md'
                         builders[relpath] = build_category_file(plan, category, topic_features)
                         plan.split_categories.setdefault(category.heading, []).append(relpath)
 
     for relpath, b in builders.items():
         record_file_targets(plan, relpath, b)
 
-    root_relpath = 'references/feature-catalog.md'
+    root_relpath = f'{plan.target_dir}/feature-catalog.md'
     root_builder = build_root_index(plan)
     builders[root_relpath] = root_builder
     record_file_targets(plan, root_relpath, root_builder)
@@ -2043,8 +2053,8 @@ def git_ls_files(repo_root: Path) -> List[str]:
 # ───────────────────────────────────────────────────────────────
 
 
-def cmd_dry_run(package_dir: Path, topics_map: Optional[Dict]) -> int:
-    plan = build_plan(package_dir, topics_map)
+def cmd_dry_run(package_dir: Path, topics_map: Optional[Dict], keep_folder: bool = False) -> int:
+    plan = build_plan(package_dir, topics_map, keep_folder)
 
     if not plan.categories:
         print(f'{plan.package_id}: no catalog found')
@@ -2073,7 +2083,7 @@ def cmd_dry_run(package_dir: Path, topics_map: Optional[Dict]) -> int:
     return 0
 
 
-def cmd_write(package_dir: Path, topics_map: Optional[Dict], allow_uncommitted: bool = False) -> int:
+def cmd_write(package_dir: Path, topics_map: Optional[Dict], allow_uncommitted: bool = False, keep_folder: bool = False) -> int:
     repo_root = find_repo_root(package_dir)
     package_dir = package_dir.resolve()
     catalog_dir = package_dir / 'feature-catalog'
@@ -2084,7 +2094,7 @@ def cmd_write(package_dir: Path, topics_map: Optional[Dict], allow_uncommitted: 
         print(status, file=sys.stderr)
         return 1
 
-    plan = build_plan(package_dir, topics_map)
+    plan = build_plan(package_dir, topics_map, keep_folder)
 
     if not plan.categories:
         print(f'ERROR: no catalog found under {catalog_dir}', file=sys.stderr)
@@ -2121,12 +2131,13 @@ def cmd_write(package_dir: Path, topics_map: Optional[Dict], allow_uncommitted: 
 
     for relpath in plan.target_files:
         target = package_dir / relpath
-        if target.exists():
+        if target.exists() and not (keep_folder and is_relative_to(target, catalog_dir)):
             print(f'ERROR: target already exists: {target}', file=sys.stderr)
             return 1
 
-    references_dir = package_dir / 'references'
-    references_dir.mkdir(parents=True, exist_ok=True)
+    if not keep_folder:
+        references_dir = package_dir / 'references'
+        references_dir.mkdir(parents=True, exist_ok=True)
 
     for relpath, content in plan.target_files.items():
         target = package_dir / relpath
@@ -2138,8 +2149,19 @@ def cmd_write(package_dir: Path, topics_map: Optional[Dict], allow_uncommitted: 
         path.write_text(content, encoding='utf-8')
         print(f'rewrote links in {path}')
 
-    shutil.rmtree(catalog_dir)
-    print(f'removed {catalog_dir}')
+    if keep_folder:
+        # Remove old category subfolders and any old file the new layout replaces.
+        new_names = {Path(relpath).name for relpath in plan.target_files}
+        for entry in sorted(catalog_dir.iterdir()):
+            if entry.is_dir():
+                shutil.rmtree(entry)
+                print(f'removed {entry}')
+            elif entry.name not in new_names:
+                entry.unlink()
+                print(f'removed {entry}')
+    else:
+        shutil.rmtree(catalog_dir)
+        print(f'removed {catalog_dir}')
 
     summary = f'rewrote {link_count} links in {len(edits)} files'
     if plan.rewritten_in_text:
@@ -2203,11 +2225,11 @@ def find_feature_heading(new_files: Dict[str, str], title: str) -> Optional[Tupl
     return None
 
 
-def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None) -> int:
+def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None, keep_folder: bool = False) -> int:
     """Compare the catalog on disk with the catalog at a git ref."""
     repo_root = find_repo_root(package_dir)
     package_dir = package_dir.resolve()
-    references_dir = package_dir / 'references'
+    target_dir = package_dir / ('feature-catalog' if keep_folder else 'references')
 
     with tempfile.TemporaryDirectory(prefix='catalog-check-') as td:
         # Resolve: the temp dir may sit behind a symlink (/var on macOS) while
@@ -2219,15 +2241,15 @@ def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None
             print(f'ERROR: no feature-catalog at {git_ref} under {package_dir}', file=sys.stderr)
             return 1
 
-        plan = build_plan(temp_pkg, topics_map)
+        plan = build_plan(temp_pkg, topics_map, keep_folder)
 
         old_files = {
             p.relative_to(temp_catalog).as_posix(): p
             for p in sorted(temp_catalog.rglob('*.md'))
         }
         new_files: Dict[str, str] = {}
-        if references_dir.is_dir():
-            for p in sorted(references_dir.rglob('*.md')):
+        if target_dir.is_dir():
+            for p in sorted(target_dir.rglob('*.md')):
                 if 'feature-catalog' in p.name.casefold():
                     new_files[p.relative_to(package_dir).as_posix()] = p.read_text(encoding='utf-8')
 
@@ -2246,7 +2268,7 @@ def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None
                 else:
                     unmapped.append((logical, entry.title))
         root_logical = plan.root_index_path.relative_to(temp_catalog).as_posix()
-        mapping[root_logical] = ('references/feature-catalog.md', None)
+        mapping[root_logical] = (f'{plan.target_dir}/feature-catalog.md', None)
         # The rebuilt plan may fold or split differently than the files on disk.
         for logical, (rel, slug) in list(mapping.items()):
             if slug and not any(s == slug for *_rest, s in iter_headings_with_slugs(new_files.get(rel, ''))):
@@ -2354,6 +2376,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument('--allow-uncommitted', action='store_true',
                         help='Convert several linked packages before one commit')
     parser.add_argument('--topics', metavar='FILE', help='JSON topics map for splitting oversize categories')
+    parser.add_argument('--keep-folder', action='store_true',
+                        help='Keep the catalog in feature-catalog/ instead of moving to references/')
     args = parser.parse_args(argv)
 
     package_dir = Path(args.package_dir).resolve()
@@ -2367,10 +2391,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         topics_map = json.loads(topics_path.read_text(encoding='utf-8'))
 
     if args.check:
-        return cmd_check(package_dir, args.check, topics_map)
+        return cmd_check(package_dir, args.check, topics_map, args.keep_folder)
     if args.write:
-        return cmd_write(package_dir, topics_map, args.allow_uncommitted)
-    return cmd_dry_run(package_dir, topics_map)
+        return cmd_write(package_dir, topics_map, args.allow_uncommitted, args.keep_folder)
+    return cmd_dry_run(package_dir, topics_map, args.keep_folder)
 
 
 if __name__ == '__main__':

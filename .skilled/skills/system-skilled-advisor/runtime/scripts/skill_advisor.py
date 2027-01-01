@@ -2457,7 +2457,7 @@ GENERATED_COMMAND_BRIDGES = {
         "inventory_id": "command-create-feature-catalog",
         "command": "/create:feature-catalog",
         "skill_id": "sk-doc",
-        "owner_mode": "sk-create-feature-catalog",
+        "owner_mode": "sk-create-skill-catalog",
         "routing_enabled": True,
     },
     "command-create-manual-testing-playbook": {

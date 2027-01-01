@@ -56,17 +56,6 @@
     },
     {
       "leaves": [
-        "assets/feature-catalog-snippet-template.md",
-        "assets/feature-catalog-template.md",
-        "references/README.md",
-        "references/common-pitfalls.md",
-        "references/examples.md"
-      ],
-      "packet": "sk-create-feature-catalog",
-      "workflowMode": "sk-create-feature-catalog"
-    },
-    {
-      "leaves": [
         "assets/fixtures/README.md",
         "assets/fixtures/over-budget-description.md",
         "assets/fixtures/under-budget-trim-lost-tokens.md",
@@ -178,6 +167,18 @@
       ],
       "packet": "sk-create-skill",
       "workflowMode": "sk-create-skill"
+    },
+    {
+      "leaves": [
+        "assets/catalog/feature-catalog-snippet-template.md",
+        "assets/catalog/feature-catalog-template.md",
+        "references/catalog/README.md",
+        "references/catalog/catalog-workflow.md",
+        "references/catalog/common-pitfalls.md",
+        "references/catalog/examples.md"
+      ],
+      "packet": "sk-create-skill",
+      "workflowMode": "sk-create-skill-catalog"
     },
     {
       "leaves": [

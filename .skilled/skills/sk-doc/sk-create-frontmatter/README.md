@@ -10,7 +10,7 @@ trigger_phrases:
   - "why was my frontmatter rejected"
 importance_tier: normal
 contextType: general
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # create-frontmatter
@@ -38,7 +38,7 @@ create-frontmatter is the `sk-doc` mode that owns the frontmatter contract. It g
 
 It owns the rules, not the enforcement. The versioning engine and the validators stay in the hub's shared tier, because a post-edit hook outside this hub resolves one of them by literal path on every qualifying edit.
 
-You reach the mode with a frontmatter question. The hub router scores the request and selects `sk-create-frontmatter`, then loads `SKILL.md` first. Four sibling modes point their templates at the field reference in `assets/`: `sk-create-skill`, `sk-create-command`, `sk-create-agent` and `sk-create-feature-catalog`.
+You reach the mode with a frontmatter question. The hub router scores the request and selects `sk-create-frontmatter`, then loads `SKILL.md` first. Four sibling modes point their templates at the field reference in `assets/`: `sk-create-skill`, `sk-create-command`, `sk-create-agent` and `sk-create-skill-catalog`.
 
 ### Why This Skill Exists
 
@@ -151,7 +151,7 @@ Skip it when the document body needs writing. Skip it when a validator needs cha
 | `sk-create-command` | Commands carry frontmatter and sit outside the version standard. |
 | `sk-create-agent` | Agents carry frontmatter and no `version`, and the authority key depends on the directory. |
 | `sk-create-changelog` | Owns changelog entries. The highest changelog filename version is half of a `SKILL.md` anchor. |
-| `sk-create-feature-catalog` | Catalog blocks require `title`, `description`, `trigger_phrases` and `version`. |
+| `sk-create-skill-catalog` | Catalog blocks require `title`, `description`, `trigger_phrases` and `version`. |
 | `sk-create-manual-testing-playbook` | Playbook blocks require `title`, `description` and `version`. |
 | `sk-create-quality-control` | Blocks a document on required frontmatter during a quality pass. |
 

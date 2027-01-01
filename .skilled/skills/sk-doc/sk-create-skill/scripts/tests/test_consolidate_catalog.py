@@ -956,6 +956,121 @@ def run() -> int:
             same_result = _run(tmp, str(check_pkg), '--check', 'HEAD')
             check('check-links: proven same-file drop allowed', same_result.returncode == 0)
 
+        # Test 20: --keep-folder converts in place, flat layout in feature-catalog/
+        keep_pkg = _make_package(tmp, 'keep-pkg')
+        keep_catalog = keep_pkg / 'feature-catalog'
+        keep_catalog.mkdir(parents=True)
+        _write_feature(keep_catalog, 'cat-a', 'feat-one', 'Feature One',
+                       description='First.', phrases=['one'])
+        _write_feature(keep_catalog, 'cat-a', 'feat-two', 'Feature Two',
+                       description='Second.', phrases=['two'])
+        _write_feature(keep_catalog, 'cat-b', 'feat-three', 'Feature Three',
+                       description='Third.', phrases=['three'])
+        _write_root(keep_catalog, 'Keep: Feature Catalog', [
+            ('Category A', [
+                ('Feature One', 'cat-a', 'feat-one', 'Summary one.'),
+                ('Feature Two', 'cat-a', 'feat-two', 'Summary two.'),
+            ]),
+            ('Category B', [
+                ('Feature Three', 'cat-b', 'feat-three', 'Summary three.'),
+            ]),
+        ])
+        (keep_pkg / 'ROUTER.md').write_text('# Router\n', encoding='utf-8')
+        _git(tmp, 'add', '-A')
+        _git(tmp, 'commit', '-m', 'add keep pkg')
+
+        keep_write = _run(tmp, str(keep_pkg), '--write', '--keep-folder')
+        check('keep-folder: write exits zero', keep_write.returncode == 0)
+        if keep_write.returncode == 0:
+            check('keep-folder: feature-catalog/ still exists',
+                  keep_catalog.is_dir())
+            check('keep-folder: no references/ created',
+                  not (keep_pkg / 'references').exists())
+            check('keep-folder: root index at feature-catalog/feature-catalog.md',
+                  (keep_catalog / 'feature-catalog.md').is_file())
+            check('keep-folder: category file flat in feature-catalog/',
+                  (keep_catalog / 'feature-catalog-cat-a.md').is_file())
+            check('keep-folder: no category subfolder stays',
+                  not (keep_catalog / 'cat-a').exists()
+                  and not (keep_catalog / 'cat-b').exists())
+            cat_a_text = (keep_catalog / 'feature-catalog-cat-a.md').read_text(encoding='utf-8')
+            check('keep-folder: category file has H2 feature headings',
+                  '## Feature One' in cat_a_text and '## Feature Two' in cat_a_text)
+
+            # --check works with --keep-folder
+            keep_check = _run(tmp, str(keep_pkg), '--check', 'HEAD', '--keep-folder')
+            check('keep-folder: --check passes after clean write', keep_check.returncode == 0)
+
+        # Test 21: --keep-folder rewrites a feature link to a file outside the folder
+        ext_pkg = _make_package(tmp, 'ext-pkg')
+        ext_catalog = ext_pkg / 'feature-catalog'
+        ext_catalog.mkdir(parents=True)
+        ext_feat = ext_catalog / 'cat-a' / 'feat-one.md'
+        ext_feat.parent.mkdir(parents=True)
+        ext_feat.write_text('\n'.join([
+            '---',
+            'title: "Feature One"',
+            'trigger_phrases:',
+            '  - "feature one"',
+            'version: 1.0.0.0',
+            '---',
+            '',
+            '# Feature One',
+            '',
+            '## 1. OVERVIEW',
+            '',
+            'See [the router](../../ROUTER.md) for details.',
+            '',
+            '## 2. HOW IT WORKS',
+            '',
+            'How one works.',
+        ]) + '\n', encoding='utf-8')
+        _write_feature(ext_catalog, 'cat-a', 'feat-two', 'Feature Two', phrases=['two'])
+        _write_root(ext_catalog, 'Ext: Feature Catalog', [
+            ('Category A', [
+                ('Feature One', 'cat-a', 'feat-one', 'Summary one.'),
+                ('Feature Two', 'cat-a', 'feat-two', 'Summary two.'),
+            ]),
+        ])
+        (ext_pkg / 'ROUTER.md').write_text('# Router\n', encoding='utf-8')
+        _git(tmp, 'add', '-A')
+        _git(tmp, 'commit', '-m', 'add ext pkg')
+
+        ext_write = _run(tmp, str(ext_pkg), '--write', '--keep-folder')
+        check('keep-folder external link: write exits zero', ext_write.returncode == 0)
+        if ext_write.returncode == 0:
+            ext_cat_a = (ext_catalog / 'feature-catalog-cat-a.md').read_text(encoding='utf-8')
+            check('keep-folder external link: link to outside file still resolves',
+                  '[the router](../ROUTER.md)' in ext_cat_a)
+
+        # Test 22: a repository path with spaces and an em dash converts
+        space_root = tmp / 'z — Loop'
+        space_root.mkdir()
+        _git(space_root, 'init')
+        _git(space_root, 'config', 'user.email', 'test@test')
+        _git(space_root, 'config', 'user.name', 'test')
+        space_pkg = space_root / 'sk-cli--demo'
+        space_catalog = space_pkg / 'feature-catalog'
+        space_catalog.mkdir(parents=True)
+        _write_feature(space_catalog, 'cat-a', 'feat-one', 'Feature One', phrases=['one'])
+        _write_feature(space_catalog, 'cat-a', 'feat-two', 'Feature Two', phrases=['two'])
+        _write_root(space_catalog, 'Space: Feature Catalog', [
+            ('Category A', [
+                ('Feature One', 'cat-a', 'feat-one', 'Summary one.'),
+                ('Feature Two', 'cat-a', 'feat-two', 'Summary two.'),
+            ]),
+        ])
+        _git(space_root, 'add', '-A')
+        _git(space_root, 'commit', '-m', 'initial')
+
+        space_write = _run(space_root, str(space_pkg), '--write', '--keep-folder')
+        check('spaces and dash: write exits zero', space_write.returncode == 0)
+        if space_write.returncode == 0:
+            check('spaces and dash: flat file created',
+                  (space_catalog / 'feature-catalog-cat-a.md').is_file())
+            check('spaces and dash: no subfolder stays',
+                  not (space_catalog / 'cat-a').exists())
+
     print(f"\n{'ALL PASS' if not failures else f'{len(failures)} FAILED'}")
     return 1 if failures else 0
 

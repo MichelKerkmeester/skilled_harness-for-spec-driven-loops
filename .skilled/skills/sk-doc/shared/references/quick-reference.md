@@ -8,7 +8,7 @@ trigger_phrases:
   - "quality gates at a glance"
 importance_tier: normal
 contextType: general
-version: 2.1.6.0
+version: 2.1.7.0
 ---
 
 # Markdown Optimizer - Quick Reference
@@ -252,10 +252,10 @@ active resource map.
 ### Companion: Feature Catalog Creation
 
 **Reference**
-`sk-create-feature-catalog/references/README.md`
+`sk-create-skill/references/catalog/README.md`
 
 **Template**
-`sk-create-feature-catalog/assets/feature-catalog-template.md` for the root index and `sk-create-feature-catalog/assets/feature-catalog-snippet-template.md` for a category file
+`sk-create-skill/assets/catalog/feature-catalog-template.md` for the root index and `sk-create-skill/assets/catalog/feature-catalog-snippet-template.md` for a category file
 
 **Quick Steps**
 1. **Plan categories** -> Define the capability categories and stable slugs
@@ -305,7 +305,7 @@ Validation note: the current validator checks the root playbook and does not rec
 - [skill-creation.md](../../sk-create-skill/references/README.md) - Skill creation workflow
 - [references/README.md](../../sk-create-agent/references/README.md) - Agent authority, permissions, and creation workflow
 - [references/README.md](../../sk-create-readme/references/README.md) - README creation standards and workflow
-- [references/README.md](../../sk-create-feature-catalog/references/README.md) - Feature catalog standards and workflow
+- [references/README.md](../../sk-create-skill/references/catalog/README.md) - Feature catalog standards and workflow
 - [references/README.md](../../sk-create-manual-testing-playbook/references/README.md) - Playbook standards and workflow
 - [SKILL.md](../../SKILL.md) - Complete sk-doc documentation and workflow map
 
@@ -313,8 +313,8 @@ Validation note: the current validator checks the root playbook and does not rec
 - [skill-md-template.md](../../sk-create-skill/assets/skill/skill-md-template.md) - SKILL.md file templates
 - [frontmatter-templates.md](../../sk-create-frontmatter/assets/frontmatter-templates.md) - Frontmatter by document type
 - [command-template.md](../../sk-create-command/assets/command-template.md) - Command file templates
-- [feature-catalog-template.md](../../sk-create-feature-catalog/assets/feature-catalog-template.md) - Feature catalog template
-- [feature-catalog-snippet-template.md](../../sk-create-feature-catalog/assets/feature-catalog-snippet-template.md) - Category file template
+- [feature-catalog-template.md](../../sk-create-skill/assets/catalog/feature-catalog-template.md) - Feature catalog template
+- [feature-catalog-snippet-template.md](../../sk-create-skill/assets/catalog/feature-catalog-snippet-template.md) - Category file template
 - [manual-testing-playbook-template.md](../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md) - Playbook creation template
 - [manual-testing-playbook-snippet-template.md](../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-snippet-template.md) - Per-feature single-prompt snippet template
 - [manual-testing-playbook-conversation-snippet-template.md](../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-conversation-snippet-template.md) - Per-feature conversation scenario template

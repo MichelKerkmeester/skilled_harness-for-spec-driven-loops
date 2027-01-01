@@ -29,7 +29,7 @@ export const MODE_COMMANDS: Readonly<Record<string, Readonly<Record<string, stri
     'sk-create-benchmark': '/create:benchmark',
     'sk-create-changelog': '/create:changelog',
     'sk-create-command': '/create:command',
-    'sk-create-feature-catalog': '/create:feature-catalog',
+    'sk-create-skill-catalog': '/create:feature-catalog',
     'sk-create-goal': '/create:goal',
     'sk-create-manual-testing-playbook': '/create:manual-testing-playbook',
     'sk-create-readme': '/create:readme',

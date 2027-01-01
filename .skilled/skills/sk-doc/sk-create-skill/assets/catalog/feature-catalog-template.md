@@ -9,7 +9,7 @@ trigger_phrases:
   - "root catalog index"
 importance_tier: normal
 contextType: general
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Feature Catalog Creation - Templates and Standards
@@ -241,5 +241,5 @@ Validation:
 ## 8. RELATED RESOURCES
 
 - [feature-catalog-snippet-template.md](./feature-catalog-snippet-template.md) - Category file scaffold, frontmatter contract, and authoring notes
-- [manual-testing-playbook-template.md](../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md) - Parallel pattern for manual validation packages
-- [frontmatter-templates.md](../../sk-create-frontmatter/assets/frontmatter-templates.md) - Frontmatter conventions
+- [manual-testing-playbook-template.md](../../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md) - Parallel pattern for manual validation packages
+- [frontmatter-templates.md](../../../sk-create-frontmatter/assets/frontmatter-templates.md) - Frontmatter conventions

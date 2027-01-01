@@ -4,7 +4,7 @@ description: "Scaffold, validate and package standalone Skilled skills and two-a
 trigger_phrases:
   - "create skill"
   - "parent hub"
-version: 1.2.16.0
+version: 1.2.17.0
 ---
 
 # create-skill
@@ -19,14 +19,14 @@ version: 1.2.16.0
 
 | Aspect | What you get |
 |---|---|
-| **Use it for** | Authoring a skill under `.skilled/skills/`, as a standalone root or as a parent hub with nested packets |
-| **Invoke with** | `/create:sk-skill`, `/create:skill-parent`, "create skill", "parent hub" |
-| **Works on** | A new skill folder or an existing root that needs a repair and a fresh validation run |
-| **Produces** | `SKILL.md`, `ROUTER.md`, the root JSON files and the scaffolded resource trees, proven by `validate_skill_package.py` |
+| **Use it for** | Authoring a skill under `.skilled/skills/`, as a standalone root, a parent hub with nested packets, or a feature catalog |
+| **Invoke with** | `/create:sk-skill`, `/create:skill-parent`, `/create:feature-catalog`, "create skill", "parent hub", "feature catalog" |
+| **Works on** | A new skill folder, an existing root that needs a repair and a fresh validation run, or a system that needs a canonical feature inventory |
+| **Produces** | `SKILL.md`, `ROUTER.md`, the root JSON files and the scaffolded resource trees, proven by `validate_skill_package.py`, or a feature catalog with a root index and category files |
 
 ### What It Does
 
-create-skill turns a described capability into a skill package in this repository's shape. You pick one of two workflow modes. The mode fixes the files the scaffolder writes. Both modes end at the same gate, where `validate_skill_package.py <path> --strict` must exit clean before `package_skill.py` writes a zip. Two sibling packets own adjacent work. `create-readme` writes the README. `create-quality-control` audits a document that already exists.
+create-skill turns a described capability into a skill package in this repository's shape. You pick one of three workflow modes. The mode fixes the files the scaffolder writes. All modes end at the same gate, where `validate_skill_package.py <path> --strict` must exit clean before `package_skill.py` writes a zip. Two sibling packets own adjacent work. `create-readme` writes the README. `create-quality-control` audits a document that already exists.
 
 ### Why This Skill Exists
 
@@ -111,12 +111,13 @@ On the parent path, the scaffolder writes the hub root and one `<hub>-primary` w
 
 ```text
 ┌──────────────────────────────────────────────────────┐
-│ Skill or hub request                                 │
+│ Skill, hub, or catalog request                       │
 └──────────────────────────┬───────────────────────────┘
                            │
                            ▼
 ┌──────────────────────────────────────────────────────┐
-│ Choose create-skill or create-skill-parent           │
+│ Choose create-skill, create-skill-parent, or         │
+│ create-skill-catalog                                 │
 └──────────────────────────┬───────────────────────────┘
                            │
                            ▼
@@ -146,6 +147,7 @@ On the parent path, the scaffolder writes the hub root and one `<hub>-primary` w
 |---|---|
 | **`create-skill`** | `SKILL.md`, `ROUTER.md`, `graph-metadata.json`, `leaf-manifest.config.json`, the generated `leaf-manifest.json` and `leaf-aliases.json`, the corpus trees |
 | **`create-skill-parent`** | `SKILL.md`, `README.md`, `ROUTER.md`, `mode-registry.json`, `hub-router.json`, `description.json`, `graph-metadata.json`, the generated `leaf-manifest.json`, `changelog/`, the corpus trees and one `<hub>-primary` packet |
+| **`create-skill-catalog`** | A root index at `references/feature-catalog.md`, category files at `references/feature-catalog-<category>.md`, and optional pinned feature files, proven by `validate_catalog_package.py` |
 
 Both scaffolds finish by running `ci-skill-root-metadata.cjs --fix`, scoped to the new root. It writes `leaf-manifest.json`. On a standalone root it writes `leaf-aliases.json` too. Every other root JSON file is authored rather than generated. `--fix` never rewrites one, which is why a `MISSING_REQUIRED_FILE` finding asks you to write it.
 
@@ -159,7 +161,7 @@ Both scaffolds finish by running `ci-skill-root-metadata.cjs --fix`, scoped to t
 
 ### When To Use This Skill
 
-Reach for create-skill when a new capability needs to become a skill this repository can route. It fits a rebuild too, when an existing root has drifted far enough that the templates are the faster path. Choose `create-skill-parent` when one identity has to dispatch to nested workflow or surface packets, not because two skills feel related. Skip it for the README step that `create-readme` owns. Skip it as well for an audit of a skill that already exists, because `create-quality-control` covers that. Application code belongs to `sk-code`.
+Reach for create-skill when a new capability needs to become a skill this repository can route. It fits a rebuild too, when an existing root has drifted far enough that the templates are the faster path. Choose `create-skill-parent` when one identity has to dispatch to nested workflow or surface packets, not because two skills feel related. Choose `create-skill-catalog` when a shipped system needs a canonical feature inventory with source anchors. Skip it for the README step that `create-readme` owns. Skip it as well for an audit of a skill that already exists, because `create-quality-control` covers that. Application code belongs to `sk-code`.
 
 ### Related Skills
 
@@ -189,9 +191,9 @@ Reach for create-skill when a new capability needs to become a skill this reposi
 
 ## 6. FAQ
 
-### Why two workflow modes in one packet instead of two skills?
+### Why three workflow modes in one packet instead of three skills?
 
-Both modes share the router template and the class gate, while each has its own scaffold templates. Splitting them would duplicate that machinery for one decision: one advisor identity or several packets under one identity.
+All three modes share the router template and the class gate, while each has its own scaffold templates and reference trees. Splitting them would duplicate that machinery for one decision: one advisor identity, several packets under one identity, or a feature catalog inside an existing skill.
 
 ### When does a request need a parent hub instead of a standalone skill?
 
@@ -215,7 +217,7 @@ No. `SKILL.md` is the root marker. The root metadata contract decides which JSON
 | Package gate | `python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_skill_package.py <skill-folder> --strict` | A closing `- package_skill.py --check --strict: PASS (exit 0)`, plus the parent checks on a hub |
 | Structure report | `python3 .skilled/skills/sk-doc/shared/scripts/extract_structure.py <path/to/SKILL.md>` | A JSON report whose `type` is `skill` and whose `structure.headings` follow the file |
 | Leaf-route replay | `node .skilled/skills/sk-doc/sk-create-skill/scripts/leaf-route-replay.cjs` | Exit 0 with eight `hub=` lines, one `total gold=` line, `router reads: not measured` and one `replay verdict:` line |
-| Operator scenarios | [the manual testing playbook](./manual-testing-playbook/manual-testing-playbook.md) | Eleven scenarios, seven for the standalone path and four for hubs |
+| Operator scenarios | [the manual testing playbook](./manual-testing-playbook/manual-testing-playbook.md) | Scenarios for the standalone path, hubs, and catalogs |
 
 ---
 
@@ -225,7 +227,7 @@ No. `SKILL.md` is the root marker. The root metadata contract decides which JSON
 |---|---|
 | [`SKILL.md`](./SKILL.md) | Runtime contract: activation, routing, both workflows, rules and success criteria |
 | [`ROUTER.md`](./ROUTER.md) | Machine router: intent map, resource map and loading levels |
-| [`references/README.md`](./references/README.md) | Route map into the `shared/`, `skill/` and `parent-skill/` reference groups |
+| [`references/README.md`](./references/README.md) | Route map into the `shared/`, `skill/`, `parent-skill/` and `catalog/` reference groups |
 | [`references/skill/creation-workflow.md`](./references/skill/creation-workflow.md) | The six-step standalone workflow with its frontmatter guidance |
 | [`references/shared/skill-root-metadata-contract.md`](./references/shared/skill-root-metadata-contract.md) | The root JSON matrix for each class, with authored and generated ownership |
 | [`references/shared/validation-and-packaging.md`](./references/shared/validation-and-packaging.md) | The two validation tiers and the distribution steps |
@@ -233,15 +235,21 @@ No. `SKILL.md` is the root marker. The root metadata contract decides which JSON
 | [`references/parent-skill/parent-hub-router-schema.md`](./references/parent-skill/parent-hub-router-schema.md) | Registry and router schema, mode kinds and the two-state root router |
 | [`references/parent-skill/compiled-routing-architecture.md`](./references/parent-skill/compiled-routing-architecture.md) | Which hubs the compiled router serves and what a ready manifest proves |
 | [`references/parent-skill/skill-hub-routing.md`](./references/parent-skill/skill-hub-routing.md) | The two routing stages to check before reporting a hub mode as routed |
+| [`references/catalog/catalog-workflow.md`](./references/catalog/catalog-workflow.md) | The feature-catalog workflow, package contract, and validation |
+| [`references/catalog/README.md`](./references/catalog/README.md) | Route map for the catalog reference set |
 | [`references/skill/upgrading-a-skill-to-v4.md`](./references/skill/upgrading-a-skill-to-v4.md) | Adopter guide for reconciling a customized skill to the hub format |
 | [`assets/skill/skill-scaffold-template.md`](./assets/skill/skill-scaffold-template.md) | The standalone `SKILL.md` the scaffolder renders |
 | [`assets/skill/skill-md-template.md`](./assets/skill/skill-md-template.md) | `SKILL.md` section rules and size limits |
 | [`assets/skill/skill-router-template.md`](./assets/skill/skill-router-template.md) | Sibling `ROUTER.md` scaffold for a skill or a mode packet |
 | [`assets/parent-skill/parent-skill-hub-template.md`](./assets/parent-skill/parent-skill-hub-template.md) | Parent hub `SKILL.md` scaffold |
+| [`assets/catalog/feature-catalog-template.md`](./assets/catalog/feature-catalog-template.md) | Feature catalog root index scaffold |
+| [`assets/catalog/feature-catalog-snippet-template.md`](./assets/catalog/feature-catalog-snippet-template.md) | Feature catalog category file scaffold |
 | [`assets/skill/skill-procedure-template.md`](./assets/skill/skill-procedure-template.md) | Private procedure card scaffold |
 | [`scripts/README.md`](./scripts/README.md) | Inventory of the scripts each workflow calls |
 | [`scripts/init_skill.py`](./scripts/init_skill.py) | Scaffolds a standalone root or a parent hub |
 | [`scripts/validate_skill_package.py`](./scripts/validate_skill_package.py) | Runs the completion gate |
 | [`scripts/package_skill.py`](./scripts/package_skill.py) | Validates again and writes the zip |
-| [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Eleven operator scenarios for both paths |
+| [`scripts/validate_catalog_package.py`](./scripts/validate_catalog_package.py) | Validates a feature catalog package |
+| [`scripts/consolidate_catalog.py`](./scripts/consolidate_catalog.py) | Consolidates catalog files |
+| [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Operator scenarios for all paths |
 | [`skill-readme-template.md`](../sk-create-readme/assets/skill-readme-template.md) | The template this file follows, owned by `create-readme` |

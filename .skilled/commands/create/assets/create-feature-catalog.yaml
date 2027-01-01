@@ -180,13 +180,13 @@ operation_router:
       - references/feature-catalog-category-name-feature-name.md
 
 reference_sources:
-  specific_creation: .skilled/skills/sk-doc/sk-create-feature-catalog/references/README.md
+  specific_creation: .skilled/skills/sk-doc/sk-create-skill/references/catalog/README.md
   core_standards: .skilled/skills/sk-doc/shared/references/core-standards.md
   validation: .skilled/skills/sk-doc/shared/references/validation.md
 
 template_sources:
-  root_index: .skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-template.md
-  category_file: .skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-snippet-template.md
+  root_index: .skilled/skills/sk-doc/sk-create-skill/assets/catalog/feature-catalog-template.md
+  category_file: .skilled/skills/sk-doc/sk-create-skill/assets/catalog/feature-catalog-snippet-template.md
 
 validation_scripts:
   validate_document: .skilled/skills/sk-doc/shared/scripts/validate_document.py

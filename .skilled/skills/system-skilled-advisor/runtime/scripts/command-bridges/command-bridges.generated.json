@@ -468,7 +468,7 @@
       "id": "command-create-feature-catalog",
       "command": "/create:feature-catalog",
       "skillId": "sk-doc",
-      "ownerMode": "sk-create-feature-catalog",
+      "ownerMode": "sk-create-skill-catalog",
       "description": "Create or update feature catalog packages via one unified command. Modes :auto, :confirm.",
       "ownedSignals": [
         "build a feature catalog",

@@ -5,7 +5,7 @@ trigger_phrases:
   - "create-skill scripts"
   - "leaf manifest generator"
   - "skill package validation"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Create-skill scripts
@@ -27,12 +27,14 @@ version: 1.0.5.0
 | `ci-router-vocabulary-reach.cjs` | Probes every multi-word phrase a router declares through the advisor and reports the ones that do not reach the hub declaring them. Single words are skipped. |
 | `ci-skill-derived-freshness.cjs` | Checks generated skill-derived files for freshness. |
 | `ci-skill-root-metadata.cjs` | Enforces skill-root metadata class rules. |
+| `consolidate_catalog.py` | Consolidates feature catalog files. |
 | `generate-leaf-manifest.cjs` | Generates or checks a hub leaf manifest. A starting root or declared scope that resolves outside the skill fails with `LEAF_SYMLINK_OUT_OF_ROOT`, and so does a leaf link that escapes the skill. A link that stays inside the skill is listed under its own path. `--write` and `--check` refuse a `leaf-manifest.json` that is a link, live or dangling, with `symbolic link, not followed` in the error and a non-zero exit. `--write` otherwise writes the manifest through a temporary sibling renamed over it. |
 | `generate-router-intent-signals.cjs` | Carries every multi-word phrase a router declares up into the hub's `graph-metadata.json` `intent_signals`, so a capability the router advertises can be asked for by name. `--check` reports drift and names and counts orphaned signals, a phrase an earlier `--write` recorded in `intent_signals_generated` that no router declares any more, and fails on either. `--write` applies the drift and prunes the orphans; `intent_signals_keep` pins a phrase that should outlive its router entry. |
 | `init_skill.py` | Scaffolds a skill directory. |
 | `package_skill.py` | Validates and packages a skill directory. |
 | `regenerate-skill-derived.cjs` | Regenerates derived skill data. |
 | `leaf-route-replay.cjs` | Replays the stage-two `ROUTER.md` keyword block with zero model calls, recounts `ROUTER.md` reads behind `--transcripts` and compares the prose arm behind `--prose`. |
+| `validate_catalog_package.py` | Validates a feature catalog package: root-to-leaf bijection, source paths, parity, and snapshot rejection. |
 | `validate-compiled-routing-scenarios.cjs` | Validates compiled-routing scenario content. |
 | `validate-playbook-topology.cjs` | Validates manual playbook topology. |
 | `validate_skill_package.py` | Runs skill and parent-hub package validation. |

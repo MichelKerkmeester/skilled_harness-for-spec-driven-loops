@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 881,
+  "derived_count": 879,
   "directories": [
     ".",
     ".claude",
@@ -342,9 +342,6 @@
     ".skilled/skills/sk-doc/sk-create-changelog/scripts",
     ".skilled/skills/sk-doc/sk-create-command",
     ".skilled/skills/sk-doc/sk-create-command/references",
-    ".skilled/skills/sk-doc/sk-create-feature-catalog",
-    ".skilled/skills/sk-doc/sk-create-feature-catalog/references",
-    ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts",
     ".skilled/skills/sk-doc/sk-create-frontmatter",
     ".skilled/skills/sk-doc/sk-create-frontmatter/references",
     ".skilled/skills/sk-doc/sk-create-goal",
@@ -361,6 +358,7 @@
     ".skilled/skills/sk-doc/sk-create-skill",
     ".skilled/skills/sk-doc/sk-create-skill/assets/parent-skill",
     ".skilled/skills/sk-doc/sk-create-skill/references",
+    ".skilled/skills/sk-doc/sk-create-skill/references/catalog",
     ".skilled/skills/sk-doc/sk-create-skill/scripts",
     ".skilled/skills/sk-doc/sk-create-skill/scripts/lib",
     ".skilled/skills/sk-doc/sk-create-with-human-voice",

@@ -9,7 +9,7 @@ trigger_phrases:
   - "system-spec-kit playbook example"
 importance_tier: normal
 contextType: implementation
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Manual Testing Playbook Reference Implementations
@@ -52,4 +52,4 @@ Model a new package on a shipped, validating playbook rather than authoring the 
 
 - [../SKILL.md](../SKILL.md) - § Output Package Contract and § How It Works carry the shape these examples instantiate
 - [README.md](README.md) - Reference map for all overflow detail
-- [references/README.md](../../sk-create-feature-catalog/references/README.md) - companion reference for the feature-catalog side of the contract
+- [references/README.md](../../sk-create-skill/references/catalog/README.md) - companion reference for the feature-catalog side of the contract

@@ -1,7 +1,7 @@
 ---
 title: "Shared Scripts: cross-command sk-doc validators and naming guards"
 description: "Python and Node utilities shared across every /create:* command: the document template validator, naming guards and frontmatter versioning."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Shared Scripts
@@ -76,4 +76,4 @@ Expected result: `validate_document.py` exits 0 on a valid document, 1 on blocki
 
 - [`README.md`](../README.md) - The shared-folder overview that routes to references, assets and these scripts.
 - [`sk-create-readme/scripts/audit_readmes.py`](../../sk-create-readme/scripts/audit_readmes.py), the fleet-wide README auditor this validator underlies.
-- [`sk-create-feature-catalog/scripts/validate_catalog_package.py`](../../sk-create-feature-catalog/scripts/validate_catalog_package.py), a package-level validator built on `validate_document.py`.
+- [`sk-create-skill/scripts/validate_catalog_package.py`](../../sk-create-skill/scripts/validate_catalog_package.py), a package-level validator built on `validate_document.py`.

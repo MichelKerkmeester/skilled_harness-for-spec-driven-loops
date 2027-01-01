@@ -123,7 +123,7 @@ def _guarded(tmp):
         ("shared/scripts/check_no_numbered_categories.py", ["--json", str(tmp)]),
         ("shared/scripts/check_no_numbered_snippet_files.py", ["--json", str(tmp)]),
         ("shared/scripts/resolve_skill_markdown_links.py", ["--repo-root", str(tmp)]),
-        ("sk-create-feature-catalog/scripts/validate_catalog_package.py", ["--json"]),
+        ("sk-create-skill/scripts/validate_catalog_package.py", ["--json"]),
         ("sk-create-readme/scripts/check_derived_readme_counts.py", [readme]),
         ("sk-create-readme/scripts/check_readme_references.py", [readme]),
         ("sk-create-skill/scripts/validate_skill_package.py", [str(tmp), "--json"]),

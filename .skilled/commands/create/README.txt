@@ -200,7 +200,7 @@ A: The command reads the newest version in the target folder, including its gene
 |----------|---------|
 | [Parent: Skilled Commands](../README.txt) | Overview of all command groups |
 | [sk-doc SKILL.md](../../skills/sk-doc/SKILL.md) | Templates and standards used by create commands |
-| [references/README.md](../../skills/sk-doc/sk-create-feature-catalog/references/README.md) | Standards for rooted feature catalog packages |
+| [references/README.md](../../skills/sk-doc/sk-create-skill/references/catalog/README.md) | Standards for rooted feature catalog packages |
 | [references/README.md](../../skills/sk-doc/sk-create-manual-testing-playbook/references/README.md) | Standards for rooted testing playbook packages |
 | [agent-template.md](../../skills/sk-doc/sk-create-agent/assets/agent-template.md) | Agent creation template |
 | [command-template.md](../../skills/sk-doc/sk-create-command/assets/command-template.md) | Command creation template |

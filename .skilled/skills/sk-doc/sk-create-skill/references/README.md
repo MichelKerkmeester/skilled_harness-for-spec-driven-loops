@@ -9,25 +9,25 @@ trigger_phrases:
   - "progressive disclosure skills"
 importance_tier: normal
 contextType: implementation
-version: 1.2.5.0
+version: 1.2.6.0
 ---
 
 # Skill Creation Workflow - Complete Development Guide
 
-Routing hub for the full skill lifecycle. The depth lives in three grouped subfolders: `shared/` (concepts common to both), `skill/` (standalone-skill creation), and `parent-skill/` (parent-hub pattern); this file maps each concern to its focused reference.
+Routing hub for the full skill lifecycle. The depth lives in four grouped subfolders: `shared/` (concepts common to all modes), `skill/` (standalone-skill creation), `parent-skill/` (parent-hub pattern), and `catalog/` (feature-catalog authoring); this file maps each concern to its focused reference.
 
 ---
 
 ## 1. OVERVIEW
 
-This file is a thin index over the skill-creation reference set. Each stage of the lifecycle, what a skill is, how to build one, how to validate and ship it, the pitfalls to avoid, worked examples and maintenance, and the parent-hub pattern, lives in its own single-concern file, grouped under `shared/`, `skill/`, and `parent-skill/`.
+This file is a thin index over the skill-creation reference set. Each stage of the lifecycle, what a skill is, how to build one, how to validate and ship it, the pitfalls to avoid, worked examples and maintenance, the parent-hub pattern, and the feature-catalog workflow, lives in its own single-concern file, grouped under `shared/`, `skill/`, `parent-skill/`, and `catalog/`.
 
 **Core Principle**: Progressive disclosure maximizes value, minimizes cost: for the skill being built and for this documentation set.
 
 ```
 Level 1: SKILL.md metadata (name + description) — Always in context (~100 words)
 Level 2: SKILL.md body — When skill triggers (within the skill-md-template.md Size Limits)
-Level 3: Bundled resources (the shared/, skill/, parent-skill/ groups) — Loaded as needed
+Level 3: Bundled resources (the shared/, skill/, parent-skill/, catalog/ groups) — Loaded as needed
 ```
 
 Skills are modular packages that extend an AI agent with specialized workflows, tool integrations, domain expertise, and bundled resources (scripts, references, assets). Open only the subfolder file the current task needs.
@@ -52,6 +52,7 @@ Load the file that matches the current task:
 | **Parent hub router schema**: detailed schema companion for `mode-registry.json`, `hub-router.json`, `packetKind`, `surfaceBundle`, router signals, vocabulary classes, named extensions, and the two-state root `ROUTER.md` contract | [parent-hub-router-schema.md](parent-skill/parent-hub-router-schema.md) | Validating or authoring parent-hub router metadata and two-axis mode declarations |
 | **Compiled-routing architecture**: which eight hubs the compiled router serves and why, the shadow-child-to-cohort chain, the compiled-serving parity bar, and why a fresh `--compiled-routing ready` manifest is onboarding evidence, not a working compiled route | [compiled-routing-architecture.md](parent-skill/compiled-routing-architecture.md) | Deciding or explaining `--compiled-routing legacy\|ready`, or a parent hub's path toward the compiled router |
 | **Skill hub routing**: the two routing stages a hub mode passes, and the check against the hub you changed before calling a mode routed | [skill-hub-routing.md](parent-skill/skill-hub-routing.md) | Adding, renaming or removing a hub mode, or reporting one as registered, routed or integrated |
+| **Feature catalog workflow**: the complete catalog authoring contract, three detail homes, package shape, creation steps, content rules, validation, and ALWAYS/NEVER/ESCALATE rules | [catalog-workflow.md](catalog/catalog-workflow.md) | Building or updating a canonical feature inventory with a root index and category files |
 
 ---
 
@@ -70,6 +71,8 @@ Load the file that matches the current task:
 - [parent-hub-router-schema.md](parent-skill/parent-hub-router-schema.md) - Parent hub router and two-axis mode schema
 - [compiled-routing-architecture.md](parent-skill/compiled-routing-architecture.md) - Compiled router scope, shadow-child-to-cohort chain, and the ready-vs-compiled-serving boundary
 - [skill-hub-routing.md](parent-skill/skill-hub-routing.md) - The two routing stages to check before reporting a hub mode as routed
+- [catalog-workflow.md](catalog/catalog-workflow.md) - The feature-catalog workflow, package contract, and validation
+- [catalog/README.md](catalog/README.md) - Route map for the catalog reference set
 
 ### Templates
 - [skill-md-template.md](../assets/skill/skill-md-template.md) - SKILL.md file templates
@@ -79,6 +82,8 @@ Load the file that matches the current task:
 - [skill-procedure-template.md](../assets/skill/skill-procedure-template.md) - Private procedure card templates and guidelines
 - [parent-skill-hub-template.md](../assets/parent-skill/parent-skill-hub-template.md) - Parent-skill routing hub SKILL.md
 - [parent-skill-registry-template.json](../assets/parent-skill/parent-skill-registry-template.json) - Parent-skill mode-registry.json
+- [feature-catalog-template.md](../assets/catalog/feature-catalog-template.md) - Feature catalog root index scaffold
+- [feature-catalog-snippet-template.md](../assets/catalog/feature-catalog-snippet-template.md) - Feature catalog category file scaffold
 - [frontmatter-templates.md](../../sk-create-frontmatter/assets/frontmatter-templates.md) - Frontmatter by document type
 
 ### Reference Files
@@ -89,4 +94,4 @@ Load the file that matches the current task:
 
 ---
 
-*End of Skill Creation Workflow hub: depth lives in the `shared/`, `skill/`, and `parent-skill/` groups.*
+*End of Skill Creation Workflow hub: depth lives in the `shared/`, `skill/`, `parent-skill/`, and `catalog/` groups.*

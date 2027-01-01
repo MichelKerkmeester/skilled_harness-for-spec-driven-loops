@@ -8,7 +8,7 @@ trigger_phrases:
   - "feature names over packet ids"
 importance_tier: important
 contextType: general
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # Evergreen Packet ID Rule
@@ -42,7 +42,7 @@ Packet numbers rot — feature names and source anchors don't.
 ### Prerequisites
 
 - Read [core-standards.md](./core-standards.md) for document type rules.
-- Read [readme-template.md](../../sk-create-readme/assets/readme-template.md), [feature-catalog-template.md](../../sk-create-feature-catalog/assets/feature-catalog-template.md), and [manual-testing-playbook-template.md](../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md) — these templates already enforce evergreen authoring patterns.
+- Read [readme-template.md](../../sk-create-readme/assets/readme-template.md), [feature-catalog-template.md](../../sk-create-skill/assets/catalog/feature-catalog-template.md), and [manual-testing-playbook-template.md](../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md) — these templates already enforce evergreen authoring patterns.
 - Confirm the doc class (spec-local vs evergreen) before applying the audit grep, because spec-local docs are exempt by design.
 
 ---
@@ -107,8 +107,8 @@ The target sentence should remain true after packet renumbering.
 
 ### Templates
 
-- [feature-catalog-template.md](../../sk-create-feature-catalog/assets/feature-catalog-template.md) — feature catalog evergreen-authoring shape
-- [feature-catalog-snippet-template.md](../../sk-create-feature-catalog/assets/feature-catalog-snippet-template.md) - category file shape (one H2 per feature with How It Works, Implementation and Validation And Tests sections)
+- [feature-catalog-template.md](../../sk-create-skill/assets/catalog/feature-catalog-template.md) — feature catalog evergreen-authoring shape
+- [feature-catalog-snippet-template.md](../../sk-create-skill/assets/catalog/feature-catalog-snippet-template.md) - category file shape (one H2 per feature with How It Works, Implementation and Validation And Tests sections)
 - [manual-testing-playbook-template.md](../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md) — playbook authoring shape
 - [readme-template.md](../../sk-create-readme/assets/readme-template.md) — README authoring shape
 - [skill-reference-template.md](../../sk-create-skill/assets/skill/skill-reference-template.md) — reference file structure (this file's own template)

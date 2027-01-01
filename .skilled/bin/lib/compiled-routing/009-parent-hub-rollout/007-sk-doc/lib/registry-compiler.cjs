@@ -226,7 +226,7 @@ function scoreTieBreakOrder(hubRouter) {
 // design hub, so a pairing that reaches across hubs can never fire and the
 // compiler refuses the whole registry rather than emit an unreachable route.
 const SUPPLEMENTAL_BUNDLE_RULES = [
-  { name: 'feature-catalog-then-playbook', whenAll: ['sk-create-feature-catalog', 'sk-create-manual-testing-playbook'] },
+  { name: 'feature-catalog-then-playbook', whenAll: ['sk-create-skill-catalog', 'sk-create-manual-testing-playbook'] },
   { name: 'agent-then-command', whenAll: ['sk-create-agent', 'sk-create-command'] },
   { name: 'skill-then-quality-then-changelog', whenAll: ['sk-create-skill', 'sk-create-quality-control', 'sk-create-changelog'] },
 ];

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "23b2e4fd520a58ecd4ec8da7cbedcab7785970ceb28c71b2fe833d5f2bcf9902",
+  "manifestHash": "a3fdcc01336801b729918f3b2649f8f71da209f488779b9b4b0d673fe5c7840a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -21511,6 +21511,9 @@
     "catalog overview current reality realignment": [
       "catalog OVERVIEW CURRENT REALITY realignment"
     ],
+    "catalog package authoring": [
+      "catalog package authoring"
+    ],
     "catalog playbook accuracy": [
       "catalog playbook accuracy"
     ],
@@ -21610,6 +21613,9 @@
     ],
     "catch up misfire skipped": [
       "catch_up misfire-skipped"
+    ],
+    "category file authoring": [
+      "category file authoring"
     ],
     "category file example": [
       "category file example"
@@ -55071,6 +55077,9 @@
     "feature catalog vacuum into front proxy sk git": [
       "feature catalog vacuum into front proxy sk-git"
     ],
+    "feature catalog validation": [
+      "feature catalog validation"
+    ],
     "feature catalog validator in ci": [
       "feature catalog validator in ci"
     ],
@@ -55079,6 +55088,9 @@
     ],
     "feature catalog walkthrough": [
       "feature catalog walkthrough"
+    ],
+    "feature catalog workflow": [
+      "feature catalog workflow"
     ],
     "feature catalogs cleanup plan": [
       "feature-catalogs cleanup plan"
@@ -55127,8 +55139,8 @@
     "feature implementation example": [
       "feature implementation example"
     ],
-    "feature inventory": [
-      "feature inventory"
+    "feature inventory creation": [
+      "feature inventory creation"
     ],
     "feature names over packet ids": [
       "feature names over packet ids"
@@ -111735,6 +111747,9 @@
     "root catalog anatomy": [
       "root catalog anatomy"
     ],
+    "root catalog creation": [
+      "root catalog creation"
+    ],
     "root catalog index": [
       "root catalog index"
     ],
@@ -123182,12 +123197,6 @@
     ],
     "sk create feature catalog playbook": [
       "sk-create-feature-catalog playbook"
-    ],
-    "sk create feature catalog router": [
-      "sk-create-feature-catalog router"
-    ],
-    "sk create feature catalog routing": [
-      "sk-create-feature-catalog routing"
     ],
     "sk create feature catalog tasks": [
       "sk create feature catalog tasks"

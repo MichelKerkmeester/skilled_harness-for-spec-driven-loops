@@ -8,7 +8,7 @@ trigger_phrases:
   - "mode one document quality"
 importance_tier: normal
 contextType: implementation
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Document Quality Workflows - Execution Modes
@@ -43,7 +43,7 @@ Workflows define the execution patterns and operational modes for the markdown d
 - [diagrams and flowcharts](../../../sk-design/sk-design-diagram/README.md)
 - [READMEs](../../sk-create-readme/references/README.md)
 - [manual testing playbooks](../../sk-create-manual-testing-playbook/references/README.md)
-- [feature catalogs](../../sk-create-feature-catalog/references/README.md)
+- [feature catalogs](../../sk-create-skill/references/catalog/README.md)
 
 Benchmarks, changelogs and the quality-control packet are likewise selected through `mode-registry.json`.
 

@@ -28,13 +28,13 @@ import tempfile
 from pathlib import Path
 from typing import Dict, List, Set
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'sk-create-feature-catalog' / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'sk-create-skill' / 'scripts'))
 from validate_catalog_package import check_root_catalog_bijection, run_all_checks  # type: ignore  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'shared' / 'scripts'))
 from validate_document import load_template_rules  # type: ignore  # noqa: E402
 
-VALIDATOR = Path(__file__).resolve().parents[2] / 'sk-create-feature-catalog' / 'scripts' / 'validate_catalog_package.py'
+VALIDATOR = Path(__file__).resolve().parents[2] / 'sk-create-skill' / 'scripts' / 'validate_catalog_package.py'
 REAL_IMPL_PATH = '.skilled/skills/fake-hub-alpha/lib/widget.ts'
 
 
@@ -576,6 +576,80 @@ def run() -> int:
             else:
                 print(f"FAIL new layout: {case['name']}: expected {expected}, got {found_types}")
                 fails.append(f"new layout: {case['name']}")
+
+    # ---- Flat feature-catalog/ layout (kept folder): same checks as references/ ----
+    def _build_flat_catalog(tmp: Path, root_text: str, files: Dict[str, str],
+                            subfolder_files: Dict[str, str], impl_paths: List[str]) -> Path:
+        skills = tmp / '.skilled' / 'skills'
+        pkg = skills / 'flat-pkg'
+        catalog = pkg / 'feature-catalog'
+        catalog.mkdir(parents=True)
+        (catalog / 'feature-catalog.md').write_text(root_text, encoding='utf-8')
+        for rel, content in files.items():
+            (catalog / rel).write_text(content, encoding='utf-8')
+        for rel, content in subfolder_files.items():
+            target = catalog / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content, encoding='utf-8')
+        for impl in impl_paths:
+            target = tmp / impl
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text('// impl\n', encoding='utf-8')
+        return skills
+
+    flat_impl = '.skilled/skills/flat-pkg/lib/widget.ts'
+    flat_feat_a = NEW_LAYOUT_FEATURE.format(title='Feature A', impl=flat_impl)
+    flat_feat_b = NEW_LAYOUT_FEATURE.format(title='Feature B', impl=flat_impl)
+    flat_cat_clean = NEW_LAYOUT_CATEGORY.format(features=flat_feat_a + '\n' + flat_feat_b)
+    flat_root_clean = NEW_LAYOUT_ROOT.format(
+        title='Feature A', summary='Short summary.',
+        link='[Detail](feature-catalog-widgets.md#feature-a)',
+    ) + '\n' + NEW_LAYOUT_ROOT.format(
+        title='Feature B', summary='Short summary.',
+        link='[Detail](feature-catalog-widgets.md#feature-b)',
+    )
+
+    flat_cases = [
+        {
+            'name': 'validator accepts flat kept folder',
+            'root': flat_root_clean,
+            'files': {'feature-catalog-widgets.md': flat_cat_clean},
+            'subfolder_files': {},
+            'impl': [flat_impl],
+            'expect': set(),
+        },
+        {
+            'name': 'validator refuses a mix of old and flat',
+            'root': flat_root_clean,
+            'files': {'feature-catalog-widgets.md': flat_cat_clean},
+            'subfolder_files': {'widget-category/old-feat.md': '# Old Feature\n'},
+            'impl': [flat_impl],
+            'expect': {'mixed_catalog_layout', 'orphan_leaf_file'},
+        },
+        {
+            'name': 'validator refuses a category file whose feature headings are gone',
+            'root': flat_root_clean,
+            'files': {'feature-catalog-widgets.md': '---\ntitle: Widgets\n---\n\n# Widgets\n\nNo features here.\n'},
+            'subfolder_files': {},
+            'impl': [flat_impl],
+            'expect': {'empty_category_file', 'missing_feature_anchor'},
+        },
+    ]
+
+    for case in flat_cases:
+        with tempfile.TemporaryDirectory(prefix='flat-layout-') as tmp_name:
+            tmp = Path(tmp_name)
+            skills = _build_flat_catalog(
+                tmp, case['root'], case['files'], case['subfolder_files'], case['impl'],
+            )
+            violations = run_all_checks(skills, tmp, rules, ['flat-pkg'])
+            found_types = {v['type'] for v in violations if v.get('severity') != 'note'}
+            expected = case['expect']
+            if found_types == expected:
+                print(f"PASS flat layout: {case['name']}")
+            else:
+                print(f"FAIL flat layout: {case['name']}: expected {expected}, got {found_types}")
+                fails.append(f"flat layout: {case['name']}")
 
     print(f"\n{'ALL PASS' if not fails else f'{len(fails)} FAILED'}")
     return 1 if fails else 0

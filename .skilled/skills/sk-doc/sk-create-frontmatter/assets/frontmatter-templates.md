@@ -9,7 +9,7 @@ trigger_phrases:
   - "five field frontmatter block"
 importance_tier: important
 contextType: general
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # YAML Frontmatter Templates - Document Type Reference
@@ -581,7 +581,7 @@ version: 1.0.0.0
 - `last_updated` is a root habit rather than a category file field. It is always a quoted ISO date.
 - `importance_tier` is optional and `contextType` is not part of this class.
 - Catalog `trigger_phrases` are what a reader searches on, so match them to the catalog feature headings. The advisor doc-trigger harvest scans `references/` and `assets/` only, so a catalog still in the old `feature-catalog/` folder sits outside that scan, while a converted catalog in `references/` falls inside it.
-- The field-by-field contract lives in `sk-create-feature-catalog/assets/feature-catalog-snippet-template.md` Section 2.
+- The field-by-field contract lives in `sk-create-skill/assets/catalog/feature-catalog-snippet-template.md` Section 2.
 
 ### Testing Playbook Frontmatter Template
 

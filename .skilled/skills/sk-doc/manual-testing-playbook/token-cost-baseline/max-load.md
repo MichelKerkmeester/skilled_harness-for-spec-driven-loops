@@ -35,11 +35,11 @@ expected_resources:
   - sk-create-command/references/common-pitfalls.md
   - sk-create-command/references/router-presentation-split.md
   - sk-create-command/references/worked-example.md
-  - sk-create-feature-catalog/assets/feature-catalog-snippet-template.md
-  - sk-create-feature-catalog/assets/feature-catalog-template.md
-  - sk-create-feature-catalog/references/README.md
-  - sk-create-feature-catalog/references/common-pitfalls.md
-  - sk-create-feature-catalog/references/examples.md
+  - sk-create-skill/assets/catalog/feature-catalog-snippet-template.md
+  - sk-create-skill/assets/catalog/feature-catalog-template.md
+  - sk-create-skill/references/catalog/README.md
+  - sk-create-skill/references/catalog/common-pitfalls.md
+  - sk-create-skill/references/catalog/examples.md
   - sk-create-manual-testing-playbook/assets/manual-testing-playbook-conversation-snippet-template.md
   - sk-create-manual-testing-playbook/assets/manual-testing-playbook-snippet-template.md
   - sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md
@@ -122,7 +122,7 @@ expected_resources:
   - sk-create-skill/assets/parent-skill/parent-skill-readme-template.md
   - sk-create-skill/references/parent-skill/compiled-routing-architecture.md
   - sk-create-skill/references/parent-skill/compiled-routing-lockstep-surfaces.json
-expected_workflow_mode: sk-create-skill+sk-create-skill-parent+sk-create-readme+sk-create-agent+sk-create-command+sk-create-feature-catalog+sk-create-manual-testing-playbook+sk-create-benchmark+sk-create-changelog+sk-create-frontmatter+sk-create-quality-control+sk-create-repo-rule+sk-create-with-human-voice
+expected_workflow_mode: sk-create-skill+sk-create-skill-parent+sk-create-readme+sk-create-agent+sk-create-command+sk-create-skill-catalog+sk-create-manual-testing-playbook+sk-create-benchmark+sk-create-changelog+sk-create-frontmatter+sk-create-quality-control+sk-create-repo-rule+sk-create-with-human-voice
 full_inventory_intent: true
 expected_leaf_resources:
   - workflow_mode: sk-create-agent
@@ -185,16 +185,16 @@ expected_leaf_resources:
     leaf_resource_id: references/router-presentation-split.md
   - workflow_mode: sk-create-command
     leaf_resource_id: references/worked-example.md
-  - workflow_mode: sk-create-feature-catalog
-    leaf_resource_id: assets/feature-catalog-snippet-template.md
-  - workflow_mode: sk-create-feature-catalog
-    leaf_resource_id: assets/feature-catalog-template.md
-  - workflow_mode: sk-create-feature-catalog
-    leaf_resource_id: references/README.md
-  - workflow_mode: sk-create-feature-catalog
-    leaf_resource_id: references/common-pitfalls.md
-  - workflow_mode: sk-create-feature-catalog
-    leaf_resource_id: references/examples.md
+  - workflow_mode: sk-create-skill-catalog
+    leaf_resource_id: assets/catalog/feature-catalog-snippet-template.md
+  - workflow_mode: sk-create-skill-catalog
+    leaf_resource_id: assets/catalog/feature-catalog-template.md
+  - workflow_mode: sk-create-skill-catalog
+    leaf_resource_id: references/catalog/README.md
+  - workflow_mode: sk-create-skill-catalog
+    leaf_resource_id: references/catalog/common-pitfalls.md
+  - workflow_mode: sk-create-skill-catalog
+    leaf_resource_id: references/catalog/examples.md
   - workflow_mode: sk-create-frontmatter
     leaf_resource_id: assets/fixtures/README.md
   - workflow_mode: sk-create-frontmatter
