@@ -303,7 +303,7 @@ describe('bots benchmark recording', () => {
   });
 
   it('docs point at the labels from the playbook and the test index', () => {
-    const completion = readFileSync(PLAYBOOK, 'utf8').split(/\r?\n/u)[11];
+    const completion = readFileSync(PLAYBOOK, 'utf8').split(/\r?\n/u).find((line) => line.includes('**COMPLETION**'));
     expect(completion).toContain('--grader');
     expect(completion).toContain('--evidence-class');
     expect(readFileSync(TESTS_README, 'utf8')).toContain('doc-truth-markers.vitest.ts');

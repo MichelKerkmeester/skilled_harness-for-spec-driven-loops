@@ -1,7 +1,7 @@
 ---
 title: "ASD-015 -- Dead MCP process (DESTRUCTIVE)"
 description: "This scenario validates dead-child recovery for `ASD-015`. It kills a probe-owned aside mcp process, verifies the failure classification, and confirms a clean respawn with no leaks."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # ASD-015 -- Dead MCP process (DESTRUCTIVE)
@@ -81,6 +81,7 @@ PIDs, kill transcript, post-kill failure output, stderr contents, recovery probe
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Troubleshoot](../../references/feature-catalog/features--install-and-mcp.md#troubleshoot) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

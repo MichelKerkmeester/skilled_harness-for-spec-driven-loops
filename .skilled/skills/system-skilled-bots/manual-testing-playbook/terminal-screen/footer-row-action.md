@@ -1,6 +1,6 @@
 ---
 title: "BOT-104 -- The conversation foot draws two quiet lines, and the bots list names its own keys"
-description: "This scenario proves that the conversation page draws no key legend bar, that its foot is the input between two rules with two quiet footer lines under them when no question holds the keys, that the parked question opens as a screen in the place of the input with those footer lines under it, that the bots list opens in the place of the input and names its keys on the line under its title, that Esc closes the list and gives the draft back, and that no `Ctrl+C Exit` is drawn on the page."
+description: "This scenario proves that the conversation foot draws the input between two rules with two quiet footer lines, and no key legend bar."
 version: 1.0.17.0
 ---
 

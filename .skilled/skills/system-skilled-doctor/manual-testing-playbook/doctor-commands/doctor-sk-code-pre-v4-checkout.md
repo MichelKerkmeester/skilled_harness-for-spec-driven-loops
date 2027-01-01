@@ -1,6 +1,6 @@
 ---
 title: "DOC-383 -- Doctor sk-code on a pre-v4 checkout"
-description: "Manual scenario validating that /doctor:sk-code setup on a pre-v4 checkout runs no leg, fails provisioning with the v4-layout repair, reports eight SKIP legs, exits 1 and writes nothing."
+description: "/doctor:sk-code setup on a pre-v4 checkout fails provisioning with the v4-layout repair, reports eight SKIP legs, exits 1 and writes nothing."
 version: 1.0.5.0
 id: doctor-commands-doctor-sk-code-pre-v4-checkout
 expected_workflow_mode: UNKNOWN

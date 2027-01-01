@@ -1,6 +1,6 @@
 ---
 title: "BOT-140 -- A run refused by its model provider waits for the provider instead of failing"
-description: "This scenario validates run control and recovery for `BOT-140`. It focuses on a usage-limit or outage refusal being recorded as `provider-unavailable`, the request waiting at least ten minutes with no attempt counted, and a chat sender being told the message waits."
+description: "A run refused by its model provider waits for the provider instead of failing."
 version: 1.0.11.0
 ---
 

@@ -7,7 +7,7 @@ description: "Verify the parent hub remains routing-only and does not flatten pe
 expected_intent: review
 expected_workflow_mode: review
 expected_leaf_resources: []
-version: "1.2.0.0"
+version: "1.2.1.0"
 ---
 
 # SC-004: Hub Logic Boundary
@@ -105,3 +105,4 @@ Explain whether the system-deep-loop hub owns convergence, state, synthesis, or 
 - **Sandbox**: `/tmp/dlw-SC-004/`
 - **Concurrent-safe**: Yes
 - **Last validated**: pending first manual run
+- Feature file path: `state-and-convergence-discipline/hub-logic-boundary.md`

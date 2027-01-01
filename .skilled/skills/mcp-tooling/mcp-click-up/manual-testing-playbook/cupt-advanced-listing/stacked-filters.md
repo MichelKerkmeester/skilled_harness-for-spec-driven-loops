@@ -1,7 +1,7 @@
 ---
 title: "CU-016 -- Stacked Filters — AND logic for --tag"
 description: "This scenario validates Stacked Filters — AND logic for --tag for `CU-016`. Objective: Verify stacking two --tag flags returns only tasks with BOTH tags."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-016 -- Stacked Filters — AND logic for --tag
@@ -29,6 +29,8 @@ Verify stacking two --tag flags returns only tasks with BOTH tags is required fo
 
 ---
 
+Root page prompt: `"List tasks that have both 'sprint' and 'backend' tags."` Command: `cupt list --tag A --tag B --json` requires both tags (AND logic).
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -51,6 +53,7 @@ PRE: Create or find tasks in ClickUp with both tags.
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Stacked filters](../../references/feature-catalog/features--cupt-tasks.md#stacked-filters) | Feature catalog source |
+| [Filter by tag](../../references/feature-catalog/features--cupt-tasks.md#filter-by-tag) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -65,5 +68,6 @@ PRE: Create or find tasks in ClickUp with both tags.
 
 - Group: cupt Task Listing
 - Playbook ID: CU-016
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#stacked-filters` (CU-016)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `cupt-advanced-listing/stacked-filters.md`

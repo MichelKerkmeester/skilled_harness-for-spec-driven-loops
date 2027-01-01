@@ -2,7 +2,7 @@
 title: "SCG-001 -- Top-level goal"
 description: "This scenario validates the top-level goal for `SCG-001`. It focuses on authoring a goal for a single-folder packet that passes the goal check and fits the durable budget."
 stage: routing
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # SCG-001 -- Top-level goal
@@ -17,7 +17,7 @@ This scenario validates the top-level goal for `SCG-001`. It focuses on authorin
 
 ### Why This Matters
 
-The top-level goal is the shape most packets use and the shape every other scenario builds on. The mode must derive the objective and the criteria from the packet's own sources instead of a remembered summary, take the structure from the top-level template, a checked copy of the system-spec-kit template, and leave no template text behind. The handoff boundary is part of the test: the check runs first and the chat slice prints only after the check passes, so a runner who sees a chat slice also knows the goal was checked.
+The top-level goal is the shape most packets use and the shape every other scenario builds on. The mode must derive the objective and the criteria from the packet's own sources instead of a remembered summary, take the structure from the top-level template, a checked copy of the system-spec-kit template, and leave no template text behind. The handoff boundary is part of the test: the check runs first and the chat slice prints only after the check passes, so a runner who sees a chat slice also knows the goal was checked. The goal check runs before any handoff and the chat slice prints only after the check passes.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "NC-011 Hub Recommendation Names Its Slash Command"
-description: "Manual validation that advisor_recommend adds the routed mode's slash command to a hub recommendation, holds a deep-loop command back until the prompt asks for the loop itself and does not report a command row and its owner as a tie."
+description: "advisor_recommend adds the routed mode's slash command to a hub recommendation."
 version: 1.0.6.0
 id: NC-011
 category: native_cli_tools

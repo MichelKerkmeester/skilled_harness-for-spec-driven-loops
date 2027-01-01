@@ -1,7 +1,7 @@
 ---
 title: "ASD-010 -- Profile binding"
-description: "This scenario validates browser-profile binding for `ASD-010`. It focuses on listing browser profiles with the MCP `browser_profiles` tool. It then passes one returned `profileId` as `profile_id` to a `repl` call. A not-bound error is classified PROFILE_UNBOUND, not auth."
-version: 1.0.4.0
+description: "This scenario validates that a returned `profileId` binds a `repl` call and a not-bound error classifies as PROFILE_UNBOUND, never auth."
+version: 1.0.5.0
 ---
 
 # ASD-010 -- Profile binding
@@ -84,6 +84,8 @@ The JSON-RPC transcript with tool names and input keys, the logged `{"tabCount":
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Troubleshoot](../../references/feature-catalog/features--install-and-mcp.md#troubleshoot) | Matching feature catalog entry |
+| [Mcp](../../references/feature-catalog/features--install-and-mcp.md#mcp) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

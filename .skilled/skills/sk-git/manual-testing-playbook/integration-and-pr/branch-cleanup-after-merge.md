@@ -1,7 +1,7 @@
 ---
 title: "GIT-015 -- Branch cleanup after merge"
 description: "This scenario validates Branch cleanup after merge for `GIT-015`. It focuses on verify worktree and branch cleanup happens after successful merge."
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # GIT-015 -- Branch cleanup after merge
@@ -62,6 +62,7 @@ Re-run the scenario in a disposable scratch repository when the operator needs p
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../integration-and-pr/branch-cleanup-after-merge.md` | Canonical per-feature execution contract |
+| [Finish and integration workflows](../../references/feature-catalog/features--workflows-and-remotes.md#finish-and-integration-workflows) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

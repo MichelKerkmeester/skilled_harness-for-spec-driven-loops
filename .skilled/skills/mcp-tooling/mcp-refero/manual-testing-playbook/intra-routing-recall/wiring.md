@@ -3,7 +3,7 @@ id: RF-R04
 category: intra-routing-recall
 stage: routing
 title: 'Wiring and auth routing'
-description: "This scenario validates WIRING_AUTH routing for `RF-R04`. It focuses on confirming the mcp-refero smart router's INTENT_MODEL classifier and RESOURCE_MAP load the MCP wiring reference and the paste-ready UTCP manual asset for a setup/auth prompt."
+description: "A setup or auth prompt routes to the MCP wiring reference and the paste-ready UTCP manual asset."
 expected_intent: WIRING_AUTH
 expected_resources:
   - references/mcp-wiring.md

@@ -2,14 +2,14 @@
 id: CQ-010
 category: quality_gate
 title: 'A checklist row fault stays scoped to the files its declaration reaches'
-description: "This scenario validates the gate run for `CQ-010`. It builds a temporary repository with a private sibling skill whose declaration holds one valid checklist row and one malformed row, then runs the gate twice. A change its surface reaches reads ERROR with the fault in `config.errors`, and a change it does not reach reads NO_BLOCKER_FOUND with the same fault in `config.warnings`."
+description: "A malformed `quality.checklists` row gates a reached change, only warns for an unreached one, and leaves the valid row listed."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md
   - references/quality-config.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.1.8.0
+version: 1.1.9.0
 ---
 
 # CQ-010: A Checklist Row Fault Stays Scoped To The Files Its Declaration Reaches
@@ -35,6 +35,8 @@ The scope rule is the whole difference between those two outcomes, so the scenar
 ## 2. SCENARIO CONTRACT
 
 Operators confirm that the malformed row gates a change its surface reaches, that the same row only warns for a change its surface does not reach, that the valid row still resolves in the gating run, and that the run is otherwise unchanged.
+
+Verify that a malformed `quality.checklists` row in a private skill's declaration gates a change its surface reaches, appears only in `config.warnings` for a change its surface does not reach, and leaves the valid row beside it listed.
 
 - Objective: confirm the gate, the exit code, the error and warning lists with their codes, and the valid row's listing for each of the two changes.
 - Real user request: `A private skill beside our hub ships a checklist declaration with a typo in one row. Run the quality gate on my change and tell me whether that typo matters.`

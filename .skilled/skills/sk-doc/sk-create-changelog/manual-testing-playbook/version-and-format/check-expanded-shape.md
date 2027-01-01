@@ -1,6 +1,6 @@
 ---
 title: "CHG-015 -- Check the expanded entry shape"
-description: "This scenario validates the changelog shape check for CHG-015. An expanded entry fails when a sentence runs past its ceiling, it lists its glance rows out of section order or labels its spec line with a level."
+description: "An expanded entry fails when a sentence runs past its ceiling, it lists glance rows out of order or labels its spec line with a level."
 version: 1.1.2.0
 ---
 

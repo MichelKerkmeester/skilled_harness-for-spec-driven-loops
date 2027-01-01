@@ -1,6 +1,6 @@
 ---
 title: "BOT-042 -- The actor rides on the run record and the answer names its approver"
-description: "This scenario proves that every run record carries `actor`, that `--as` naming another person is refused `bots: --as needs a tty` with exit 2 outside a tty, that `--as` naming the OS user is accepted, that a run that was requested and then answered carries both names, and that `bots activity` prints the actor."
+description: "Every run record carries `actor`, `--as` is refused outside a tty, the OS user is accepted and `bots activity` prints the actor."
 version: 1.0.10.0
 ---
 

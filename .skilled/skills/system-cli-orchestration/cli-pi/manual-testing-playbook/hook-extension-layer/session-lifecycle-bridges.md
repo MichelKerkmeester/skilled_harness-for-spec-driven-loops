@@ -1,6 +1,6 @@
 ---
 title: "PI-020 -- Session-lifecycle bridges"
-description: "This scenario live-traces the four session-lifecycle extension bridges (session_start, session_compact, input) against a real authenticated provider and records per-hook firing evidence for `PI-020`."
+description: "This scenario checks the four session-lifecycle bridges (session_start, session_compact, input) firing against a real authenticated provider for `PI-020`."
 version: 1.5.1.0
 ---
 

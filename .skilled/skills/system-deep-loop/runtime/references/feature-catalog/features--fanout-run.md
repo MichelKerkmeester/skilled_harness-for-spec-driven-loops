@@ -1,7 +1,7 @@
 ---
 title: "runtime/: Fan-out"
 description: "Feature catalog for the fan-out category of the runtime skill."
-version: 1.4.47.0
+version: 1.4.48.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -142,7 +142,7 @@ Use this to run one research or review matrix as several headless CLI subprocess
 - A `quota` failure marks the lineage's OpenCode Go account in the shared `exhausted.json` file, writes a `quota_account_exhausted` row and moves the lineage once to a separate pool on the same model, writing a `quota_reroute` row.
 - Pools come from the config's `quotaPools` or the operator's `quota-pools.json`, and a new lineage starts past any marked account.
 - The retry ladder, the hourly cap and the six-hour wait cap are `QUOTA_RETRY_LADDER_MS`, `QUOTA_RECOVERIES_PER_HOUR` and `QUOTA_WAIT_CAP_MS` in `scripts/lib/quota-recovery.cjs`, which `scripts/fanout-pool.cjs` calls through `decideQuotaAction`.
-- The pool rules, the pi account folder and the single-dispatch helper are in [Fallback router](features--executor-and-prompts.md#fallback-router).
+- The pool rules, the pi account folder and the single-dispatch helper are in [Fallback router](features--executor.md#fallback-router).
 
 #### Preview and sandbox
 
@@ -224,8 +224,9 @@ Use this to run one research or review matrix as several headless CLI subprocess
 | `tests/unit/fanout-pool.vitest.ts` | Test | A `stopped` row closes a lineage rather than leaving it to be requeued as an orphan |
 | `manual-testing-playbook/fanout/fanout-run-cli-lineage-spawn.md` | Playbook | DLR-025: lineage spawn and isolation, plus the `--status` table and the `--stop` control |
 | `manual-testing-playbook/fanout/fanout-expansive-lineage-budget.md` | Playbook | DLR-066: the seed-share lineage budget, the loop-default floor and the stderr budget notes |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/fanout/fanout-run-preview.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
-- [Fan-out worker pool](features--fanout-results-and-recovery.md#fan-out-worker-pool)
-- [Fan-out write-failure salvage](features--fanout-results-and-recovery.md#fan-out-write-failure-salvage)
+- [Fan-out worker pool](features--fanout-pool.md#fan-out-worker-pool)
+- [Fan-out write-failure salvage](features--fanout-merge.md#fan-out-write-failure-salvage)

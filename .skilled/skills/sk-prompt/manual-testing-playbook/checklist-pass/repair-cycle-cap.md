@@ -1,7 +1,7 @@
 ---
 title: "SP-011 -- CLEAR repair stops after 3 cycles"
 description: "This scenario validates CLEAR repair capping for `SP-011`. It focuses on stopping after at most 3 repair cycles and delivering the best version with a note naming the weakest dimension."
-version: 3.0.0.0
+version: 3.0.1.0
 ---
 
 # SP-011 -- CLEAR repair stops after 3 cycles
@@ -11,6 +11,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Confirm that CLEAR-driven repair stops after at most 3 cycles and delivers the best version with a note naming the weakest dimension.
+
 
 This scenario validates that CLEAR-driven repair is bounded at 3 cycles. The operator asks for a technical-writing prompt improvement and verifies that `@prompt-improver` stops revising after at most 3 cycles and, when the score stays below 40 of 50, delivers the best version it reached with a note naming the weakest dimension.
 

@@ -1,7 +1,7 @@
 ---
 title: "DOC-384 -- Doctor git setup check"
-description: "Manual scenario validating that /doctor:git setup reports all eleven setup checks with a result and source each, names a repair for every failing check, and writes nothing."
-version: 1.0.6.0
+description: "/doctor:git setup reports all eleven setup checks with a result and source each, names a repair for every failing check, and writes nothing."
+version: 1.0.7.0
 id: doctor-commands-doctor-git-setup-check
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -84,6 +84,12 @@ A missing row points at the `CHECKS` list in `git-setup-check.cjs`, which is the
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Repository settings and setup check](../../../sk-git/references/feature-catalog/features--workflows-and-remotes.md#repository-settings-and-setup-check) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Command entrypoint: [.skilled/commands/doctor/git.md](../../../../commands/doctor/git.md)

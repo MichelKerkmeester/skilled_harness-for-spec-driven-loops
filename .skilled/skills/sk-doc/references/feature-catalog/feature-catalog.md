@@ -2,7 +2,7 @@
 title: "sk-doc: Feature Catalog"
 description: "Current-state inventory for the sk-doc hub, covering its packet-authored, registry-projected routing across eleven documentation-authoring packets, the default-on compiled-routing fast path that resolves ahead of it, the stage-two leaf route replay with its keep rule, the shared validator's changelog entry check and render checks, the render ledger and rewrite guard, the advisory goal-criteria lint and the skill format check that converts a skill in place."
 last_updated: "2026-11-05"
-version: 2.3.18.0
+version: 2.3.19.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -38,7 +38,7 @@ The `sk-doc` hub resolves which of its workflow modes a request belongs to and h
 |---|---|---|
 | [Packet routing](#packet-routing) | 2 | [features--modes-and-routing.md](features--modes-and-routing.md) |
 | [Compiled routing](#compiled-routing) | 1 | [features--modes-and-routing.md](features--modes-and-routing.md) |
-| [Document validation](#document-validation) | 6 | [features--modes-and-routing.md](features--modes-and-routing.md) |
+| [Document validation](#document-validation) | 8 | [features--modes-and-routing.md](features--modes-and-routing.md) |
 | [Skill format conversion](#skill-format-conversion) | 1 | [features--skill-format.md](features--skill-format.md) |
 
 ---
@@ -70,6 +70,8 @@ The `sk-doc` hub resolves which of its workflow modes a request belongs to and h
 | [Shared Frontmatter Value Warning](features--modes-and-routing.md#shared-frontmatter-value-warning) | Warns, never blocks, when contextType or importance_tier is outside the shared value list that system-spec-kit owns. |
 | [Render Checks](features--modes-and-routing.md#render-checks) | Flags a document that validates but reads wrong once rendered, and fails strict packaging on any finding. |
 | [Render Ledger And Rewrite Guard](features--modes-and-routing.md#render-ledger-and-rewrite-guard) | Records the render findings a doc may keep and the docs code depends on, and guards rewrites before commit. |
+| [Catalog tool entry point](features--modes-and-routing.md#catalog-tool-entry-point) | One entry point `catalog.py` owns the computed parts of a catalog. |
+| [Playbook tool entry point](features--modes-and-routing.md#playbook-tool-entry-point) | One entry point `playbook.cjs` owns the computed parts of a playbook. |
 
 ---
 

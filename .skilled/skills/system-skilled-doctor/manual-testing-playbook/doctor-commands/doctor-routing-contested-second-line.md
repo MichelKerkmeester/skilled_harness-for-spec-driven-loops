@@ -1,6 +1,6 @@
 ---
 title: "DOC-387 -- Doctor routing contested prompt second line"
-description: "Manual scenario validating that a contested prompt keeps the skill as the advisor brief's first line and appends the runnable /doctor:git setup line as a second line only when the doctor bridge anchors to the wording."
+description: "A contested prompt keeps the skill as the advisor brief's first line and appends /doctor:git setup only when the bridge anchors to the wording."
 version: 1.1.4.0
 id: doctor-commands-doctor-routing-contested-second-line
 expected_workflow_mode: UNKNOWN

@@ -1,7 +1,7 @@
 ---
 title: "ASD-012 -- Console capture probe (guarded)"
-description: "This scenario validates the console-capture gap for `ASD-012`. It is a guarded probe. The listener error and the `page.console.logs()` entry shape are both recorded on 2.26.1206.512, and no parity claim follows from either."
-version: 1.0.5.0
+description: "This scenario validates that the console listener throws and `page.console.logs()` returns the entries, recorded as a guarded probe."
+version: 1.0.6.0
 ---
 
 # ASD-012 -- Console capture probe (guarded)
@@ -84,6 +84,8 @@ The full REPL transcript and the entry shape the printed array shows: `level`, `
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `devtools-parity/console-log-capture.md` | Plain console capture scenario, ASD-026 |
+| [Troubleshoot](../../references/feature-catalog/features--install-and-mcp.md#troubleshoot) | Matching feature catalog entry |
+| [Console and Network Capture](../../references/feature-catalog/features--devtools-parity.md#console-and-network-capture) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -3,6 +3,7 @@ id: CE-CR-001
 category: compiled_routing
 stage: routing
 title: "system-cli-orchestration opencode transport serves compiled and matches legacy"
+description: "The opencode transport serves the compiled route and matches the legacy router."
 route_shape: orderedBundle
 expected_intent: cli-opencode
 expected_resources:

@@ -1,6 +1,6 @@
 ---
 title: "497 -- Decision worklist lists open decisions"
-description: "This scenario validates that the decision worklist lists the unlinked, missing and empty operator decisions of a throwaway packet in that order, leaves out the resolved one, and counts each verdict."
+description: "The decision worklist lists unlinked, missing and empty operator decisions in verdict order, leaves out the resolved one, and counts each verdict."
 version: 1.0.4.0
 id: tooling-and-scripts-decision-worklist
 ---

@@ -3,7 +3,7 @@ id: frontend-surface-visual-values
 category: frontend_surface
 stage: routing
 title: 'Visual values routing'
-description: "This scenario validates WEB_VISUAL_VALUES routing. It confirms a request to pick a padding and a spacing step loads the cross-stack core and the visual-values reference, rather than a markup or Figma resource set."
+description: "A request to pick a padding and a spacing step loads the cross-stack core and the visual-values reference, not a markup or Figma resource set."
 expected_intent: WEB_VISUAL_VALUES
 expected_resources:
   - references/frontend-practice.md

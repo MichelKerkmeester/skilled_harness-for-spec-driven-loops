@@ -3,7 +3,7 @@ id: DV-R03
 category: intra_routing_recall
 stage: routing
 title: 'Deep review convergence routing'
-description: "Verify a convergence-evaluation request scores the REVIEW_CONVERGENCE intent and loads the convergence and gate resource set through the packet's own smart router."
+description: "Verify a convergence request scores the REVIEW_CONVERGENCE intent and loads the convergence resource set."
 expected_intent: REVIEW_CONVERGENCE
 expected_resources:
   - references/protocol/quick-reference.md

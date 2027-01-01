@@ -7,7 +7,7 @@ description: "Verify convergence detection is documented as a legal stop path ow
 expected_intent: research
 expected_workflow_mode: research
 expected_leaf_resources: []
-version: "1.2.0.0"
+version: "1.2.1.0"
 ---
 
 # SC-003: Convergence Stop Discipline
@@ -105,3 +105,4 @@ For deep research, explain how convergence detection ends the loop and which pac
 - **Sandbox**: `/tmp/dlw-SC-003/`
 - **Concurrent-safe**: Yes
 - **Last validated**: pending first manual run
+- Feature file path: `state-and-convergence-discipline/convergence-stop.md`

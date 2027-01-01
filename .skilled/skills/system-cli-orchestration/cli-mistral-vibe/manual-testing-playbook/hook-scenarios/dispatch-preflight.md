@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-011 -- Dispatch preflight refuses a dispatch that breaks a hard rule"
-description: "This scenario validates that the Vibe dispatch-preflight pre_tool hook refuses a shell dispatch whose command text breaks a cli-mistral-vibe hard rule, judged from the session journal."
+description: "The Vibe dispatch-preflight pre_tool hook refuses a shell dispatch whose command text breaks a cli-mistral-vibe hard rule."
 version: 1.0.4.0
 ---
 

@@ -2,7 +2,7 @@
 id: spec-command
 title: "spec-command -- a spec command asks the board question once in the same words"
 description: "This scenario validates that a speckit command carries the one agreed board question in its setup, asks it exactly once when ask prints true, and stores the answer with board.cjs set."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # spec-command -- a spec command asks the board question once in the same words
@@ -147,6 +147,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [The question in the commands](../../references/feature-catalog/features.md#the-question-in-the-commands) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

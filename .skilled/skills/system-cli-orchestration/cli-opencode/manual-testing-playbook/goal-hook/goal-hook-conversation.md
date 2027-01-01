@@ -1,7 +1,7 @@
 ---
 title: "CO-059 -- Bound goal remains visible on the next turn"
 description: "This scenario validates the OpenCode goal hook for `CO-059`. It checks that a packet-bound goal is visible to the model on a later turn."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CO-059 -- Bound goal remains visible on the next turn
@@ -28,7 +28,7 @@ Operators run the exact prompt and command sequence for `CO-059` and confirm the
 - Real user request: `Bind my current session to its goal and confirm that the goal still guides the next request.`
 - Prompt: `/goal-opencode bind specs/conversation-goal-probe`
 - Expected execution process: Prepare a scratch packet with a unique completion marker, bind it on the first turn and verify the persisted goal state. On a later turn, ask for the marker without naming it in the prompt.
-- Expected signals: A goal-state JSON file shows an active goal bound to the probe packet. Its boundAtMs value is set. The later response contains `cobalt comet 8421`.
+- Expected signals: The bind turn reports `STATUS=OK ACTION=bind` and `mutation=bound`. A goal-state JSON file shows an active goal bound to the probe packet. Its boundAtMs value is set. The later response contains `cobalt comet 8421`.
 - Evidence requirements: The bind check output identifies the matching state file; the later check output records the marker from the final frame.
 - Desired user-visible outcome: A PASS or FAIL verdict stating whether the later request exposed the bound goal's unique marker.
 - Pass/fail: PASS if the state file matches the bound packet and the later response's final frame contains `cobalt comet 8421`; FAIL if the state does not match or the later response omits the marker.

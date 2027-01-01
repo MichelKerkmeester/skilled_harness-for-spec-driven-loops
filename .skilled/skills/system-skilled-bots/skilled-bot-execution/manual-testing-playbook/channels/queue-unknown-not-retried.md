@@ -1,7 +1,7 @@
 ---
 title: "BOT-058 -- A queued send is written before the I/O and an unknown send is never retried"
-description: "This scenario proves that every outbound message reaches the durable send queue before the I/O, that a send whose result is uncertain is recorded `unknown` and never retried, that `bots channel list` reports one linked chat, a queue depth of `0` and a listener that is down, that the entry holds no token value, and that `delivery.ts` names `desktop` plus every network channel in `CHANNEL_NAMES`."
-version: 1.0.13.0
+description: "A queued send is written before the I/O and an unknown send is never retried."
+version: 1.0.14.0
 ---
 
 # BOT-058 -- A queued send is written before the I/O and an unknown send is never retried
@@ -13,6 +13,8 @@ This document is the execution contract for `BOT-058`. It names the verbs, the r
 ## 1. OVERVIEW
 
 The operator puts the OS user on the roster, links a Signal channel and seeds the link record for one chat. A stand-in daemon then accepts the JSON-RPC request and closes the socket without answering, and the operator sends one message. The send is written to the queue before the request leaves, the result is uncertain, and the entry reads `unknown`. A second drain pass sends nothing. `bots channel list` reports one linked chat and a queue depth of `0`, because an `unknown` entry is not pending. The entry holds no secret value. The secret's name lives in the channel config under `channels/config.json`, which `bots channel list` prints. The delivery constant names `desktop` plus every network channel in `CHANNEL_NAMES`.
+
+Verify a queued send is written before the I/O and an unknown send is never retried.
 
 ### Why This Matters
 

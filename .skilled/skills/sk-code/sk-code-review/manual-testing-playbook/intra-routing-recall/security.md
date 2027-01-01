@@ -3,7 +3,7 @@ id: CR-R01
 category: intra-routing-recall
 stage: routing
 title: 'Security routing'
-description: "This scenario validates SECURITY routing for `CR-R01`. It confirms an auth/injection-shaped prompt selects the `SECURITY` intent at its own score and resolves the declared expected_resources set under sk-code-review's smart router."
+description: "An auth/injection prompt selects SECURITY at its own score and resolves the declared expected_resources set."
 expected_intent: SECURITY
 expected_resources:
   - references/review-core.md
@@ -11,7 +11,7 @@ expected_resources:
   - assets/security-checklist.md
   - assets/code-quality-checklist.md
   - assets/fix-completeness-checklist.md
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # CR-R01: Security routing
@@ -22,7 +22,7 @@ This document captures the routing-recall contract, execution process, source an
 
 ## 1. OVERVIEW
 
-This scenario validates SECURITY routing for `CR-R01`. It confirms that an auth/injection-shaped prompt selects `SECURITY` with a positive score, and that the same prompt without its security vocabulary selects no intent at all.
+This scenario validates SECURITY routing for `CR-R01`. It confirms that an auth/injection-shaped prompt selects `SECURITY` with a positive score, and that the same prompt without its security vocabulary selects no intent at all. The router resolves the right checklist/reference set for the intent.
 
 ### Why This Matters
 

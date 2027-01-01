@@ -6,7 +6,7 @@ trigger_phrases:
   - "generation counter"
   - "snapshot publication"
   - "reindex commit"
-version: 0.8.6.0
+version: 0.8.7.0
 id: AU-004
 category: auto_update_daemon
 stage: routing
@@ -94,6 +94,12 @@ node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /absolute/pa
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Generation-Tied Cache Invalidation](../../references/feature-catalog/features--indexing-and-daemon.md#generation-tied-cache-invalidation) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Scenario [AU-001](../../manual-testing-playbook/auto-update-daemon/watcher-narrow-scope.md), watcher scope.

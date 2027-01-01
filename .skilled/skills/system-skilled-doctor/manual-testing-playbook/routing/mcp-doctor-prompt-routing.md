@@ -1,6 +1,6 @@
 ---
 title: "SKD-016 -- An MCP doctor prompt routes to system-skilled-doctor"
-description: "This scenario validates that a request to run the MCP doctor ranks system-skilled-doctor first, while a request about MCP server code still ranks sk-code first."
+description: "A request to run the MCP doctor ranks system-skilled-doctor first, while a request about MCP server code still ranks sk-code first."
 catalog_applicable: false
 version: 1.0.0.0
 ---

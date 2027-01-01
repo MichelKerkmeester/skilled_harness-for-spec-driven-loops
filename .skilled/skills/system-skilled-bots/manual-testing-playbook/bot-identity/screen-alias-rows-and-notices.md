@@ -1,6 +1,6 @@
 ---
 title: "BOT-171 -- The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id"
-description: "This scenario proves that the bots list row, the open question and the first footer line's finished-run note draw a bot's alias, and that the `Detail` panel's `default bot` field reads the alias with the id beside it."
+description: "This scenario proves that the bots list, the open question and the footer lines name a bot by its alias, and the Detail panel keeps its id."
 version: 1.0.22.0
 ---
 

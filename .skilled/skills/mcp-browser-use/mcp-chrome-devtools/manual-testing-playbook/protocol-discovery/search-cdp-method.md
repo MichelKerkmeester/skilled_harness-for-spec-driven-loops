@@ -1,7 +1,7 @@
 ---
 title: "BDG-007 -- Search CDP method"
 description: "This scenario validates CDP method search for `BDG-007`. It focuses on confirming `bdg cdp --search screenshot` returns matches that include `Page.captureScreenshot` or equivalent."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BDG-007 -- Search CDP method
@@ -73,6 +73,7 @@ Capture full search output and the grep match output.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Search CDP methods](../../references/feature-catalog/features--cli.md#search-cdp-methods) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

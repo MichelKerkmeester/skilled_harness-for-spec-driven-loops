@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-creation: Definition"
 description: "Feature catalog for the definition category of the skilled-bot-creation skill."
-version: 1.0.11.0
+version: 1.0.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -130,6 +130,8 @@ Use this to define one bot as a single `bots/<id>/BOT.md` file. YAML frontmatter
 | `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | Test | Worked shapes, rejected definitions and isolation resolution |
 | `.skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md` | Document | Layout, template fields and the check command for authors |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/author-new-bot.md` | Playbook | Routes a create request to the create mode |
+| `.skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/create-writes-bot-and-names-doctor.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/author-and-check-bot.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -295,6 +297,7 @@ The software factory has its own queue bots: `factory-ticket`, `factory-review`,
 | `.skilled/skills/system-skilled-bots/backend/tests/factory-recipes.vitest.ts` | Test | The posture, gate result and approve command of each factory recipe |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/factory-recipes-pass-the-gate.md` | Playbook | BOT-207 every factory recipe passes the gate |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/private-recipe-folder.md` | Playbook | BOT-206 a bot made from a recipe in a private folder |
+| `.skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/forgotten-promises-recipe.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

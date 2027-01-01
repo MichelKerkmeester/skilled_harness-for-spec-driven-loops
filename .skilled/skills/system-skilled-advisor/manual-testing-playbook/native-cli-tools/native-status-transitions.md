@@ -6,7 +6,7 @@ trigger_phrases:
   - "native advisor_status transitions"
   - "native advisor_status"
   - "native"
-version: 0.8.5.0
+version: 0.8.6.0
 id: NC-002
 category: native_cli_tools
 stage: routing
@@ -78,6 +78,18 @@ grep -c 'help me commit my changes' "$DIAG"
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Live / Stale / Absent / Unavailable Trust State](../../references/feature-catalog/features--indexing-and-daemon.md#live--stale--absent--unavailable-trust-state) | Matching feature catalog entry |
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [advisor_status Command](../../references/feature-catalog/features--cli-surface.md#advisor_status-command) | Matching feature catalog entry |
 
 - `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-status.ts`
 - `.skilled/skills/system-skilled-advisor/runtime/lib/freshness/`

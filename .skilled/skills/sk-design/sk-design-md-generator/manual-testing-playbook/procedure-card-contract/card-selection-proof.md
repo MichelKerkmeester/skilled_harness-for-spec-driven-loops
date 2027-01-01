@@ -1,7 +1,7 @@
 ---
 title: "PROCCARD-001 -- md-generator procedure-card selection proof"
-description: "This scenario validates that md-generator selects the measured-extraction procedure card for extraction, token capture, CSS capture, DESIGN.md, screenshots, and source-system grounding requests."
-version: 1.0.0.0
+description: "md-generator selects the measured-extraction procedure card for extraction requests."
+version: 1.0.1.0
 ---
 
 # PROCCARD-001 -- md-generator procedure-card selection proof
@@ -41,6 +41,12 @@ The card shapes planning and proof, but it must not replace the Playwright extra
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Md-Generator Procedure Card Inventory](../../references/feature-catalog/features--write-and-validate.md#md-generator-procedure-card-inventory) | Matching feature catalog entry |
 
 | File | Role |
 |---|---|

@@ -1,6 +1,6 @@
 ---
 title: "119-B -- Comment Hygiene — Claude Code PostToolUse Hook"
-description: "This scenario validates the Claude Code PostToolUse write-time hook for `119-B`. It focuses on confirming the hook fires on Write and Edit tool calls, prints a warning when violations are found, remains fail-safe (exits 0 and never blocks), and stays silent on clean files."
+description: "The Claude Code PostToolUse hook fires on Write and Edit, warns on violations, exits 0 without blocking, and stays silent on clean files."
 version: 1.6.2.0
 id: ux-hooks-b-comment-hygiene-claude-code-hook
 expected_workflow_mode: UNKNOWN

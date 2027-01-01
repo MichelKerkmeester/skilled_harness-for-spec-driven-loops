@@ -7,7 +7,7 @@ description: "Verify the research mode resolves to backendKind runtime-loop-type
 expected_intent: research
 expected_workflow_mode: research
 expected_leaf_resources: []
-version: "1.2.2.0"
+version: "1.2.3.0"
 ---
 
 # RB-001: Runtime Loop Research Backend
@@ -101,3 +101,4 @@ For a deep research run, resolve the mode through the registry and state the bac
 - **Sandbox**: `/tmp/dlw-RB-001/`
 - **Concurrent-safe**: Yes
 - **Last validated**: pending first manual run
+- Feature file path: `runtime-and-backend/runtime-loop-research.md`

@@ -2,7 +2,7 @@
 title: "DIA-003 -- Onboarding flow"
 description: "This scenario validates the style-guide gate and onboarding approval behavior in Claude Code for `DIA-003`. It focuses on preserving the shipped guide after a decline and applying only approved token changes."
 stage: routing
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # DIA-003 -- Onboarding flow
@@ -14,6 +14,10 @@ This document captures the realistic conversation contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates the style-guide gate and URL onboarding approval flow for `DIA-003` in Claude Code. It checks that a decline leaves the shipped guide untouched and that later approval changes only the semantic roles token table.
+Verify the default-skin gate fires, a declined URL-onboarding proposal leaves `style-guide.md` unchanged, and explicit approval changes only its semantic roles token table.
+The gate is skipped only when the `accent` token differs from the shipped default. URL onboarding maps colors and fonts with confidence, checks contrast, previews only the semantic roles token table, preserves the guide after a decline, and changes only that table after approval.
+
+
 
 OpenCode and Pi were tried on 2026-11-03 and dropped: OpenCode edited style-guide.md outside the semantic-roles token table after approval, and Pi asks for the URL inside a tabbed multi-question dialog with dark-mode questions this script does not answer.
 

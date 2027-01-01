@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-022 -- Rendered home hooks bind every repository hook"
-description: "This scenario validates that a Vibe session started from a rendered home hooks file binds every entry of the repository's .vibe/hooks.toml, judged from the session journal's hook binding list, the session-start context binding and the cleanup log written at session close."
+description: "A Vibe session started from a rendered home hooks file binds every entry of the repository's .vibe/hooks.toml."
 version: 1.0.5.0
 ---
 

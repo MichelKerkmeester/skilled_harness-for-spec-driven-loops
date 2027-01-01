@@ -1,6 +1,6 @@
 ---
 title: "DOC-395 -- Doctor sk-code quality"
-description: "Manual scenario validating that /doctor:sk-code quality reports the config source, its trust state and the rules the gate would apply read-only, refuses an existing config with CONFIG_EXISTS, and creates the config only after an approved plan."
+description: "/doctor:sk-code quality reports config source and trust state read-only, refuses existing config with CONFIG_EXISTS, and creates it after approval."
 version: 1.0.4.0
 id: doctor-commands-doctor-sk-code-quality
 expected_workflow_mode: UNKNOWN

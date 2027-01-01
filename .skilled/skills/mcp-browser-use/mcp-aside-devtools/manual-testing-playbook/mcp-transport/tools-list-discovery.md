@@ -1,7 +1,7 @@
 ---
 title: "ASD-009 -- tools/list runtime discovery"
 description: "This scenario validates runtime tool discovery for `ASD-009`. It focuses on capturing the tools/list inventory as a fixture and reporting drift from the four-tool inventory recorded on build 2.26.1206.512."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ASD-009 -- tools/list runtime discovery
@@ -76,6 +76,7 @@ Fixture path and contents. The explicit drift statement, which reads either `mat
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Mcp](../../references/feature-catalog/features--install-and-mcp.md#mcp) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

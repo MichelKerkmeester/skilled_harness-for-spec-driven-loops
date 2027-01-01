@@ -1,7 +1,7 @@
 ---
 title: "BOT-068 -- Mono and ASCII sources"
-description: "This scenario proves that `NO_COLOR` with a value, `TERM=dumb`, the `--mono` flag and a piped stdout each draw the whole frame with no colour while keeping every glyph, weight and label, that a forced mono wins over the theme `--theme dark` names, that `NO_COLOR` set to an empty value is not mono by itself, that a piped screen also captures no mouse, and that `--ascii` draws the ASCII table's fallbacks in place of every symbol."
-version: 2.0.11.0
+description: "This scenario proves that the four mono sources draw the frame with no colour, and `--ascii` draws the table's fallback for every symbol."
+version: 2.0.12.0
 ---
 
 # BOT-068 -- Mono and ASCII sources
@@ -82,7 +82,7 @@ if LC_ALL=C grep -Eq '\^\[\[\?1000h' "$W/piped.txt"; then printf 'mouse capture 
 NO_COLOR= pui
 # 7. Turn 6: a forced mono wins over the theme --theme names. Esc, then Ctrl+D twice.
 pui --theme dark --mono
-# 8. Turn 7: --ascii draws the ASCII table in place of every symbol. Esc, then Ctrl+D twice.
+# 8. Turn 7: --ascii draws the ASCII table in place of every symbol. Tab, Esc, Esc, then Ctrl+D twice.
 pui --ascii
 # 9. Read what the scenario changed: a checkout with nothing in it.
 git -C "$W/checkout" status --porcelain; echo "exit=$?"
@@ -135,10 +135,11 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 7 -- `--ascii` draws the ASCII table
 
-- Action: from the shell, launch `pui --ascii`, wait for the composer, and read the composer's frame. Press `Esc`, read the prompt again, then press `Ctrl+D` twice.
+- Action: from the shell, launch `pui --ascii`, wait for the composer, and read the composer's frame. Press `Tab`, read the bots list's keys line, and press `Esc` to close the list and keep the draft. Press `Esc`, read the prompt again, then press `Ctrl+D` twice.
 - Expected: the composer's two rules draw `-` in place of `─`, with no corner and no side, because the dark page draws the composer between two plain rules, and nothing draws an `=` underline.
 - Expected: the composer reads a bare `>` before and after `Esc`, because the `❯` mark draws `>`, and the frame keeps its colour, because `--ascii` is not a mono source.
 - Expected: the start header reads as Turn 1's does, because its words are already ASCII.
+- Expected: the bots list's keys line draws `^v` for the arrows, because the last pass replaces `↑` with `^` and `↓` with `v` on every cell, so no arrow on that line keeps a byte at or above 0x80.
 - Expected: the last pass over every cell replaces any symbol the per-site choices left with its fallback from the table, and a symbol with no fallback draws `?`. The table: `·` `-`, `…` `.`, `→` `>`, `←` `<`, `↑` `^`, `↓` `v`, `❯` `>`, `›` `>`, `‹` `<`, `×` `x`, `─` `-`, `│` `|`, `✗` `x`, `◐` `*`, `◌` `o`, `⊘` `-`, `⎿` `\`, `⏎` `;`, `✓` `+`, `○` `.`, `✻` `~`, `●` `=`, `◦` `-`, `•` `-`, `↪` `\`, `▸` `+`, `▾` `-`, a curly double quote `"`, `╌` `-`, any other box-drawing sign `+`, and anything else `?`.
 - Expected: no cell of the frame holds a byte at or above 0x80, because the pass runs after everything else has drawn.
 

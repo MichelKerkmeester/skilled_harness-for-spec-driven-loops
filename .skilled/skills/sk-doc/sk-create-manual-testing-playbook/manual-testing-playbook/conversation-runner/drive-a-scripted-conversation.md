@@ -1,7 +1,7 @@
 ---
 title: "MTP-007 -- Drive a scripted conversation"
 description: "This scenario validates the conversation runner for MTP-007. It checks tool questions, chat replies, restart, compaction and per-runtime evidence."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # MTP-007 -- Drive a scripted conversation
@@ -173,7 +173,7 @@ Operators run the prompt and runner command for MTP-007, then compare each runti
 }
 ```
 
-The first three question entries are optional so the runner reaches their checks when a runtime does not show a tool dialog. Codex shows its question tool through `default_mode_request_user_input`, which setup enables, so its tool turns are tested like every other runtime's. Its dialog offers one choice per question, so the runner types a multi-select answer as a note on its `None of the above` row, and a subject that asks the sizes question in plain chat instead gets the optional chat reply.
+The first three question entries are optional so the runner reaches their checks when a runtime does not show a tool dialog. Its setup copies available project configuration into each scratch project and enables the Codex question feature only in the Codex scratch config. Codex shows its question tool through `default_mode_request_user_input`, which setup enables, so its tool turns are tested like every other runtime's. Its dialog offers one choice per question, so the runner types a multi-select answer as a note on its `None of the above` row, and a subject that asks the sizes question in plain chat instead gets the optional chat reply.
 
 ### Commands
 

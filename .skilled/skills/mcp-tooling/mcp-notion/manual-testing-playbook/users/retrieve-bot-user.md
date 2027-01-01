@@ -2,7 +2,7 @@
 title: "USR-003 -- Retrieve your bot user"
 description: "This scenario validates the no-input connectivity and auth preflight through the confirmed notion_retrieve-bot-user tool."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # USR-003 -- Retrieve your bot user
@@ -81,6 +81,7 @@ Capture tool discovery, schema, and the raw bot user object.
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `retrieve-bot-user.md` (feature-catalog Users category) | Feature-catalog source describing the implementation contract |
+| [Retrieve your bot user](../../references/feature-catalog/features--users-comments-and-gap-fills.md#retrieve-your-bot-user) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

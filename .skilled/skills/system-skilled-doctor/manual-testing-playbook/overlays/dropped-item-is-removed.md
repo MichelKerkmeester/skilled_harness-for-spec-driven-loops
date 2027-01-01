@@ -1,6 +1,6 @@
 ---
 title: "SKD-012 -- Apply removes an appended item its entry set drops"
-description: "This scenario validates that a json-entry overlay appends the two items its entry set lists and writes both down as the items it added, that apply removes one of them from the live array once the entry set drops it, and that a dropped item edited by hand after it was applied makes apply refuse with a line that names it."
+description: "A json-entry overlay appends two listed items, apply removes one once dropped from the entry set, and a hand-edited dropped item makes apply refuse."
 catalog_applicable: false
 version: 1.0.0.0
 ---

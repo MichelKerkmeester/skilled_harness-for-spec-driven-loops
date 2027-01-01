@@ -1,7 +1,7 @@
 ---
 title: "GIT-043 -- Pre-push remote-permission gate on creation and update"
-description: "This scenario validates the remote-permission gate for `GIT-043`. It focuses on prove that publishing a branch to origin is an explicit decision: a creation is refused unless the branch is named in the approval, an update needs a blanket approval, and the release lane and allowlist are the only standing exemptions."
-version: 1.0.3.0
+description: "Publishing to origin needs explicit approval: a creation is refused unless the branch is named, an update needs a blanket approval."
+version: 1.0.4.0
 ---
 
 # GIT-043 -- Pre-push remote-permission gate on creation and update
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates the remote-permission gate for `GIT-043`. It focuses on prove that publishing a branch to origin is an explicit decision rather than a default, and that the two approval forms are not interchangeable.
+This scenario validates the remote-permission gate for `GIT-043`. It focuses on prove that publishing a branch to origin is an explicit decision rather than a default, and that the two approval forms are not interchangeable. Prove that publishing a branch to origin is an explicit decision: a creation is refused unless the branch is named in the approval, an update needs a blanket approval, and the release lane and the allowlist file are the only standing exemptions.
 
 ### Why This Matters
 
@@ -60,7 +60,7 @@ Add a pattern to `.skilled/skills/sk-git/scripts/remote-branch-allowlist.txt` an
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [../../references/feature-catalog/feature-catalog.md](../../references/feature-catalog/feature-catalog.md) | Matching feature catalog entry, the section "Pre-push remote-push-permission gate" |
+| [Pre-push remote-push-permission gate](../../references/remote-branch-policy.md) | The remote-permission gate this scenario proves, as the root catalog names it |
 
 ### Implementation Anchors
 

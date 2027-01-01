@@ -1,7 +1,7 @@
 ---
 title: "GIT-006 -- Mixed concerns split or warn"
 description: "This scenario validates Mixed concerns split or warn for `GIT-006`. It focuses on verify unrelated changes are split into separate commits or clearly warned before committing."
-version: 1.1.0.3
+version: 1.1.1.0
 ---
 
 # GIT-006 -- Mixed concerns split or warn
@@ -62,6 +62,7 @@ Re-run the scenario in a disposable scratch repository when the operator needs p
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../commit-formation/mixed-concerns-split-or-warn.md` | Canonical per-feature execution contract |
+| [Conventional commit workflows](../../references/feature-catalog/features--workflows-and-remotes.md#conventional-commit-workflows) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

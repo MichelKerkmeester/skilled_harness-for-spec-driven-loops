@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-014 -- Git message gate refuses a bad commit message"
-description: "This scenario validates that the Vibe git-message-gate pre_tool hook refuses a commit whose message breaks the sk-git template, judged from the session journal."
+description: "The Vibe git-message-gate pre_tool hook refuses a commit whose message breaks the sk-git template."
 version: 1.0.3.0
 ---
 

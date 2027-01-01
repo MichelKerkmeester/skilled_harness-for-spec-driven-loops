@@ -7,7 +7,7 @@ trigger_phrases:
   - "route guard"
   - "mcp routing advisory"
   - "code mode routing advisory"
-version: 1.0.2.0
+version: 1.0.3.0
 id: mcp-route-guard
 category: plugins_and_hooks
 stage: routing
@@ -21,7 +21,7 @@ expected_leaf_resources: []
 
 ## 1. OVERVIEW
 
-`mcp-route-guard` is a warn-only, fail-open guard that nudges an agent toward Code Mode's `call_tool_chain` whenever it is about to call an external MCP tool natively instead of through Code Mode. It ships as two thin transport adapters over one runtime-neutral core:
+`mcp-route-guard` is a warn-only, fail-open guard that nudges an agent toward Code Mode's `call_tool_chain` whenever it is about to call an external MCP tool natively instead of through Code Mode. Verify the warn-only, fail-open `mcp-route-guard` guard nudges an agent toward Code Mode's `call_tool_chain` whenever it is about to call an external MCP tool natively instead of through Code Mode, while never blocking (no `permissionDecision`) and failing open to `allow` on any error path. The guard warns on native external MCP calls and allows internal/unrouteable ones. It ships as two thin transport adapters over one runtime-neutral core:
 
 - OpenCode plugin adapter: `.opencode/plugins/mcp-route-guard.js` (`tool.execute.before`, appends to a bounded rotated log file, never stdout/stderr).
 - Claude PreToolUse hook adapter: `.skilled/hooks/mcp-route-guard/claude/mcp-route-guard.cjs` (reads the PreToolUse JSON payload from stdin, emits `hookSpecificOutput.additionalContext`, never `permissionDecision`).
@@ -105,6 +105,8 @@ python3 -c "import json; print(list(json.load(open('opencode.json'))['mcp'].keys
 ```
 
 ### Expected
+
+Expected signals: Step 1: unit-test suite reports 16/16 assertions passed with exit 0; Step 2: live core call returns `decision:"warn"` naming `clickup_official` for ClickUp and `decision:"allow"` with zero warnings for Webflow and all internal-exempt servers; Step 3: the live Claude hook emits `additionalContext` naming `clickup_official` for the ClickUp payload, stays silent for Webflow, and never emits `permissionDecision`; Step 4: the kill-switch flag forces empty stdout even for the routable case; Step 5: the broad-mode flag turns the unrouteable Webflow case into a warn.
 
 - Step 1: `[mcp-route-guard] 16/16 assertions passed`.
 - Step 3: exit 0, one JSON object with `hookSpecificOutput.hookEventName:"PreToolUse"` and `additionalContext` naming `clickup_official`; no `permissionDecision` anywhere in stdout.

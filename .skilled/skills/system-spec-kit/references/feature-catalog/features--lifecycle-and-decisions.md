@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, lifecycle and decisions"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 1.6.7.0
+version: 1.6.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -101,6 +101,7 @@ These modules are the shared execution layer that turns saved session data into 
 | `.skilled/skills/system-spec-kit/runtime/cli/core/quality-gates.ts` | Code | Formats the semantic-sufficiency abort message. Its index decision `shouldIndexMemory` has no caller |
 | `.skilled/skills/system-spec-kit/runtime/cli/core/title-builder.ts` | Code | Normalizes and truncates titles, turns slugs into titles and extracts normalized spec titles from `spec.md` |
 | `.skilled/skills/system-spec-kit/runtime/cli/core/frontmatter-editor.ts` | Code | Injects quality and health fields into frontmatter and guarantees minimum trigger/topic metadata |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/core-workflow-infrastructure.md` | Playbook | Scenario that names this feature |
 
 No test.
 
@@ -263,6 +264,7 @@ Read this node when you decide whether large or risky work stays in one spec fol
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/create.sh` | Code | Creates phased parent/child spec structures and supports append mode for existing parents |
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/recommend-level.sh` | Code | Computes documentation-level scoring plus the separate phase recommendation and suggested phase count |
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh` | Code | Runs recursive validation across a phase parent and its child folders |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/phase-system-knowledge-node.md` | Playbook | Scenario that names this feature |
 
 No test.
 
@@ -354,6 +356,8 @@ These scripts move Spec Kit work through its operational lifecycle instead of tr
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/archive-numbering.vitest.ts` | Test | Covers `create.sh` numbering after archived packets at the specs root, in a track and in a declared sub-track |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/create-root-numbering.vitest.ts` | Test | Covers numbering at the specs root, including after an archived packet |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/archive-track.vitest.ts` | Test | Covers archive and restore inside a track |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/spec-lifecycle-automation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/phase-folder-creation.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -402,6 +406,7 @@ Use this tool when a track grows flat and unrelated subjects land in one list. I
 | `.skilled/skills/system-spec-kit/runtime/cli/lib/track-roots.mjs` | Code | Resolves the specs root and reads the track's packets and declared sub-tracks |
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/create.sh` | Code | Runs the tool for a `--track` scaffold and prints at most one advisory line |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/suggest-subtracks.vitest.ts` | Test | Covers the whole-track map, the threshold, an empty track, the best-fit and none-fits answers, a missing track and an unchanged tree after a proposal |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/sub-track-proposal.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

@@ -1,6 +1,6 @@
 ---
 title: "BOT-076 -- At phone sizes the bots list opens in the place of the input and a waiting question takes a number or a click"
-description: "This scenario proves that at every width the bots list opens in the place of the input with the page above it, that a waiting question of the shown bot opens by itself and takes a typed number or a click at 46x36, 92x12, 40x24 and 24x24, that nothing is sent before a second step, and that a chat read failure is said on the notice row directly above the input."
+description: "This scenario proves that at phone sizes the bots list opens in the place of the input and a waiting question takes a number or a click."
 version: 1.0.26.0
 ---
 

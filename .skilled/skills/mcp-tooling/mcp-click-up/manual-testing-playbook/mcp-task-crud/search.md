@@ -1,7 +1,7 @@
 ---
 title: "MCP-H009 -- Search the Workspace via MCP"
 description: "This scenario validates Search the Workspace via MCP for `MCP-H009`. Objective: Verify `clickup_search` finds the test task by keyword."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # MCP-H009 -- Search the Workspace via MCP
@@ -28,6 +28,8 @@ Verify `clickup_search` finds the test task by keyword. A failure here means an 
 - **Pass/fail:** PASS if the test task is found; FAIL if the response has an `error` field OR the task is missing
 
 ---
+
+Root page prompt: `"Search ClickUp for 'MCP Playbook Test Task'."`
 
 ## 3. TEST EXECUTION
 
@@ -67,5 +69,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Task CRUD
 - Playbook ID: MCP-H009
+- Catalog reference: `../references/feature-catalog/features--mcp-high-priority.md#clickup_search` (MCP-H009)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-task-crud/search.md`

@@ -1,8 +1,8 @@
 ---
 id: small-model
 title: "small-model -- a fresh session makes and updates a board from SKILL.md alone"
-description: "This scenario validates that a fresh session on the pinned small model makes a board and updates one item from SKILL.md alone, writes no HTML itself and never opens the design parts under assets/system."
-version: 1.0.7.0
+description: "This scenario validates that a fresh session makes and updates a board from SKILL.md alone."
+version: 1.0.8.0
 ---
 
 # small-model -- a fresh session makes and updates a board from SKILL.md alone
@@ -10,6 +10,8 @@ version: 1.0.7.0
 ## 1. OVERVIEW
 
 This scenario validates that the mode is usable by a small model with no extra coaching. A fresh session makes a board for a loop packet and then updates one item, using only what `SKILL.md` and the rule reference say. The session must run the generator's own commands, write no HTML by hand and never open the design parts under `assets/system`. What stands on the disk afterwards: `board.json` and `board-notes.json` in `specs/board-loop`, the note for item `one`, and the rebuilt `board.html` page in `specs/board-loop`.
+
+- small-model -- a fresh session on the pinned small model makes a board and updates one item from `SKILL.md` alone, writes no HTML itself and never opens the design parts.
 
 ### Why This Matters
 
@@ -130,6 +132,8 @@ Review the runner's `result.json` (it records the model and the token count), `c
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [Show and the four views](../../references/feature-catalog/features.md#show-and-the-four-views) | Matching feature catalog entry |
+| [Notes and todo](../../references/feature-catalog/features.md#notes-and-todo) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

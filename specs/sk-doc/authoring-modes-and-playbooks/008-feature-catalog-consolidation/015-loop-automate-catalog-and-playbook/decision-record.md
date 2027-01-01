@@ -105,4 +105,80 @@ Answer:
 Yes, pin it again (Recommended)
 ```
 
+### Q004
+<!-- source: claude:bac55450-4852-4d11-90bb-a53be2aa1ed6:toolu_01UXbG3dr5LqWuDSwCP8JtCe:0 -->
+
+Question:
+```text
+The locked check for the two new commit gates can never pass, because of two mistakes in the check itself. It copies the Git hooks away from the script they need, and its test commit has a message your own commit rules refuse. It also times one commit right after a fresh clone, which measured 6.1 seconds where a normal one takes 3.7. May I repair these three spots and lock the check again? The 5 second limit and all other checks stay the same.
+```
+
+Options:
+```text
+Yes, repair it (Recommended)
+No, leave it locked
+```
+
+Answer:
+```text
+Yes, repair it (Recommended)
+```
+
+### Q005
+<!-- source: claude:bac55450-4852-4d11-90bb-a53be2aa1ed6:toolu_01UXbG3dr5LqWuDSwCP8JtCe:1 -->
+
+Question:
+```text
+The command /create:benchmark shows an option --benchmark-id in its help. I found no text or script that reads it, so it does nothing today. What should happen with it?
+```
+
+Options:
+```text
+Remove it (Recommended)
+Keep it
+```
+
+Answer:
+```text
+Remove it (Recommended)
+```
+
+### Q006
+<!-- source: claude:bac55450-4852-4d11-90bb-a53be2aa1ed6:toolu_01646Z82pn7JiYHpdZR5Vj5w:0 -->
+
+Question:
+```text
+May the other 56 playbooks get the same layout as the pilot, mcp-chrome-devtools? You can read the pilot before and after at a private page. The page went from 508 to 129 lines. One generated table lists all 31 scenarios with what each one checks, and the automatic comparison finds no lost number, command, link or rule.
+```
+
+Options:
+```text
+Yes, roll it out (Recommended)
+No, change it first
+```
+
+Answer:
+```text
+Yes, roll it out (Recommended)
+```
+
+### Q007
+<!-- source: claude:bac55450-4852-4d11-90bb-a53be2aa1ed6:toolu_01646Z82pn7JiYHpdZR5Vj5w:1 -->
+
+Question:
+```text
+The locked check has two more mistakes that came up today. It calls 94 correct links missing, because it never opens playbooks of skills without their own catalog, and it counts some scripts and templates as catalogs because of their names. It also reports an error when a package needs no repair. May I repair these and lock the check again? A second worker reviewed the change and confirmed that a really missing link still fails.
+```
+
+Options:
+```text
+Yes, repair it (Recommended)
+No, leave it locked
+```
+
+Answer:
+```text
+Yes, repair it (Recommended)
+```
+
 <!-- /ANCHOR:operator-answers-verbatim -->

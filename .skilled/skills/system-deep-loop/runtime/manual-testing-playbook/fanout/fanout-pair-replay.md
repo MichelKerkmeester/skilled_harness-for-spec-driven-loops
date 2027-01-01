@@ -1,7 +1,7 @@
 ---
 title: "DLR-059 -- Fan-out pair replay: census and label gate"
 description: "Validate the fan-out pair replay in score-fanout-pairs.cjs: the zero-call default census and the label-gate stop under 40 labeled pairs."
-version: 1.9.4.0
+version: 1.9.5.0
 ---
 
 # DLR-059 -- Fan-out pair replay: census and label gate
@@ -62,8 +62,8 @@ differ.
 
 Command 2 reports 27 tests passing with exit 0. `label reader stops under 40 pairs` asserts
 `stop: fewer than 40 labeled pairs`, `label reader stops under 10 cross-body` asserts
-`stop: fewer than 10 labeled cross-body pairs`, and `no headroom above 90 percent` asserts
-`no headroom`.
+`stop: fewer than 10 labeled cross-body pairs`, `no headroom above 90 percent` asserts
+`no headroom`, and a run with enough labeled pairs ends on `open: <n> labeled pairs`.
 
 ### Evidence
 
@@ -100,7 +100,7 @@ Command 2 reports 27 tests passing with exit 0. `label reader stops under 40 pai
 
 - Group: Fan-Out
 - Playbook ID: DLR-059
-- Feature catalog entry: `references/feature-catalog/features--fanout-results-and-recovery.md#fan-out-pair-replay`
+- Feature catalog entry: `references/feature-catalog/features--fanout-merge.md#fan-out-pair-replay`
 - Scenario file path: `manual-testing-playbook/fanout/fanout-pair-replay.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when the census prints its prefixes and stops at the label gate

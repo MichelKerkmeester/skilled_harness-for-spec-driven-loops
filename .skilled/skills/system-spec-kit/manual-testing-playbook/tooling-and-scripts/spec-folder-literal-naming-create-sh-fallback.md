@@ -1,7 +1,7 @@
 ---
 title: "PHASE-006 -- Spec-folder literal naming (create.sh fallback)"
-description: "Validate that create.sh emits a PROVIDE-DESCRIPTIVE-SLUG placeholder and a stderr warning for each phase child when --phase-names is omitted, per Packet 012 REQ-003 and REQ-004."
-version: 1.6.2.0
+description: "create.sh emits a PROVIDE-DESCRIPTIVE-SLUG placeholder and stderr warning per phase child when --phase-names is omitted."
+version: 1.6.3.0
 id: tooling-and-scripts-spec-folder-literal-naming-create-sh-fallback
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -143,6 +143,13 @@ Exit code from step 1: `0`
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Spec folder literal naming: create.sh fallback](../../references/feature-catalog/features--folders-and-tracks.md#spec-folder-literal-naming-createsh-fallback) | Matching feature catalog entry |
+
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
 - Originating spec packet: [Spec-folder naming guard](../../../../../specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/006-operator-tooling/007-spec-folder-naming-guard/)
 

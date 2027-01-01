@@ -1,7 +1,7 @@
 ---
 title: "BOT-123 -- The bots list lists every defined bot and a bot that never ran stands last"
-description: "This scenario proves that the bots list lists every bot the checkout defines, including one that has never run and was never enabled, and that such a bot stands last with the idle mark before its name, the status word `No run yet` and nothing after it."
-version: 1.0.16.0
+description: "This scenario proves that the bots list lists every defined bot, and a bot that never ran stands last with the idle mark."
+version: 1.0.17.0
 ---
 
 # BOT-123 -- The bots list lists every defined bot and a bot that never ran stands last
@@ -28,7 +28,7 @@ The list used to list only the bots the status read had a row for, so a bot the 
 - Real user request: `Show me every bot in this repository, even the ones that have not run yet.`
 - Prompt: `Show me every bot in this repository, even the ones that have not run yet.`
 - Expected execution process: build the binary, make the world with three bots, park one question, run the finishing bot, leave the third untouched, open the screen at 132x30, open the bots list with `Alt+S` and read it, walk the list with `Down`, open the last one with `Enter`, close each open tab with `Esc` and then `Ctrl+W`, leave with `Ctrl+D` twice, then open the screen under `--ascii` and read the list.
-- Expected signals: the park prints `exit=5` and the run `exit=0`. The list's title row reads `Bots (3)`. The list lists `pb-ask` first, `pb-note` second and `○ pb-zeta` last with the status word `No run yet` and nothing after it. `Down` walks the three without opening a tab while the list holds the keys. Under `--ascii` the last bot reads `. pb-zeta`.
+- Expected signals: the park prints `exit=5` and the run `exit=0`. The list's title row reads `Bots (3)`. The list lists `pb-ask` first, `pb-note` second and `○ pb-zeta` last with the status word `No run yet` and nothing after it. `Down` walks the three without opening a tab while the list holds the keys. Under `--ascii` the last bot reads `. pb-zeta`. Verify the bots list lists every defined bot and a bot that never ran stands last.
 - Desired user-visible outcome: the operator sees every bot the repository defines, the ones that never ran last and marked idle.
 - Pass/fail: PASS if every expected signal holds. FAIL if `pb-zeta` is missing, stands above a bot that ran, or has no idle mark.
 

@@ -1,7 +1,7 @@
 ---
 title: "DRV-019 -- Stuck recovery widens dimension focus"
 description: "Verify that stuck recovery switches the review loop to the least-covered dimension when progress stalls."
-version: 1.11.4.0
+version: 1.11.5.0
 ---
 
 # DRV-019 -- Stuck recovery widens dimension focus
@@ -65,7 +65,8 @@ Privilege the convergence reference for stuck detection math and the runtime sto
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [Convergence check](../../references/feature-catalog/features--depth-and-convergence.md#convergence-check) | Matching feature catalog entry |
+| [Maintainability](../../references/feature-catalog/features--review-dimensions.md#maintainability) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +86,3 @@ Privilege the convergence reference for stuck detection math and the runtime sto
 - Playbook ID: DRV-019
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/stuck-recovery-widens-dimension-focus.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

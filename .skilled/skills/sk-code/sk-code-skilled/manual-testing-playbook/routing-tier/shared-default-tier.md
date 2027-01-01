@@ -2,7 +2,7 @@
 id: OC-011
 category: routing_tier
 title: 'Shared default tier routing'
-description: "This scenario validates the always-load shared tier for `OC-011`. It confirms the six-path `DEFAULT_RESOURCE` set, including `workflow-guardrails.md`, resolves under the skill root and joins the resources a routed intent emits, instead of a route that carries only its intent-specific leaves."
+description: "The six-path DEFAULT_RESOURCE set including workflow-guardrails.md resolves under the skill root and joins routed intent resources."
 expected_surface: SKILLED
 expected_intent: IMPLEMENTATION
 expected_resources:
@@ -12,7 +12,7 @@ expected_resources:
   - references/shared/code-organization/imports-and-exports.md
   - references/shared/code-organization/directory-and-test-conventions.md
   - references/shared/workflow-guardrails.md
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # OC-011: Shared default tier routing
@@ -63,7 +63,7 @@ Implement a small helper inside a .skilled skill and tell me which shared refere
 - Expected signals: step 2 lists six paths, step 3 prints `OK` six times, and step 4 prints
   `intents=IMPLEMENTATION` followed by all six default-tier paths.
 - Desired user-visible outcome: the bundled workflow loads the shared guardrails tier before the
-  intent-specific checklists, rather than answering from the checklists alone.
+  intent-specific checklists, not a route that carries only its checklists.
 - Pass/fail: PASS if all six listed paths exist and all six appear in the replay output; FAIL if any listed
   path is missing from step 3 or from step 4's emitted list.
 

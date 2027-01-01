@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, runtime services"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 1.6.11.0
+version: 1.6.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -96,6 +96,8 @@ When the advisor daemon is down, a prompt-time hook gets a degraded local answer
 | `.skilled/skills/system-skilled-advisor/hooks/claude/user-prompt-submit.ts` | Code | Claude advisor hook with CLI fallback |
 | `.opencode/plugins/system-skilled-advisor.js` | Code | Advisor plugin with CLI fallback routing |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/skill-advisor-cli-dual-client.vitest.ts` | Test | Dual-client MCP + CLI coverage for the advisor daemon |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/ux-hooks/cli-hook-transport-down-fail-open.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/cli-warm-only-no-spawn.md` | Playbook | Scenario that names this feature |
 
 ---
 
@@ -308,6 +310,7 @@ bash .skilled/scripts/orphan-mcp-sweeper.sh --dry-run --verbose --log-path /tmp/
 | `runtime/tests/orphan-sweeper-temp-path.vitest.ts` | Test | Temp-path classification matrix, the listener exception, the Darwin and Linux `pgrep` flag and the advisor preserve rules |
 | `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/orphan-mcp-runtime-lifecycle-guardrails.md` | Playbook | Dry-run, preservation, plist lint, cleanup script syntax and no-mutation checks. |
 | `specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/022-orphan-mcp-leak-prevention/implementation-summary.md` | Document | Packet-level implementation and verification evidence. |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/orphan-sweep-temp-path-class.md` | Playbook | Scenario that names this feature |
 
 ---
 
@@ -351,6 +354,7 @@ The Stop hook's cleanup script does nothing when the session pid is unknown, so 
 | `.skilled/scripts/session-cleanup.sh` | Code | Reads `CLAUDE_SESSION_PID`, refuses PPID guessing and in the no-session-pid branch delegates to the orphan sweeper based on `SPECKIT_STOP_HOOK_ORPHAN_SWEEP` (off / dry-run / live) with the path override `SPECKIT_ORPHAN_SWEEPER_BIN` |
 | `.skilled/scripts/orphan-mcp-sweeper.sh` | Code | Reaps ownerless reparented processes (stale MCP helpers, temp-path orphans and Swift test helper orphans) and stale temp dispatch artifacts, supporting a dry-run mode that logs candidates without mutating |
 | `runtime/tests/launcher-stop-hook-orphan-sweep.vitest.ts` | Test | Unit-tests the default-off no-op, dry-run and live mode gating, delegation to the orphan-only sweeper and the test-override sweeper path |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/orphan-sweep-stop-hook-activation.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -394,6 +398,7 @@ Run both from the Spec Kit root, then run the health probe.
 | `.skilled/skills/system-spec-kit/runtime/cli/setup/check-native-modules.sh` | Code | Compares recorded versus active Node ABI details from `.node-version-marker` |
 | `.skilled/skills/system-spec-kit/runtime/cli/setup/rebuild-native-modules.sh` | Code | Rebuilds ABI-sensitive modules and refreshes the Node-version marker |
 | `.skilled/skills/system-spec-kit/runtime/cli/setup/record-node-version.js` | Code | Persists the current Node/runtime compatibility snapshot into `.node-version-marker` |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/setup-native-module-health-and-mcp-installation.md` | Playbook | Scenario that names this feature |
 
 No test.
 
@@ -434,3 +439,4 @@ Use this CLI to reach the skill-advisor daemon for Gate 2 recovery and diagnosti
 | `.skilled/skills/system-skilled-advisor/runtime/tests/skill-advisor-cli-job-semantics.vitest.ts` | Test | Job and trusted mutation semantics |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/skill-advisor-cli-dual-client.vitest.ts` | Test | MCP and CLI concurrent client coverage |
 | `.skilled/skills/system-skilled-advisor/references/feature-catalog/features--cli-surface.md` | Document | Owning system-skilled-advisor feature entry |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/cli-compact-and-completion.md` | Playbook | Scenario that names this feature |

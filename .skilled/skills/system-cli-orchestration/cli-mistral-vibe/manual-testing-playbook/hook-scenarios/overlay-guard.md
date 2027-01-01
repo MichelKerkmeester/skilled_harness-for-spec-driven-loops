@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-012 -- Overlay guard refuses a write an overlay owns"
-description: "This scenario validates that the Vibe overlay-guard pre_tool hook refuses a write to a file a vendored overlay owns, names the overlay file to edit instead, and leaves the live file untouched."
+description: "The Vibe overlay-guard hook refuses writes to files a vendored overlay owns, names the overlay file to edit instead, and leaves the live file intact."
 version: 1.0.3.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "DR-076 -- Frontier dashboard section on expansive runs only"
-description: "This scenario validates that the research dashboard shows a 6B. FRONTIER section with the frontier size, pruned count, revisits and band budget on an expansive run, and leaves it out of a default run, for `DR-076`."
+description: "The dashboard shows a 6B. FRONTIER section with size, pruned count, revisits and band budget on expansive runs and omits it on default runs."
 version: 1.0.3.0
 ---
 

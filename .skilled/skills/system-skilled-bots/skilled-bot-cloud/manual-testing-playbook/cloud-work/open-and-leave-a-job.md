@@ -1,6 +1,6 @@
 ---
 title: "BOT-213 -- Open and leave a job"
-description: "This scenario validates `bots cloud open` for `BOT-213`. It focuses on a refusal with no terminal. It then focuses on the attached session on a terminal and the job still working after the operator leaves."
+description: "This scenario validates `bots cloud open` for `BOT-213`. It focuses on the no-terminal refusal and the attach view keeping the job working after the operator leaves."
 version: 1.0.4.0
 ---
 

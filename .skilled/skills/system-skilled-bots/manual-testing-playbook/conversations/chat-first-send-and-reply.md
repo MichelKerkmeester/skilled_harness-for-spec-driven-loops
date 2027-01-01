@@ -1,6 +1,6 @@
 ---
 title: "BOT-077 -- The first chat send draws the human turn, the working line and the reply"
-description: "This scenario proves that a first chat send from the composer draws the operator's turn as the row ` ❯ hello there` opening on the prompt mark, the working line ` ✻ Working… (0s)` while the send is out, the reply as the row ` ● stub done` opening on the round reply mark, and that the transcript read after exit holds two messages, `human` then `bot`."
+description: "This scenario proves that a first chat send draws the operator's turn, the working line and the reply, and the read holds two messages."
 version: 1.0.21.0
 ---
 

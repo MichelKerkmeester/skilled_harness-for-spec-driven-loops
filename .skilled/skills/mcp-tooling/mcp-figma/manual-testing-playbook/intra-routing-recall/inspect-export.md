@@ -3,7 +3,7 @@ id: FG-R03
 category: intra_routing_recall
 stage: routing
 title: 'Inspect/export routing'
-description: "This scenario validates INSPECT_EXPORT routing for `FG-R03`. It focuses on confirming the mcp-figma smart router's INTENT_MODEL classifier and RESOURCE_MAP load the CLI/daemon baseline and the tool-surface taxonomy for a read-only inspect/export prompt."
+description: "This scenario validates INSPECT_EXPORT routing for `FG-R03`. It focuses on confirming the router loads the CLI baseline and tool-surface taxonomy for a read-only prompt."
 expected_intent: INSPECT_EXPORT
 expected_resources:
   - references/figma-cli-reference.md

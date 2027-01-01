@@ -2,7 +2,7 @@
 id: CQ-002
 category: quality_gate
 title: 'Foreign polyglot change blocks on all seven seeded labels'
-description: "This scenario validates the gate run for `CQ-002`. It replays fixture F01, a change across six language families in a repository with no sk-code surface packet, and confirms the gate blocks on the seven seeded comment labels while the surface stays unknown."
+description: "A foreign polyglot change built from fixture F01 gets a real gate verdict in a repository with no surface packet."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md

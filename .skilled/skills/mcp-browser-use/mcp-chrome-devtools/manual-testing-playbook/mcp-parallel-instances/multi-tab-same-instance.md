@@ -1,7 +1,7 @@
 ---
 title: "BDG-017 -- Multi-tab same instance"
 description: "This scenario validates `new_page` for `BDG-017`. It focuses on confirming additional pages can be opened within a single `chrome_devtools_1` instance and switched between via `select_page`."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BDG-017 -- Multi-tab same instance
@@ -99,6 +99,7 @@ Capture the Code Mode script, returned object, and the resolved page count.
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `.skilled/skills/mcp-code-mode/manual-testing-playbook/manual-testing-playbook.md` | CM playbook (CM-014..CM-016 Chrome via CM) |
+| [Page management](../../references/feature-catalog/features--mcp-parallel-instances.md#page-management) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

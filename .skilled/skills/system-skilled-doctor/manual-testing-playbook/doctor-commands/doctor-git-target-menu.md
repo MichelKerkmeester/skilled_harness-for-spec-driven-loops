@@ -1,7 +1,7 @@
 ---
 title: "DOC-374 -- Doctor git target menu"
 description: "Manual scenario validating that a missing /doctor:git target shows the startup menu and waits, and that --dry-run renders plans without writing."
-version: 1.0.1.0
+version: 1.0.2.0
 id: doctor-commands-doctor-git-target-menu
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -80,6 +80,12 @@ If a workflow loads without a target, inspect the MANDATORY INPUT GATE in `git.m
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Repository settings and setup check](../../../sk-git/references/feature-catalog/features--workflows-and-remotes.md#repository-settings-and-setup-check) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Command entrypoint: [.skilled/commands/doctor/git.md](../../../../commands/doctor/git.md)

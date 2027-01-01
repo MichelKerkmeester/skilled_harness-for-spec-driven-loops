@@ -1,6 +1,6 @@
 ---
 title: "BOT-167 -- An edited AGENTS.md waits for approval and an oversized one is refused"
-description: "This scenario proves that an `AGENTS.md` changed after the bot was enabled makes the next chat fail `definition-drifted` naming the file until `bots enable` approves it, and that a file over 8,192 bytes refuses a run and fails the checker."
+description: "An edited AGENTS.md waits for approval and an oversized one is refused."
 version: 1.0.9.0
 ---
 

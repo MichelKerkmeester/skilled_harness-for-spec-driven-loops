@@ -2,7 +2,7 @@
 name: sk-design
 description: "Design parent hub. Routes one design identity to the mode that owns the artifact: a measured Style Reference, a chart, a diagram or a progress board."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 3.0.9.0
+version: 3.0.10.0
 metadata:
   family: design
 ---

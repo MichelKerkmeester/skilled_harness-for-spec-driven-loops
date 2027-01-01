@@ -1,7 +1,7 @@
 ---
 title: "CU-017 -- Show Task — cupt show --json"
 description: "This scenario validates Show Task — cupt show --json for `CU-017`. Objective: Verify `cupt show TASK_ID --json` returns a complete task object."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-017 -- Show Task — cupt show --json
@@ -28,6 +28,8 @@ Verify `cupt show TASK_ID --json` returns a complete task object is required for
 - **Pass/fail:** PASS if JSON object returned with `id` field matching TASK_ID; FAIL if non-JSON output OR `id` field missing OR exit non-zero
 
 ---
+
+This file also covers CU-018 (show with notes: `cupt show TASK_ID --notes`, prompt `"Show task details including all comments."`) and CU-019 (task context: `cupt context TASK_ID` shows parent, siblings, and subtasks, prompt `"Show parent, siblings, and subtasks for task TASK_ID."`). Root page prompt for CU-017: `"Show full details for task TASK_ID."`
 
 ## 3. TEST EXECUTION
 
@@ -65,5 +67,7 @@ Verify `cupt show TASK_ID --json` returns a complete task object is required for
 
 - Group: cupt Task Details
 - Playbook ID: CU-017
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#show-task` (CU-017)
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#task-context` (CU-019)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `task-operations/show-task.md`

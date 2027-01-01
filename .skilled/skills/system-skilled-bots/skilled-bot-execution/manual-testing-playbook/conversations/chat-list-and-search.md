@@ -1,6 +1,6 @@
 ---
 title: "BOT-115 -- Chat list names each conversation's channel and search finds stored text literally"
-description: "This scenario validates the conversations for `BOT-115`. It holds one Telegram exchange through the local stand-in and one shell exchange, then proves `bots chat --list` names each conversation with its channel and `bots chat --search` finds stored messages literally, ignoring case, newest first, within a second, on the stub executor and on pi DeepSeek V4.1 Flash."
+description: "Chat list names each conversation channel and search finds stored text literally."
 version: 1.0.13.0
 ---
 

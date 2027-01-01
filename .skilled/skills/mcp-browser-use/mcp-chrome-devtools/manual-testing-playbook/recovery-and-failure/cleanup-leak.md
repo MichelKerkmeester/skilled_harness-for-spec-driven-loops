@@ -1,7 +1,7 @@
 ---
 title: "BDG-022 -- Cleanup leak detection (DESTRUCTIVE)"
 description: "This scenario validates the cleanup contract for `BDG-022`. It focuses on confirming that omitting `bdg stop` leaks a Chrome process and that calling `bdg stop` returns the process count to baseline. DESTRUCTIVE: spawns and counts real Chrome processes."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BDG-022 -- Cleanup leak detection (DESTRUCTIVE)
@@ -89,6 +89,8 @@ Capture all three counts (`B`, `S`, `P`), the process lists from steps 4 and 7, 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Session cleanup](../../references/feature-catalog/features--mcp-parallel-instances.md#session-cleanup) | Matching feature catalog entry |
+| [Cleanup leak detection](../../references/feature-catalog/features--cli.md#cleanup-leak-detection) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

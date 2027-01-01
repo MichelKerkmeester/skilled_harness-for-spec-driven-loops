@@ -1,6 +1,6 @@
 ---
 title: "BOT-110 -- A Telegram chat follows its own conversation across three turns"
-description: "This scenario validates the conversations for `BOT-110`. It sends a three-line fixture conversation through the Telegram transport's local stand-in, runs each line with the real drain on the stub executor and on pi DeepSeek V4.1 Flash, and proves each later run was handed the earlier lines and their replies."
+description: "A Telegram chat follows its own conversation across three turns through the local stand-in, on the stub executor and on pi DeepSeek V4.1 Flash."
 version: 1.0.10.0
 ---
 

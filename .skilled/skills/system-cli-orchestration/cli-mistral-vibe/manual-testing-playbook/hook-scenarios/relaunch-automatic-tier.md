@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-027 -- The automatic relaunch tier nudges, ends and relaunches a Vibe session"
-description: "This scenario validates the Vibe automatic relaunch tier: a session past its measured threshold writes a handoff note, the turn end arms the record, the killer ends Vibe and the wrapper relaunches it on the claim seed."
+description: "A session past its threshold writes a handoff note, the turn end arms the record, the killer ends Vibe and the wrapper relaunches on the claim seed."
 version: 1.0.6.0
 ---
 

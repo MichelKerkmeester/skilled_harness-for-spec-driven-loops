@@ -5,7 +5,7 @@ trigger_phrases:
   - "op-003"
   - "unavailable daemon"
   - "unavailable"
-version: 0.8.3.0
+version: 0.8.4.0
 id: OP-003
 category: operator_h5
 stage: routing
@@ -78,6 +78,18 @@ node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /tmp/path-to
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Rebuild From Source on Corrupt SQLite](../../references/feature-catalog/features--indexing-and-daemon.md#rebuild-from-source-on-corrupt-sqlite) | Matching feature catalog entry |
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Live / Stale / Absent / Unavailable Trust State](../../references/feature-catalog/features--indexing-and-daemon.md#live--stale--absent--unavailable-trust-state) | Matching feature catalog entry |
 
 - `.skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/skill-graph-db.ts`
 - `.skilled/skills/system-skilled-advisor/runtime/lib/freshness/sqlite-integrity.ts`

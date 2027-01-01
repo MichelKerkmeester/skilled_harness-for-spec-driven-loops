@@ -1,6 +1,6 @@
 ---
 title: "BOT-038 -- A cron under fifteen minutes is refused by the checker and by the install"
-description: "This scenario proves that a cron start whose shortest period is under 900 seconds is refused by the checker with `routine-floor-15-minutes` and by the schedule installer's preflight, that a fifteen-minute cron is accepted and that a fourteen-minute cron is refused."
+description: "A cron under 900 seconds is refused with `routine-floor-15-minutes` by the checker and by the install, and a fifteen-minute cron is accepted."
 version: 1.0.11.0
 ---
 

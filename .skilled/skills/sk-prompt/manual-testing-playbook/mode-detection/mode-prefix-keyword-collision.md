@@ -1,6 +1,6 @@
 ---
 title: "SP-004 -- Mode token wins over keyword scoring"
-description: "This scenario validates token-versus-keyword precedence for `SP-004`. It focuses on confirming that a whole `$short` token fixes the mode at quick effort even when the request also says improve and refine, so the keyword scores the router computes never move it to standard or thorough."
+description: "This scenario validates token-versus-keyword precedence for `SP-004`. It focuses on confirming that a whole `$short` token fixes the mode at quick effort even when the request also says improve and refine."
 version: 3.0.0.0
 ---
 

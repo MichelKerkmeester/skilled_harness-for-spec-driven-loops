@@ -1,6 +1,6 @@
 ---
 title: "BOT-082 -- Several chat turns, the history walk and the clear that keeps its line"
-description: "This scenario proves that three sends stack six messages that fill the 18-row window, that a fourth edited send brings the earlier marker `↑ <n> lines above · PgUp` to the window's first row, that Up in the empty composer recalls `three` then `two` and Down returns to `three`, that an edited recall sends as the new turn `three again`, that Ctrl+U clears a typed draft and the history keeps it as its newest line for Up to bring back, that a Ctrl+J draft of two lines sends as one turn with its line feeds kept and lands under the marker `↑ <n> lines above · PgUp`, that one PgUp from that window reaches the top of the conversation over two blank rows, and that the read after exit counts ten messages with the two-line text stored whole."
+description: "Three sends stack six messages that fill the 18-row window, Up and Down walk the sent lines, and the read after exit counts ten messages."
 version: 1.0.25.0
 ---
 

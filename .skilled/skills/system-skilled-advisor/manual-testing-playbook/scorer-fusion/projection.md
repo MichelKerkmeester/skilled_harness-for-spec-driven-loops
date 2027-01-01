@@ -1,6 +1,6 @@
 ---
 title: "SC-002 Registry Projection Drift Guard and workflowMode Publication"
-description: "Manual validation that scorer projection stays prompt-safe while generated deep-loop routing projection, hash freshness and workflowMode publication remain aligned."
+description: "Scorer projection stays prompt-safe while routing projection stays aligned."
 trigger_phrases:
   - "sc-002"
   - "scorer projection"

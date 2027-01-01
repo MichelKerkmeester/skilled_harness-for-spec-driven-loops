@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, templates and frontmatter"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 2.7.4.0
+version: 2.7.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -282,6 +282,7 @@ The same Level contract drives fresh packet creation, phase-parent creation, laz
 | `runtime/cli/tests/scaffold-golden-snapshots.vitest.ts` | Test | Fresh scaffold snapshots across public Levels |
 | `runtime/cli/tests/template-structure.vitest.ts` | Test | Rendered template structure and section expectations |
 | `runtime/cli/tests/workflow-invariance.vitest.ts` | Test | Public vocabulary invariance across command, agent, catalog, playbook, and generated-doc surfaces |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-composition-system.md` | Playbook | Scenario that names this feature |
 
 ---
 
@@ -318,6 +319,8 @@ This gate protects search. A packet whose trigger phrases are a template's place
 | `.skilled/skills/system-spec-kit/runtime/cli/retrieval/lib/phrase-judge.mjs` | Code | Holds the negative classes and the template default phrase sets the lint relies on |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/template-phrase-lint-hook.vitest.ts` | Test | Covers the warning-only single-token case, the HEAD comparison, the environment bypass and the persistent switch |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/template-phrase-integration.vitest.ts` | Test | Covers the seeding, cleanup and lint path together for a newly added default phrase |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-phrase-lint-bypass.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-phrase-lint-blocked-commit.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

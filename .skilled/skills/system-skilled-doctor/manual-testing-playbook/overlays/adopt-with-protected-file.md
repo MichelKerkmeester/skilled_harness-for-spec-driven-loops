@@ -1,6 +1,6 @@
 ---
 title: "SKD-004 -- Overlay status refuses a token-named file a directory entry does not protect"
-description: "This scenario validates that the overlay engine's status target, run on a tree whose own overlay folder holds a directory entry that walks an unprotected token-named file, reports one MISS line naming the protectedPaths fix, exits 1 and writes nothing."
+description: "Overlay status on a tree whose overlay folder walks an unprotected token-named file reports one MISS line naming the protectedPaths fix and exits 1."
 catalog_applicable: false
 version: 1.0.2.0
 ---

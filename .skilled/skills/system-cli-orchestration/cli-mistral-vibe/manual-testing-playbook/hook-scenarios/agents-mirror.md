@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-024 -- A request that needs a repository agent spawns it from the .vibe/agents mirror"
-description: "This scenario validates that a Vibe session spawns a repository subagent from the .vibe/agents mirror installed in the disposable home's agents directory, judged from the session journal."
+description: "A Vibe session spawns a repository subagent from the .vibe/agents mirror installed in the disposable home's agents directory."
 version: 1.0.3.0
 ---
 

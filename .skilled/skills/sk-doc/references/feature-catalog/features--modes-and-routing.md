@@ -1,7 +1,7 @@
 ---
 title: "sk-doc: Validation and routing"
 description: "Feature catalog for document validation and packet routing."
-version: 2.9.6.0
+version: 2.9.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -41,7 +41,7 @@ trigger_phrases:
 
 # sk-doc: Validation and routing
 
-[All features](feature-catalog.md) · [Changelog Entry Frontmatter Check](#changelog-entry-frontmatter-check) · [Citation Drift Scan](#citation-drift-scan) · [Citation Drift Census Across Doc Families](#citation-drift-census-across-doc-families) · [Shared Frontmatter Value Warning](#shared-frontmatter-value-warning) · [Render Checks](#render-checks) · [Render Ledger And Rewrite Guard](#render-ledger-and-rewrite-guard) · [Leaf Route Replay](#leaf-route-replay) · [Packet-Authored, Registry-Projected Routing](#packet-authored-registry-projected-routing) · [Compiled Routing And Legacy Fallback](#compiled-routing-and-legacy-fallback)
+[All features](feature-catalog.md) · [Changelog Entry Frontmatter Check](#changelog-entry-frontmatter-check) · [Citation Drift Scan](#citation-drift-scan) · [Citation Drift Census Across Doc Families](#citation-drift-census-across-doc-families) · [Shared Frontmatter Value Warning](#shared-frontmatter-value-warning) · [Render Checks](#render-checks) · [Render Ledger And Rewrite Guard](#render-ledger-and-rewrite-guard) · [Catalog tool entry point](#catalog-tool-entry-point) · [Playbook tool entry point](#playbook-tool-entry-point) · [Leaf Route Replay](#leaf-route-replay) · [Packet-Authored, Registry-Projected Routing](#packet-authored-registry-projected-routing) · [Compiled Routing And Legacy Fallback](#compiled-routing-and-legacy-fallback)
 
 ---
 
@@ -301,6 +301,85 @@ Use this to record the render findings a doc may keep and the docs that code dep
 - [Render Checks](#render-checks) - the checks whose findings the ledger records
 
 ---
+
+
+---
+
+## Catalog tool entry point
+
+One entry point `catalog.py` in `sk-create-skill/scripts/` owns every computed part of a feature catalog. A writer writes only what a feature does. The tool writes and checks the rest.
+
+### How it works
+
+#### The commands
+
+- `check [<skill>...|--staged|--all] [--json]` validates packages and the computed parts. It exits 1 with one line per fault that names file, line and the repair command. It prints at most one line when all is well.
+- `sync <skill> [--write]` writes every part that can be computed: the category table and counts, the feature rows from the H2 headings, the feature list on top of a detail file, and links after a renamed heading or file. Without `--write` it only reports and exits 1 when a part is not current. Running it twice changes nothing.
+- `add <skill> --category <name> --feature <name> [--file <subject>] [--source <path>...]` writes a skeleton in the right place, types Source rows from the paths, then runs sync.
+- `drift <skill>|--all [--strict]` reports features whose Source files changed after their section, and commands, scripts and modes that no feature names.
+- `facts <skill> --against <rev> [--accepted <file>]` lists the commands, paths, options, numbers and rule sentences that stood in the old text and stand nowhere now. Exit 1 until each loss is listed with a reason in the file given by `--accepted`.
+- `convert <skill>` runs the existing converters.
+
+#### The commit gate
+
+- The pre-commit gate `catalog` runs `check --staged` for packages with a staged file. It stays under 5 seconds and carries a repair line.
+- The bypass variable is `SPECKIT_SKIP_CATALOG_CHECK`.
+- The CI job runs `check --all` and a check that the gate and the CI call the same command.
+
+#### Older names
+
+- `validate_catalog_package.py`, `consolidate_catalog.py` and `catalog_layout.py` stay and work as older names of the same work. Sibling repositories that call them keep working.
+
+### Source
+
+| File | Type | Role |
+|---|---|---|
+| `.skilled/skills/sk-doc/sk-create-skill/scripts/catalog.py` | Code | One entry point: check, sync, add, drift, facts, convert |
+| `.skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py` | Code | Older name: the package validator |
+| `.skilled/skills/sk-doc/sk-create-skill/scripts/consolidate_catalog.py` | Code | Older name: first converter |
+| `.skilled/skills/sk-doc/sk-create-skill/scripts/catalog_layout.py` | Code | Older name: second converter |
+| `.skilled/scripts/git-hooks/pre-commit` | Code | The commit gate that runs `check --staged` |
+| `.skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_catalog_tool.py` | Test | Each command on a planted fault |
+
+---
+
+## Playbook tool entry point
+
+One entry point `playbook.cjs` in `sk-create-manual-testing-playbook/scripts/` owns every computed part of a manual testing playbook. A writer writes only how a scenario is run. The tool makes the file, keeps the links, counts and table, and judges the result.
+
+### How it works
+
+#### The commands
+
+- `check [<skill>...|--all|--staged] [--new] [--json]` reports every fault, one line each.
+- `sync <skill> [--write] [--index]` repairs the computed parts. With `--index` it writes the generated index block in the root playbook between the markers `<!-- playbook-index:start, written by playbook.cjs sync -->` and `<!-- playbook-index:end -->`. The block holds the table with category, ID, name as link, what it checks and style, all counts and the next free ID. Without `--write` it only reports.
+- `add <skill> --category <name> --name <name> [--style single|conversation] [--feature <catalog link>]` writes a scenario skeleton with the next free ID.
+- `drift <skill>|--all [--strict]` reports features without a scenario, scenarios whose feature is gone, and scenarios whose sources changed after their last recorded run.
+- `facts <skill> --against <rev> [--accepted <file>]` proves no fact left the package in a rewrite.
+- `run`, `record` and `benchmark` pass options to the scenario runner, the run recorder and the benchmark skeleton writer.
+
+#### The generated table
+
+- The root playbook carries one generated index table between the two markers. No per-scenario block stands on the root page any more.
+- The `description` of a scenario is one plain sentence below 150 characters, because it becomes the table cell.
+- `sync --index --write` keeps the table, the counts and the links in step with the scenario files.
+
+#### The commit gate
+
+- The pre-commit gate `playbook` runs `check --staged` for packages with a staged file. It stays under 5 seconds.
+- The bypass variable is `SPECKIT_SKIP_PLAYBOOK_CHECK`.
+- The CI job runs `check --all` and a check that the gate and the CI call the same command.
+
+### Source
+
+| File | Type | Role |
+|---|---|---|
+| `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs` | Code | One entry point: check, sync, add, drift, facts, run, record, benchmark |
+| `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs` | Code | Older name: the package validator |
+| `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs` | Code | The scenario runner that `run` calls |
+| `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs` | Code | The run recorder that `record` calls |
+| `.skilled/scripts/git-hooks/pre-commit` | Code | The commit gate that runs `check --staged` |
+| `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/playbook.test.cjs` | Test | Each command on a planted fault |
 
 ## Leaf Route Replay
 

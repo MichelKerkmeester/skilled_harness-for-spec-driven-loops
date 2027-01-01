@@ -3,7 +3,7 @@ id: MB-R04
 category: intra-routing-recall
 stage: routing
 title: 'Elements routing'
-description: "This scenario validates ELEMENTS routing for `MB-R04`. It focuses on confirming the mcp-mobbin smart router's INTENT_MODEL classifier and RESOURCE_MAP load the tool-surface taxonomy for a component/element prompt."
+description: "The router's INTENT_MODEL classifier and RESOURCE_MAP load the tool-surface taxonomy for a component/element prompt."
 expected_intent: ELEMENTS
 expected_resources:
   - references/tool-surface.md

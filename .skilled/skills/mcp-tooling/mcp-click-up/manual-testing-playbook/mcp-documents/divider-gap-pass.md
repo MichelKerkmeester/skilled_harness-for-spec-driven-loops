@@ -1,7 +1,7 @@
 ---
 title: "MCP-M020 -- Remove Divider Gaps in a Background Tab"
-description: "This scenario validates Remove Divider Gaps in a Background Tab for `MCP-M020`. Objective: Verify the divider gap pass removes every empty block under a divider in a background tab, leaves the text unchanged and closes only its own tab."
-version: 1.0.4.0
+description: "This scenario validates Remove Divider Gaps for `MCP-M020`. Objective: Verify the pass removes empty blocks under a divider, leaves text unchanged and closes only its own tab."
+version: 1.0.5.0
 ---
 
 # MCP-M020 -- Remove Divider Gaps in a Background Tab
@@ -28,6 +28,8 @@ ClickUp's import leaves an empty block under each divider, and only the editor c
 - **Pass/fail:** PASS if `gapsLeft` is 0, the text is unchanged and no tab of the user's moved or closed; FAIL if a gap remains on a page without an image, the text changed, or a user tab was touched
 
 ---
+
+Root page prompt: `"Run the divider gap pass on page PAGE_ID of document DOC_ID."` Verify the divider gap pass empties every block under a divider in a background tab and closes only its own tab.
 
 ## 3. TEST EXECUTION
 
@@ -56,6 +58,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [clickup_create_document_page](../../references/feature-catalog/features--mcp-docs-and-files.md#clickup_create_document_page) | Feature catalog source |
+| [Live instance](../../../../mcp-browser-use/mcp-chrome-devtools/references/feature-catalog/features--mcp-parallel-instances.md#live-instance) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -71,5 +74,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Documents
 - Playbook ID: MCP-M020
+- Catalog reference: `../references/feature-catalog/features--mcp-docs-and-files.md#clickup_create_document_page` (MCP-M020)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-documents/divider-gap-pass.md`

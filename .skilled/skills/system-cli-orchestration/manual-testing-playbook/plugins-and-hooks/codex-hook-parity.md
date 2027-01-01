@@ -1,6 +1,6 @@
 ---
 title: "Codex Hook/Plugin Parity"
-description: "Manual scenario validating the Codex guard-adapter parity set: thin codex adapters over the runtime-neutral hook cores, registered in the repo .codex/hooks.json and confirmed live under codex exec."
+description: "Thin Codex adapters over the runtime-neutral hook cores are registered and confirmed live."
 trigger_phrases:
   - "codex hook parity"
   - "cli-codex hooks"

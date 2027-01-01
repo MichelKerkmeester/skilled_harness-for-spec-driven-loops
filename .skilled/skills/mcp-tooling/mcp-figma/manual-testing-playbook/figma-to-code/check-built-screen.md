@@ -1,7 +1,7 @@
 ---
 title: "F2C-003 -- Built screen checked against its frame"
 description: "This scenario validates the five-pass Figma check for `F2C-003`. It focuses on comparing a built web screen with its authored frame and preserving an honest `INCOMPLETE` verdict when a pass cannot run."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # F2C-003 -- Built screen checked against its frame
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates the five-pass Figma check for `F2C-003`. It focuses on comparing a built web screen with its authored frame and giving a reason when a pass cannot run, rather than reporting a pass that never happened.
+This scenario validates the five-pass Figma check for `F2C-003`. It focuses on comparing a built web screen with its authored frame and giving a reason when a pass cannot run, rather than reporting a pass that never happened. Reporting `PASS` when a pass never ran is a failure.
 
 ### Why This Matters
 

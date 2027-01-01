@@ -1,7 +1,7 @@
 ---
 title: "BB-006 -- Read page content"
 description: "This scenario validates `see content` on the agent browser for `BB-006`. It focuses on page text returned in the ok, is_error and text shape."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BB-006 -- Read page content
@@ -72,6 +72,8 @@ The JSON and the exit status.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `agent-browser/see-content.md` | Canonical per-feature execution contract |
+| [CLI lane and output envelope](../../references/feature-catalog/features--browsers-and-transport.md#cli-lane-and-output-envelope) | Matching feature catalog entry |
+| [Agent-browser isolation](../../references/feature-catalog/features--browsers-and-transport.md#agent-browser-isolation) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

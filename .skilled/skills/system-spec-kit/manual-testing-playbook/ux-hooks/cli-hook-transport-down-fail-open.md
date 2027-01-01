@@ -1,6 +1,6 @@
 ---
 title: "433 -- CLI Hook Transport-Down Fail-Open"
-description: "Manual check that the skill-advisor prompt hook exits 0 and never blocks the prompt when the daemon socket is absent, with a status line or a brief in every case."
+description: "The skill-advisor prompt hook exits 0 and never blocks when the daemon socket is absent, with a status line or brief."
 version: 1.6.9.0
 id: ux-hooks-cli-hook-transport-down-fail-open
 expected_workflow_mode: UNKNOWN

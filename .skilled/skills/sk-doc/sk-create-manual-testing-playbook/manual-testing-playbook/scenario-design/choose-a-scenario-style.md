@@ -1,6 +1,6 @@
 ---
 title: "MTP-008 -- Choose a scenario style"
-description: "This scenario validates the scenario-style choice for `MTP-008`. It focuses on the four ordered questions and the single-prompt or conversation style each check needs."
+description: "The four ordered questions and the single-prompt or conversation style each check needs."
 version: 1.0.0.0
 ---
 

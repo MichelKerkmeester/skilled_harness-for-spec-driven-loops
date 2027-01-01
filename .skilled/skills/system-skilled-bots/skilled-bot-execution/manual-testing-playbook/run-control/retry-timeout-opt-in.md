@@ -1,6 +1,6 @@
 ---
 title: BOT-357 -- The retry timeout gives a timed-out request another pass
-description: This scenario validates run control for `BOT-357`. It focuses on the `retry_timeout` key sending a request whose run hit its time budget back to the inbox for another pass, while the same timeout without the key quarantines the request, and both runs are recorded as `timeout` with class `environment`.
+description: The retry timeout gives a timed-out request another pass.
 version: 1.0.3.0
 ---
 

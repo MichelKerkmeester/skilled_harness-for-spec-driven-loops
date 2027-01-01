@@ -272,7 +272,7 @@
     "command": "/create:benchmark",
     "ownerMode": "sk-create-manual-testing-playbook-benchmark",
     "description": "Author or update family-keyed benchmark packages. Modes :auto, :confirm.",
-    "argumentHint": "<skill-or-mode> <spec-packet> [create|update] --family=<family> [--benchmark-id <id>] [--date YYYY-MM-DD] [--path <dir>] [:auto|:confirm]",
+    "argumentHint": "<skill-or-mode> <spec-packet> [create|update] --family=<family> [--date YYYY-MM-DD] [--path <dir>] [:auto|:confirm]",
     "mutating": "mutates",
     "gate3_location": "family-keyed benchmark artifacts and fixtures at --path or the family's resolved location",
     "userIntent": {

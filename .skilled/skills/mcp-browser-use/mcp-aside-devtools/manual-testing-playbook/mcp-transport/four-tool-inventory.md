@@ -1,7 +1,7 @@
 ---
 title: "ASD-024 -- Four-tool default inventory"
 description: "This scenario validates the default MCP tool inventory for `ASD-024` against the recorded four-tool result, so any missing name is reported as version drift with a fresh fixture."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # ASD-024 -- Four-tool default inventory
@@ -76,6 +76,7 @@ The doctor output, the probe output and the saved `handshake-*.jsonl` fixture pa
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Mcp](../../references/feature-catalog/features--install-and-mcp.md#mcp) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

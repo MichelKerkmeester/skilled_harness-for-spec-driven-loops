@@ -1,7 +1,7 @@
 ---
 title: "CONNECT-001 -- Safe Connect (No Patch)"
 description: "This scenario validates safe connect for `CONNECT-001`. It focuses on confirming connect --safe runs the FigCli plugin bridge with no app.asar patch and keeps yolo gated behind consent."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # CONNECT-001 -- Safe Connect (No Patch)
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates safe connect for `CONNECT-001`. It focuses on confirming `figma-ds-cli connect --safe` is the default connect path, runs the FigCli plugin bridge with no patch to the Figma app bundle, and that the agent never falls back to the yolo patch without explicit consent and a stated rollback.
+This scenario validates safe connect for `CONNECT-001`. It focuses on confirming `figma-ds-cli connect --safe` is the default connect path, runs the FigCli plugin bridge with no patch to the Figma app bundle, and that the agent never falls back to the yolo patch without explicit consent and a stated rollback. Verify `figma-ds-cli connect --safe` is the default connect path, runs the FigCli plugin bridge with no patch to the Figma app bundle, and that the agent never falls back to the yolo patch without explicit consent and a stated rollback.
 
 ### Why This Matters
 

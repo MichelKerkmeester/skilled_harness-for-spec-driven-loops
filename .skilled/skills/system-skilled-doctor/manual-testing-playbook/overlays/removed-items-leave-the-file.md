@@ -1,6 +1,6 @@
 ---
 title: "SKD-014 -- Apply removes the upstream array items a removeItems names"
-description: "This scenario validates that a json-entry removeItems operation deletes the named items from an upstream array while every other byte of the file stays as JSON.stringify wrote it, that a second apply changes nothing, and that status reads the file as in sync and notes a name the pinned copy never held without failing."
+description: "A json-entry removeItems deletes named items from an upstream array, leaves the rest as JSON.stringify wrote it, and a second apply changes nothing."
 catalog_applicable: false
 version: 1.0.0.0
 ---

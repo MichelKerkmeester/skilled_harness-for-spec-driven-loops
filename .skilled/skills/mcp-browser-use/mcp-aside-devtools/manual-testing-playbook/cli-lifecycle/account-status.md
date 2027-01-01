@@ -1,7 +1,7 @@
 ---
 title: "ASD-003 -- Account status"
 description: "This scenario validates read-only account inspection for `ASD-003`. It focuses on confirming `aside account list` and `aside account status` report sign-in state without mutating it."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # ASD-003 -- Account status
@@ -73,6 +73,8 @@ Both outputs verbatim, with any account identifiers noted but credential-adjacen
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Remote hosts](../../references/feature-catalog/features--repl-and-task.md#remote-hosts) | Matching feature catalog entry |
+| [Install](../../references/feature-catalog/features--install-and-mcp.md#install) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

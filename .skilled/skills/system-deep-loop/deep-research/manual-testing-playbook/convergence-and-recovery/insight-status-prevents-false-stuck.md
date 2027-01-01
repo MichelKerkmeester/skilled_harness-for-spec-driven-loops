@@ -1,7 +1,7 @@
 ---
 title: "DR-034 -- Insight status prevents false stuck detection"
 description: "Verify that an iteration with status insight does not increment stuck count despite low newInfoRatio."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-034 -- Insight status prevents false stuck detection
@@ -66,7 +66,8 @@ Privilege state-format.md for the status taxonomy and convergence.md for the stu
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Three-signal model](../../references/feature-catalog/features--convergence.md#three-signal-model) | Matching feature catalog entry |
+| [Stuck detection](../../references/feature-catalog/features--convergence.md#stuck-detection) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -86,4 +87,3 @@ Privilege state-format.md for the status taxonomy and convergence.md for the stu
 - Playbook ID: DR-034
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/insight-status-prevents-false-stuck.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

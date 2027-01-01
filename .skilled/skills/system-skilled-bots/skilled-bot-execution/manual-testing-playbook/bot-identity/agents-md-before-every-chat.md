@@ -1,6 +1,6 @@
 ---
 title: "BOT-166 -- A bot's AGENTS.md comes before its body in every chat"
-description: "This scenario proves that `bots/<id>/AGENTS.md` reaches every chat run's prompt after the memory and before the `BOT.md` body, that the checker reports it, and with a real model that the personality shapes each reply."
+description: "A bot AGENTS.md comes before its body in every chat prompt."
 version: 1.0.10.0
 ---
 

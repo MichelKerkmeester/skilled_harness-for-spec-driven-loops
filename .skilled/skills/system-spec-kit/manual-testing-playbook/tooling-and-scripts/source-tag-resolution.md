@@ -1,6 +1,6 @@
 ---
 title: "465 -- Source tag resolution"
-description: "This scenario validates source tag resolution for `465`. It focuses on the SOURCE_TAGS helper checking every [SOURCE: ...] citation in a research packet with no warning when the cutoff is moved back, and skipping the same packet with one line naming the cutoff when it is not."
+description: "SOURCE_TAGS checks every [SOURCE: ...] citation, gives no warning when the cutoff moves back and skips with one line naming the cutoff otherwise."
 version: 2.7.6.0
 ---
 

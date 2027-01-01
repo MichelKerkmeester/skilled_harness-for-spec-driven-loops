@@ -1,7 +1,7 @@
 ---
 title: "DLR-027 -- Fan-out merge: research dedup and attribution"
-description: "Validate mergeResearchRegistries: deduplication by findingId, cross-lineage attribution array, total iteration count aggregation, and convergence score averaging."
-version: 1.4.3.0
+description: "mergeResearchRegistries deduplicates by findingId, builds cross-lineage attribution, aggregates iteration counts, and averages convergence scores."
+version: 1.4.4.0
 ---
 
 # DLR-027 -- Fan-out merge: research dedup and attribution
@@ -88,7 +88,7 @@ Research tests pass. Single merged entry per `findingId` with `_lineages` contai
 
 - Group: Fan-Out
 - Playbook ID: DLR-027
-- Feature catalog entry: `references/feature-catalog/features--fanout-results-and-recovery.md#fan-out-cross-lineage-merge`
+- Feature catalog entry: `references/feature-catalog/features--fanout-merge.md#fan-out-cross-lineage-merge`
 - Scenario file path: `manual-testing-playbook/fanout/fanout-merge-research.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when research tests pass and source anchors agree

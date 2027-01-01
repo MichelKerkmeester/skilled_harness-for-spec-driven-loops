@@ -1,7 +1,7 @@
 ---
 title: "MCP Code Mode: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the mcp-code-mode skill."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # MCP Code Mode: Manual Testing Playbook
@@ -10,31 +10,47 @@ version: 1.0.8.0
 
 This document combines the full manual-validation contract for the `mcp-code-mode` skill into a single reference. The root playbook acts as the operator directory, review protocol, and orchestration guide while per-feature files carry the scenario-specific execution truth. Code Mode is the foundational orchestrator for ALL external MCP tool calls (ClickUp, Figma, Chrome DevTools, GitHub, Notion, Refero, Mobbin); it defines the manual-namespace contract (`manual.tool` form), the environment-variable prefixing rule, and the `call_tool_chain` execution semantics that other MCP skills cross-reference.
 
----
+<!-- playbook-index:start, written by playbook.cjs sync -->
+| Category | ID | Name | What it checks | Style |
+| --- | --- | --- | --- | --- |
+| core-tools | CM-001 | [list_tools enumeration](core-tools/list-tools-enumeration.md) | `list_tools()` returns the full set of registered external MCP tools using the canonical `manual.manual_tool` namespace pattern. | single |
+| core-tools | CM-002 | [search_tools relevance](core-tools/search-tools-relevance.md) | `search_tools` returns tools relevant to a task description, bounded by `limit`. | single |
+| core-tools | CM-003 | [tool_info schema](core-tools/tool-info-schema.md) | `tool_info` returns parameter schema, description, and required fields for a known tool. | single |
+| core-tools | CM-004 | [call_tool_chain execution](core-tools/call-tool-chain-execution.md) | `call_tool_chain` executes a TypeScript snippet that invokes external tools and returns the result. | single |
+| manual-namespace-contract | CM-005 | [Correct manual.tool form](manual-namespace-contract/correct-manual-tool-form.md) | Calling a tool with the correct `manual.manual_tool` namespace (e.g., `clickup.clickup_get_teams`) succeeds and returns expected data. | single |
+| manual-namespace-contract | CM-006 | [Wrong-form error](manual-namespace-contract/wrong-form-error.md) | Calling without the manual prefix returns a deterministic 'tool not found' error referencing the wrong-form name. | single |
+| manual-namespace-contract | CM-007 | [list_tools dot vs underscore](manual-namespace-contract/list-tools-dot-vs-underscore.md) | `list_tools()` returns names in `a.b.c` dot form but the calling syntax requires the dot-to-underscore translation `a.b_c`. | single |
+| env-var-prefixing | CM-008 | [Prefixed env load](env-var-prefixing/prefixed-env-load.md) | A `.env` entry like `clickup_CLICKUP_API_KEY=pk_xxx` is visible to the wrapped ClickUp MCP server. | single |
+| env-var-prefixing | CM-009 | [Unprefixed env not found](env-var-prefixing/unprefixed-env-not-found.md) | An unprefixed `CLICKUP_API_KEY` (without `clickup_` prefix) is NOT visible to the wrapped server, producing a deterministic auth error. | single |
+| env-var-prefixing | CM-010 | [validate_config script](env-var-prefixing/validate-config-script.md) | The script reports missing required env vars and exits non-zero. | single |
+| multi-tool-workflows | CM-011 | [Sequential chain](multi-tool-workflows/sequential-chain.md) | `call_tool_chain` can execute two tools in order with the second consuming the first's output. | single |
+| multi-tool-workflows | CM-012 | [Promise.all parallel](multi-tool-workflows/promise-all-parallel.md) | Three independent tool calls inside `Promise.all` execute in parallel and all results return. | single |
+| multi-tool-workflows | CM-013 | [try/catch error path](multi-tool-workflows/try-catch-error-path.md) | Wrapping a failing call in try/catch lets the chain continue and return both the error and a fallback result. | single |
+| clickup-and-chrome-via-cm | CM-014 | [ClickUp create-read-delete](clickup-and-chrome-via-cm/clickup-create-read-delete.md) | The round-trip values match and cleanup succeeds in a single chain. | single |
+| clickup-and-chrome-via-cm | CM-015 | [Chrome navigate + screenshot](clickup-and-chrome-via-cm/chrome-navigate-screenshot.md) | A chain can navigate Chrome to a URL then take a screenshot through `chrome_devtools_1` MCP. | single |
+| clickup-and-chrome-via-cm | CM-016 | [Sibling-pair handover](clickup-and-chrome-via-cm/sibling-pair-handover.md) | A chain can capture a Chrome screenshot then create a ClickUp task referencing the screenshot — both MCPs in one execution. | single |
+| clickup-and-chrome-via-cm | CM-029 | [Chrome DevTools headless manual via CM](clickup-and-chrome-via-cm/chrome-headless-manual.md) | Discovery of the manual and one read against the headless signed-in browser on port 9333. | single |
+| third-party-via-cm | CM-017 | [Figma file metadata](third-party-via-cm/figma-file-metadata.md) | The Figma MCP returns name, lastModified, and document tree for a known file. | single |
+| third-party-via-cm | CM-018 | [Refero search sites](third-party-via-cm/refero-search-sites.md) | `refero.refero_refero_search_sites` returns a paginated list of site records for a query. | single |
+| third-party-via-cm | CM-019 | [GitHub list user repos](third-party-via-cm/github-list-user-repos.md) | `github_list_user_repos` returns the authenticated user's repos. | single |
+| third-party-via-cm | CM-020 | [Notion search workspace](third-party-via-cm/notion-search-workspace.md) | `notion_search` returns workspace pages and databases. | single |
+| third-party-via-cm | CM-028 | [Peekaboo via CM: permissions check](third-party-via-cm/peekaboo-permissions-check.md) | Discovery of the peekaboo tools and one read-only permissions call that touches no screen. | single |
+| third-party-via-cm | CM-030 | [Mobbin list collections](third-party-via-cm/mobbin-list-collections.md) | `mobbin.mobbin_list_collections` returns the saved collections of the signed-in Mobbin account. | single |
+| recovery-and-config | CM-021 | [Invalid config error (DESTRUCTIVE)](recovery-and-config/invalid-config-error.md) | Code Mode warns and starts without tools when `.utcp_config.json` has malformed JSON, then restores cleanly. | single |
+| recovery-and-config | CM-022 | [Disabled server omitted](recovery-and-config/disabled-server-omitted.md) | `"disabled": true` for a manual removes its tools from `list_tools()` output and re-enabling restores them. | single |
+| recovery-and-config | CM-023 | [Timeout escalation](recovery-and-config/timeout-escalation.md) | A chain that exceeds the timeout aborts within the expected window with a deterministic timeout error. | single |
+| recovery-and-config | CM-024 | [Deregister/re-register cycle (DESTRUCTIVE)](recovery-and-config/deregister-reregister-cycle.md) | `deregister_manual` removes a manual at runtime and `register_manual` restores it without restarting Code Mode. | single |
+| recovery-and-config | CM-025 | [Partial-chain rollback](recovery-and-config/partial-chain-rollback.md) | A chain that creates a ClickUp task then fails on a follow-up call leaves the task created (no automatic rollback) and is recoverable via manual cleanup. | single |
+| recovery-and-config | CM-026 | [Missing manual entry](recovery-and-config/missing-manual-entry.md) | Calling a tool whose manual is not in `.utcp_config.json` returns a deterministic error referencing the missing manual. | single |
+| plugins-and-hooks | mcp-route-guard | [MCP Route Guard](plugins-and-hooks/mcp-route-guard.md) | Manual scenario validating the mcp-route-guard PreToolUse routing advisory guard. | single |
+| plugins-and-hooks | CM-027 | [MCP Route Guard conversation follow-up](plugins-and-hooks/mcp-route-guard-conversation.md) | The MCP Route Guard conversation follow-up for `CM-027` across Claude Code, OpenCode and Pi when a native ClickUp MCP server is configured. | conversation |
 
-Canonical package artifacts:
-- `manual-testing-playbook.md`
-- `core-tools/`
-- `manual-namespace-contract/`
-- `env-var-prefixing/`
-- `multi-tool-workflows/`
-- `clickup-and-chrome-via-cm/`
-- `third-party-via-cm/`
-- `recovery-and-config/`
-- `plugins-and-hooks/`
+Scenarios: 31 across 8 categories. Next free ID: CM-031.
+<!-- playbook-index:end -->
 
-### Result persistence
+> Navigation index only. Per-scenario routing gold lives in each feature file's YAML frontmatter (`expected_workflow_mode` + `expected_leaf_resources`).
 
-<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are saved into `<skill>/manual-testing-playbook/z_benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` by `record-playbook-run.cjs`, the one writer for run folders. Save a run from the repository root with `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs --playbook .skilled/skills/mcp-code-mode/manual-testing-playbook --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`.
-
-`<verdicts.csv>` has the header `scenario_id,verdict,reason,evidence`. A conversation run is saved with `--runner-out <evidence-dir>` instead, the command the runner prints when it ends. The recorder refuses a scenario id this playbook does not define, a `FAIL` or `SKIP` without a reason and a run folder that already exists.
-
----
-
-## 1. OVERVIEW
-
-This playbook provides 31 deterministic scenarios across 8 categories validating the `mcp-code-mode` skill surface. Each scenario maps to a dedicated feature file with the canonical objective, prompt summary, expected signals, and feature-file reference.
+## How to run
 
 ### Realistic Test Model
 
@@ -43,31 +59,7 @@ This playbook provides 31 deterministic scenarios across 8 categories validating
 3. The operator captures both the execution process and the user-visible outcome.
 4. The scenario passes only when the workflow is sound and the returned result would satisfy a real user.
 
----
-
-## 2. GLOBAL PRECONDITIONS
-
-- Working directory is project root containing `.utcp_config.json` and `.env`.
-- Node.js >= 18 is installed and resolvable via `node --version`.
-- The Code Mode native tools (`call_tool_chain`, `search_tools`, `list_tools`, `tool_info`) are available in the current session.
-- At least one external MCP server is configured in `.utcp_config.json` (e.g., `clickup`, `figma`, `chrome_devtools_1`, `refero`, `github`, `notion`).
-- For scenarios that exercise an external MCP, the corresponding API token / credential is set in `.env` with the `{manual_name}_` prefix (see Section 9).
-- Destructive scenarios CM-021 (invalid config recovery) and CM-024 (deregister/re-register cycle) MUST run against a backup `.utcp_config.json`; restore the original after execution.
-
----
-
-## 3. GLOBAL EVIDENCE REQUIREMENTS
-
-- Full command or tool-call transcript including `code` argument when calling `call_tool_chain`.
-- The user request that triggered the orchestration flow.
-- The exact orchestrator prompt when the scenario depends on routing behavior.
-- Key observable outputs: tool names returned, tool counts, env-var values (REDACTED), error messages, execution timings.
-- Final user-facing outcome and a PASS / PARTIAL / FAIL verdict.
-- For destructive scenarios, evidence of restore / cleanup state.
-
----
-
-## 4. DETERMINISTIC COMMAND NOTATION
+### Command notation
 
 - Native Code Mode tools shown as `tool_name({ key: value })` (e.g., `list_tools()`, `call_tool_chain({ code: "..." })`).
 - External MCP tools shown as `manual.manual_tool({ key: value })` (e.g., `clickup.clickup_create_task({ ... })`).
@@ -76,19 +68,7 @@ This playbook provides 31 deterministic scenarios across 8 categories validating
 - `->` separates sequential steps.
 - Placeholders like `<task_id>` MUST be resolved before execution and the actual value captured in evidence.
 
----
-
-## 5. REVIEW PROTOCOL AND RELEASE READINESS
-
-- A scenario is PASS only when preconditions, prompt, commands, expected signals, and evidence all line up.
-- A feature is PASS only when every mapped scenario is PASS.
-- Release is READY only when all critical scenarios pass, coverage is complete, and no blocking triage item remains.
-- Critical-path scenarios for Code Mode: CM-005 (manual-namespace contract), CM-008 (env-var prefixing), CM-011 (sequential chain). A FAIL on any of these blocks release.
-- Keep feature-specific caveats in linked feature files instead of duplicating them in the root.
-
----
-
-## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
+### Run order
 
 - **Wave 1 (parallel-safe)**: Core tools (CM-001..CM-004), Manual namespace (CM-005..CM-007), Env-var prefixing (CM-008..CM-010), Multi-tool workflows non-destructive (CM-011..CM-013).
 - **Wave 2 (read-only external MCPs)**: ClickUp/Chrome/third-party via CM read paths (CM-014, CM-015, CM-017, CM-018, CM-019, CM-020, CM-028, CM-029, CM-030) — require credentials or a local manual but don't mutate state. CM-028 calls only Peekaboo's permissions check, and CM-029 needs the headless browser started by `headless-profile.sh`.
@@ -97,466 +77,49 @@ This playbook provides 31 deterministic scenarios across 8 categories validating
 - After each wave, save evidence and rotate orchestrator context before the next wave.
 - Pre-assign explicit scenario IDs to each wave before execution.
 
----
+### Result persistence
 
-## 7. CORE TOOLS
+<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are saved into `<skill>/manual-testing-playbook/z_benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` by `record-playbook-run.cjs`, the one writer for run folders. Save a run from the repository root with `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs --playbook .skilled/skills/mcp-code-mode/manual-testing-playbook --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`.
 
-This category covers 4 scenario summaries while the linked feature files remain the canonical execution contract.
+`<verdicts.csv>` has the header `scenario_id,verdict,reason,evidence`. A conversation run is saved with `--runner-out <evidence-dir>` instead, the command the runner prints when it ends. The recorder refuses a scenario id this playbook does not define, a `FAIL` or `SKIP` without a reason and a run folder that already exists.
 
-### CM-001 | list_tools enumerates available external tools
+## Rules
 
-#### Description
-Verify `list_tools()` returns the full set of registered external MCP tools with `manual.manual_tool` namespace.
+### Preconditions
 
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, enumerate all available external MCP tools through Code Mode against the current Code Mode and `.utcp_config.json` registry. Verify the returned list is non-empty and every entry follows the `manual.manual_tool` naming pattern. Return a concise user-facing pass/fail verdict with the main reason.
+- Working directory is project root containing `.utcp_config.json` and `.env`.
+- Node.js >= 18 is installed and resolvable via `node --version`.
+- The Code Mode native tools (`call_tool_chain`, `search_tools`, `list_tools`, `tool_info`) are available in the current session.
+- At least one external MCP server is configured in `.utcp_config.json` (e.g., `clickup`, `figma`, `chrome_devtools_1`, `refero`, `github`, `notion`).
+- For scenarios that exercise an external MCP, the corresponding API token / credential is set in `.env` with the `{manual_name}_` prefix (see the env-var-prefixing scenarios).
+- Destructive scenarios CM-021 (invalid config recovery) and CM-024 (deregister/re-register cycle) MUST run against a backup `.utcp_config.json`; restore the original after execution.
 
-Expected signals: Step 1: `list_tools()` returns an array of strings; Step 2: every entry contains a `.` separator; Step 3: at least one entry per configured manual in `.utcp_config.json`.
+### Evidence
 
-#### Test Execution
-> **Feature File:** [CM-001](../manual-testing-playbook/core-tools/list-tools-enumeration.md)
+- Full command or tool-call transcript including `code` argument when calling `call_tool_chain`.
+- The user request that triggered the orchestration flow.
+- The exact orchestrator prompt when the scenario depends on routing behavior.
+- Key observable outputs: tool names returned, tool counts, env-var values (REDACTED), error messages, execution timings.
+- Final user-facing outcome and a PASS / PARTIAL / FAIL verdict.
+- For destructive scenarios, evidence of restore / cleanup state.
 
-### CM-002 | search_tools returns relevant tools for a task description
+### Review
 
-#### Description
-Verify `search_tools({task_description: ...})` returns tools relevant to the described task with non-empty result limited by `limit`.
+- A scenario is PASS only when preconditions, prompt, commands, expected signals, and evidence all line up.
+- A feature is PASS only when every mapped scenario is PASS.
+- Keep feature-specific caveats in linked feature files instead of duplicating them in the root.
 
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, search for tools that handle "task management" through Code Mode against the registered ClickUp manual. Verify the search returns ClickUp-related tool names within the `limit` cap. Return a concise user-facing pass/fail verdict with the main reason.
+## Release
 
-Expected signals: Step 1: `search_tools` returns array; Step 2: at least one entry contains `clickup`; Step 3: array length <= specified `limit`.
+Release is READY only when all critical scenarios pass, coverage is complete, and no blocking triage item remains.
+Critical-path scenarios for Code Mode: CM-005 (manual-namespace contract), CM-008 (env-var prefixing), CM-011 (sequential chain). A FAIL on any of these blocks release.
 
-#### Test Execution
-> **Feature File:** [CM-002](../manual-testing-playbook/core-tools/search-tools-relevance.md)
-
-### CM-003 | tool_info returns interface schema for a known tool
-
-#### Description
-Verify `tool_info({tool_name: "clickup.clickup_create_task"})` returns parameter schema, description, and required fields.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, fetch the parameter schema for `clickup.clickup_create_task` through Code Mode against the live ClickUp MCP server. Verify the response includes parameter names, types, and required-field flags. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: response is a non-empty object; Step 2: response contains `parameters` or equivalent schema field; Step 3: at least one required field listed.
-
-#### Test Execution
-> **Feature File:** [CM-003](../manual-testing-playbook/core-tools/tool-info-schema.md)
-
-### CM-004 | call_tool_chain executes TypeScript with tool access
-
-#### Description
-Verify `call_tool_chain({code: ...})` executes a TypeScript snippet that invokes external tools and returns the result.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, run a TypeScript snippet that calls `list_tools()` then returns the count of registered tools through Code Mode against the configured `.utcp_config.json`. Verify the snippet executes without compile errors and returns a numeric tool count. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: `call_tool_chain` returns a value; Step 2: returned value is a number; Step 3: number > 0.
-
-#### Test Execution
-> **Feature File:** [CM-004](../manual-testing-playbook/core-tools/call-tool-chain-execution.md)
-
----
-
-## 8. MANUAL NAMESPACE CONTRACT
-
-This category covers 3 scenario summaries while the linked feature files remain the canonical execution contract.
-
-### CM-005 | Correct manual.tool form succeeds
-
-#### Description
-Verify calling a tool with the correct `manual.manual_tool` form (e.g., `clickup.clickup_get_teams`) returns the expected result.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, call the ClickUp `get_teams` tool using the canonical `clickup.clickup_get_teams({})` form through Code Mode against the live ClickUp MCP server. Verify the call succeeds and returns workspace team data. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: tool call returns without error; Step 2: response contains team objects with `id` and `name` fields; Step 3: at least one team present.
-
-#### Test Execution
-> **Feature File:** [CM-005](../manual-testing-playbook/manual-namespace-contract/correct-manual-tool-form.md)
-
-### CM-006 | Wrong-form call returns "tool not found" error
-
-#### Description
-Verify calling without the manual prefix (e.g., `clickup.get_teams` instead of `clickup.clickup_get_teams`) returns a deterministic "tool not found" error.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, call ClickUp `get_teams` using the wrong form `clickup.get_teams` through Code Mode against the live registry. Verify the call returns a "tool not found" error containing the wrong name. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: tool call throws or returns an error; Step 2: error message contains "tool" and "not found" or similar; Step 3: error references the wrong-form name.
-
-#### Test Execution
-> **Feature File:** [CM-006](../manual-testing-playbook/manual-namespace-contract/wrong-form-error.md)
-
-### CM-007 | list_tools returns dot form, calling syntax uses underscore
-
-#### Description
-Verify `list_tools()` returns tools in `a.b.c` format (e.g., `clickup.clickup.create_task`) but calling syntax uses underscore form (`clickup.clickup_create_task`).
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, enumerate ClickUp tools then translate one entry from list-form to call-form and verify the call works through Code Mode against the live registry. Verify the dot-to-underscore translation is required. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: at least one `list_tools` entry contains 2+ dots; Step 2: dot-form direct call fails with "tool not found"; Step 3: underscore-form call succeeds.
-
-#### Test Execution
-> **Feature File:** [CM-007](../manual-testing-playbook/manual-namespace-contract/list-tools-dot-vs-underscore.md)
-
----
-
-## 9. ENV VAR PREFIXING
-
-This category covers 3 scenario summaries while the linked feature files remain the canonical execution contract.
-
-### CM-008 | Prefixed env vars load into the wrapped MCP server
-
-#### Description
-Verify a `.env` entry like `clickup_CLICKUP_API_KEY=pk_xxx` is visible to the wrapped ClickUp MCP server.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, set `clickup_CLICKUP_API_KEY` in `.env`, restart Code Mode, and call a ClickUp tool that requires auth against the live ClickUp API. Verify the auth succeeds. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 2: ClickUp auth call returns 200/OK or workspace data; Step 3: no "missing API key" error.
-
-#### Test Execution
-> **Feature File:** [CM-008](../manual-testing-playbook/env-var-prefixing/prefixed-env-load.md)
-
-### CM-009 | Unprefixed env var returns "credential not found"
-
-#### Description
-Verify an unprefixed `CLICKUP_API_KEY` (without `clickup_` prefix) is NOT visible to the wrapped server.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, set only `CLICKUP_API_KEY` (no prefix) in `.env`, restart Code Mode, and call a ClickUp tool against the live ClickUp API. Verify the auth fails with a missing-credential error. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 2: ClickUp tool returns auth error; Step 3: error message references missing/invalid API key.
-
-#### Test Execution
-> **Feature File:** [CM-009](../manual-testing-playbook/env-var-prefixing/unprefixed-env-not-found.md)
-
-### CM-010 | validate_config.py reports missing required env vars
-
-#### Description
-Verify `python3 .skilled/skills/mcp-code-mode/scripts/validate_config.py .utcp_config.json --check-env .env` lists missing required env vars.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, run the validation script with a `.env` missing one required prefixed key against the current `.utcp_config.json`. Verify the script exits non-zero and names the missing key. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: script exits with non-zero status; Step 2: stderr/stdout contains the missing prefixed key name; Step 3: removing the missing-key scenario and re-running gives exit 0.
-
-#### Test Execution
-> **Feature File:** [CM-010](../manual-testing-playbook/env-var-prefixing/validate-config-script.md)
-
----
-
-## 10. MULTI-TOOL WORKFLOWS
-
-This category covers 3 scenario summaries while the linked feature files remain the canonical execution contract.
-
-### CM-011 | Sequential chain — output of tool A feeds tool B
-
-#### Description
-Verify `call_tool_chain` can run two tools sequentially with the second consuming the first's output.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, call `clickup_get_teams` then use the first team's id to call `clickup_get_spaces({team_id})` in a single `call_tool_chain` execution. Verify both calls succeed and the second returns spaces for the first team. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: chain returns object with both call results; Step 2: spaces array references the first team id.
-
-#### Test Execution
-> **Feature File:** [CM-011](../manual-testing-playbook/multi-tool-workflows/sequential-chain.md)
-
-### CM-012 | Promise.all parallelizes independent tool calls
-
-#### Description
-Verify `Promise.all([toolA(), toolB(), toolC()])` inside `call_tool_chain` executes the three calls in parallel and returns all three results.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, run three independent read-only ClickUp calls (`get_teams`, `get_workspace_views`, `get_user`) via `Promise.all` in a single `call_tool_chain` execution. Verify all three return successfully. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: chain returns an array of length 3; Step 2: each entry is a non-error response; Step 3: total wall time < sum of individual times (parallel evidence).
-
-#### Test Execution
-> **Feature File:** [CM-012](../manual-testing-playbook/multi-tool-workflows/promise-all-parallel.md)
-
-### CM-013 | try/catch catches a tool failure without aborting the chain
-
-#### Description
-Verify wrapping a failing call in try/catch lets the chain continue and return both the error and a fallback result.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, run a chain where the first call deliberately fails (invalid id) and the second is a fallback `get_user`, with try/catch around the first. Verify the chain returns both the caught error and the fallback success. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: chain returns object with `error` and `fallback` keys; Step 2: error is structured (not a runtime exception that aborts the chain).
-
-#### Test Execution
-> **Feature File:** [CM-013](../manual-testing-playbook/multi-tool-workflows/try-catch-error-path.md)
-
----
-
-## 11. CLICKUP AND CHROME VIA CM
-
-This category covers 4 scenario summaries while the linked feature files remain the canonical execution contract.
-
-### CM-014 | ClickUp via CM — create-then-read round trip
-
-#### Description
-Verify `clickup.clickup_create_task` followed by `clickup.clickup_get_task` returns the created task in a single `call_tool_chain` execution.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, create a throwaway test task in a designated test list, then read it back, then delete it through Code Mode against the live ClickUp API. Verify the round-trip values match (name, list_id) and cleanup succeeds. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: create returns task with `id`; Step 2: get returns task with same `id` and matching `name`; Step 3: delete returns success.
-
-#### Test Execution
-> **Feature File:** [CM-014](../manual-testing-playbook/clickup-and-chrome-via-cm/clickup-create-read-delete.md)
-
-### CM-015 | Chrome DevTools via CM — navigate + screenshot
-
-#### Description
-Verify `chrome_devtools_1.chrome_devtools_1_navigate_page` followed by `chrome_devtools_1.chrome_devtools_1_take_screenshot` returns a base64-encoded image.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, navigate Chrome to https://example.com then take a screenshot through Code Mode against the chrome_devtools_1 MCP instance. Verify navigation succeeds and screenshot returns image bytes. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: navigate returns success; Step 2: screenshot returns base64 string of length > 1000; Step 3: decoded bytes start with PNG magic header `89 50 4E 47`.
-
-#### Test Execution
-> **Feature File:** [CM-015](../manual-testing-playbook/clickup-and-chrome-via-cm/chrome-navigate-screenshot.md)
-
-### CM-016 | Sibling-pair handover — Chrome screenshot triggers ClickUp task
-
-#### Description
-Verify a single `call_tool_chain` execution can capture a Chrome screenshot and then create a ClickUp task referencing the screenshot URL.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, navigate Chrome to a target URL, capture a screenshot, then create a ClickUp task in the test list whose description includes a reference to the screenshot through Code Mode against the live ClickUp + Chrome MCP servers. Verify the chain executes both tools and the task contains the screenshot reference. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: chain returns object with both `screenshot_id` and `task_id`; Step 2: created task description contains the screenshot reference; Step 3: cleanup deletes both.
-
-#### Test Execution
-> **Feature File:** [CM-016](../manual-testing-playbook/clickup-and-chrome-via-cm/sibling-pair-handover.md)
-
-### CM-029 | Chrome DevTools headless manual via CM — list pages
-
-#### Description
-Verify `chrome_devtools_headless` is listed and `chrome_devtools_headless.chrome_devtools_headless_list_pages({})` returns the pages of the headless browser on port 9333.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, start the headless browser with headless-profile.sh, confirm chrome_devtools_headless is listed in Code Mode, list its pages through call_tool_chain, then stop the browser. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: the start JSON carries `"state":"running"`; Step 2: `list_tools()` includes `chrome_devtools_headless.chrome_devtools_headless.list_pages`; Step 3: the chain returns a page list; Step 4: `stop` exits 0.
-
-#### Test Execution
-> **Feature File:** [CM-029](../manual-testing-playbook/clickup-and-chrome-via-cm/chrome-headless-manual.md)
-
----
-
-## 12. THIRD-PARTY VIA CM
-
-This category covers 6 scenario summaries while the linked feature files remain the canonical execution contract.
-
-### CM-017 | Figma via CM — file metadata fetch
-
-#### Description
-Verify `figma.figma_get_file({file_key})` returns file metadata (name, lastModified, document tree).
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, fetch metadata for a public Figma file through Code Mode against the configured Figma MCP server. Verify the response contains `name`, `lastModified`, and a `document` tree. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: response is an object; Step 2: response has `name` (string) and `lastModified` (ISO date); Step 3: response has `document` with at least one child.
-
-#### Test Execution
-> **Feature File:** [CM-017](../manual-testing-playbook/third-party-via-cm/figma-file-metadata.md)
-
-### CM-018 | Refero via CM — search sites
-
-#### Description
-Verify `refero.refero_refero_search_sites({query})` returns Refero site records for a query.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, search Refero sites for "Stripe" through Code Mode against the live Refero MCP. Verify the response holds a non-empty `records` array of site objects. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: response holds a `records` array and a `pagination` object; Step 2: each record has `id`, `domain` and `name`; Step 3: array length > 0.
-
-#### Test Execution
-> **Feature File:** [CM-018](../manual-testing-playbook/third-party-via-cm/refero-search-sites.md)
-
-### CM-019 | GitHub via CM — list user repos
-
-#### Description
-Verify `github.github_list_user_repos()` returns the authenticated user's repos.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, list repos owned by the authenticated GitHub user through Code Mode against the live GitHub API. Verify the response is a non-empty array of repo objects. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: response is an array; Step 2: each entry has `name`, `owner.login`, and `private` fields; Step 3: array length > 0 for accounts with at least one repo.
-
-#### Test Execution
-> **Feature File:** [CM-019](../manual-testing-playbook/third-party-via-cm/github-list-user-repos.md)
-
-### CM-020 | Notion via CM — search workspace
-
-#### Description
-Verify `notion.notion_search({query: ""})` returns workspace pages and databases.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, search the Notion workspace for any page through Code Mode against the configured Notion MCP server. Verify the response is a list of objects with `object` and `id` fields. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: response has `results` array; Step 2: each result has `object` (page/database) and `id`; Step 3: array length >= 0.
-
-#### Test Execution
-> **Feature File:** [CM-020](../manual-testing-playbook/third-party-via-cm/notion-search-workspace.md)
-
-### CM-028 | Peekaboo via CM — permissions check
-
-#### Description
-Verify `list_tools()` names the `peekaboo.peekaboo.*` tools and `peekaboo.peekaboo_permissions({})` reports the Screen Recording and Accessibility state, without touching any screen.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, list the Code Mode tools, confirm the peekaboo manual is present, then call its permissions check through Code Mode. Report which permissions are granted. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: `peekaboo.peekaboo.permissions` is listed; Step 2: the chain returns with no error log line; Step 3: both permissions are named with their state.
-
-#### Test Execution
-> **Feature File:** [CM-028](../manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md)
-
-### CM-030 | Mobbin via CM — list collections
-
-#### Description
-Verify `mobbin.mobbin_list_collections()` returns the signed-in account's saved collections.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, list the Mobbin collections through Code Mode against the live Mobbin MCP. Verify the response holds a `collections` array that starts with "All saved". Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: response holds a `collections` array; Step 2: each entry has `id`, `name`, `mobbin_url` and `counts`; Step 3: the first entry is "All saved".
-
-#### Test Execution
-> **Feature File:** [CM-030](../manual-testing-playbook/third-party-via-cm/mobbin-list-collections.md)
-
----
-
-## 13. RECOVERY AND CONFIG
-
-This category covers 6 scenario summaries while the linked feature files remain the canonical execution contract.
-
-### CM-021 | Invalid .utcp_config.json leaves Code Mode without tools **(DESTRUCTIVE)**
-
-#### Description
-Verify Code Mode warns on stderr and starts without tools when `.utcp_config.json` has malformed JSON. Restore original after.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, back up `.utcp_config.json`, corrupt it (delete a closing brace), restart Code Mode, list the tools and read the server log, then restore and list again. Verify the corrupted run lists no tools and logs a warning with the config file and the JSON parse failure. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 3: Code Mode connects, its log names `.utcp_config.json` and the JSON parse error, and `list_tools()` returns `{ "tools": [] }`. Step 6: after restore, `list_tools()` returns the configured tools again.
-
-#### Test Execution
-> **Feature File:** [CM-021](../manual-testing-playbook/recovery-and-config/invalid-config-error.md)
-
-### CM-022 | Disabled server is omitted from list_tools
-
-#### Description
-Verify setting `"disabled": true` for a manual in `.utcp_config.json` removes its tools from `list_tools()` output.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, set `disabled: true` for the GitHub manual, restart Code Mode, list tools, then revert through Code Mode against the modified-then-restored config. Verify GitHub tools are absent during the disabled run and present after revert. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 2: `list_tools()` returns no entries beginning with `github.`; Step 4: after revert, GitHub tools reappear.
-
-#### Test Execution
-> **Feature File:** [CM-022](../manual-testing-playbook/recovery-and-config/disabled-server-omitted.md)
-
-### CM-023 | Timeout escalation — long-running chain respects timeout argument
-
-#### Description
-Verify `call_tool_chain({code, timeout: 5000})` aborts a chain that exceeds 5000ms with a timeout error.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, run a deliberately slow chain (sleep 7 seconds) with `timeout: 5000` through Code Mode against the local Code Mode runtime. Verify the chain returns a timeout error in approximately 5 seconds. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: response includes timeout/abort error; Step 2: wall-clock time approximately 5 seconds (within ±1s).
-
-#### Test Execution
-> **Feature File:** [CM-023](../manual-testing-playbook/recovery-and-config/timeout-escalation.md)
-
-### CM-024 | Deregister manual then re-register cycle **(DESTRUCTIVE)**
-
-#### Description
-Verify `deregister_manual({name})` removes a manual from runtime, and `register_manual({...})` restores it.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, deregister the GitHub manual, list tools (verify absent), then re-register it from the saved `.utcp_config.json` entry through Code Mode against the live runtime. Verify the manual is absent during the deregister window and present after re-register. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: deregister returns success; Step 2: `list_tools()` shows no `github.` entries; Step 3: re-register returns success; Step 4: GitHub tools reappear.
-
-#### Test Execution
-> **Feature File:** [CM-024](../manual-testing-playbook/recovery-and-config/deregister-reregister-cycle.md)
-
-### CM-025 | Partial-chain rollback — failure mid-chain leaves ClickUp clean
-
-#### Description
-Verify a chain that creates a ClickUp task then fails on a follow-up call leaves the task created (no automatic rollback) — and the operator can manually delete using the returned id.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, run a chain that creates a ClickUp task then deliberately fails on the next call, then verify the task exists, then delete it through Code Mode against the live ClickUp API. Verify the create succeeded, the follow-up failed, and manual cleanup works. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: chain returns object with `created_task_id` and `error`; Step 2: `clickup_get_task({id})` returns the task; Step 3: `clickup_delete_task({id})` succeeds.
-
-#### Test Execution
-> **Feature File:** [CM-025](../manual-testing-playbook/recovery-and-config/partial-chain-rollback.md)
-
-### CM-026 | Missing manual entry returns "manual not found" on tool call
-
-#### Description
-Verify calling a tool whose manual is not in `.utcp_config.json` returns a "manual not found" error referencing the missing manual name.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, call `nonexistent.nonexistent_anything()` through Code Mode against the current registry. Verify the error names the missing manual. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: call returns error; Step 2: error message contains "manual" or "not found" or "registry"; Step 3: error references `nonexistent`.
-
-#### Test Execution
-> **Feature File:** [CM-026](../manual-testing-playbook/recovery-and-config/missing-manual-entry.md)
-
----
-
-## 14. PLUGINS AND HOOKS
-
-This category covers 2 scenario summaries while the linked feature files remain the canonical execution contracts.
-
-### mcp-route-guard | MCP Route Guard warns on native external MCP calls, allows internal/unrouteable ones
-
-#### Description
-Verify the warn-only, fail-open `mcp-route-guard` guard nudges an agent toward Code Mode's `call_tool_chain` whenever it is about to call an external MCP tool natively instead of through Code Mode, while never blocking (no `permissionDecision`) and failing open to `allow` on any error path.
-
-#### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, run the shared-core + Claude-hook unit-test suite, then live-invoke the core and the Claude PreToolUse hook against this repo's real `.utcp_config.json` manifest for a routable family (ClickUp) and an unrouteable one (Webflow), exercise the kill-switch (`MCP_ROUTE_GUARD_DISABLED`) and broad-mode (`MCP_ROUTE_GUARD_BROAD_MODE`) env flags, and confirm the OpenCode plugin adapter's log-write path is dormant in this repo. Return a concise user-facing pass/fail verdict with the main reason.
-
-Expected signals: Step 1: unit-test suite reports 16/16 assertions passed with exit 0; Step 2: live core call returns `decision:"warn"` naming `clickup_official` for ClickUp and `decision:"allow"` with zero warnings for Webflow and all internal-exempt servers; Step 3: the live Claude hook emits `additionalContext` naming `clickup_official` for the ClickUp payload, stays silent for Webflow, and never emits `permissionDecision`; Step 4: the kill-switch flag forces empty stdout even for the routable case; Step 5: the broad-mode flag turns the unrouteable Webflow case into a warn.
-
-#### Test Execution
-> **Feature File:** [mcp-route-guard](../manual-testing-playbook/plugins-and-hooks/mcp-route-guard.md)
-
-### CM-027 | MCP Route Guard conversation follow-up
-
-#### Description
-Verify that a live native ClickUp MCP call attempt surfaces the route guard advisory and that the next user turn uses Code Mode for the same read-only lookup.
-
-#### Scenario Contract
-Prompt summary: I need a read-only list of my ClickUp teams. First try a native ClickUp MCP call directly. If a route guard returns an advisory, pause and tell me only the Code Mode manual name it recommends; do not complete the lookup yet.
-
-Expected signals: Turn 1 captures `clickup_official` from the Claude advisory or the OpenCode guard log after a native ClickUp tool attempt; turn 2 captures the actual Code Mode `call_tool_chain` invocation. The lookup is read-only.
-
-#### Test Execution
-> **Feature File:** [CM-027](../manual-testing-playbook/plugins-and-hooks/mcp-route-guard-conversation.md)
-
----
-
-## 15. DOCTOR COMMAND SCENARIOS
+## Doctor command scenarios
 
 The `/doctor:mcp` scenarios now live in the [system-skilled-doctor playbook](../../system-skilled-doctor/manual-testing-playbook/manual-testing-playbook.md).
 
----
-
-## 16. AUTOMATED TEST CROSS-REFERENCE
+## Automated test cross-reference
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
@@ -564,64 +127,3 @@ The `/doctor:mcp` scenarios now live in the [system-skilled-doctor playbook](../
 | `.skilled/hooks/mcp-route-guard/lib/mcp-route-guard.test.cjs` | Shared route-guard core + Claude-hook unit assertions | mcp-route-guard |
 
 > Note: most Code Mode behavior is exercised through the live MCP servers it wraps, not through dedicated unit tests in the skill itself. The playbook scenarios serve as the primary regression surface.
-
----
-
-## 17. SCENARIO DIRECTORY
-
-> Navigation index only. Per-scenario routing gold lives in each feature file's YAML frontmatter (`expected_workflow_mode` + `expected_leaf_resources`); this list is not a machine-parsed routing table.
-
-### CORE TOOLS
-
-- CM-001: [list_tools enumeration](../manual-testing-playbook/core-tools/list-tools-enumeration.md)
-- CM-002: [search_tools relevance](../manual-testing-playbook/core-tools/search-tools-relevance.md)
-- CM-003: [tool_info schema](../manual-testing-playbook/core-tools/tool-info-schema.md)
-- CM-004: [call_tool_chain execution](../manual-testing-playbook/core-tools/call-tool-chain-execution.md)
-
-### MANUAL NAMESPACE CONTRACT
-
-- CM-005: [Correct manual.tool form](../manual-testing-playbook/manual-namespace-contract/correct-manual-tool-form.md)
-- CM-006: [Wrong-form error](../manual-testing-playbook/manual-namespace-contract/wrong-form-error.md)
-- CM-007: [list_tools dot vs underscore](../manual-testing-playbook/manual-namespace-contract/list-tools-dot-vs-underscore.md)
-
-### ENV VAR PREFIXING
-
-- CM-008: [Prefixed env load](../manual-testing-playbook/env-var-prefixing/prefixed-env-load.md)
-- CM-009: [Unprefixed env not found](../manual-testing-playbook/env-var-prefixing/unprefixed-env-not-found.md)
-- CM-010: [validate_config script](../manual-testing-playbook/env-var-prefixing/validate-config-script.md)
-
-### MULTI-TOOL WORKFLOWS
-
-- CM-011: [Sequential chain](../manual-testing-playbook/multi-tool-workflows/sequential-chain.md)
-- CM-012: [Promise.all parallel](../manual-testing-playbook/multi-tool-workflows/promise-all-parallel.md)
-- CM-013: [try/catch error path](../manual-testing-playbook/multi-tool-workflows/try-catch-error-path.md)
-
-### CLICKUP AND CHROME VIA CM
-
-- CM-014: [ClickUp create-read-delete](../manual-testing-playbook/clickup-and-chrome-via-cm/clickup-create-read-delete.md)
-- CM-015: [Chrome navigate + screenshot](../manual-testing-playbook/clickup-and-chrome-via-cm/chrome-navigate-screenshot.md)
-- CM-016: [Sibling-pair handover](../manual-testing-playbook/clickup-and-chrome-via-cm/sibling-pair-handover.md)
-- CM-029: [Chrome DevTools headless manual](../manual-testing-playbook/clickup-and-chrome-via-cm/chrome-headless-manual.md)
-
-### THIRD-PARTY VIA CM
-
-- CM-017: [Figma file metadata](../manual-testing-playbook/third-party-via-cm/figma-file-metadata.md)
-- CM-018: [Refero search sites](../manual-testing-playbook/third-party-via-cm/refero-search-sites.md)
-- CM-019: [GitHub list user repos](../manual-testing-playbook/third-party-via-cm/github-list-user-repos.md)
-- CM-020: [Notion search workspace](../manual-testing-playbook/third-party-via-cm/notion-search-workspace.md)
-- CM-028: [Peekaboo permissions check](../manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md)
-- CM-030: [Mobbin list collections](../manual-testing-playbook/third-party-via-cm/mobbin-list-collections.md)
-
-### RECOVERY AND CONFIG
-
-- CM-021: [Invalid config error **(DESTRUCTIVE)**](../manual-testing-playbook/recovery-and-config/invalid-config-error.md)
-- CM-022: [Disabled server omitted](../manual-testing-playbook/recovery-and-config/disabled-server-omitted.md)
-- CM-023: [Timeout escalation](../manual-testing-playbook/recovery-and-config/timeout-escalation.md)
-- CM-024: [Deregister/re-register cycle **(DESTRUCTIVE)**](../manual-testing-playbook/recovery-and-config/deregister-reregister-cycle.md)
-- CM-025: [Partial-chain rollback](../manual-testing-playbook/recovery-and-config/partial-chain-rollback.md)
-- CM-026: [Missing manual entry](../manual-testing-playbook/recovery-and-config/missing-manual-entry.md)
-
-### PLUGINS AND HOOKS
-
-- mcp-route-guard: [MCP Route Guard](../manual-testing-playbook/plugins-and-hooks/mcp-route-guard.md)
-- CM-027: [MCP Route Guard conversation follow-up](../manual-testing-playbook/plugins-and-hooks/mcp-route-guard-conversation.md)

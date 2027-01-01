@@ -3,11 +3,11 @@ id: RB-004
 category: runtime_and_backend
 stage: negative
 title: "RB-004: Retired Backend Completeness Check"
-description: "Verify the backendKind discriminator stays closed to runtime-loop-type and custom, and that no mode or hub document reintroduces a retired backend kind such as external-adapter."
+description: "Verify the backendKind discriminator stays closed to runtime-loop-type and custom, and no document reintroduces a retired backend kind."
 expected_intent: UNKNOWN
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
-version: "1.4.0.0"
+version: "1.4.1.0"
 ---
 
 # RB-004: Retired Backend Completeness Check
@@ -93,3 +93,4 @@ Step 1 produces exactly two distinct lines: `"backendKind": "custom"` and `"back
 - **Sandbox**: `/tmp/dlw-RB-004/`
 - **Concurrent-safe**: Yes
 - **Last validated**: pending first manual run
+- Feature file path: `runtime-and-backend/external-adapter.md`

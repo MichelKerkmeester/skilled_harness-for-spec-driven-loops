@@ -2,7 +2,7 @@
 id: OC-012
 category: surface_detection
 title: 'SKILLED surface detection'
-description: "This scenario validates the surface detection that bundles the packet for `OC-012`. It confirms `mode-registry.json` declares the `SKILLED` surface as the fallback with the `.skilled/` path marker, so a Skilled-surface prompt resolves to this packet before any language or intent is scored."
+description: "mode-registry.json declares the SKILLED surface as fallback with the .skilled/ path marker, resolving Skilled-surface prompts to this packet."
 expected_surface: SKILLED
 expected_surface_role: fallback
 expected_detection_markers:

@@ -1,7 +1,7 @@
 ---
 title: "DLM-033 -- A rollback reopens a verified item and refuses a hand-edited line"
 description: "This scenario validates the rollback row, the item it reopens and the line-hash refusal every runner command applies after a hand edit."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # DLM-033 -- A rollback reopens a verified item and refuses a hand-edited line
@@ -133,6 +133,7 @@ Capture the packet files, the verified row, the rollback row, both status lines,
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | [State binding and refusals](../../references/feature-catalog/features--safety-guards.md#state-binding-and-refusals) | Feature-catalog entry for the state log and its row guards |
 | [Status command](../../references/feature-catalog/features--runner-items.md#status-command) | Feature-catalog entry for the stop the rollback changes |
+| [Rollback command](../../references/feature-catalog/features--runner-contract-and-recovery.md#rollback-command) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

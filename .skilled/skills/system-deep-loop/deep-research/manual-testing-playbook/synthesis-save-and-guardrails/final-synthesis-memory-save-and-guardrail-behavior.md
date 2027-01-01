@@ -1,7 +1,7 @@
 ---
 title: "DR-019 -- Final synthesis plus memory save and guardrail behavior"
 description: "Verify final synthesis, supported memory save, LEAF-only agent behavior, and the boundary between live and reference-only features."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-019 -- Final synthesis plus memory save and guardrail behavior
@@ -27,6 +27,7 @@ Operators should run this as a real orchestrator-led check rather than a synthet
 - Objective: Verify final synthesis, supported memory save, LEAF-only agent behavior, and the boundary between live and reference-only features.
 - Real user request: When the research loop finishes, tell me what it saves, how memory is preserved, and which advanced behaviors are still only design notes.
 - Prompt: `Validate final synthesis, memory save, LEAF-only runtime behavior, and non-live guardrail documentation.`
+- Prompt summary: As a manual-testing orchestrator, validate the finalization and guardrail contract for deep-research against the current deep-research docs, command entrypoint, YAML workflow, and runtime anchors. Verify synthesis produces canonical research/research.md, memory save uses generate-context.js, the runtime agent remains LEAF-only, and reference-only features such as wave orchestration, checkpoint commits, :restart segments, and alternate CLI dispatch are documented as non-live behavior rather than executable guarantees. Return a concise operator verdict.
 - Expected execution process: Inspect the command and skill save rules first, then the runtime agent LEAF-only boundary, then the loop protocol and state-format references for reference-only features.
 - Desired user-visible outcome: The user is told what final artifacts are produced, how memory is preserved, and which advanced ideas are not yet part of the live executable contract.
 - Expected signals: Synthesis produces canonical `research/research.md`, memory save calls `generate-context.js`, the OpenCode runtime agent forbids nested delegation, and wave orchestration, checkpoint commits, segment transitions, and alternate CLI dispatch remain reference-only.
@@ -65,7 +66,9 @@ Privilege the OpenCode runtime agent and skill rules for LEAF-only behavior, and
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Synthesis](../../references/feature-catalog/features--loop-lifecycle.md#synthesis) | Matching feature catalog entry |
+| [Progressive synthesis](../../references/feature-catalog/features--state-and-output.md#progressive-synthesis) | Matching feature catalog entry |
+| [Memory save](../../references/feature-catalog/features--loop-lifecycle.md#memory-save) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -88,4 +91,3 @@ Privilege the OpenCode runtime agent and skill rules for LEAF-only behavior, and
 - Playbook ID: DR-019
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

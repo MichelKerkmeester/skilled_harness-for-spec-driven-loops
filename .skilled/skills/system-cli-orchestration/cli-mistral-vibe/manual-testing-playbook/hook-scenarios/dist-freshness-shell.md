@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-018 -- Dist freshness warns when a spec validation command trusts a stale build"
-description: "This scenario validates that the Vibe dist-freshness-shell post_tool hook appends a STALE DIST WARNING to a bash result when the command is a spec validation and the checkout's watched builds are behind their sources, judged from the session journal."
+description: "The dist-freshness-shell post_tool hook appends a STALE DIST WARNING to a bash result when a spec validation finds watched builds stale."
 version: 1.0.3.0
 ---
 

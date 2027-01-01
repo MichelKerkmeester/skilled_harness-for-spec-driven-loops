@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Conversations and memory"
 description: "Feature catalog for conversations and memory."
-version: 1.0.21.0
+version: 1.0.22.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -151,6 +151,34 @@ Talk to a bot from the terminal with `bots chat` instead of writing a request fi
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/telegram-chat-follows-its-history.md` | Playbook | A three-turn test conversation per transport, with the Slack, Signal and WhatsApp files beside it |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/chat-reset-keeps-memory.md` | Playbook | Reset clears the conversation and keeps memory. List, search, delete, prune and the queued-behind case sit beside it |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md` | Document | The chat verb and its exit codes for operators |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/whatsapp-chat-follows-its-history.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/slack-chat-follows-its-history.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/skill-proposal-review.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/signal-chat-follows-its-history.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/scope-deny-and-unsupported.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/queued-message-sees-reply-ahead.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/park-answer-scope-once.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/memory-proposal-confirm.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/grants-on-the-item.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/chat-to-busy-bot-waits.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/chat-searches-its-own-older-lines.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/chat-list-and-search.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/chat-delete-and-prune.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/channel-non-approver.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/channel-link-and-reply.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/live-bot-multi-turn-markdown.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/live-bot-first-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-working-then-reply.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-switch-bot.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-select-and-copy-reply.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-scroll-and-jump-to-bottom.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-refused-send.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-multi-turn-and-history.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-long-markdown-reply.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-fixture-transcripts-render.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-first-send-and-reply.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-failed-send.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-failed-line-stays-with-its-conversation.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -238,6 +266,23 @@ Give each chat session a name you can tell apart, address a bot by a short alias
 | `.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | Test | `@<alias>` on all four network transports |
 | `.skilled/skills/system-skilled-bots/app/tests/chat/identity.rs` | Test | The alias and title draws, the rename prompt and its refusals and the at-sign bot rows |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/bot-identity/chat-title-and-rename.md` | Playbook | BOT-160 to BOT-167 sit beside it. BOT-170 to BOT-179 cover the terminal screen |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/bot-identity/telegram-alias-address.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/bot-identity/chat-title-goes-with-its-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/bot-identity/chat-title-cut-and-secret-free.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/bot-identity/alias-uniqueness-and-status.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/bot-identity/alias-address-and-display.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/bot-identity/agents-md-before-every-chat.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/bot-identity/agents-md-approval-and-bounds.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/screen-untrusted-title.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/screen-title-test-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/screen-rename-refusals.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/screen-rename-key.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/screen-picker-conversation-titles.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/screen-chat-alias-and-title.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/screen-at-alias-completion.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/screen-alias-test-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/screen-alias-rows-and-notices.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-identity/screen-alias-bots-column.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

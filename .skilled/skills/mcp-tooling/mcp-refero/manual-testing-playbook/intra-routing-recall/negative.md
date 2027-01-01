@@ -3,7 +3,7 @@ id: RF-N01
 category: intra-routing-recall
 stage: negative
 title: 'Negative: out of domain'
-description: "This scenario validates the negative/out-of-domain control for `RF-N01`. It focuses on confirming a generic Python-refactor prompt, which shares zero INTENT_MODEL keywords with any mcp-refero intent, produces a zero-score UNKNOWN_FALLBACK route rather than a false-positive match."
+description: "A generic Python-refactor prompt shares zero INTENT_MODEL keywords and produces a zero-score UNKNOWN_FALLBACK route."
 expected_intent: none
 expected_resources: []
 blindToRouterKeywords: false

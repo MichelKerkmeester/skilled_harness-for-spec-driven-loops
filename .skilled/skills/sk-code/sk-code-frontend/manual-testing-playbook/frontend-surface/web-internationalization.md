@@ -3,7 +3,7 @@ id: frontend-surface-web-internationalization
 category: frontend_surface
 stage: routing
 title: 'Web internationalization routing'
-description: "This scenario validates WEB_I18N routing. It confirms a request to support a right-to-left layout and mixed-direction text loads the cross-stack core, the web layer and the internationalization reference, rather than a visual or Figma resource set."
+description: "A right-to-left and mixed-direction request loads the cross-stack core, web layer and internationalization reference, not a visual or Figma set."
 expected_intent: WEB_I18N
 expected_resources:
   - references/frontend-practice.md

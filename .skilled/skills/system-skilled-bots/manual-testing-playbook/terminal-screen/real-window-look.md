@@ -1,6 +1,6 @@
 ---
 title: "BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids"
-description: "This scenario proves that the desktop-grade look holds in a real terminal window: at 140 columns by 40 rows the band behind your own chat line reads as distinct from the page and the picked row of the bots list stands on its own band while the input and the reply stand on the page, that a 24-bit background fill draws as a grey block, that fast key presses and a chat scroll draw no torn frame and no `?2026` text, that 46x36 and 92x12 still draw the conversation as the whole terminal with the input between two rules at the foot, and that the same three frames are read headless in a private tmux server."
+description: "This scenario proves that the desktop-grade look reads in a real terminal window at the desktop size and at both phone grids."
 version: 1.0.27.0
 ---
 

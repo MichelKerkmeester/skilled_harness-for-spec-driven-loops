@@ -2,7 +2,7 @@
 id: no-board
 title: "no-board -- the answer No board stores none and builds no pages"
 description: "This scenario validates that answering No board to the one agreed question stores the none answer and leaves no built pages on disk, so a later answer can start again."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # no-board -- the answer No board stores none and builds no pages
@@ -115,6 +115,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [Ask and store the answer](../../references/feature-catalog/features.md#ask-and-store-the-answer) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

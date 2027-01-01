@@ -1,7 +1,7 @@
 ---
 title: "ASD-014 -- Missing binary"
-description: "This scenario validates the CLI_MISSING diagnosis for `ASD-014`. It simulates an absent aside binary via a restricted PATH and verifies the workflow reports install guidance without installing anything."
-version: 1.0.2.0
+description: "This scenario validates that a restricted PATH makes the doctor report CLI_MISSING with install guidance and that nothing is installed."
+version: 1.0.3.0
 ---
 
 # ASD-014 -- Missing binary
@@ -73,6 +73,7 @@ The full doctor transcript under the restricted PATH and the unchanged-environme
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Troubleshoot](../../references/feature-catalog/features--install-and-mcp.md#troubleshoot) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

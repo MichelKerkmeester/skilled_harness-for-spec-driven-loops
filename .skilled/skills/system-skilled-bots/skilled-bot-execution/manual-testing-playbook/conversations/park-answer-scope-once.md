@@ -1,6 +1,6 @@
 ---
 title: "BOT-028 -- A parked chat run is answered with scope once and the resume replies"
-description: "This scenario proves that a chat run which parks a question appends a bot message carrying the item id, and that answering the item with `--scope once` queues one resume whose reply is appended to the same conversation."
+description: "A parked chat run is answered with scope once and the resume replies in the same conversation."
 version: 1.0.9.0
 ---
 

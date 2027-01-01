@@ -1,7 +1,7 @@
 ---
 title: "DAEMON-001 -- Daemon Status And Diagnose"
 description: "This scenario validates daemon health for `DAEMON-001`. It focuses on reporting the local HTTP daemon on 127.0.0.1:3456 read-only while never exposing the daemon token."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # DAEMON-001 -- Daemon Status And Diagnose
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates daemon health for `DAEMON-001`. It focuses on confirming the daemon health verbs (`daemon status`, `daemon diagnose`) report the local HTTP daemon on `127.0.0.1:3456` and that the daemon token is never exposed in output.
+This scenario validates daemon health for `DAEMON-001`. It focuses on confirming the daemon health verbs (`daemon status`, `daemon diagnose`) report the local HTTP daemon on `127.0.0.1:3456` and that the daemon token is never exposed in output. Verify the daemon health verbs (`daemon status`, `daemon diagnose`) report the local HTTP daemon on `127.0.0.1:3456` and that the daemon token is never exposed in output.
 
 ### Why This Matters
 

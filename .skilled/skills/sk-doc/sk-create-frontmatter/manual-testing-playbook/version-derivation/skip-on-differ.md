@@ -1,7 +1,7 @@
 ---
 title: "FMV-003 -- Skip on differ"
-description: "This scenario validates skip-on-differ for `FMV-003`. A human-set `version` that differs from the computed one is skipped and reported rather than silently overwritten, with `SKILL.md` as the one exception."
-version: 1.0.0.4
+description: "A human-set version that differs from the computed one is skipped and reported, never overwritten."
+version: 1.0.1.0
 ---
 
 # FMV-003 -- Skip on differ
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates skip-on-differ for `FMV-003`. A `version` already present and differing from the computed one is skipped and reported rather than silently overwritten, an explicit update flag is the only override, and `SKILL.md` is the one intentional exception because it is the anchor of record.
+This scenario validates skip-on-differ for `FMV-003`. A `version` already present and differing from the computed one is skipped and reported rather than silently overwritten, an explicit update flag is the only override, and `SKILL.md` is the one intentional exception because it is the anchor of record. In the root summary form: Verify that a human-set `version` differing from the computed one is skipped and reported rather than silently overwritten, that the explicit update flag is named as the only override, and that the manifest exception is stated.
 
 ### Why This Matters
 

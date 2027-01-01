@@ -3,7 +3,7 @@ id: frontend-surface-figma-check
 category: frontend_surface
 stage: routing
 title: 'Figma frame check routing'
-description: "This scenario validates FIGMA_TO_CODE routing. It confirms a request to run the Figma frame check loads the five-pass check and the cross-stack core, and that a check with any pass not run ends INCOMPLETE rather than PASS."
+description: "A Figma frame check request loads the five-pass check and cross-stack core, and any pass not run ends INCOMPLETE rather than PASS."
 expected_intent: FIGMA_TO_CODE
 expected_resources:
   - references/figma-to-code.md

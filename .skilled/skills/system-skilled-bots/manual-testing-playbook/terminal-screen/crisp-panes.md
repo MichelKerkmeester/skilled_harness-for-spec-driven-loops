@@ -1,6 +1,6 @@
 ---
 title: "BOT-120 -- The conversation draws over the whole terminal and the bots list opens in the place of the input"
-description: "This scenario proves that the conversation draws over the whole terminal with no header line, no bots panel, no open-bot tab row and no status bar, that the open question stands as a screen in the place of the input at 132x30 and 80x24, that the bots list opens in the place of the input with its own title row and key line, and that the frame keeps its edges under mono and ASCII."
+description: "This scenario proves that the conversation draws over the whole terminal and the bots list opens in the place of the input."
 version: 1.0.21.0
 ---
 

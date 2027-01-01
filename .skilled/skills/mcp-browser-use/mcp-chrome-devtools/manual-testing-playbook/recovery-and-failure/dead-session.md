@@ -1,7 +1,7 @@
 ---
 title: "BDG-021 -- Dead session (DESTRUCTIVE)"
 description: "This scenario validates dead-session recovery for `BDG-021`. It focuses on confirming that killing the underlying Chrome process produces a clear bdg error and that a fresh session restart fully recovers. DESTRUCTIVE: kills the active Chrome process."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BDG-021 -- Dead session (DESTRUCTIVE)
@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `BDG-021` and confirm th
 - Step 1: exit 0; session active
 - Step 2: status reports `https://example.com` as the URL
 - Step 3: exit 0 (the bdg-owned Chrome process, matched by its `--user-data-dir`, was found and killed)
-- Step 4: exit != 0; stderr contains "session" / "disconnected" / "target closed" / "browser closed"
+- Step 4: post-kill `bdg dom screenshot /tmp/x.png 2>&1` exits non-zero; stderr contains "session" / "disconnected" / "target closed" / "browser closed"
 - Step 5: exit 0
 - Step 6: exit 0
 - Step 7: file exists with PNG magic `89 50 4e 47`
@@ -89,6 +89,8 @@ Capture all command outputs, exit codes, the post-kill error message verbatim, a
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Port conflict](../../references/feature-catalog/features--cli.md#port-conflict) | Matching feature catalog entry |
+| [Dead session recovery](../../references/feature-catalog/features--cli.md#dead-session-recovery) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

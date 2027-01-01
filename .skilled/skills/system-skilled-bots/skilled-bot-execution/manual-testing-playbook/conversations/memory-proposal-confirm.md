@@ -1,7 +1,7 @@
 ---
 title: "BOT-031 -- A remember line becomes a proposal and only confirm appends it"
-description: "This scenario proves that a `[REMEMBER]` line in a clean run's answer writes a `memory-proposal` item under the `memory-proposals` sentinel, that an answer other than `confirm` or `reject` is refused `review-answer-invalid` with exit 4, that `confirm` appends the fact with its actor and source, and that `reject` appends nothing."
-version: 1.0.12.0
+description: "A remember line becomes a proposal and only confirm appends it."
+version: 1.0.13.0
 ---
 
 # BOT-031 -- A remember line becomes a proposal and only confirm appends it
@@ -13,6 +13,8 @@ This document is the execution contract for `BOT-031`. It names the verbs, the r
 ## 1. OVERVIEW
 
 The operator runs a bot whose answer carries a `[REMEMBER]` line. The run ends `completed` and the line becomes a `memory-proposal` item rather than a memory entry. The operator tries an answer the item does not offer, is refused, then confirms. The fact lands in the bot's memory file with the operator as actor. A second run proposes another fact, the operator rejects it, and the file is unchanged.
+
+Verify a remember line becomes a proposal and only confirm appends it.
 
 ### Why This Matters
 

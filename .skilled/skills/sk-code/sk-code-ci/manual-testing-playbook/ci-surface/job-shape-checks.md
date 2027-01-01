@@ -2,7 +2,7 @@
 id: ci-surface-job-shape
 category: ci_surface
 title: 'The report flags the missing job shape and the templates render it'
-description: "This scenario validates the job shape rules for `ci-surface-job-shape`. It focuses on the six drift flags the report raises for a job with no timeout, permissions, concurrency or switch, and on the workflow and job templates that render the shape from the repository CI profile."
+description: "The report flags six drift flags for a job with no timeout, permissions, concurrency or switch."
 version: 1.0.3.0
 ---
 

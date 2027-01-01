@@ -1,7 +1,7 @@
 ---
 title: "BDG-019 -- Missing browser"
-description: "This scenario validates the missing-browser error path for `BDG-019`. It focuses on confirming bdg returns a clear, actionable error when no Chrome / Chromium / Edge is resolvable."
-version: 1.0.1.0
+description: "This scenario validates the missing-browser error path for `BDG-019`. It focuses on confirming `bdg` returns a clear, actionable error when no Chrome / Chromium / Edge is resolvable."
+version: 1.0.2.0
 ---
 
 # BDG-019 -- Missing browser
@@ -74,6 +74,7 @@ Capture the operator's normal browser path (step 1), the full stderr from step 2
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Missing browser](../../references/feature-catalog/features--cli.md#missing-browser) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

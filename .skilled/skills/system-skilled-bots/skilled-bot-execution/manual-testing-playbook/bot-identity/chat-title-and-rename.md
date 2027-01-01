@@ -1,6 +1,6 @@
 ---
 title: "BOT-160 -- A conversation is named by its first message and renamed by the operator"
-description: "This scenario proves that a new chat conversation lists a title taken from its first message, that `bots chat <id> --rename <title>` replaces it in `--list`, `--list --json` and `--search`, that a title starting with a dash is taken as the title, and that a rename of a conversation that does not exist is refused."
+description: "A conversation is named by its first message and renamed by the operator."
 version: 1.1.9.0
 ---
 

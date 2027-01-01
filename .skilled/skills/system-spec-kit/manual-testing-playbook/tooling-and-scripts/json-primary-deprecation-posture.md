@@ -1,6 +1,6 @@
 ---
 title: "154 -- JSON-primary deprecation posture"
-description: "This scenario validates the JSON-primary deprecation posture: routine saves prefer --json/--stdin, direct positional JSON file input remains supported on the same structured path, and operator guidance reflects the JSON-first save contract."
+description: "Routine saves prefer --json/--stdin, positional JSON file input stays supported on the same path, and guidance reflects the JSON-first contract."
 version: 1.6.3.0
 id: tooling-and-scripts-json-primary-deprecation-posture
 expected_workflow_mode: UNKNOWN

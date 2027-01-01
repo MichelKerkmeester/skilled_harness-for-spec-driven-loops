@@ -2,7 +2,7 @@
 id: CQ-015
 category: quality_gate
 title: 'The ceiling report tags the markers whose trigger cannot fire'
-description: "This scenario validates the ceiling-marker report for `CQ-015`. It runs the report over a small folder holding one marker per tag state and confirms each output line, the closing counts line and the exit status, then replays the report's own test cases."
+description: "The ceiling-marker report prints one line per marker with its tag, closes with the counts line and exits 0 either way."
 expected_intent: QUALITY
 expected_resources:
   - scripts/ceiling-report.sh

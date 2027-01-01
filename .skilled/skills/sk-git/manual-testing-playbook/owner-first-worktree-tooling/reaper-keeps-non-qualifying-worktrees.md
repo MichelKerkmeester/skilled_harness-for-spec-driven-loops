@@ -1,6 +1,6 @@
 ---
 title: "GIT-033 -- Keep human, detached, dirty, and marker-ambiguous worktrees"
-description: "This scenario validates report-only keep behavior for `GIT-033`. It focuses on prove the reaper leaves every non-qualifying worktree alone: human task, detached, dirty wrapper, live-marker wrapper, malformed-marker wrapper, and non-wrapper-grammar work/ branches."
+description: "This scenario validates report-only keep behavior for `GIT-033`. It focuses on prove the reaper keeps every non-qualifying worktree: human, detached, dirty, live-marker, and malformed-marker."
 version: 1.1.5.0
 ---
 

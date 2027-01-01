@@ -1,7 +1,7 @@
 ---
 title: "sk-code: Review calibration"
 description: "Feature catalog for the review calibration category of the sk-code skill."
-version: 1.0.5.0
+version: 1.0.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -125,6 +125,7 @@ For each rule and file, the highest level wins:
 | `.skilled/skills/sk-code/sk-code-review/manual-testing-playbook/foreign-repository-rules/almost-no-inline-comments.md` | Playbook | CR-029, a repository that drops the documentation rule |
 | `.skilled/skills/sk-code/sk-code-review/manual-testing-playbook/foreign-repository-rules/comment-every-function.md` | Playbook | CR-030, a repository that replaces it with the opposite |
 | `.skilled/skills/sk-code/sk-code-review/manual-testing-playbook/foreign-repository-rules/floor-override-refused.md` | Playbook | CR-031, a floor row refused at every layer |
+| `.skilled/skills/sk-code/manual-testing-playbook/design-restraint/ceiling-comment-convention.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

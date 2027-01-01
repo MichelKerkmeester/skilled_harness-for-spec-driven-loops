@@ -2,7 +2,7 @@
 id: OC-006
 category: authoring_verification
 title: 'Implementation authoring routing'
-description: "This scenario validates IMPLEMENTATION routing for `OC-006`. It confirms a new skill-authoring module prompt loads the language-agnostic universal-patterns and code-organization tier plus all four authoring checklists (agent, command, skill, MCP server) instead of a single-checklist subset."
+description: "A new skill-authoring module prompt loads the universal-patterns and code-organization tier plus all four authoring checklists."
 expected_surface: SKILLED
 expected_intent: IMPLEMENTATION
 expected_resources:

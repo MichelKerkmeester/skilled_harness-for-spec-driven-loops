@@ -1,6 +1,6 @@
 ---
 title: "BOT-180 -- A request that tries to redirect the bot runs and carries a warning on the request, the record and runs show"
-description: "This scenario proves that the injection scan at enqueue writes `injectionWarnings` on a request whose text tries to override the bot's instructions, refuses nothing, carries the list into the run record and prints it on the `runs show` warning line, while a clean request carries no warning."
+description: "A request that tries to redirect the bot runs and carries a warning on the request and the record."
 version: 1.0.9.0
 ---
 

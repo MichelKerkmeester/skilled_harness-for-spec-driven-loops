@@ -3,7 +3,7 @@ id: frontend-surface-web-elements
 category: frontend_surface
 stage: routing
 title: 'Web elements routing'
-description: "This scenario validates WEB_ELEMENTS routing. It confirms a request to add a dialog and a popover loads the cross-stack core, the web layer and the elements reference, rather than a visual or Figma resource set."
+description: "A request to add a dialog and a popover loads the cross-stack core, the web layer and the elements reference, not a visual or Figma resource set."
 expected_intent: WEB_ELEMENTS
 expected_resources:
   - references/frontend-practice.md

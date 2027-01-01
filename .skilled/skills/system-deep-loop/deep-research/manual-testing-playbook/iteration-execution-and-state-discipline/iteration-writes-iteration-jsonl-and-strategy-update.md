@@ -1,7 +1,7 @@
 ---
 title: "DR-008 -- Iteration writes iteration-NNN.md, JSONL record, and reducer refresh"
-description: "Verify that each completed iteration writes the detailed iteration file, appends JSONL, and provides the reducer enough evidence to refresh synchronized packet state."
-version: 1.14.3.0
+description: "Each completed iteration writes its detailed iteration file, appends JSONL, and gives the reducer enough evidence to refresh packet state."
+version: 1.14.4.0
 ---
 
 # DR-008 -- Iteration writes iteration-NNN.md, JSONL record, and reducer refresh
@@ -65,7 +65,7 @@ Use the reducer script and runtime agent write contract as the lower-level sourc
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Iteration dispatch](../../references/feature-catalog/features--loop-lifecycle.md#iteration-dispatch) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,3 @@ Use the reducer script and runtime agent write contract as the lower-level sourc
 - Playbook ID: DR-008
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/iteration-writes-iteration-jsonl-and-strategy-update.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

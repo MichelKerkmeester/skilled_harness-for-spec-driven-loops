@@ -1,7 +1,7 @@
 ---
 title: "DRV-003 -- Parameterized invocation max-iterations and convergence"
 description: "Verify that --max-iterations (default 7) and --convergence (default 0.10) parameters are documented and flow through to the review config."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-003 -- Parameterized invocation max-iterations and convergence
@@ -65,7 +65,7 @@ Cross-reference the quick reference parameter table with the YAML `step_create_c
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [Executor selection contract](../../references/feature-catalog/features--run-flow.md#executor-selection-contract) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,3 @@ Cross-reference the quick reference parameter table with the YAML `step_create_c
 - Playbook ID: DRV-003
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `entry-points-and-modes/parameterized-invocation-max-iterations-convergence.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

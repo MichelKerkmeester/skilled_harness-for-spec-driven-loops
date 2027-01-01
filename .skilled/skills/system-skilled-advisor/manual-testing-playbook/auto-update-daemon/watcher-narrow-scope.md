@@ -1,6 +1,6 @@
 ---
 title: "AU-001 Chokidar Watcher Narrow Scope"
-description: "Manual validation that the daemon Chokidar watcher subscribes only to SKILL.md, ROUTER.md, graph-metadata.json and derived.key_files paths and does not fire on unrelated file changes."
+description: "The daemon Chokidar watcher subscribes only to skill metadata paths."
 trigger_phrases:
   - "au-001"
   - "watcher scope"

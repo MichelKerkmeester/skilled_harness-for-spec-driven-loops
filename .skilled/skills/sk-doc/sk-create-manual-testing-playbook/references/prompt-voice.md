@@ -9,7 +9,7 @@ trigger_phrases:
   - "real user request baseline"
 importance_tier: normal
 contextType: implementation
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Manual Testing Playbook Prompt Voice - Natural-Human vs RCAF
@@ -59,7 +59,7 @@ The `Real user request:` field is always natural-human regardless of which voice
 **Natural-human prompts**:
 
 - Imperative or interrogative ("Review this PR for security issues", "Why is this test flaky?", "Help me start an OAuth feature").
-- Compact enough for a 9-column table cell (single sentence, ideally ≤25 words).
+- One plain sentence below 150 characters, because it becomes the table cell in the generated index.
 - Specific to the test scenario - not "do a code review" but "Review this auth diff and flag any P0 blockers".
 - Match the voice of the existing `Real user request:` field, but more compact.
 

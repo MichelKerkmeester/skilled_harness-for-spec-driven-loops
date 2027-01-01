@@ -1,6 +1,6 @@
 ---
 title: "GIT-028 -- Orchestrated child execs in place"
-description: "This scenario validates Orchestrated child execs in place for `GIT-028`. It focuses on prove a dispatched child (AI_SESSION_CHILD=1) or a session already inside a linked worktree execs the runtime in place instead of allocating a second nested worktree."
+description: "This scenario validates Orchestrated child execs in place for `GIT-028`. It focuses on prove a dispatched child or linked-worktree session execs in place instead of allocating a nested worktree."
 version: 1.0.5.0
 ---
 

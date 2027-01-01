@@ -2,7 +2,7 @@
 title: "BACKEND-001 -- Headless Backend Selection"
 description: "This scenario validates that headless Code Mode execution always selects the local stdio Notion backend, never the interactive remote OAuth backend."
 stage: routing
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # BACKEND-001 -- Headless Backend Selection
@@ -84,7 +84,7 @@ Cleanup: none (read-only inspection).
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy, wave order, and result-persistence contract |
-| [`../../references/feature-catalog/feature-catalog.md`](../../references/feature-catalog/feature-catalog.md) | Root catalog, section 2 Backend selection |
+| [Local stdio backend (registered)](../../references/feature-catalog/features--backends-and-knowledge.md#local-stdio-backend-registered) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

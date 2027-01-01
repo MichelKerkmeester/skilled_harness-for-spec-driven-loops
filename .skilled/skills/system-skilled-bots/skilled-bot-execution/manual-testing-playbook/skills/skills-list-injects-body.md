@@ -1,6 +1,6 @@
 ---
 title: "BOT-056 -- A named skill's body reaches the prompt inside its own block"
-description: "This scenario proves that `skills:` parses into a list of names, that the runner loads each named skill's body from the skilled tree and inserts it at the skills position inside one `<skill_content name=\"<name>\">` block per skill, that the block sits after the memory block and before the standing body, and that a name which does not resolve refuses the run before dispatch."
+description: "A named skill body reaches the prompt inside its own block after memory."
 version: 1.0.10.0
 ---
 

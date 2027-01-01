@@ -1,7 +1,7 @@
 ---
 title: "DR-026 -- Ruled-out directions synthesized"
 description: "Verify that iteration ruledOut data is consolidated into an Eliminated Alternatives section in research/research.md."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-026 -- Ruled-out directions synthesized
@@ -66,7 +66,8 @@ Privilege the loop protocol synthesis rules for the canonical consolidation cont
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Synthesis](../../references/feature-catalog/features--loop-lifecycle.md#synthesis) | Matching feature catalog entry |
+| [Negative knowledge](../../references/feature-catalog/features--state-and-output.md#negative-knowledge) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +86,3 @@ Privilege the loop protocol synthesis rules for the canonical consolidation cont
 - Playbook ID: DR-026
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `synthesis-save-and-guardrails/ruled-out-directions-in-synthesis.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

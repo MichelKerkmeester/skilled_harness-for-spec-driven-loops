@@ -2,14 +2,14 @@
 id: CQ-012
 category: quality_gate
 title: 'A repository that switches a hygiene rule off is not blocked by it'
-description: "This scenario validates the gate run for `CQ-012`. It builds a repository whose code carries a tracker reference in a comment, runs the gate with and without `commentHygiene.disableRules`, and reads the resolver's view of the repository's `## Rule overrides` section. With the key the gate reads NO_BLOCKER_FOUND, and without it the same file takes the blocking gate value."
+description: "A repository that disables a hygiene rule via `commentHygiene.disableRules` reads `NO_BLOCKER_FOUND` and lists the rule as disabled."
 expected_intent: QUALITY
 expected_resources:
   - references/quality-config.md
   - references/runner-contract.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # CQ-012: A Repository That Switches A Hygiene Rule Off Is Not Blocked By It
@@ -194,6 +194,7 @@ Command transcript from steps 1 to 5, the frontmatter block with `expected_inten
 | --- | --- |
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/features--quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | The feature catalog entry for the hygiene key and the disabled-rule list |
+| [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/features--quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

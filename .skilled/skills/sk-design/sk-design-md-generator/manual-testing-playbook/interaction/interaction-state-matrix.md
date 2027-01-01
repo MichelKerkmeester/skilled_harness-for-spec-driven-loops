@@ -1,6 +1,6 @@
 ---
 title: "INTERACT-001 -- Interaction Capture And State Matrix"
-description: "This scenario validates interaction capture for INTERACT-001. Interaction capture is default-on, so a plain extraction run captures hover, focus, active, and disabled states and the resulting tokens.json carries interaction data the writer turns into the v3 Style Reference's Components hover/focus/active states. The opt-out path (--fast-no-interaction / --no-interaction) leaves those states absent rather than fabricating them."
+description: "A default extraction captures interaction states and the opt-out leaves them absent."
 version: 1.0.5.0
 expected_intent: EXTRACT_WRITE
 expected_resources:

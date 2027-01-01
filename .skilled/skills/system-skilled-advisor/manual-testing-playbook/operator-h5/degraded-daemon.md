@@ -5,7 +5,7 @@ trigger_phrases:
   - "op-001"
   - "degraded daemon"
   - "degraded"
-version: 0.8.7.0
+version: 0.8.8.0
 id: OP-001
 category: operator_h5
 stage: routing
@@ -70,6 +70,12 @@ node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /absolute/pa
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Live / Stale / Absent / Unavailable Trust State](../../references/feature-catalog/features--indexing-and-daemon.md#live--stale--absent--unavailable-trust-state) | Matching feature catalog entry |
 
 - `.skilled/skills/system-skilled-advisor/runtime/lib/daemon/`
 - `.skilled/skills/system-skilled-advisor/runtime/lib/freshness/`

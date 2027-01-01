@@ -2,7 +2,7 @@
 id: CQ-008
 category: quality_gate
 title: 'Restraint prompt routes to the quality gate and the Design Restraint Ladder'
-description: "This scenario validates QUALITY routing for `CQ-008`. It confirms the restraint prompt `apply yagni to this change` resolves a single route to `sk-code-quality`, matches `CODE_QUALITY` at stage two, and lands on the Design Restraint Ladder before any code is added."
+description: "The restraint prompt `apply yagni to this change` routes to `sk-code-quality`, reports `CODE_QUALITY` and reaches the Design Restraint Ladder."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md

@@ -7,7 +7,7 @@ description: "Verify record refuses verified status without --verify-cmd and --e
 expected_intent: loop
 expected_workflow_mode: loop
 expected_leaf_resources: []
-version: "1.0.3.0"
+version: "1.0.4.0"
 ---
 
 # LM-003: Verified Record Guard
@@ -135,3 +135,4 @@ printf 'state_unchanged_after_missing_exit=yes\n'
 - **Sandbox**: A temporary directory created by `mktemp -d`.
 - **Concurrent-safe**: Yes
 - **Last validated**: See captured run evidence.
+- Feature file path: `loop-mode/verified-record-guard.md`

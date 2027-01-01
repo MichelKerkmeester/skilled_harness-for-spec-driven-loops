@@ -1,6 +1,6 @@
 ---
 title: "BOT-178 -- A scripted conversation addresses bots by alias and id from the screen"
-description: "This scenario proves through a scripted three-line conversation typed into the screen that `@<alias>` and `@<id>` in a message reach the addressed bot and draw on its page rather than on the page they were typed on, and that an unknown address is refused with the line returned to the draft."
+description: "This scenario proves that a scripted conversation reaches bots by `@<alias>` and `@<id>` and draws each turn on the addressed bot's page."
 version: 1.0.11.0
 ---
 

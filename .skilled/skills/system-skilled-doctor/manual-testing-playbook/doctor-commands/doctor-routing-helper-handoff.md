@@ -1,6 +1,6 @@
 ---
 title: "DOC-406 -- Doctor routing hands a reworded problem to /doctor:helper"
-description: "Manual scenario validating that a doctor problem worded unlike any bridge phrase reaches /doctor:helper, and that an ordinary request sharing doctor words gets no doctor line."
+description: "A doctor problem worded unlike any bridge phrase reaches /doctor:helper, and an ordinary request sharing doctor words gets no doctor line."
 version: 1.1.4.0
 id: doctor-commands-doctor-routing-helper-handoff
 expected_workflow_mode: UNKNOWN

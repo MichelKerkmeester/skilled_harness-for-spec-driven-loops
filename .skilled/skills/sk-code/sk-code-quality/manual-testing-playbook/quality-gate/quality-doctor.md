@@ -2,7 +2,7 @@
 id: CQ-023
 category: quality_gate
 title: 'The quality doctor shows the seats, the override rows and the disabled rules'
-description: "This scenario validates the quality target of `/doctor:sk-code` for `CQ-023`. It runs `status` over a repository config that names one checklist and switches one hygiene rule off, and reads the seat list, both override rows, the disabled-rule list and the refusal `init` gives an existing config."
+description: "The doctor's `status` names each checklist with its seat and override rows and the disabled rules; `init --apply` refuses an existing config."
 expected_intent: QUALITY
 expected_resources:
   - references/quality-config.md

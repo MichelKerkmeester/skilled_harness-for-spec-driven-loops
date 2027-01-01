@@ -2,7 +2,7 @@
 id: OC-010
 category: language_standards
 title: 'JavaScript standards routing'
-description: "This scenario validates JAVASCRIPT routing for `OC-010`. It confirms a CommonJS plugin prompt loads the JavaScript style guide, the module/docs and security/exemption quality standards, and the JavaScript quick reference instead of a generic implementation or TypeScript resource set."
+description: "A CommonJS plugin prompt loads the JavaScript style guide, module/docs and security/exemption quality standards, and quick reference."
 expected_surface: SKILLED
 expected_intent: JAVASCRIPT
 expected_resources:

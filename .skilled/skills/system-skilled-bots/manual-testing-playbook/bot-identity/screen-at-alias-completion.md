@@ -1,7 +1,7 @@
 ---
 title: "BOT-177 -- The at-sign list offers bot aliases and ids before the files"
-description: "This scenario proves that typing `@` and a letter in the composer lists the matching bots' aliases first and then their ids as `@<name>` rows ahead of the files, that `Enter` puts the chosen name in the draft, and that a bare `@` still lists files only."
-version: 1.0.9.0
+description: "This scenario proves that typing `@` and a letter lists the matching bot aliases and ids before the files, and Enter inserts the picked name."
+version: 1.0.10.0
 ---
 
 # BOT-177 -- The at-sign list offers bot aliases and ids before the files
@@ -26,7 +26,7 @@ Addressing another bot from the composer is a typing task the screen can finish.
 - Real user request: `Help me address another bot by its nickname while I type.`
 - Prompt: `Help me address another bot by its nickname while I type.`
 - Expected execution process: build the world, open the screen, type at-sign prefixes and read the list each time, exit, remove the world.
-- Expected signals: list rows `@helper` and `@hal` for `@h`, `@helper` for `@he`, three `@pb-` rows for `@pb`, a draft holding `@helper`, and file rows with no `@` row for a bare `@`.
+- Expected signals: list rows `@helper` and `@hal` for `@h`, `@helper` for `@he`, three `@pb-` rows for `@pb`, a draft holding `@helper`, and file rows with no `@` row for a bare `@`. Verify `@` and a letter list matching aliases then ids as `@<name>` rows ahead of the files, `Enter` inserts one, and a bare `@` lists files only.
 - Desired user-visible outcome: the operator completes a bot name like a file name.
 - Pass/fail: PASS if each list and the insert read as above. FAIL if an alias row is missing, an id row comes before an alias row, or a bare `@` lists a bot.
 

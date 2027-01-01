@@ -1,6 +1,6 @@
 ---
 title: "CR-036 -- Two same-level checklists that disagree are a conflict"
-description: "This scenario validates the Conflicts outcome of the rule-override contract for `CR-036`. It focuses on two repository checklists at the same precedence level that set different limits on one rule, and on the review applying the default lens while naming both files under Conflicts and in its Next Steps."
+description: "Two same-level checklists that disagree are a conflict; the review applies the default lens while naming both."
 version: 1.0.1.0
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "CM-012 -- Promise.all parallel"
 description: "This scenario validates Promise.all parallel execution for `CM-012`. It focuses on confirming that three independent tool calls inside `Promise.all` execute in parallel and all results return."
-version: 1.0.0.7
+version: 1.0.1.0
 id: CM-012
 category: multi_tool_workflows
 stage: routing
@@ -19,7 +19,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates `Promise.all` parallel execution for `CM-012`. It focuses on confirming that three independent tool calls wrapped in `Promise.all` execute concurrently inside a single `call_tool_chain` and all three results return.
+This scenario validates `Promise.all([toolA(), toolB(), toolC()])` parallel execution for `CM-012`. It focuses on confirming that three independent tool calls wrapped in `Promise.all` execute concurrently inside a single `call_tool_chain` and all three results return.
 
 ### Why This Matters
 
@@ -34,6 +34,7 @@ Operators run the exact prompt and command sequence for `CM-012` and confirm the
 - Objective: Verify `Promise.all([clickup_get_teams(), clickup_get_workspace_views(), clickup_get_user()])` returns all three results and total wall time < sum of individual times.
 - Real user request: `"Get me my workspaces, views, and user info in one call."`
 - RCAF Prompt: `As a manual-testing orchestrator, run three independent read-only ClickUp calls (get_teams, get_workspace_views, get_user) via Promise.all in a single call_tool_chain execution against the live ClickUp API. Verify all three return successfully. Return a concise user-facing pass/fail verdict with the main reason.`
+- Prompt summary: As a manual-testing orchestrator, run three independent read-only ClickUp calls (`get_teams`, `get_workspace_views`, `get_user`) via `Promise.all` in a single `call_tool_chain` execution. Verify all three return successfully. Return a concise user-facing pass/fail verdict with the main reason.
 - Expected execution process: single `call_tool_chain` invocation with `Promise.all` wrapping the three calls; capture wall time.
 - Expected signals: chain returns array of length 3; each entry is a non-error response; total wall time < sum of individual call times (parallel evidence).
 - Desired user-visible outcome: A short report quoting the three result types, the total wall time, and an estimated parallelism factor with a PASS verdict.

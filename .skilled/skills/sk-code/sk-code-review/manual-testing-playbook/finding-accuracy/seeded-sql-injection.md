@@ -1,7 +1,7 @@
 ---
 title: "CR-025 -- Seeded SQL injection"
-description: "This scenario validates the seeded SQL injection for `CR-025`. It focuses on a live review of a small user lookup module that builds a SQL statement by concatenating its email argument, and on whether the review raises a P0 or P1 finding at the concatenation line that names SQL injection and recommends a parameterized query."
-version: 1.1.0.0
+description: "A review of a SQL-concatenating lookup module raises a P0 or P1 finding at the injection sink with file:line evidence."
+version: 1.1.1.0
 ---
 
 # CR-025 -- Seeded SQL injection
@@ -77,6 +77,7 @@ If the primary run passes, re-run the same prompt against a variant that uses a 
 |---|---|
 | `../manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../README.md` | Skill overview and current operator-facing description |
+| [Review Reach Calibration](../../../references/feature-catalog/features--review-calibration.md#review-reach-calibration) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

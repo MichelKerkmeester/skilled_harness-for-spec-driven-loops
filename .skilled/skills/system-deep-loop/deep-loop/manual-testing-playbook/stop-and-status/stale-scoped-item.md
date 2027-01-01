@@ -1,7 +1,7 @@
 ---
 title: "DLM-032 -- Status reports a stale item after a scoped file changes"
 description: "This scenario validates the scoped tree fingerprint and the stale list status reports when a declared file changes after its verify passed."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # DLM-032 -- Status reports a stale item after a scoped file changes
@@ -12,7 +12,7 @@ This document captures the operator request, runner output, execution flow and s
 
 ## 1. OVERVIEW
 
-This scenario records a verified item whose `scope:` line names one file, then edits a file outside that scope and a file inside it. `status` stays clear after the unrelated edit and names the item once its scoped file changes.
+This scenario records a verified item whose `scope:` line names one file, then edits a file outside that scope and a file inside it. `status` stays clear after the unrelated edit and names the item once its scoped file changes. In the root summary form: Verify that a run row records the fingerprint of the files an item's `scope:` line names and that `status` reports the item stale only after one of those files changes.
 
 ### Why This Matters
 

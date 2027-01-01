@@ -1,7 +1,7 @@
 ---
 title: "DOC-412 -- Doctor env change setting conversation"
-description: "Conversation scenario validating that a plain-language setting change routes to /doctor:env, previews the exact hook-flags.env line and writes only after a yes."
-version: 1.0.0.0
+description: "A plain-language setting change routes to /doctor:env, previews the exact hook-flags.env line, and writes only after a yes."
+version: 1.0.1.0
 ---
 
 # DOC-412 -- Doctor env change setting conversation
@@ -209,6 +209,12 @@ If the first turn does not mention `/doctor:env`, run the advisor hook probe in 
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Doctor Command Routing](../../../system-skilled-advisor/references/feature-catalog/features--scorer-fusion.md#doctor-command-routing) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Routing probe companion: [DOC-411](doctor-routing-change-setting-prompt.md)

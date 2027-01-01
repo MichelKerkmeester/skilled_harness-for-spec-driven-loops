@@ -1,6 +1,6 @@
 ---
 title: "BOT-083 -- Switching bots in the chat gives each bot its own conversation"
-description: "This scenario proves that the bots list moves the page from `pb-chat` to `pb-two`, which draws its own empty conversation under the start header and a bare `❯`, that showing `pb-chat` again brings its `hi one` turns back, that `b` on the page opens no bot list and types a letter, that a typed draft stays on its own bot's page and comes back with it, and that a line beginning `@pb-two` sent to `pb-chat` is stored in `pb-chat`'s conversation under `pb-two`'s id and draws on `pb-two`'s page under that conversation, never on `pb-chat`'s page."
+description: "Switching bots in the chat gives each bot its own conversation and draft, and an `@pb-two` line typed in `pb-chat` draws on `pb-two`'s page."
 version: 1.0.33.0
 ---
 

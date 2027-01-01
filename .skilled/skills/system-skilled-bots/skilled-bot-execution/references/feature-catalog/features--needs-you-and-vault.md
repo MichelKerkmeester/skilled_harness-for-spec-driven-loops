@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Needs you and vault"
 description: "Feature catalog for operator loop and vault."
-version: 1.0.25.0
+version: 1.0.26.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -98,6 +98,7 @@ Use this to see which bot runs are waiting for your decision. The bot's later ru
 | `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Test | Parking per executor kind, the hold and its release, expired listing |
 | `.skilled/skills/system-skilled-bots/backend/tests/runner-hardening.vitest.ts` | Test | Unreadable items and an unlistable folder hold the bot |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/needs-you-park-and-hold.md` | Playbook | BOT-014 A run that asks a question parks and holds the next run |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/person-runs-bot-answers-sees-end.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -250,6 +251,12 @@ Use this to answer a bot's question and let its parked run continue.
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/answer-resumes-parked-run.md` | Playbook | BOT-015 Answering a needs-you item resumes the parked run |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/resumed-run-knows-what-was-done.md` | Playbook | BOT-361 A cold resume carries what the parked run said |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/run-answer-question.md` | Playbook | Routes an answer request to the run mode |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/grants-list-and-revoke.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/grant-kind-always-asks-refused.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/answer-take-back.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/answer-several-with-answers-flag.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/answer-hold-delays-resume.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/person-runs-bot-answers-sees-end.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

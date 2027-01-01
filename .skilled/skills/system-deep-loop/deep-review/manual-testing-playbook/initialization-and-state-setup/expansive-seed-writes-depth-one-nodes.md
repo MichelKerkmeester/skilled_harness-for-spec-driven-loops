@@ -1,7 +1,7 @@
 ---
 title: "DRV-077 -- Expansive seed writes depth-one nodes before iteration one"
-description: "This scenario validates that an expansive review run decomposes its target into depth-one sub-target nodes before iteration one, on a plain run and before fan-out spawns on a fan-out run, and that the seed writes no inbox, for `DRV-077`."
-version: 1.13.6.0
+description: "This scenario validates that an expansive run decomposes its target into depth-one nodes before iteration one, for `DRV-077`."
+version: 1.13.7.0
 ---
 
 # DRV-077 -- Expansive seed writes depth-one nodes before iteration one
@@ -80,7 +80,8 @@ Command 1 prints `Tests  1 passed` (the rest of the file skipped), and the case 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/features--depth-and-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the `deep-review` expansive depth mode; the implementation anchors below are the contract |
+| [Expansive depth mode (--depth-mode=expansive)](../../references/feature-catalog/features--depth-and-convergence.md#expansive-depth-mode---depth-modeexpansive) | Matching feature catalog entry |
+| [Depth mode flag (--depth-mode)](../../../references/feature-catalog/features.md#depth-mode-flag---depth-mode) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

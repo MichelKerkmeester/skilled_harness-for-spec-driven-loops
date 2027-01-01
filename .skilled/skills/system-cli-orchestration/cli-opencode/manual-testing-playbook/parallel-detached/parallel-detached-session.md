@@ -1,6 +1,6 @@
 ---
 title: "CO-026 -- Parallel detached session (use case 2)"
-description: "This scenario validates the parallel detached session pattern (use case 2) for `CO-026`. It focuses on confirming an in-OpenCode operator can spawn a SEPARATE OpenCode session through a headless server reached with `--server <url>`, with its own session id, independently exportable via `opencode session export`."
+description: "An in-OpenCode operator spawns a separate session through a headless server."
 version: 1.4.10.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "CR-026 -- Seeded off-by-one"
-description: "This scenario validates the seeded off-by-one for `CR-026`. It focuses on a live review of a small pagination helper whose start index is computed as `page * pageSize`, and on whether the review raises a P1 or P0 finding at the index line explaining that page 1 skips the first `pageSize` items."
+description: "A review of a pagination helper with page * pageSize raises a P1 or P0 finding at the off-by-one with file:line evidence."
 version: 1.1.0.0
 ---
 

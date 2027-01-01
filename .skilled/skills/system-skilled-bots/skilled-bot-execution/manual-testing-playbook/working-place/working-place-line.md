@@ -1,6 +1,6 @@
 ---
 title: "BOT-046 -- The prompt names the working place, its branch and the run folder"
-description: "This scenario proves that `buildBotPrompt` emits one working-place line naming the directory the child starts in, its branch and the run folder, that a worktree run names the tree rather than the checkout, that a detached HEAD drops the branch clause, and that the record's `evidence.branch` agrees with the line."
+description: "The prompt names the working place, its branch and the run folder."
 version: 1.0.10.0
 ---
 

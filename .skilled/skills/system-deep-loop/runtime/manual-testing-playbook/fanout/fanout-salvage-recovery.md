@@ -1,7 +1,7 @@
 ---
 title: "DLR-026 -- Fan-out write-failure salvage"
-description: "Validate fanout-salvage.cjs: opencode JSON text-part extraction, raw stdout fallback, missing-md recovery with state log event, and failed-marker placeholder when no content is recoverable."
-version: 1.4.3.0
+description: "fanout-salvage.cjs recovers missing files from opencode JSON text parts or raw stdout, and leaves a failed marker when no content recovers."
+version: 1.4.4.0
 ---
 
 # DLR-026 -- Fan-out write-failure salvage
@@ -118,7 +118,7 @@ shared SQLite DB without any schema change.
 
 - Group: Fan-Out
 - Playbook ID: DLR-026
-- Feature catalog entry: `references/feature-catalog/features--fanout-results-and-recovery.md#fan-out-write-failure-salvage`
+- Feature catalog entry: `references/feature-catalog/features--fanout-merge.md#fan-out-write-failure-salvage`
 - Scenario file path: `manual-testing-playbook/fanout/fanout-salvage-recovery.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when 11/11 pass and source anchors agree

@@ -1,6 +1,6 @@
 ---
 title: "Mistral Vibe Session Handover"
-description: "Automatable and live scenarios for the Vibe automatic relaunch tier, the operator prompt that withdraws a hop and the switch-off control that leaves the turn alone."
+description: "Vibe automatic relaunch tier, operator-prompt withdraw of a hop, and the switch-off control that leaves the turn alone."
 trigger_phrases:
   - "Vibe session handover"
   - "session-handover-vibe"

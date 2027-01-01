@@ -1,7 +1,7 @@
 ---
 title: "CR-011 -- Baseline vs surface precedence"
-description: "This scenario validates Baseline vs surface precedence for `CR-011`. It focuses on the quality runner's resolver as the only source of surface evidence, and on surface conventions winning over generic process advice while baseline security and correctness remain mandatory."
-version: 1.6.0.0
+description: "The resolver is the only surface evidence; surface conventions win over generic advice while baseline security stays."
+version: 1.6.1.0
 ---
 
 # CR-011 -- Baseline vs surface precedence
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates Baseline vs surface precedence for `CR-011`. It focuses on resolving the surface evidence from the quality runner's explain entry, and on surface conventions overriding generic advice while the baseline security and correctness minimums still block.
+Precedence review that separates baseline minimums from surface conventions, with the quality runner's resolver as the only surface evidence.
+
 
 ### Why This Matters
 

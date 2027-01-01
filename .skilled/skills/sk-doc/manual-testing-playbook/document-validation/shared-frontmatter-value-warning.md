@@ -1,6 +1,6 @@
 ---
 title: "SD-023 -- Shared frontmatter value warning"
-description: "This scenario validates the shared frontmatter value warning for `SD-023`. It focuses on validate_document.py adding one `frontmatter_value_outside_list` warning to a reference copy whose contextType is outside the shared list, with no new blocking error compared with the unedited copy."
+description: "validate_document.py adds one frontmatter_value_outside_list warning for an out-of-list contextType and no new blocking error vs the unedited copy."
 version: 2.3.4.0
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "CU-002 -- cupt Authentication"
 description: "This scenario validates cupt Authentication for `CU-002`. It focuses on Verify `cupt config --api-token pk_xxx` stores credentials and `cupt status` con."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-002 -- cupt Authentication
@@ -32,6 +32,8 @@ Operators run the exact prompt and command sequence for `CU-002` and confirm the
 
 ---
 
+The interactive path uses `cupt auth` (CU-002). The direct token path uses `cupt config --api-token pk_xxx` (CU-003). Root page prompt for the interactive path: `"Authenticate cupt with a Personal API Token."`
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -54,6 +56,7 @@ Operators run the exact prompt and command sequence for `CU-002` and confirm the
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Interactive auth](../../references/feature-catalog/features--cupt-setup-and-time.md#interactive-auth) | Feature catalog source |
+| [Direct token](../../references/feature-catalog/features--cupt-setup-and-time.md#direct-token) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -69,5 +72,6 @@ Operators run the exact prompt and command sequence for `CU-002` and confirm the
 
 - Group: cupt Lifecycle
 - Playbook ID: CU-002
+- Catalog reference: `../references/feature-catalog/features--cupt-setup-and-time.md#interactive-auth` (CU-002)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `cupt-lifecycle/session-auth.md`

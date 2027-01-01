@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: Command surface"
 description: "Native command that returns prompt-safe skill recommendations with lane attribution, lifecycle metadata, fail-open freshness semantics and an optional compiled-routing enrichment."
-version: 0.9.29.0
+version: 0.9.30.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -125,6 +125,8 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "save this conver
 | `.skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/native-recommend-happy-path.md` | Playbook | Calls the command with attribution enabled and checks the envelope, `effectiveThresholds` and prompt safety. |
 | `.skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/ambiguous-brief-rendering.md` | Playbook | Checks that two close picks surface as ambiguous and that the brief does not overstate certainty. |
 | `.skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/lifecycle-redirect-metadata.md` | Playbook | Checks that `redirectFrom`, `redirectTo` and `status` lifecycle metadata surface through the command. |
+| `.skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/hub-command-attachment.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/command-offer-fit-gates.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

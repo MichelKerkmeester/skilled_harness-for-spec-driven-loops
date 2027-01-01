@@ -1,7 +1,7 @@
 ---
 title: "BOT-024 -- A request for a bot whose BOT.md changed after approval is quarantined, not run"
 description: "This scenario validates the request queue for `BOT-024`. It focuses on the drain refusing a queued run whose definition changed since the operator approved it, and on a fresh approval letting the next request run."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-024 -- A request for a bot whose BOT.md changed after approval is quarantined, not run
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 The operator approves a bot with `bots enable`. Then its `BOT.md` changes, the way a run with write access to the checkout could change it. An event queues a run. The drain must not run the bot. It must move the request to quarantine with the reason `definition-drifted` and name the changed file. Once the operator approves the change with `bots enable` again, a new request runs.
+
+Verify a queued run of a bot whose `BOT.md` changed since approval is quarantined as `definition-drifted` and never dispatched, and that a fresh approval lets the next request run.
 
 ### Why This Matters
 

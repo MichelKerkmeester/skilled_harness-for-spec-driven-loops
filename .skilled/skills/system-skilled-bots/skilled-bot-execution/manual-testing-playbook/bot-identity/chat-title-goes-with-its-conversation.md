@@ -1,6 +1,6 @@
 ---
 title: "BOT-161 -- A reset or a delete drops the title with its conversation"
-description: "This scenario proves that `bots chat --reset` and `--delete` remove a renamed conversation's title file with the conversation, and that the next first message names the reset conversation again."
+description: "A reset or a delete drops the conversation title with the conversation file."
 version: 1.0.9.0
 ---
 

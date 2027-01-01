@@ -1,6 +1,6 @@
 ---
 title: "MTP-005 -- Persist the scenario result"
-description: "Validates that a finished manual run saves its verdict, reason and evidence path into the owning skill's manual-testing-playbook/z_benchmark/reports/ folder through record-playbook-run.cjs."
+description: "A finished manual run saves its verdict, reason and evidence path into the owning skill's z_benchmark/reports/ folder."
 version: 1.2.3.0
 ---
 

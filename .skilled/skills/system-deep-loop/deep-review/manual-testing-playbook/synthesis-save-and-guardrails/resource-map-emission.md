@@ -1,7 +1,7 @@
 ---
 title: "DRV-029 -- Review resource-map emission"
 description: "Verify synthesis emits review/resource-map.md from converged deltas and honors the opt-out path."
-version: 1.11.5.0
+version: 1.11.6.0
 ---
 
 # DRV-029 -- Review resource-map emission
@@ -80,6 +80,7 @@ Privilege the YAML synthesis step and reducer behavior over secondary docs if th
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
 | `references/feature-catalog/features--depth-and-convergence.md#resource-map-emission` | Matching feature entry for the convergence-time emission contract |
+| [Resource Map Coverage Gate](../../references/feature-catalog/features--depth-and-convergence.md#resource-map-coverage-gate) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 

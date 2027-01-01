@@ -15,7 +15,7 @@ expected_leaf_resources:
   - workflow_mode: mcp-notion
     leaf_resource_id: references/api-gap-tools.md
 created: 2026-10-29
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # MT-011: Notion database request routes to mcp-notion
@@ -31,6 +31,8 @@ Strong `notion-aliases`/`notion-data` signal (Notion, Notion database) in `hub-r
 ### Why This Matters
 
 The frontmatter of this page is routing gold: the admission check replays the prompt below through the compiled router and fails the hub when the result differs, so a drift in the hub vocabulary shows up here first.
+
+This mode has a primary scenario but no blind holdout, because every word of its vocabulary names Notion. The root playbook reports that gap honestly instead of inferring coverage.
 
 ---
 
@@ -83,6 +85,7 @@ node .skilled/bin/compiled-route.cjs --hub mcp-tooling --prompt "Query my Notion
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
 | `hub-routing/notion-workspace-data.md` | Canonical per-feature execution contract |
+| [Conditional Compiled Front Door And Legacy Fallback](../../references/feature-catalog/features.md#conditional-compiled-front-door-and-legacy-fallback) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: Hooks lifecycle and Python"
 description: "Feature catalog for hooks and plugin, lifecycle routing and Python compat."
-version: 1.0.9.0
+version: 1.0.10.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -263,6 +263,7 @@ This entry lives with the Skill Advisor hook and plugin documentation because it
 | `.opencode/plugins/tests/opencode-goal-continuation.test.cjs` | Test | Default-off autonomy gates, smoke mode, active promptAsync dispatch and caps |
 | `.opencode/plugins/tests/opencode-goal-lifecycle.test.cjs` | Test | Usage accounting, lifecycle suppression and goals that keep running past the token budget |
 | `manual-testing-playbook/cli-hooks-and-plugin/goal-opencode-plugin.md` | Playbook | Operator scenario for `/goal` command and plugin behavior |
+| `.skilled/skills/system-skilled-advisor/manual-testing-playbook/cli-hooks-and-plugin/goal-opencode-plugin-conversation.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -292,6 +293,7 @@ Claude runs the handler directly. The Vibe and Pi adapters run each turn through
 | `.skilled/skills/system-skilled-advisor/hooks/vibe/prompt-advisor.mjs` | Code | Runs Vibe turns through the handler with its receipts held until the brief is delivered |
 | `.skilled/skills/system-skilled-advisor/hooks/pi/prompt-advisor.ts` | Code | Runs Pi turns through the handler |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/hooks/route-receipt.vitest.ts` | Test | Guard decisions, lifecycle changes, transcript shrink and receipt storage |
+| `.skilled/skills/system-skilled-advisor/manual-testing-playbook/cli-hooks-and-plugin/weak-follow-up-route-receipt-guard.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

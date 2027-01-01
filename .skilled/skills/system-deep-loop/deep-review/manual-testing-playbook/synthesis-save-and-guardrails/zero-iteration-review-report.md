@@ -1,7 +1,7 @@
 ---
 title: "DRV-069 -- Zero-iteration review report"
-description: "Verify that a review which stops before its first iteration reports that it did not run, keeps the derived FAIL verdict, sets triggered false and reviewDidNotRun true, and names a /deep:review rerun."
-version: 1.11.4.0
+description: "Verify that a zero-iteration review reports it did not run, keeps the FAIL verdict, and sets triggered false."
+version: 1.11.5.0
 ---
 
 # DRV-069 -- Zero-iteration review report
@@ -81,7 +81,7 @@ Read the verdict script output first, because the report repeats that verdict ra
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | Synthesis entry for report compilation, the entry this scenario extends |
+| [Synthesis](../../references/feature-catalog/features--run-flow.md#synthesis) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -102,4 +102,3 @@ Read the verdict script output first, because the report repeats that verdict ra
 - Playbook ID: DRV-069
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `synthesis-save-and-guardrails/zero-iteration-review-report.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`. This scenario cites the Synthesis entry for report compilation.

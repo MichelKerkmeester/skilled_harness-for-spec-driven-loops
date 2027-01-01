@@ -1,7 +1,7 @@
 ---
 title: "DR-024 -- Dashboard generation after iteration"
 description: "Verify dashboard.md is auto-generated after iteration evaluation with correct content."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-024 -- Dashboard generation after iteration
@@ -67,7 +67,7 @@ Privilege the loop protocol Step 4a for the generation contract, the reducer scr
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Iteration dispatch](../../references/feature-catalog/features--loop-lifecycle.md#iteration-dispatch) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -88,4 +88,3 @@ Privilege the loop protocol Step 4a for the generation contract, the reducer scr
 - Playbook ID: DR-024
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/dashboard-generation-after-iteration.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

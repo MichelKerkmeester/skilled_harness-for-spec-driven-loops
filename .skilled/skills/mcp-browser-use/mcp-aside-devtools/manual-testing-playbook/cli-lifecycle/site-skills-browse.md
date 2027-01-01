@@ -1,6 +1,6 @@
 ---
 title: "ASD-027 -- Site skills browse"
-description: "This scenario validates the read-only half of the `aside skills` group for `ASD-027`: `aside skills list` names the site skills the installed build ships and `aside skills show <name>` prints one of them."
+description: "This scenario validates that `aside skills list` names the site skills the build ships and `aside skills show slack` prints one, both read-only."
 version: 1.0.3.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "BOT-062 -- A send out draws the working line and a refusal holds the composer"
-description: "This scenario proves that a send out draws the working line with its star and its elapsed count while the composer stays empty and a second Enter sends nothing, that the reply lands when the stand-in executor answers after eight seconds, and that a bot dropped from the checkout while the screen is open refuses the next send, keeps the draft, draws the refusal in the transcript and then on the notice row with its next step, and holds the composer at rest with `Enter` unbound."
+description: "This scenario proves that a send out draws the working line while the composer stays empty, and a held refusal names its next step."
 version: 1.0.21.0
 ---
 

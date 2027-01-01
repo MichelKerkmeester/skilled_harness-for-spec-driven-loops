@@ -1,7 +1,7 @@
 ---
 title: "CO-017 -- Ultra-think multi-strategy planning"
-description: "This scenario validates the ai-council scoped-write agent for `CO-017`. It focuses on confirming `--agent orchestrate` dispatching `@ai-council` (mode: subagent) produces multiple distinct strategies scored across a rubric and respects the scoped-write constraint (writes ONLY under the pre-bound packet's `ai-council/**` subtree, no writes elsewhere)."
-version: 1.4.16.0
+description: "The orchestrate agent with ai-council produces multiple scored strategies."
+version: 1.4.17.0
 ---
 
 # CO-017 -- Ultra-think multi-strategy planning
@@ -18,7 +18,7 @@ This scenario validates the Ultra-think multi-strategy planning agent for `CO-01
 
 ### Why This Matters
 
-`ai-council` is the canonical multi-strategy planning architect. Its value depends on two contracts: produce diverse, well-scored strategies (not a single linear plan), and confine every write to its own packet-local `ai-council/**` subtree (the CURRENT contract: `ai-council.md`'s own frontmatter pins `write: allow` / `edit: allow`, so a "zero file writes anywhere" oracle would fail a conforming run). If either contract breaks, the agent loses its differentiator from `general` or its scoped-write safety story for use in pre-implementation planning. This test validates both contracts simultaneously against a pre-bound spec packet, never against the operator's live tracked packets.
+`ai-council` is the canonical multi-strategy planning architect. It is additionally reachable via its own `/speckit:ai-council` command (`.skilled/commands/speckit/ai-council.md`), which binds the spec folder and dispatches this agent once. Its value depends on two contracts: produce diverse, well-scored strategies (not a single linear plan), and confine every write to its own packet-local `ai-council/**` subtree (the CURRENT contract: `ai-council.md`'s own frontmatter pins `write: allow` / `edit: allow`, so a "zero file writes anywhere" oracle would fail a conforming run). If either contract breaks, the agent loses its differentiator from `general` or its scoped-write safety story for use in pre-implementation planning. This test validates both contracts simultaneously against a pre-bound spec packet, never against the operator's live tracked packets.
 
 ---
 

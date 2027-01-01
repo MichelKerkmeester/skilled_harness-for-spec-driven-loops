@@ -1,6 +1,6 @@
 ---
 title: "BOT-126 -- A chat reply draws quotes, task items, tables and rules as structure"
-description: "This scenario proves that a chat reply draws a block quote behind a bar, task items with a done or idle mark, a table aligned under a bold header with a rule and no pipes, and a thematic break as a rule."
+description: "This scenario proves that a chat reply draws quotes, task items, tables and rules as structure, in colour and under ASCII."
 version: 1.0.8.0
 ---
 

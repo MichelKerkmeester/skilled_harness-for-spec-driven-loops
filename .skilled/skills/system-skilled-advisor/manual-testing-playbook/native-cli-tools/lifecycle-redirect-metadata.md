@@ -6,7 +6,7 @@ trigger_phrases:
   - "lifecycle redirect metadata"
   - "lifecycle redirect"
   - "lifecycle"
-version: 0.8.2.0
+version: 0.8.3.0
 id: NC-005
 category: native_cli_tools
 stage: routing
@@ -71,6 +71,12 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "route a supersed
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [advisor_recommend Command](../../references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) | Matching feature catalog entry |
 
 - `.skilled/skills/system-skilled-advisor/runtime/lib/lifecycle/`
 - `.skilled/skills/system-skilled-advisor/runtime/lib/render.ts`

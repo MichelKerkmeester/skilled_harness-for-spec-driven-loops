@@ -13,7 +13,7 @@ expected_leaf_resources:
     leaf_resource_id: references/optimization.md
   - workflow_mode: sk-create-quality-control
     leaf_resource_id: assets/llmstxt-templates.md
-version: 2.1.4.0
+version: 2.1.5.0
 ---
 
 # SD-016: OPTIMIZATION Intent Detection
@@ -24,7 +24,7 @@ This document captures the routing-gold contract, current behavior, execution no
 
 ## 1. OVERVIEW
 
-This scenario validates OPTIMIZATION intent detection for `SD-016`. It focuses on routing a token-efficiency and `llms.txt` request to optimization resources rather than general document-quality resources.
+This scenario validates OPTIMIZATION intent detection for `SD-016`. It focuses on routing a token-efficiency and `llms.txt` request to optimization resources rather than general document-quality resources. (added in 076)
 
 ### Why This Matters
 

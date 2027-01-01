@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Context preservation"
 description: "Feature catalog for the context preservation category of the system-spec-kit skill."
-version: 1.0.57.0
+version: 1.0.58.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -327,6 +327,14 @@ Use this when a session runs near its context limit. The session writes a struct
 | .skilled/hooks/session-handover/tests/skilled-loop-wrapper-model-effort.test.cjs | Test | Checks model, effort and Pi extension arguments across hops. |
 | .skilled/hooks/session-handover/tests/skilled-loop-wrapper-decline-manual.test.cjs | Test | Checks hop declines, exit codes and the manual claim command. |
 | .skilled/hooks/session-handover/tests/skilled-loop-shell.test.cjs | Test | Checks the shell shim's wrapper resolution under bash and zsh through a symlinked `.skilled`, and its terminal hand-off with stub binaries. |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/subagent-handover.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-vibe.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-request-points.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-pi-opencode.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-command-runtimes.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/hop-recall-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/hop-recall-baseline-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/session-handover-claude.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

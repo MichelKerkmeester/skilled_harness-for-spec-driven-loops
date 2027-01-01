@@ -1,6 +1,6 @@
 ---
 title: "456 -- Canonical-first spec-root resolution"
-description: "This scenario validates canonical-first bare-name resolution, explicit-path preservation, legacy-only read fallback, divergent-duplicate write rejection, and no-alias writes without touching either live spec root."
+description: "Canonical-first resolution preserves explicit paths, falls back to legacy reads, rejects divergent duplicates and touches neither live spec root."
 version: 1.0.4.0
 ---
 

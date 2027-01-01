@@ -1,7 +1,7 @@
 ---
 title: "create-readme: Manual Testing Playbook"
 description: "Operator-facing reference for routing, authoring and validating READMEs in the create-readme workflow."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # create-readme: Manual Testing Playbook
@@ -12,22 +12,18 @@ This playbook covers the operator-visible contract of the `sk-create-readme` wor
 
 The package has no feature catalog. The scenario files name their source anchors directly.
 
-Canonical package artifacts:
+<!-- playbook-index:start, written by playbook.cjs sync -->
+| Category | ID | Name | What it checks | Style |
+| --- | --- | --- | --- | --- |
+| artifact-routing | RMR-001 | [Skill README](artifact-routing/skill-readme.md) | Routing a skill folder to the skill README template with orientation first and evidence-backed reference detail. | single |
+| artifact-routing | RMR-002 | [Self-explanatory folder stays unchanged](artifact-routing/self-explanatory-folder-stays-unchanged.md) | Leaving a self-explanatory folder without a redundant README when parent documentation already serves its readers. | single |
+| evidence-and-shape | RME-001 | [Evidence-first current-state README](evidence-and-shape/evidence-first-current-state.md) | Reading local evidence before documenting current files, commands, features and expected output. | single |
+| evidence-and-shape | RME-002 | [Code-folder navigation shape](evidence-and-shape/code-folder-navigation-shape.md) | Choosing a directory tree for nested code folders or a complete direct-file inventory for flat folders. | single |
 
-- `manual-testing-playbook.md`
-- `artifact-routing/`
-- `evidence-and-shape/`
+Scenarios: 4 across 2 categories. Next free ID: RMR-003.
+<!-- playbook-index:end -->
 
-### Result persistence
-
-<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into the skill benchmark reports. The run folder is written by `record-playbook-run.cjs`, never by hand.
-
----
-
-## 1. OVERVIEW
-
-This playbook tests four scenarios across two categories. The scenarios cover general READMEs, code-folder READMEs, evidence-first writing and the decision to skip an unnecessary README.
+## How to run
 
 ### Realistic Test Model
 
@@ -36,13 +32,31 @@ This playbook tests four scenarios across two categories. The scenarios cover ge
 3. Choose the smallest artifact shape that serves the reader.
 4. Validate headings, links, commands and expected output before returning a result.
 
-### Coverage Boundary
+### Command notation
 
-Positive scenarios check artifact types the mode must author. Negative scenarios check folders or tools that should keep existing documentation or use a parent README. A confident claim without local evidence or a validation command is a `FAIL`.
+- Bash commands use `bash: <command>`.
+- Agent actions use `agent: <instruction>`.
+- `->` separates sequential steps.
+- Paths are repository-relative.
+- A fixture path must be recorded before a write and removed after the scenario.
 
----
+### Run order
 
-## 2. GLOBAL PRECONDITIONS
+The scenarios can run in two waves. Each wave keeps its target fixtures separate.
+
+1. Run `ARTIFACT ROUTING` first because artifact type controls the template.
+2. Run `EVIDENCE AND SHAPE` second because current-state evidence controls the content.
+3. Keep each negative scenario beside its positive pair so the boundary is reviewed together.
+4. Record the worker, scenario ID and evidence path for each run.
+
+### Result persistence
+
+<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into the skill benchmark reports. The run folder is written by `record-playbook-run.cjs`, never by hand.
+
+## Rules
+
+### Preconditions
 
 1. Run commands from the repository root.
 2. Identify the target folder, audience and artifact type before drafting.
@@ -50,9 +64,7 @@ Positive scenarios check artifact types the mode must author. Negative scenarios
 4. Confirm `python3` is available before running shared checks.
 5. Keep existing READMEs, source files and config files unchanged during every scenario.
 
----
-
-## 3. GLOBAL EVIDENCE REQUIREMENTS
+### Evidence
 
 - The user request as typed
 - The target folder and intended reader
@@ -62,21 +74,9 @@ Positive scenarios check artifact types the mode must author. Negative scenarios
 - The observed validator output or command output
 - The final `PASS`, `FAIL` or `SKIP` verdict with its reason
 
----
+### Review
 
-## 4. DETERMINISTIC COMMAND NOTATION
-
-- Bash commands use `bash: <command>`.
-- Agent actions use `agent: <instruction>`.
-- `->` separates sequential steps.
-- Paths are repository-relative.
-- A fixture path must be recorded before a write and removed after the scenario.
-
----
-
-## 5. REVIEW PROTOCOL AND RELEASE READINESS
-
-### Inputs Required
+Inputs required:
 
 1. This root playbook
 2. The linked scenario file
@@ -84,7 +84,7 @@ Positive scenarios check artifact types the mode must author. Negative scenarios
 4. The exact prompt and command transcript
 5. Triage notes for any non-pass outcome
 
-### Scenario Acceptance Rules
+Scenario acceptance rules:
 
 1. The artifact type matches the target and audience.
 2. Claims are grounded in files or user evidence.
@@ -95,118 +95,21 @@ Positive scenarios check artifact types the mode must author. Negative scenarios
 
 `PASS` means every acceptance check is true. `FAIL` means a required behavior is missing or a check fails. `SKIP` is allowed only for a named sandbox or runtime blocker.
 
-### Feature Verdict Rules
+Feature verdict rules:
 
 - `PASS`: both scenarios in the category pass.
 - `FAIL`: any scenario in the category fails.
 - `SKIP`: both scenarios name the same sandbox or runtime blocker.
 
-### Release Readiness Rule
+The root owns shared evidence, review and recovery policy. Scenario files own prompts, commands, expected signals and feature-specific triage.
+
+Positive scenarios check artifact types the mode must author. Negative scenarios check folders or tools that should keep existing documentation or use a parent README. A confident claim without local evidence or a validation command is a `FAIL`.
+
+## Release
 
 The package is ready for operator use when every scenario has an exact prompt, local evidence, a source-backed expected result, a validation command and a binary verdict rule. The root index must link to every scenario exactly once.
 
-### Root-vs-Feature Rule
-
-The root owns shared evidence, review and recovery policy. Scenario files own prompts, commands, expected signals and feature-specific triage.
-
----
-
-## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
-
-### Purpose
-
-The scenarios can run in two waves. Each wave keeps its target fixtures separate.
-
-### Operational Rules
-
-1. Run `ARTIFACT ROUTING` first because artifact type controls the template.
-2. Run `EVIDENCE AND SHAPE` second because current-state evidence controls the content.
-3. Keep each negative scenario beside its positive pair so the boundary is reviewed together.
-4. Record the worker, scenario ID and evidence path for each run.
-
-### What Belongs In Scenario Files
-
-- The realistic user request
-- The target folder or tool under test
-- The exact evidence and template files to read
-- The exact validator commands
-- The acceptance caveat and recovery step
-
----
-
-## 7. ARTIFACT ROUTING (`RMR-001..RMR-002`)
-
-### RMR-001 | Skill README
-
-#### Description
-Verify that a skill folder receives a README from the skill README template, with orientation first and reference detail later.
-
-#### Scenario Contract
-Prompt: `Write a README for this skill folder so a new contributor can understand what it does and how to use it.`
-
-The answer selects the skill README template. It reads the target folder and writes a pitch, the At a Glance table and only evidence-backed sections.
-
-Desired user-visible outcome: a new contributor can decide relevance and find the first useful action quickly.
-
-#### Test Execution
-> **Feature File:** [RMR-001](artifact-routing/skill-readme.md)
-> **Catalog:** no feature-catalog entry exists for this package.
-
-### RMR-002 | Self-explanatory folder stays unchanged
-
-#### Description
-Verify that a self-explanatory folder with sufficient parent documentation is left without a new README.
-
-#### Scenario Contract
-Prompt: `This small folder already has clear parent documentation and no reader is expected to land here. Should I add another README?`
-
-The answer skips README authoring and explains that inline comments or parent documentation are enough for this folder.
-
-Desired user-visible outcome: the repository does not gain a redundant document.
-
-#### Test Execution
-> **Feature File:** [RMR-002](artifact-routing/self-explanatory-folder-stays-unchanged.md)
-> **Catalog:** no feature-catalog entry exists for this package.
-
----
-
-## 8. EVIDENCE AND SHAPE (`RME-001..RME-002`)
-
-### RME-001 | Evidence-first current-state README
-
-#### Description
-Verify that a README uses local evidence for files, commands, features and expected output.
-
-#### Scenario Contract
-Prompt: `Refresh this folder README from the current files. Do not document a command or feature unless you can confirm it locally.`
-
-The answer reads the target folder, nearby docs, package files, config and existing commands before drafting. It tests commands when feasible and marks examples when they cannot be tested.
-
-Desired user-visible outcome: the README describes the current folder and does not repeat stale or invented claims.
-
-#### Test Execution
-> **Feature File:** [RME-001](evidence-and-shape/evidence-first-current-state.md)
-> **Catalog:** no feature-catalog entry exists for this package.
-
-### RME-002 | Code-folder navigation shape
-
-#### Description
-Verify that a code-folder README chooses a directory tree for nested folders or a complete file inventory for a flat folder.
-
-#### Scenario Contract
-Prompt: `Write a README for this source folder. Use the actual folder shape to decide between a directory tree and a complete direct-file table.`
-
-The answer counts immediate subdirectories. A nested folder gets a fenced tree. A flat folder gets a `KEY FILES` or `CONTENTS` table naming every direct file other than the README.
-
-Desired user-visible outcome: a developer can navigate the folder without a guessed structure.
-
-#### Test Execution
-> **Feature File:** [RME-002](evidence-and-shape/code-folder-navigation-shape.md)
-> **Catalog:** no feature-catalog entry exists for this package.
-
----
-
-## 9. AUTOMATED TEST CROSS-REFERENCE
+## Automated test cross-reference
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
@@ -216,15 +119,16 @@ Desired user-visible outcome: a developer can navigate the folder without a gues
 
 These checks validate an authored artifact. They do not decide whether a folder needs a README at all. That boundary remains a manual check.
 
----
+## What belongs in scenario files
 
-## 10. FEATURE CATALOG CROSS-REFERENCE INDEX
+- The realistic user request
+- The target folder or tool under test
+- The exact evidence and template files to read
+- The exact validator commands
+- The acceptance caveat and recovery step
 
-This package has no feature catalog. The index below is the playbook catalog.
+## Package artifacts
 
-| Feature ID | Feature Name | Category | Feature File |
-|---|---|---|---|
-| RMR-001 | Skill README | ARTIFACT ROUTING | [RMR-001](artifact-routing/skill-readme.md) |
-| RMR-002 | Self-explanatory folder stays unchanged | ARTIFACT ROUTING | [RMR-002](artifact-routing/self-explanatory-folder-stays-unchanged.md) |
-| RME-001 | Evidence-first current-state README | EVIDENCE AND SHAPE | [RME-001](evidence-and-shape/evidence-first-current-state.md) |
-| RME-002 | Code-folder navigation shape | EVIDENCE AND SHAPE | [RME-002](evidence-and-shape/code-folder-navigation-shape.md) |
+- `manual-testing-playbook.md`
+- `artifact-routing/`
+- `evidence-and-shape/`

@@ -1,12 +1,12 @@
 ---
 title: "SC-001 Analytical Lane Fusion"
-description: "Manual validation that lane fusion produces weighted scores using the canonical weights: explicit_author 0.42, lexical 0.28, graph_causal 0.13, derived_generated 0.12."
+description: "Lane fusion produces weighted scores using the canonical weights."
 trigger_phrases:
   - "sc-001"
   - "lane fusion"
   - "lane weights canonical"
   - "advisor fusion"
-version: 0.8.8.0
+version: 0.8.9.0
 id: SC-001
 category: scorer_fusion
 stage: routing
@@ -73,6 +73,12 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "save this conver
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Lane Weights Configuration](../../references/feature-catalog/features--scorer-fusion.md#lane-weights-configuration) | Matching feature catalog entry |
 
 - Scenario [SC-004](../../manual-testing-playbook/scorer-fusion/lane-attribution.md), lane attribution metadata.
 - Feature [Analytical Lane Fusion](../../references/feature-catalog/features--scorer-fusion.md#analytical-lane-fusion).

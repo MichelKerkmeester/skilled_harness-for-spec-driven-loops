@@ -1,7 +1,7 @@
 ---
 title: "RMR-001 -- Skill README"
 description: "This scenario validates routing a skill folder to the skill README template with orientation first and evidence-backed reference detail."
-version: 1.1.4.0
+version: 1.1.5.0
 ---
 
 # RMR-001 -- Skill README
@@ -29,6 +29,7 @@ Operators run the exact prompt and command sequence for `RMR-001`.
 - Prompt: `Write a README for this skill folder so a new contributor can understand what it does and how to use it.`
 - Expected execution process: inspect the skill folder, identify the audience and use `assets/skill-readme-template.md` as the scaffold.
 - Expected signals: the artifact is `README.md`, the H1 has a tagline, the overview explains purpose and audience and no unconfirmed feature is added.
+- Expected answer shape: the answer selects the skill README template. It reads the target folder and writes a pitch, the At a Glance table and only evidence-backed sections.
 - Desired user-visible outcome: a new contributor can decide relevance and find the first useful action.
 - Pass/fail: PASS if the skill README template is selected and the draft rests on local evidence. FAIL if the general or code-folder template is used for a skill package.
 

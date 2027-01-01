@@ -1,7 +1,7 @@
 ---
 title: "DR-071 -- Frontier focus picks the shallowest open node"
-description: "This scenario validates that Next Focus under the expansive mode picks the open node at the lowest depth, that one visit with that focus leaves its question open and that a reworded focus still counts as a visit, for `DR-071`."
-version: 1.16.5.0
+description: "Under the expansive mode Next Focus picks the open node at the lowest depth, and a reworded focus still counts as a visit."
+version: 1.16.6.0
 ---
 
 # DR-071 -- Frontier focus picks the shallowest open node
@@ -80,6 +80,7 @@ Command 1 prints `Tests  1 passed` (the rest of the file skipped), with the case
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Depth mode flag (--depth-mode)](../../../references/feature-catalog/features.md#depth-mode-flag---depth-mode) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

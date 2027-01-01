@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Context and retrieval"
 description: "Feature catalog for context preservation and retrieval."
-version: 2.0.12.0
+version: 2.0.13.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -118,6 +118,7 @@ When a session claims a handoff note, it can read the earlier turns of the sessi
 | `.skilled/hooks/session-handover/history/tests/history-entry-contract.vitest.ts` | Test | The entry shape and the published schema. |
 | `.skilled/hooks/shared/tests/session-readers/matrix.test.mjs` | Test | The reader readiness matrix and the reader refusal envelope. |
 | `.skilled/hooks/shared/tests/session-readers/side-effects.test.mjs` | Test | Readers stay read-only and write nothing. |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/compaction-history-lookup.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -172,6 +173,11 @@ Every hop repeats one short sentence of why the packet exists, so a tight budget
 | `runtime/tests/compaction-adapters.vitest.ts` | Test | The Pi adapter carries the section, walks up from a subfolder and keeps the recovery when the purpose is absent. |
 | `.skilled/hooks/session-handover/tests/nudge.test.cjs` | Test | The relaunch note opens its Goal with the purpose line and keeps the parent and goal fallbacks. |
 | `runtime/cli/tests/test-phase-command-workflows.js` | Test | The resume and handoff workflow assets keep the shared purpose row and line shapes. |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/packet-purpose-save.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/packet-purpose-resume.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/packet-purpose-relaunch.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/packet-purpose-pi-compaction.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/packet-purpose-claude-compaction.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -243,6 +249,7 @@ Both modes run one workflow, `speckit-resume.yaml`, and detect the packet in the
 | `.skilled/skills/system-spec-kit/runtime/cli/retrieval/generate-trigger-index.mjs` | Code | Generates the index the lookup reads |
 | `.skilled/skills/system-spec-kit/runtime/cli/continuity/generate-context.ts` | Code | Continuity writer: produces the `_memory.continuity` block the ladder reads |
 | `runtime/cli/retrieval/measure-cold-lookup.mjs` | Test | Cold-lookup cost of the trigger-index lane |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/session-recovery-spec-kit-resume.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -272,6 +279,7 @@ Run the trigger lookup when you want to know how many documents matched a prompt
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/trigger-index.vitest.ts` | Test | Covers trigger-index lookup ranking, scoring-only filtering and hit/no-hit CLI behavior |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/retrieval-coverage-parity.vitest.ts` | Test | Enforces the documented trigger-index and ripgrep corpus differences |
 | `.skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md` | Document | Section 9 documents deliberate coverage differences, including research run output |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/trigger-lookup-total-candidates.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -390,6 +398,7 @@ Search archived packets when you need to know whether finished work already cove
 | `.skilled/skills/system-spec-kit/runtime/cli/retrieval/rg-wrapper.mjs` | Code | Parses the flag, builds the archive-inclusive recipes and the metadata lane, labels archived paths and formats both outputs |
 | `.skilled/skills/system-spec-kit/runtime/cli/retrieval/lib/rg-lane.mjs` | Code | Ranks matches and keeps the first ranked row for each path, before archived rows are labelled |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/rg-include-archive.vitest.ts` | Test | Covers the default exclusion, the archive-inclusive recipes, archive search behavior and flag parsing |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/rg-archive-search.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

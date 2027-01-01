@@ -1,7 +1,7 @@
 ---
 title: "DIA-004 -- Primitive variants"
 description: "This scenario validates the on-demand primitive variants for `DIA-004`. It focuses on annotation callouts, the sketchy displacement filter, the terminal skin, and the monochrome icon library."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DIA-004 -- Primitive variants
@@ -13,6 +13,10 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates the on-demand primitive variants for `DIA-004`. It focuses on annotation callouts, the sketchy displacement filter, the terminal skin, and the monochrome icon library.
+Verify the on-demand primitives: annotation callouts (italic serif, dashed Bézier leader, max 2), the sketchy filter (shapes only, never text), the terminal skin (mono throughout, one accent), and the monochrome icon library (`currentColor`).
+Desired user-visible outcome: a hand-drawn-register diagram with crisp legible text and at most two editorial callouts.
+
+
 
 ### Why This Matters
 

@@ -3,7 +3,7 @@ id: CB-CR-007
 category: compiled_routing
 stage: routing
 title: "sk-code quality gate on a CI workflow edit routes the quality mode with the CI surface at stage one and adds the CI standards at stage two"
-description: "This scenario validates two things. The compiled sk-code route for one prompt is a surface bundle of `sk-code-quality` and `sk-code-ci`. The stage-two surface replay adds the four CI references under the intent `CI_WORKFLOW`."
+description: "The compiled route is a surface bundle of sk-code-quality and sk-code-ci, and stage two adds the four CI references."
 route_shape: surfaceBundle
 expected_intent: sk-code-quality
 expected_bundle: [sk-code-quality, sk-code-ci]

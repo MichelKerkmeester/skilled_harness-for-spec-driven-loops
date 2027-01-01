@@ -1,6 +1,6 @@
 ---
 title: "444 -- Authored Continuity Snapshot"
-description: "Manual check that authored continuity snapshots are disabled by default, refresh only markdown continuity artifacts when enabled, and create no memory rows or index mutations."
+description: "Authored continuity snapshots are disabled by default, refresh only markdown artifacts when enabled, and create no memory rows."
 version: 1.6.0.1
 id: feature-flag-reference-authored-continuity-snapshot
 expected_workflow_mode: UNKNOWN

@@ -1,7 +1,7 @@
 ---
 title: "IMP-002 -- Mermaid import"
-description: "This scenario validates Mermaid import for `IMP-002`. It focuses on extracting .mmd, .mermaid, or fenced-Mermaid sources via mermaid_extract.py, redrawing without copying the renderer layout or theme, and shipping a fidelity ledger."
-version: 1.0.5.0
+description: "This scenario validates Mermaid import for `IMP-002`. It focuses on extracting Mermaid sources via mermaid_extract.py, redrawing without copying the renderer layout, and shipping a fidelity ledger."
+version: 1.0.6.0
 ---
 
 # IMP-002 -- Mermaid import
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates Mermaid import for `IMP-002`. It focuses on extracting `.mmd`, `.mermaid`, or fenced-Mermaid sources via `mermaid_extract.py`, redrawing without copying the renderer layout or theme, and shipping a fidelity ledger.
+Theme classes, init directives, and click targets are discarded; unsupported kinds are never approximated.
+
 
 ### Why This Matters
 

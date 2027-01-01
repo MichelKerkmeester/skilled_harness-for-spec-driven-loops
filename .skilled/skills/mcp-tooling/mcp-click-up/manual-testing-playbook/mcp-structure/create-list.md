@@ -1,7 +1,7 @@
 ---
 title: "MCP-M007 -- Create a List"
 description: "This scenario validates Create a List for `MCP-M007`. Objective: Verify `clickup_create_list` creates a list in SPACE_ID."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MCP-M007 -- Create a List
@@ -28,6 +28,8 @@ Verify `clickup_create_list` creates a list in SPACE_ID. A failure here means an
 - **Pass/fail:** PASS if the list resolves by name; FAIL if either call errors
 
 ---
+
+Root page prompt: `"Create a list named 'MCP Playbook Test List' in space SPACE_ID."`
 
 ## 3. TEST EXECUTION
 
@@ -68,5 +70,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Structure
 - Playbook ID: MCP-M007
+- Catalog reference: `../references/feature-catalog/features--mcp-lists-and-folders.md#clickup_create_list` (MCP-M007)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-structure/create-list.md`

@@ -1,7 +1,7 @@
 ---
 title: "SKL-012 -- Refuse a hub candidate"
 description: "This scenario validates the hub refusal for `SKL-012`. It focuses on the named reason, the absent write and the handoff to the parent-hub scaffold."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # SKL-012 -- Refuse a hub candidate
@@ -83,6 +83,7 @@ Capture the prompt, both fixture listings, each refusal line with its exit statu
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root package policy and scenario index |
 | [Skill Format Check And Convert](../../../references/feature-catalog/features--skill-format.md#skill-format-check-and-convert) | Catalog entry for the check and convert command |
+| [Skill Format Check And Convert](../../../references/feature-catalog/features--skill-format.md#skill-format-check-and-convert) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "CU-010 -- Filter Today — cupt list --today --json"
 description: "This scenario validates Filter Today — cupt list --today --json for `CU-010`. Objective: Verify `cupt list --today --json` returns valid JSON array of today's tasks."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-010 -- Filter Today — cupt list --today --json
@@ -29,6 +29,8 @@ Verify `cupt list --today --json` returns valid JSON array of today's tasks is r
 
 ---
 
+This file also covers CU-009 (list assigned: `cupt list --json`, prompt `"List my assigned ClickUp tasks."`), CU-011 (filter tag: Verify `cupt list --tag ai_ready --json` returns only tasks with that tag. Prompt `"List tasks tagged ai_ready in JSON."`, expected `"name": "ai_ready"` in tags), and CU-012 (JSON output, CRITICAL PATH: `cupt list --json` parseable by `jq`). Root page prompt for CU-010: `"List tasks due today in JSON."`
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -51,6 +53,8 @@ Verify `cupt list --today --json` returns valid JSON array of today's tasks is r
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Filter today](../../references/feature-catalog/features--cupt-tasks.md#filter-today) | Feature catalog source |
+| [JSON output](../../references/feature-catalog/features--cupt-tasks.md#json-output) | Matching feature catalog entry |
+| [JSON output flag](../../references/feature-catalog/features--cupt-setup-and-time.md#json-output-flag) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -65,5 +69,9 @@ Verify `cupt list --today --json` returns valid JSON array of today's tasks is r
 
 - Group: cupt Task Listing
 - Playbook ID: CU-010
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#list-assigned` (CU-009)
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#filter-today` (CU-010)
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#filter-by-tag` (CU-011)
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#json-output` (CU-012)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `task-operations/list-today.md`

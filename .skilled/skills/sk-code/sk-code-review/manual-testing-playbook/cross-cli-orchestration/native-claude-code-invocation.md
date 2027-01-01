@@ -1,7 +1,7 @@
 ---
 title: "CR-016 -- Native Claude Code invocation"
 description: "This scenario validates Native Claude Code invocation for `CR-016`. It focuses on Confirm native review-agent invocation obeys read-only leaf constraints and review doctrine."
-version: 1.6.0.0
+version: 1.6.1.0
 ---
 
 # CR-016 -- Native Claude Code invocation
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates Native Claude Code invocation for `CR-016`. It focuses on Confirm native review-agent invocation obeys read-only leaf constraints and review doctrine.
+Native @review invocation that checks the `CODE-REVIEW` marker on the rendered prompt together with read-only and findings-first behavior.
+
 
 ### Why This Matters
 
@@ -62,6 +64,7 @@ If the primary run fails only on the marker step, record whether the executor wa
 |---|---|
 | `../manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../README.md` | Skill overview and current operator-facing description |
+| [Review Agent Severity Verdict](../../../references/feature-catalog/features--review-calibration.md#review-agent-severity-verdict) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

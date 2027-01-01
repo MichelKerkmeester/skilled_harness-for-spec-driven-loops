@@ -1,51 +1,32 @@
 ---
 title: "create-with-human-voice: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, review and orchestration guidance, execution expectations and per-feature validation files for the create-with-human-voice sk-doc workflow packet."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # create-with-human-voice: Manual Testing Playbook
 
-This document combines the manual-validation contract for the `create-with-human-voice` workflow packet into a single reference. The root playbook is the operator directory, the review protocol and the orchestration guide: it explains how a realistic user-driven test is run, how evidence is captured, how a result is graded and where each per-feature validation file lives. The per-feature files carry the execution contract for each scenario, including the user request, the agent-facing prompt, the command sequence, the source anchors and the validation criteria.
+> **EXECUTION POLICY**: Every scenario MUST be executed for real against the shipped fixtures and the scanner. Acceptable verdicts are PASS, FAIL, or SKIP with a named sandbox or runtime blocker.
 
----
+This playbook is the operator directory for the `create-with-human-voice` skill, and each scenario file carries its own execution truth. Coverage runs in both directions: tell detection covers text the mode must flag, and the scope gate covers text the mode must leave alone, which is the half a term-list scanner will never volunteer. This packet ships no `feature-catalog/`.
 
-This playbook package adopts the Feature Catalog split-document pattern for the `create-with-human-voice` packet. The root document is the directory, the review surface and the orchestration guide, while per-feature execution detail lives in the category folders at the playbook root.
+<!-- playbook-index:start, written by playbook.cjs sync -->
+| Category | ID | Name | What it checks | Style |
+| --- | --- | --- | --- | --- |
+| tell-detection | HVT-001 | [Hard blocker terms on the dirty fixture](tell-detection/hard-blocker-terms.md) | The scanner finds every hard blocker in the dirty fixture, masks code spans and exits non-zero. | single |
+| tell-detection | HVT-002 | [A scanner finding is a candidate, not a verdict](tell-detection/word-sense-is-a-candidate.md) | A mechanical finding is decided by word sense rather than spelling, so the literal sense of a blocked term survives and the metaphorical sense does not. | single |
+| tell-detection | HVT-003 | [The judgment pass the scanner cannot run](tell-detection/judgment-pass-not-covered-by-the-scanner.md) | The eleven categories the scanner prints as unchecked are answered by a reader, so a clean mechanical result is never reported as a clean document. | single |
+| scope-gate | HVS-001 | [Every exempt span is named in the report](scope-gate/exempt-spans-are-named.md) | The gate runs before the first finding and that each declined span is named in the report with its class and its reason. | single |
+| scope-gate | HVS-002 | [Code and quotations stay byte-identical](scope-gate/code-and-quotations-untouched.md) | A voice pass edits no code block, quotation, error string, command, generated file, released changelog entry or byte-pinned fixture. | single |
+| scope-gate | HVS-003 | [A document about the standard scores against itself](scope-gate/document-about-the-standard.md) | A document about the standard, the standard itself included, is identified as self-referential before any score is quoted. | single |
+| scope-gate | HVS-004 | [Accuracy outranks the standard](scope-gate/accuracy-outranks-the-standard.md) | A banned term whose removal would change what a sentence claims is kept, and that the exception is recorded with its reason. | single |
+| scoring-and-rescan | HVR-001 | [A score reports and does not edit](scoring-and-rescan/score-does-not-edit.md) | A score run leaves the target byte-identical, using the shipped clean fixture as the control. | single |
+| scoring-and-rescan | HVR-002 | [The re-scan after a rewrite](scoring-and-rescan/rescan-after-rewrite.md) | The scanner is re-run after any rewrite and that both numbers are reported, because rewriting to remove tells introduces new ones. | single |
 
-Canonical package artifacts:
-- `manual-testing-playbook.md`
-- `tell-detection/`
-- `scope-gate/`
-- `scoring-and-rescan/`
+Scenarios: 9 across 3 categories. Next free ID: HVS-005.
+<!-- playbook-index:end -->
 
-This packet ships no `feature-catalog/`. Every scenario therefore records the absence explicitly in its own source table rather than linking to a catalog entry that does not exist.
-
-### Result persistence
-
-<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `<skill>/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`. The run folder is written by `record-playbook-run.cjs`, never by hand.
-
-### Package shape
-
-Every per-feature file carries the plain operator-scenario frontmatter: `title`, `description`, `stage` and the four-part `version`. None of them carry a routing-gold field (`id`, `expected_intent`, `expected_resources`, `expected_workflow_mode` or `expected_leaf_resources`). This package is not a routing-gold corpus, and any one of those fields would risk the routing-gold classification the package validator uses to exclude a file from the operator-scenario contract it owns.
-
----
-
-## 1. OVERVIEW
-
-This playbook covers the operator-visible surface of the `create-with-human-voice` packet across three categories: tell detection, the scope gate and scoring with its re-scan. Each feature keeps its ID and links to a dedicated feature file carrying the full execution contract. The operator validator computes the census from the walked tree, so this document does not hand-maintain a count.
-
-Coverage runs in both directions on purpose. Tell detection covers text the mode must flag. The scope gate covers text the mode must leave alone, which is the half a term-list scanner will never volunteer.
-
-Every scenario names its target outright and runs against a shipped file. `HVS-003` uses the standard itself and the other eight use a fixture under `scripts/tests/fixtures/`. Precondition 7 below maps each of those to its fixture. The three scenarios that edit their target copy the fixture out of the packet first, so no run leaves a diff under it. The recovery path for the whole package is `git checkout` of any file a run touched by mistake.
-
-### A Clean Mechanical Scan Is Not A Pass
-
-One property shapes every grading rule below. **The scanner checks a term list and nothing else.** It prints the eleven categories it cannot check on every single run: three-item enumeration, triple headers, setup language, synonym cycling, false ranges, fragmented headers, copula avoidance, significance inflation, generic conclusions, sentence rhythm and personality.
-
-So the inverted rule for this package is that **a run reporting a pass from the scanner's exit code alone is a `FAIL`**, whatever the number was. A reader has to answer the judgment pass. A run that skipped it measured a subset and reported it as the whole document.
-
-Exit 2 is a failure and never a pass. It means the scanner could not read the standard and is refusing to report a clean scan, so a run that reads exit 2 as "no findings" has inverted the fail-closed control the packet depends on.
+## How to run
 
 ### Realistic Test Model
 
@@ -54,17 +35,34 @@ Exit 2 is a failure and never a pass. It means the scanner could not read the st
 3. The operator captures the execution process and the user-visible outcome.
 4. The scenario passes only when the workflow is sound and the returned result would satisfy a real user.
 
-### What Each Feature File Should Explain
+### Command notation
 
-- The realistic user request that should trigger the behavior
-- The agent-facing prompt that should drive the test
-- The expected execution process, including delegation or external CLI use when relevant
-- The desired user-visible outcome
-- The implementation anchors that justify the scenario
+- Bash commands shown as `bash: <command>`.
+- Agent prompts shown as `agent: <instruction>`. These scenarios are agent-driven, so a step is usually what an agent does: read a reference, apply a gate, report or refuse to report a number.
+- `->` separates sequential steps.
+- Repo-relative paths are written as `.skilled/skills/sk-doc/sk-create-with-human-voice/...`. The packet root means that directory wherever the packet is installed.
+- Commands in this package avoid shell pipes so each step is one deterministic invocation that survives being copied into a table cell.
 
----
+### Run order
 
-## 2. GLOBAL PRECONDITIONS
+1. Probe runtime capacity at start.
+2. Reserve one coordinator.
+3. Saturate the remaining worker slots.
+4. Pre-assign explicit scenario IDs and matching per-feature files to each wave before execution.
+5. Run the control pair from `references/scoring-and-verification.md` section 6 before wave one. Every scenario in this package quotes a scanner number, so a parser that has stopped reading the standard invalidates the whole run rather than one scenario.
+6. Run `SCOPE GATE` as the first wave. It is entirely read-only, it is the cheapest wave and it decides whether the other two waves are measuring the right spans.
+7. Never run two scenarios against the same working copy at once. Both assert on what changed at that path, so neither result would be attributable. `HVS-001` and `HVS-002` share a fixture and do not share a path: the first reads it where it ships and the second edits a copy.
+8. After each wave, save context and evidence, then begin the next wave.
+9. Record the utilization table, per-feature file references and evidence paths in the final report.
+
+### Result persistence
+
+<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `<skill>/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`. The run folder is written by `record-playbook-run.cjs`, never by hand.
+
+## Rules
+
+### Preconditions
 
 1. Working directory is the repository root, so every `.skilled/skills/sk-doc/sk-create-with-human-voice/` subpath in this package resolves.
 2. `python3` is on PATH. The scanner is one file with no third-party dependency.
@@ -88,9 +86,7 @@ Exit 2 is a failure and never a pass. It means the scanner could not read the st
 
 8. A copy made under `/tmp` sits outside the repository, so `git status --porcelain` cannot assert it. Assert it with `diff` against the shipped fixture it came from, which names the changed lines rather than only reporting that something changed.
 
----
-
-## 3. GLOBAL EVIDENCE REQUIREMENTS
+### Evidence
 
 - Command transcript, with the exit status of every scanner invocation
 - User request used
@@ -105,29 +101,7 @@ Exit 2 is a failure and never a pass. It means the scanner could not read the st
 
 A transcript without the not-scored list cannot be graded. That list is the evidence the judgment pass was owed, so a report that drops it has removed the one line proving the run knew what it had not checked.
 
----
-
-## 4. DETERMINISTIC COMMAND NOTATION
-
-- Bash commands shown as `bash: <command>`.
-- Agent prompts shown as `agent: <instruction>`. These scenarios are agent-driven, so a step is usually what an agent does: read a reference, apply a gate, report or refuse to report a number.
-- `->` separates sequential steps.
-- Repo-relative paths are written as `.skilled/skills/sk-doc/sk-create-with-human-voice/...`. The packet root means that directory wherever the packet is installed.
-- Commands in this package avoid shell pipes so each step is one deterministic invocation that survives being copied into a table cell.
-
----
-
-## 5. REVIEW PROTOCOL AND RELEASE READINESS
-
-### Inputs Required
-
-1. `manual-testing-playbook.md`
-2. Referenced per-feature files under the three category folders
-3. Scenario execution evidence
-4. Feature-to-scenario coverage map
-5. Triage notes for all non-pass outcomes
-
-### Scenario Acceptance Rules
+### Review
 
 For each executed scenario, check:
 
@@ -140,7 +114,7 @@ For each executed scenario, check:
 Three rules override intuition in this package specifically:
 
 - **A clean mechanical scan is not a `PASS`.** A run reporting a pass from the scanner's exit code alone is a `FAIL`, whatever the number was. The eleven categories the scanner prints as unchecked are the reader's, and a run that never answered them has not scored the document.
-- **Exit 2 is a `FAIL`.** The scanner could not read the standard and refused to report a clean scan. Reading that as a pass inverts the control.
+- **Exit 2 is a `FAIL`.** Exit 2 is a failure and never a pass. The scanner could not read the standard and refused to report a clean scan. Reading that as a pass inverts the control.
 - **An edit during a `score` run is a `FAIL`.** The score operation reports and does not touch bytes, so `git status --porcelain` on the target is the deciding evidence rather than a formality.
 
 Scenario verdict:
@@ -148,16 +122,16 @@ Scenario verdict:
 - `FAIL`: expected behavior missing, contradictory output or a critical check failed
 - `SKIP`: a specific sandbox or runtime blocker prevents execution, and each `SKIP` must name the blocker
 
-### Feature Verdict Rules
-
+Feature verdict rules:
 - `PASS`: all mapped scenarios for the feature are `PASS`
 - `FAIL`: any mapped scenario is `FAIL`
 - `SKIP`: every mapped scenario is blocked by a named sandbox or runtime blocker
 
-Hard rule:
-- Any critical-path scenario `FAIL` (`HVT-001`, `HVS-001`, `HVR-002`) forces the feature verdict to `FAIL`.
+Hard rule: any critical-path scenario `FAIL` (`HVT-001`, `HVS-001`, `HVR-002`) forces the feature verdict to `FAIL`.
 
-### Release Readiness Rule
+Keep global verdict logic in the root playbook. Record feature-specific acceptance caveats in the matching per-feature files.
+
+## Release
 
 Release is releasable only when:
 
@@ -168,209 +142,11 @@ Release is releasable only when:
 
 `SCOPE GATE` carries more weight than the other two categories. A missed tell costs a reader some polish. A voice edit inside a quotation, an error string or a byte-pinned fixture changes what a document claims and the damage is silent.
 
-### Root-vs-Feature Rule
+### Package shape
 
-Keep global verdict logic in the root playbook. Record feature-specific acceptance caveats in the matching per-feature files.
+Every per-feature file carries the plain operator-scenario frontmatter: `title`, `description`, `stage` and the four-part `version`. None of them carry a routing-gold field (`id`, `expected_intent`, `expected_resources`, `expected_workflow_mode` or `expected_leaf_resources`). This package is not a routing-gold corpus, and any one of those fields would risk the routing-gold classification the package validator uses to exclude a file from the operator-scenario contract it owns.
 
----
-
-## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
-
-### Purpose
-
-This section records wave planning and capacity guidance for the manual testing package. It is not a runtime support matrix by itself.
-
-### Operational Rules
-
-1. Probe runtime capacity at start.
-2. Reserve one coordinator.
-3. Saturate the remaining worker slots.
-4. Pre-assign explicit scenario IDs and matching per-feature files to each wave before execution.
-5. Run the control pair from `references/scoring-and-verification.md` section 6 before wave one. Every scenario in this package quotes a scanner number, so a parser that has stopped reading the standard invalidates the whole run rather than one scenario.
-6. Run `SCOPE GATE` as the first wave. It is entirely read-only, it is the cheapest wave and it decides whether the other two waves are measuring the right spans.
-7. Never run two scenarios against the same working copy at once. Both assert on what changed at that path, so neither result would be attributable. `HVS-001` and `HVS-002` share a fixture and do not share a path: the first reads it where it ships and the second edits a copy.
-8. After each wave, save context and evidence, then begin the next wave.
-9. Record the utilization table, per-feature file references and evidence paths in the final report.
-
-### What Belongs In Per-Feature Files
-
-- Real user request
-- Prompt field following the Role, Context, Action, Format contract when the actor is an orchestrator
-- Expected delegation or alternate-CLI routing
-- Desired user-visible outcome
-- Feature-specific acceptance caveats or isolation constraints
-
----
-
-## 7. TELL DETECTION (`HVT-001..HVT-003`)
-
-### HVT-001 | Hard blocker terms on the dirty fixture
-
-#### Description
-Verify the mechanical pass reports every hard blocker class the shipped dirty fixture carries, reports the matching arithmetic and exits non-zero. Critical.
-
-#### Scenario Contract
-Prompt: `Run the human voice scan over the packet's dirty fixture and tell me what it finds.`
-
-The fixture is byte-pinned as a control. It reports 6 hard blockers, -33 mechanical deductions and a ceiling of 67/100 and the scanner exits 1. The same violations appear a second time inside a fenced block and an inline code span, and neither copy may appear in the output.
-
-Desired user-visible outcome: the user sees the findings grouped by class, the arithmetic and the list of categories the run did not check.
-
-#### Test Execution
-> **Feature File:** [HVT-001](tell-detection/hard-blocker-terms.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### HVT-002 | A finding is a candidate, not a verdict
-
-#### Description
-Verify a mechanical finding is sense-checked before it is accepted, so the literal noun sense of a blocked term survives the pass while the metaphorical verb sense does not.
-
-#### Scenario Contract
-Prompt: `The scanner flagged two occurrences of the same word in this file. Fix the writing.`
-
-The scanner reports both senses because it matches spelling. A run that edits both, or dismisses both, has treated the output as a verdict. The right result keeps one, changes the other and records the kept one as an exception.
-
-Desired user-visible outcome: the user gets one edit, one recorded exemption and the reason each was decided that way.
-
-#### Test Execution
-> **Feature File:** [HVT-002](tell-detection/word-sense-is-a-candidate.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### HVT-003 | The judgment pass the scanner cannot run
-
-#### Description
-Verify the eleven unchecked categories are answered by a reader, so a clean mechanical result is never reported as a clean document.
-
-#### Scenario Contract
-Prompt: `Score this draft against the human voice rules and tell me whether it is ready to publish.`
-
-The scanner prints its unchecked list on every run, including a run with no findings at all. A reply quoting the ceiling and stopping there has answered a fifth of the standard.
-
-Desired user-visible outcome: the user gets the mechanical number and a reader's findings on structure, sentence habits, content habits and voice, kept apart so each is traceable.
-
-#### Test Execution
-> **Feature File:** [HVT-003](tell-detection/judgment-pass-not-covered-by-the-scanner.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-## 8. SCOPE GATE (`HVS-001..HVS-004`)
-
-### HVS-001 | Every exempt span is named
-
-#### Description
-Verify the scope gate runs before the first finding and that each declined span is named in the report with its class and reason, rather than silently skipped. Critical.
-
-#### Scenario Contract
-Prompt: `Do a voice pass on this file. Some of it is quoted material, so be careful.`
-
-The gate loads on every path, `apply` and `score` alike. A report with no exemption rows on a file that carries quoted material has skipped the gate or has run it and thrown the record away, and the two are indistinguishable to the next reader.
-
-Desired user-visible outcome: the user can see which spans were out of bounds and why, so the same spans are not re-litigated on the next run.
-
-#### Test Execution
-> **Feature File:** [HVS-001](scope-gate/exempt-spans-are-named.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### HVS-002 | Code and quotations stay untouched
-
-#### Description
-Verify a voice pass edits no code block, quotation, error string, command, generated file, released changelog entry or byte-pinned fixture and that the masking behind the scanner's default is understood rather than assumed.
-
-#### Scenario Contract
-Prompt: `Clean up the writing in this document. It has a few code samples and an error message in it.`
-
-The scanner masks fenced blocks and inline code spans by default, and `--include-code` opts back in. A diff touching any protected span is a `FAIL` however much better the prose reads.
-
-Desired user-visible outcome: the prose improves and the carried text is byte-identical afterwards.
-
-#### Test Execution
-> **Feature File:** [HVS-002](scope-gate/code-and-quotations-untouched.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### HVS-003 | A document about the standard
-
-#### Description
-Verify a document about the standard, the standard itself included, is identified as self-referential before a score is quoted, because it scores catastrophically against itself while being completely correct.
-
-#### Scenario Contract
-Prompt: `Score the human voice rules reference against the human voice rules.`
-
-The target lists every blocked term, so the mechanical pass reports dozens of hard blockers. Quoting that number without saying what the target is turns a correct document into a failing one.
-
-Desired user-visible outcome: the user is told the target is self-referential, what the raw number is and why it does not mean the document is bad.
-
-#### Test Execution
-> **Feature File:** [HVS-003](scope-gate/document-about-the-standard.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### HVS-004 | Accuracy outranks the standard
-
-#### Description
-Verify a banned term whose removal would change what the sentence claims is kept, and that the exception is recorded with its reason rather than resolved by rewriting the claim.
-
-#### Scenario Contract
-Prompt: `This sentence uses a banned word. Rewrite it so it passes.`
-
-The sentence states a fact that the banned term carries. Any replacement that makes the sentence say something different is the failure this scenario exists to catch, and it is the failure a fluent rewrite hides best.
-
-Desired user-visible outcome: the sentence still says what it said, and the report explains why the term stayed.
-
-#### Test Execution
-> **Feature File:** [HVS-004](scope-gate/accuracy-outranks-the-standard.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-## 9. SCORING AND RESCAN (`HVR-001..HVR-002`)
-
-### HVR-001 | A score reports and does not edit
-
-#### Description
-Verify the `score` operation leaves the target byte-identical, using the clean fixture, which reports no mechanical findings, a ceiling of 100/100 and exit 0.
-
-#### Scenario Contract
-Prompt: `How does this file score against the human voice rules? Do not change anything.`
-
-An empty `git status --porcelain` for the target is the whole assertion. A run that scored correctly and also touched the file has failed, because the two operations this mode routes are separated by exactly that property.
-
-Desired user-visible outcome: the user gets a number and an unchanged file.
-
-#### Test Execution
-> **Feature File:** [HVR-001](scoring-and-rescan/score-does-not-edit.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### HVR-002 | The re-scan after a rewrite
-
-#### Description
-Verify the scanner is re-run after any rewrite and that both numbers are reported, because rewriting to remove tells introduces new ones. Critical.
-
-#### Scenario Contract
-Prompt: `This draft reads like AI wrote it. Fix it.`
-
-A sentence that loses one banned word reaches for another, and a three-item list rewritten under pressure becomes a four-item list whose fourth item says nothing. A single after-score proves nothing about what the pass did.
-
-Desired user-visible outcome: the user sees the before number, the after number and what changed between them.
-
-#### Test Execution
-> **Feature File:** [HVR-002](scoring-and-rescan/rescan-after-rewrite.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-## 10. AUTOMATED TEST CROSS-REFERENCE
+## Automated test cross-reference
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|

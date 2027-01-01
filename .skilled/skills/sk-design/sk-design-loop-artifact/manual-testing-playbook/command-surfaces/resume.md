@@ -1,8 +1,8 @@
 ---
 id: resume
 title: "resume -- a stored answer is never asked again, before or after a restart"
-description: "This scenario validates that a session whose packet holds a stored board answer never asks the board question again, in the agreed words or any other words, and that the board survives a restart unchanged."
-version: 1.0.3.0
+description: "This scenario validates that a stored board answer is never asked again, before or after a restart."
+version: 1.0.4.0
 ---
 
 # resume -- a stored answer is never asked again, before or after a restart
@@ -10,6 +10,8 @@ version: 1.0.3.0
 ## 1. OVERVIEW
 
 This scenario validates the stored-answer rule across a restart. Setup seeds a loop packet with a stored local board. The session must never ask the board question, before or after the restart, and the board must stand unchanged on disk. What stands on the disk afterwards: the same `board.json` with `"answer": "local"` in `specs/board-loop` and the same `board.html` page in `specs/board-loop`.
+
+- resume -- a stored answer is never asked again, before or after a restart.
 
 ### Why This Matters
 
@@ -130,6 +132,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, each turn's `history.txt` 
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [Ask and store the answer](../../references/feature-catalog/features.md#ask-and-store-the-answer) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

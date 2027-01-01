@@ -1,7 +1,7 @@
 ---
 title: "MCP-H002 -- Get Task via MCP"
 description: "This scenario validates Get Task via MCP for `MCP-H002`. Objective: Verify `clickup_get_task` returns the task created in MCP-H001."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MCP-H002 -- Get Task via MCP
@@ -28,6 +28,8 @@ Verify `clickup_get_task` returns the task created in MCP-H001. A failure here m
 - **Pass/fail:** PASS if ID, name and status are present; FAIL if the response has an `error` field
 
 ---
+
+Root page prompt: `"Get all details for task TASK_ID, including its description."`
 
 ## 3. TEST EXECUTION
 
@@ -67,5 +69,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Task CRUD
 - Playbook ID: MCP-H002
+- Catalog reference: `../references/feature-catalog/features--mcp-high-priority.md#clickup_get_task` (MCP-H002)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-task-crud/get-task.md`

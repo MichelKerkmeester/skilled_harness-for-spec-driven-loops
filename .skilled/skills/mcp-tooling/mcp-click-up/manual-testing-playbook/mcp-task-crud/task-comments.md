@@ -1,7 +1,7 @@
 ---
 title: "MCP-H007 -- Task Comments via MCP"
 description: "This scenario validates Task Comments via MCP for `MCP-H007`. Objective: Verify `clickup_create_comment` posts a comment and `clickup_get_task_comments` reads it back."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MCP-H007 -- Task Comments via MCP
@@ -29,6 +29,8 @@ Verify `clickup_create_comment` posts a comment and `clickup_get_task_comments` 
 
 ---
 
+Root page prompt: `"Add a comment 'MCP test comment' to task TASK_ID, then list its comments."`
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -53,6 +55,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [clickup_create_comment](../../references/feature-catalog/features--mcp-high-priority.md#clickup_create_comment) | Feature catalog source |
+| [clickup_get_task_comments](../../references/feature-catalog/features--mcp-high-priority.md#clickup_get_task_comments) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -67,5 +70,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Task CRUD
 - Playbook ID: MCP-H007
+- Catalog reference: `../references/feature-catalog/features--mcp-high-priority.md#clickup_create_comment` (MCP-H007)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-task-crud/task-comments.md`

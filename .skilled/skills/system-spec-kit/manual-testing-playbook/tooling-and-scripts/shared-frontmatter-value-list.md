@@ -1,6 +1,6 @@
 ---
 title: "464 -- Shared frontmatter value list"
-description: "This scenario validates the shared frontmatter value list for `464`. It focuses on the FRONTMATTER_VALUES helper printing one warning that names the canonical values for a contextType outside the list, staying silent on an alias, and exiting 0 both times."
+description: "FRONTMATTER_VALUES prints one warning naming canonical values for an unknown contextType, stays silent on an alias, and exits 0."
 version: 2.7.7.0
 ---
 

@@ -3,7 +3,7 @@ id: frontend-surface-web-layout
 category: frontend_surface
 stage: routing
 title: 'Web layout routing'
-description: "This scenario validates WEB_LAYOUT routing. It confirms a request to rebuild a sidebar with a container query and fix a stacking context loads the cross-stack core, the web layer and the layout reference, rather than a visual or Figma resource set."
+description: "A sidebar rebuild with a container query and a stacking fix loads the cross-stack core, web layer and layout reference, not a visual or Figma set."
 expected_intent: WEB_LAYOUT
 expected_resources:
   - references/frontend-practice.md

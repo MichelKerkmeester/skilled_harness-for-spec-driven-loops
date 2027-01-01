@@ -6,7 +6,7 @@ trigger_phrases:
   - "opencode plugin bridge"
   - "opencode plugin"
   - "opencode"
-version: 0.8.4.0
+version: 0.8.5.0
 id: CL-005
 category: cli_hooks_and_plugin
 stage: routing
@@ -93,6 +93,12 @@ grep -n 'spec_kit_skill_advisor_status' /tmp/skill-advisor-playbook/cl-005.stdou
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [OpenCode Plugin](../../references/feature-catalog/features--hooks-lifecycle-and-python.md#opencode-plugin) | Matching feature catalog entry |
 
 - `.opencode/plugins/system-skilled-advisor.js`
 - `.skilled/bin/skill-advisor.cjs`

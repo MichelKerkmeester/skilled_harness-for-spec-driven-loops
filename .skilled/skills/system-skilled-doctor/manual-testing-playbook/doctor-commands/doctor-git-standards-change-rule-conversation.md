@@ -1,7 +1,7 @@
 ---
 title: "DOC-408 -- Doctor git standards change rule conversation"
 description: "Conversation scenario validating a declined and approved commit subject length edit and its template prose follow-up."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DOC-408 -- Doctor git standards change rule conversation
@@ -311,6 +311,12 @@ If a Claude Code plan check fails, inspect the turn's screen and confirm the cha
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Repository settings and setup check](../../../sk-git/references/feature-catalog/features--workflows-and-remotes.md#repository-settings-and-setup-check) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Existing command-level scenario: [DOC-372](doctor-git-standards-change-rule.md)

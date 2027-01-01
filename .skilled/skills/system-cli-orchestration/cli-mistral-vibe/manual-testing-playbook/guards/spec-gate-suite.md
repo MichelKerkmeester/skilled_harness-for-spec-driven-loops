@@ -1,6 +1,6 @@
 ---
 title: "VIB-GRD-001 -- Repo-guards spec-gate suite"
-description: "This scenario validates that the Vibe repo-guards spec-gate suite passes: an interactive write is denied until the spec-folder question is answered, and a child dispatch is never denied."
+description: "The Vibe repo-guards spec-gate suite denies an interactive write until the spec-folder question is answered and never denies a child dispatch."
 version: 1.0.2.0
 ---
 

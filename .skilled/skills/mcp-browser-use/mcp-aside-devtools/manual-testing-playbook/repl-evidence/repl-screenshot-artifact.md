@@ -1,7 +1,7 @@
 ---
 title: "ASD-007 -- Screenshot artifact verification"
 description: "This scenario validates REPL screenshot evidence for `ASD-007`. It focuses on writing a real PNG via `page.screenshot` into the session folder and verifying it by existence, a size above 0 and magic bytes inside the same REPL evaluation."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # ASD-007 -- Screenshot artifact verification
@@ -81,6 +81,8 @@ The full step 2 output, which carries the session folder, the file size and the 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Repl](../../references/feature-catalog/features--repl-and-task.md#repl) | Matching feature catalog entry |
+| [Screenshots, Element Captures, and PDF](../../references/feature-catalog/features--devtools-parity.md#screenshots-element-captures-and-pdf) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

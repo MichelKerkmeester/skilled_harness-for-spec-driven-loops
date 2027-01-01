@@ -1,6 +1,6 @@
 ---
 title: "BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress"
-description: "This scenario validates run control and recovery for `BOT-147`. It focuses on `stall_minutes` ending a run whose child wrote nothing, the `progress` field on live activity rows and `max_output_mib` being refused for a kind whose log stays empty until it ends."
+description: "A run that writes nothing for its stall bound is ended as stalled, and a live run shows progress."
 version: 1.0.15.0
 ---
 

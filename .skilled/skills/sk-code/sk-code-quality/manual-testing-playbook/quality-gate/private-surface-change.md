@@ -2,14 +2,14 @@
 id: CQ-005
 category: quality_gate
 title: 'Private surface resolves through its quality declaration'
-description: "This scenario validates the gate run for `CQ-005`. It builds fixture F15, a sibling skill outside the hub whose own `graph-metadata.json` declares the hub's family, a `surface_detection` block and a `quality.checklists` block under a placeholder folder name, renders the envelope, and confirms the declared checklist is listed under the public label, the surface label appears and no private folder name reaches the envelope."
+description: "A private skill's declared surface resolves its checklists through the declaration, with the name supplied only at run time."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md
   - scripts/quality-gate.cjs
   - assets/quality-defaults.json
 catalog_applicable: true
-version: 1.1.9.0
+version: 1.1.10.0
 ---
 
 # CQ-005: Private Surface Resolves Through Its Quality Declaration
@@ -37,6 +37,8 @@ The same run also proves the declaration path. A sibling skill's `quality` block
 ## 2. SCENARIO CONTRACT
 
 Operators confirm that the private surface change returns `NO_BLOCKER_FOUND`, that the envelope lists the surface's checklist under its public label, and that the private folder name appears in no envelope field.
+
+Verify that a surface declared by a private skill mounted beside the hub resolves its checklists through the declaration, with the name supplied only at run time.
 
 - Objective: confirm the gate value, the exit code, the resolved label, the checklist row and the redaction for fixture F15.
 - Real user request: `I keep my stack standards in a private skill beside the hub. Run the quality gate on a change inside it and show me the envelope.`

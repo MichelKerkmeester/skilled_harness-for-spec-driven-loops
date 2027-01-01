@@ -1,7 +1,7 @@
 ---
 title: "DR-003 -- Parameterized invocation with --max-iterations and --convergence"
 description: "Verify that the command binds topic, spec folder, execution mode, max iterations, and convergence threshold before the YAML workflow starts."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-003 -- Parameterized invocation with --max-iterations and --convergence
@@ -65,7 +65,7 @@ Check the preflight guard in both execution modes, not just one, and verify the 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Config management](../../references/feature-catalog/features--state-and-output.md#config-management) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -83,4 +83,3 @@ Check the preflight guard in both execution modes, not just one, and verify the 
 - Playbook ID: DR-003
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `entry-points-and-modes/parameterized-invocation-max-iterations-convergence.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

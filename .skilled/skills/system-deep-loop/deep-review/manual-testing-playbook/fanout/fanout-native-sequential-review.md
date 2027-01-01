@@ -1,6 +1,6 @@
 ---
 title: "Fan-out native lineage refusal"
-description: "Validate that a review fan-out whose lineage kind is `native` is refused before any lineage spawns, with a message containing `native fan-out lineages are not supported`, and that the same run with two `cli-*` executors is accepted."
+description: "Validate that a native lineage fan-out is refused before any spawn."
 version: 1.11.2.0
 ---
 

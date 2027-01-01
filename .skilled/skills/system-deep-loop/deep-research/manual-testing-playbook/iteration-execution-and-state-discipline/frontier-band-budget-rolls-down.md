@@ -1,7 +1,7 @@
 ---
 title: "DR-075 -- Frontier band budget closes spent bands and rolls down"
-description: "This scenario validates that under the expansive mode a depth band that spends its share closes its open nodes as exhausted with reason budget, and that an unspent share rolls down to the next band but never up, for `DR-075`."
-version: 1.0.3.0
+description: "Under the expansive mode a spent depth band closes its open nodes as exhausted with reason budget, and an unspent share rolls down but never up."
+version: 1.0.4.0
 ---
 
 # DR-075 -- Frontier band budget closes spent bands and rolls down
@@ -24,9 +24,10 @@ An expansive run splits its iterations 50/35/15 across depths one, two and three
 
 Operators run the exact commands below and confirm the three budget cases and the source lines behind them.
 
-- Objective: Confirm that a spent depth-1 band closes its open node as `exhausted` with reason `budget`, that an answered node stays answered, and that an unspent share rolls down to depth 2 only once depth 1 has no open node.
+- Objective: Confirm that a spent depth-1 band closes its open node as `exhausted` with reason `budget`, that an answered node stays answered, and that an unspent share rolls down to depth 2 only once depth 1 has no open node. Verify that under the expansive mode a depth band that spends its share closes its open nodes as `exhausted` with reason `budget`, that an answered node stays answered, and that an unspent share rolls down to the next band but never up.
 - Real user request: Explain why some frontier nodes closed as exhausted for budget, and where the iterations a finished band did not use went.
 - Prompt: `Check that under expansive depth mode a spent depth band closes its open nodes as exhausted with reason budget, and that an unspent share rolls down to the next band but never up. Return a PASS or FAIL verdict with the reason.`
+- Prompt summary: Check that under expansive depth mode a spent depth band closes its open nodes as exhausted with reason budget, and that an unspent share rolls down to the next band but never up. Return a PASS or FAIL verdict with the reason.
 - Expected execution process: Run the budget cases by test name, then read the band loop in the research reducer.
 - Expected signals: The three budget cases pass. The roll-down case reports a depth-2 allotment of 6.5, the never-up case closes the spent depth-1 node as `exhausted` with reason `budget`, and the answered-node case keeps both nodes answered with a depth-2 allotment of 7.5.
 - Desired user-visible outcome: The operator can say a band closes its own open nodes once it spends its share, and a share left over moves only to deeper bands.

@@ -3,7 +3,7 @@ id: FG-R04
 category: intra_routing_recall
 stage: routing
 title: 'Connect/setup daemon routing'
-description: "This scenario validates CONNECT_SETUP_DAEMON routing for `FG-R04`. It focuses on confirming the mcp-figma smart router's INTENT_MODEL classifier and RESOURCE_MAP load the CLI/daemon baseline and the troubleshooting reference for a connect/daemon-health prompt."
+description: "This scenario validates CONNECT_SETUP_DAEMON routing for `FG-R04`. It focuses on confirming the router loads the CLI baseline and troubleshooting reference for a connect prompt."
 expected_intent: CONNECT_SETUP_DAEMON
 expected_resources:
   - references/figma-cli-reference.md

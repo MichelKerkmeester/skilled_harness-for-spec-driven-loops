@@ -1,6 +1,6 @@
 ---
 title: "DOC-379 -- Doctor update test environment"
-description: "Manual scenario validating that the long-lived /doctor:update fixture worktree classifies its four fixture units as customized, local, conflict and removed, and returns to its committed state after an apply and rollback."
+description: "The /doctor:update fixture worktree classifies four units as customized, local, conflict and removed, and returns to committed state after rollback."
 version: 1.0.2.0
 id: doctor-commands-doctor-update-test-environment
 expected_workflow_mode: UNKNOWN

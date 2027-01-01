@@ -1,7 +1,7 @@
 ---
 title: "CU-006 -- Config Show"
 description: "This scenario validates Config Show for `CU-006`. It focuses on Verify `cupt config --show` prints workspace ID, default list ID, and masked tok."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-006 -- Config Show
@@ -32,6 +32,8 @@ Operators run the exact prompt and command sequence for `CU-006` and confirm the
 
 ---
 
+This file also covers CU-004 (workspace default: `cupt config --workspace-id <id>`, prompt `"Set the default workspace ID in cupt config."`) and CU-005 (list default: `cupt config --default-list <id>`, prompt `"Set the default list ID in cupt config."`).
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -55,6 +57,8 @@ Operators run the exact prompt and command sequence for `CU-006` and confirm the
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Show config](../../references/feature-catalog/features--cupt-setup-and-time.md#show-config) | Feature catalog source |
+| [List default](../../references/feature-catalog/features--cupt-setup-and-time.md#list-default) | Matching feature catalog entry |
+| [Workspace default](../../references/feature-catalog/features--cupt-setup-and-time.md#workspace-default) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

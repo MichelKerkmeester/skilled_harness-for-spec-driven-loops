@@ -13,7 +13,7 @@ expected_leaf_resources:
     leaf_resource_id: references/feature-catalog/features--mcp-parallel-instances.md
   - workflow_mode: mcp-chrome-devtools
     leaf_resource_id: assets/utcp-chrome-devtools-manuals.md
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # MT-013 -- Lighthouse audit routes to mcp-chrome-devtools
@@ -90,6 +90,7 @@ The exact command, its exit status and the full JSON.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `hub-routing/lighthouse-performance-audit.md` | Canonical per-feature execution contract |
+| [Lighthouse and performance trace](../../mcp-chrome-devtools/references/feature-catalog/features--mcp-parallel-instances.md#lighthouse-and-performance-trace) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

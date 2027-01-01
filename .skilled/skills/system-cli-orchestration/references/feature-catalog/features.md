@@ -9,7 +9,7 @@ trigger_phrases:
   - "mistral vibe dispatch mode"
 importance_tier: "normal"
 contextType: "general"
-version: 1.7.27.0
+version: 1.7.28.0
 ---
 
 # system-cli-orchestration: Features
@@ -170,6 +170,7 @@ Run the shared inspector suite (`npx vitest run --config .skilled/hooks/vitest.c
 | `.skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts` | Test | `shouldDenyPiDispatch` authorization contract and the `tool_call` gate. |
 | `.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` | Test | Sidecar reading, the check-registry bijection, the `appliesTo` version filter, the unknown-version severity downgrade and `opencode run` evaluation. |
 | `.skilled/hooks/cli-dispatch/lib/heavy-run-required.test.mjs` | Test | Refused and allowed suite and build commands, and the switch that turns the rule on. |
+| `.skilled/skills/system-cli-orchestration/manual-testing-playbook/plugins-and-hooks/cli-dispatch-preflight-authorization.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

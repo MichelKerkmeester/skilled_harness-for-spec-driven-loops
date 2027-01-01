@@ -1,6 +1,6 @@
 ---
 title: "BOT-175 -- The menu's rename entry renames the conversation on screen and Esc cancels"
-description: "This scenario proves that the command menu's `rename` entry opens a title prompt, that `Enter` renames the conversation through the CLI and the fields panel's title row follows, that `Esc` closes the prompt with nothing run, and that the entry stands in the menu with its own words."
+description: "This scenario proves that the menu's rename entry renames the conversation through the CLI, the fields follow, and Esc cancels."
 version: 1.0.17.0
 ---
 

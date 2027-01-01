@@ -13,6 +13,8 @@ pre-commit	mcpMutationClass	SPECKIT_SKIP_MCP_MUTATION_CLASS	yes	Blocks a staged 
 pre-commit	routeRemint	SPECKIT_SKIP_ROUTE_REMINT	yes	Re-mints and stages compiled routing manifests when a hub's sources change
 pre-commit	specRemint	SPECKIT_SKIP_SPEC_REMINT	yes	Re-mints and stages a spec folder's derived metadata when its docs change
 pre-commit	changelogLayout	SPECKIT_SKIP_CHANGELOG_LAYOUT	yes	Blocks a staged changelog entry that breaks the shared layout
+pre-commit	catalog	SPECKIT_SKIP_CATALOG_CHECK	yes	Blocks a staged feature-catalog package whose staged content adds faults that HEAD does not have
+pre-commit	playbook	SPECKIT_SKIP_PLAYBOOK_CHECK	yes	Blocks a staged manual-testing-playbook package whose staged content adds faults that HEAD does not have
 pre-commit	docVersionBump	SPECKIT_SKIP_DOC_VERSION_BUMP	yes	Raises and stages the version of a staged skill doc whose body changed
 pre-commit	contractRecompile	SPECKIT_SKIP_CONTRACT_RECOMPILE	yes	Recompiles and stages the deep command contracts when a deep-loop or deep command source changes
 pre-commit	readmeManifest	SPECKIT_SKIP_README_MANIFEST	yes	Refreshes and stages the README folder manifest when a commit adds or removes a file

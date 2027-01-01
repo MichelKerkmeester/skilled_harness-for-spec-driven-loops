@@ -1,7 +1,7 @@
 ---
 title: "CU-007 -- Auth Status Check"
 description: "This scenario validates Auth Status Check for `CU-007`. It focuses on Verify `cupt status` exits 0, shows workspace name, user email, and workspace ID."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-007 -- Auth Status Check
@@ -31,6 +31,8 @@ Operators run the exact prompt and command sequence for `CU-007` and confirm the
 - **Pass/fail:** PASS if workspace name, user email, and numeric workspace ID all displayed; FAIL if AuthError displayed OR workspace name is empty OR exit non-zero
 
 ---
+
+This file also covers CU-032 (list teams: `cupt teams`, prompt `"List all teams in the workspace."`). Root page prompt for CU-007: `"Check cupt authentication status and workspace."`
 
 ## 3. TEST EXECUTION
 
@@ -70,5 +72,6 @@ Operators run the exact prompt and command sequence for `CU-007` and confirm the
 
 - Group: cupt Lifecycle
 - Playbook ID: CU-007
+- Catalog reference: `../references/feature-catalog/features--cupt-setup-and-time.md#auth-status` (CU-007)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `cupt-lifecycle/status-json.md`

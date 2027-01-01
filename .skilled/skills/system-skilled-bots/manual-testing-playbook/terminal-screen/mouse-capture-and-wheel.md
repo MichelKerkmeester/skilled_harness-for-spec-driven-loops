@@ -1,6 +1,6 @@
 ---
 title: "BOT-071 -- The wheel moves one step at a time and the terminal keeps its own selection"
-description: "This scenario proves that with the mouse captured the wheel scrolls the chat transcript one line per notch, also while a draft is typed and wherever on the page the pointer stands, that a notch with the bots list open moves nothing, that it scrolls the help panel one row and walks the command menu one entry, that the terminal's own selection still works with the drag key the terminal names, and that `--no-mouse`, `--mouse` and `TERM=dumb` each set capture as the flag and the terminal say."
+description: "This scenario proves that the captured wheel scrolls the transcript one line per notch, and the terminal keeps its own selection."
 version: 1.0.22.0
 ---
 

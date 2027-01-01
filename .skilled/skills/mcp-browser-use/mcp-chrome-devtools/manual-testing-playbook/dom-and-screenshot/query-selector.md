@@ -1,7 +1,7 @@
 ---
 title: "BDG-008 -- Query selector"
 description: "This scenario validates DOM querying for `BDG-008`. It focuses on confirming `bdg dom query \"h1\"` returns the matching element with text content from the active page."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BDG-008 -- Query selector
@@ -74,6 +74,7 @@ Capture session status, full query output, and the grep match output.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Query selector](../../references/feature-catalog/features--cli.md#query-selector) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

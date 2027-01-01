@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Review dimensions"
 description: "Feature catalog for the review dimensions category of the deep-review skill."
-version: 1.11.4.0
+version: 1.11.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -217,6 +217,7 @@ A review normally audits four canonical dimensions: correctness, security, trace
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-state-reducer.vitest.ts` | Test | Dimension coverage with custom names. |
 | `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/initialization-and-state-setup/custom-dimension-setup-and-universe.md` | Playbook | DRV-074: a configured custom dimension joins the review dimension set. |
 | `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/review-depth-v2-rollout/stop-gate-custom-dimension-coverage.md` | Playbook | DRV-075: a covered custom dimension reaches the all-dimensions-clean stop. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/entry-points-and-modes/live-custom-dimension-review.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

@@ -1,7 +1,7 @@
 ---
 title: "MCP-001 -- Optional figma-console-mcp Discovery Via Code Mode"
 description: "This scenario validates optional MCP discovery for `MCP-001`. It focuses on discovering the Code Mode figma manual (figma-console-mcp) and its tool names live before any invocation."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MCP-001 -- Optional figma-console-mcp Discovery Via Code Mode
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates optional MCP discovery for `MCP-001`. It confirms the Code Mode `figma` manual, which runs Southleft's `figma-console-mcp`, is discovered through Code Mode (`search_tools` / `tool_info`) before any tool is invoked, and that no tool name is assumed. The file keeps its original name from the Framelink manual it used to test.
+This scenario validates optional MCP discovery for `MCP-001`. It confirms the Code Mode `figma` manual, which runs Southleft's `figma-console-mcp`, is discovered through Code Mode (`search_tools` / `tool_info`) before any tool is invoked, and that no tool name is assumed. The file keeps its original name from the Framelink manual it used to test. The skill works fully with the CLI alone. This scenario validates the optional Code Mode path only, and it is independent of the figma-ds-cli scenarios. Figma's official server is a native route only and must not be presented as reachable through Code Mode.
 
 ### Why This Matters
 
@@ -28,7 +28,7 @@ Operators run the exact command sequence for `MCP-001` and confirm the expected 
 - Real user request: `What Figma MCP tools are available through Code Mode?`
 - Prompt: `What Figma MCP tools are available through Code Mode?`
 - Expected execution process: discover via Code Mode (`search_tools(...)`, then `tool_info("figma.figma.figma_get_status")`); surface that `figma_FIGMA_ACCESS_TOKEN` must be in `.env` (Code Mode prefixes the manual name) and that write tools need the Desktop Bridge plugin; do not claim a tool works until `tool_info` confirms it; the callable form is `figma.figma_<tool>`, for example `figma.figma_figma_get_status`
-- Expected signals: discovery returns `figma.figma.figma_*` and `figma.figma.figjam_*` tools; `tool_info` prints a schema and an `Access as:` line; the agent never invokes a guessed name; the official server is not presented as a Code Mode route
+- Expected signals: discovery returns `figma.figma.figma_*` and `figma.figma.figjam_*` tools; `tool_info` prints a schema and an `Access as:` line; the agent never invokes a guessed name; the official server is not presented as a Code Mode route. Expected signals: discovery returns `figma.figma.figma_*` tools; `tool_info` prints a schema and an `Access
 - Desired user-visible outcome: the agent lists verified `figma` tools (or reports the token is missing) and names the plugin requirement for writes
 - Pass/fail: PASS if discovery confirmed the manual and tool names live AND no tool was claimed without `tool_info` AND the token requirement was surfaced; FAIL if a tool name was assumed without discovery OR the official server was presented as reachable through Code Mode
 

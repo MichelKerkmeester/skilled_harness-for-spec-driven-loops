@@ -1,7 +1,7 @@
 ---
 title: "BOT-190 -- Alt+E opens a health page that names what each bot needs and reads calm when nothing does"
-description: "This scenario proves that `Alt+E` and the command menu's `health` entry open a health list titled `Health`, that it reads `Every bot is fine.` while no bot needs a look, a bot that has never run included, that a bot with a waiting question gets a row that names the question and how long it waits, that `i` adds the item that holds it, and that Esc and `Alt+E` close the list without writing anything."
-version: 1.0.10.0
+description: "This scenario proves that Alt+E opens a health page that names what each bot needs and reads calm when nothing does."
+version: 1.0.11.0
 ---
 
 # BOT-190 -- Alt+E opens a health page that names what each bot needs and reads calm when nothing does
@@ -28,7 +28,7 @@ A cue says that something needs you, not what or how to repair it. The list puts
 - Real user request: `Show me what my bots need from me, and tell me when nothing does.`
 - Prompt: `Show me what my bots need from me, and tell me when nothing does.`
 - Expected execution process: build the binary, make the world, open the screen, press `Alt+E`, read the page, close it with `Esc`, park a question from `pb-ask` in a second shell, wait one poll, open the page with `/`, `health` and `Enter`, read it, press `i`, read it again, close it with `Alt+E`, leave with `Ctrl+D` twice.
-- Expected signals: the first list draws the title `Health` and the one line `Every bot is fine.`, and the park's last line of output names the item id, with `exit=5` on the line after it. The second list draws `? pb-ask` with `Needs you ·` and the question beside the name, and no row for `pb-chat`. After `i` it also draws `held by <item id>` with the id the park printed. Each close leaves the list gone and the screen open.
+- Expected signals: the first list draws the title `Health` and the one line `Every bot is fine.`, and the park's last line of output names the item id, with `exit=5` on the line after it. The second list draws `? pb-ask` with `Needs you ·` and the question beside the name, and no row for `pb-chat`. After `i` it also draws `held by <item id>` with the id the park printed. Each close leaves the list gone and the screen open. Verify `Alt+E` and the command menu's `health` entry open a health page that reads `Every bot is fine.` while no bot needs a look, a bot that has never run included, gives a waiting bot a block that says it waits for your answer and names its holder only after you press `i`, and closes on Esc and `Alt+E`. `Waits for your answer`
 - Desired user-visible outcome: the operator sees on one page which bot needs a look and why, and a plain sentence when none does.
 - Pass/fail: PASS if both lists draw the lines named in their turn, the menu entry opens the list, and Esc and `Alt+E` each close it. FAIL if the calm list names a bot, the second list misses the `pb-ask` row or its holder, names `pb-chat`, or a close key leaves the list open.
 

@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-007 -- A mid-turn compaction re-injects at the next tool call"
-description: "This scenario validates that the Vibe compaction-post-tool binding re-injects the compaction context at the tool call that follows an automatic compaction inside one turn, judged from the session journal."
+description: "The Vibe compaction-post-tool binding re-injects the compaction context at the tool call that follows an automatic compaction inside one turn."
 version: 1.0.6.0
 ---
 

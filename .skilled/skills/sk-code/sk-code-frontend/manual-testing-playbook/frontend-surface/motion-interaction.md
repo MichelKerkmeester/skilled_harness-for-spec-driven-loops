@@ -3,7 +3,7 @@ id: frontend-surface-motion-interaction
 category: frontend_surface
 stage: routing
 title: 'Motion and interaction routing'
-description: "This scenario validates WEB_MOTION routing. It confirms a request to pick a duration, an easing curve and a touch target size loads the cross-stack core and the motion reference, rather than a markup or Figma resource set."
+description: "A request to pick a duration, an easing curve and a touch target size loads the cross-stack core and the motion reference, not a markup or Figma set."
 expected_intent: WEB_MOTION
 expected_resources:
   - references/frontend-practice.md

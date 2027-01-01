@@ -1,89 +1,72 @@
 ---
 title: "Skill Advisor: Manual Testing Playbook"
 description: "Canonical sk-doc manual testing playbook for the Skill Advisor manual scenario corpus across the native command surface, runtime hooks, compatibility, daemon state, indexing, lifecycle, scorer and Python compatibility workflows."
-version: 0.8.25.0
+version: 0.8.26.0
 ---
 
 # Skill Advisor: Manual Testing Playbook
 
-This document combines the canonical manual-validation contract for the `skill_advisor` package into a single reference. The root playbook acts as the operator directory, review protocol and orchestration guide while the per-feature files carry scenario-specific execution truth.
+This playbook is the operator directory for the `system-skilled-advisor` skill. The root playbook acts as the review protocol and orchestration guide while the per-feature files carry scenario-specific execution truth. The corpus covers the native command surface, runtime hooks, compatibility controls, daemon state, indexing, lifecycle, scorer fusion and Python compatibility. Former `SAD-NNN` scenarios are absorbed into their current `NC` and `CL` homes.
 
----
+<!-- playbook-index:start, written by playbook.cjs sync -->
+| Category | ID | Name | What it checks | Style |
+| --- | --- | --- | --- | --- |
+| native-cli-tools | NC-001 | [Native advisor_recommend Happy Path](native-cli-tools/native-recommend-happy-path.md) | Manual validation that advisor_recommend returns prompt-safe native recommendations for an existing skill. | single |
+| native-cli-tools | NC-002 | [Native advisor_status Transitions](native-cli-tools/native-status-transitions.md) | Manual validation of advisor_status freshness transitions and status fields. | single |
+| native-cli-tools | NC-003 | [Native advisor_validate Slice Bundle](native-cli-tools/native-validate-slices.md) | advisor_validate returns the full prompt-safe native contract with measured slices and threshold semantics. | single |
+| native-cli-tools | NC-004 | [Ambiguous Brief Rendering](native-cli-tools/ambiguous-brief-rendering.md) | Manual validation of top-two ambiguity rendering when two passing recommendations are within 0.05 on either score or confidence. | single |
+| native-cli-tools | NC-005 | [Lifecycle Redirect Metadata](native-cli-tools/lifecycle-redirect-metadata.md) | Manual validation that superseded, archived, future and rolled-back lifecycle metadata surfaces through advisor_recommend. | single |
+| native-cli-tools | NC-006 | [Advisor Status and Rebuild Separation](native-cli-tools/advisor-status-rebuild-separation.md) | Manual validation that advisor_status is diagnostic-only and advisor_rebuild is the explicit repair path for stale Skill Advisor state. | single |
+| native-cli-tools | NC-007 | [283 -- Skill graph status](native-cli-tools/skill-graph-status.md) | Manual scenario for validating skill_graph_status health output. | single |
+| native-cli-tools | NC-008 | [284 -- Skill graph query](native-cli-tools/skill-graph-query.md) | Manual scenario for validating skill_graph_query relationship reads. | single |
+| native-cli-tools | NC-009 | [285 -- Skill graph validate](native-cli-tools/skill-graph-validate.md) | Manual scenario for validating skill_graph_validate diagnostics. | single |
+| native-cli-tools | NC-011 | [Hub Recommendation Names Its Slash Command](native-cli-tools/hub-command-attachment.md) | advisor_recommend adds the routed mode's slash command to a hub recommendation. | single |
+| native-cli-tools | NC-012 | [A Command the Prompt Does Not Ask For Is Not Offered](native-cli-tools/command-offer-fit-gates.md) | advisor_recommend withholds a hub's slash command when the prompt refuses it. | single |
+| cli-hooks-and-plugin | CL-001 | [Claude Code UserPromptSubmit Hook](cli-hooks-and-plugin/claude-user-prompt-submit.md) | Manual validation for the Claude Code prompt-time skill advisor hook. | single |
+| cli-hooks-and-plugin | CL-005 | [OpenCode Plugin](cli-hooks-and-plugin/opencode-plugin-bridge.md) | Manual validation for the OpenCode system-skilled-advisor plugin that spawns the advisor CLI. | single |
+| cli-hooks-and-plugin | CL-006 | [skill-advisor CLI Fallback Surface](cli-hooks-and-plugin/skill-advisor-cli-fallback.md) | The daemon-backed skill-advisor CLI passes 9-command parity and fail-closed exit codes. | single |
+| cli-hooks-and-plugin | CL-007 | [Goal OpenCode Plugin](cli-hooks-and-plugin/goal-opencode-plugin.md) | Manual validation for the /goal-opencode command, opencode_goal tools, passive injection, supervisor lifecycle and default-off continuation gates. | single |
+| cli-hooks-and-plugin | CL-008 | [Goal OpenCode Later-Turn Injection](cli-hooks-and-plugin/goal-opencode-plugin-conversation.md) | Carrying the active goal prompt into a later request. | conversation |
+| cli-hooks-and-plugin | CL-009 | [The Brief's Command Policy Word in a Parent and a Child Session](cli-hooks-and-plugin/brief-command-policy-word.md) | The Claude prompt hook keeps a command's policy word in a parent and marks it in a child. | single |
+| cli-hooks-and-plugin | CL-010 | [The Vibe Brief Names Each Command's Document](cli-hooks-and-plugin/vibe-command-documents.md) | Manual validation that the Vibe prompt hook appends the offered command's document path to the routing head and returns nothing at all in a child session. | single |
+| cli-hooks-and-plugin | CL-011 | [Weak Follow-Up Route-Receipt Guard](cli-hooks-and-plugin/weak-follow-up-route-receipt-guard.md) | Manual validation that the Claude hook suppresses a weak follow-up route that conflicts with the session's current route receipt. | single |
+| compat-and-disable | CP-001 | [Python Shim --stdin Mode](compat-and-disable/python-shim-stdin.md) | Manual validation for the pre-027 Python shim stdin regression path. | single |
+| compat-and-disable | CP-002 | [Force Local And Force Native Toggles](compat-and-disable/force-local-force-native.md) | Manual validation for Python shim native/local routing controls. | single |
+| compat-and-disable | CP-003 | [Global Disable Flag](compat-and-disable/global-disable-flag.md) | Manual validation that SPECKIT_SKILL_ADVISOR_HOOK_DISABLED disables all advisor prompt surfaces. | single |
+| compat-and-disable | CP-004 | [Daemon Absent Fallback](compat-and-disable/daemon-absent-fallback.md) | Manual validation for daemon-absent local fallback and native fail-open behavior. | single |
+| compat-and-disable | CP-005 | [Legacy Name Acceptance](compat-and-disable/legacy-name-acceptance.md) | Manual validation that the old advisor names still resolve after the rename, and that the kill switch keeps its name and gains three aliases. | single |
+| operator-h5 | OP-001 | [Degraded Daemon](operator-h5/degraded-daemon.md) | H5 operator playbook for detecting and recovering a degraded native advisor daemon state. | single |
+| operator-h5 | OP-002 | [Quarantined Daemon](operator-h5/quarantined-daemon.md) | H5 operator playbook for malformed SKILL.md quarantine detection, repair and revert. | single |
+| operator-h5 | OP-003 | [Unavailable Daemon](operator-h5/unavailable-daemon.md) | H5 operator playbook for corrupted SQLite and rebuild-from-source recovery. | single |
+| auto-update-daemon | AU-001 | [Chokidar Watcher Narrow Scope](auto-update-daemon/watcher-narrow-scope.md) | The daemon Chokidar watcher subscribes only to skill metadata paths. | single |
+| auto-update-daemon | AU-002 | [Workspace Single-Writer Lease](auto-update-daemon/lease-single-writer.md) | Manual validation that the SQLite-backed workspace lease prevents concurrent daemon writes and reclaims stale leases through heartbeat expiry. | single |
+| auto-update-daemon | AU-003 | [Daemon Lifecycle and SIGTERM](auto-update-daemon/daemon-lifecycle-shutdown.md) | Manual validation that daemon boot, health reporting and SIGTERM shutdown behave as documented in lib/daemon/lifecycle.ts. | single |
+| auto-update-daemon | AU-004 | [Generation-Tagged Snapshot Publication](auto-update-daemon/generation-publication.md) | Manual validation that generation counters bump atomically after reindex and that post-commit publication makes fresh snapshots visible to readers. | single |
+| auto-update-daemon | AU-005 | [Rebuild From Source on Corrupt SQLite](auto-update-daemon/rebuild-from-source.md) | Manual validation that corruption of the skill graph SQLite database triggers a rebuild-from-source recovery path without crashing the runtime. | single |
+| auto-indexing | AI-002 | [Metadata and Label Sanitizers](auto-indexing/sanitizer-boundaries.md) | Manual validation that skill metadata is sanitized before it is stored or scored and that labels are sanitized before they reach a response or a diagnostic. | single |
+| auto-indexing | AI-003 | [Trust Lanes and Edge Provenance](auto-indexing/provenance-and-trust-lanes.md) | Manual validation that author trust lanes keep their score with age, derived lanes lose score and skill-graph edges record who wrote them. | single |
+| auto-indexing | AI-006 | [Doc-Frontmatter Trigger Harvest](auto-indexing/doc-frontmatter-harvest.md) | The flag-gated doc harvest indexes reference frontmatter and routes doc prompts. | single |
+| auto-indexing | AI-007 | [Private Skill Roots Variable](auto-indexing/private-skill-roots.md) | SPECKIT_PRIVATE_SKILL_ROOTS decides which local skill links discovery follows. | single |
+| lifecycle-routing | LC-001 | [Derived-Lane-Only Age Haircut](lifecycle-routing/age-haircut.md) | Manual validation that age decay is applied only to the derived lane, not to author, lexical or graph_causal lanes. | single |
+| lifecycle-routing | LC-003 | [Archive and Future Skills Indexed But Not Routed](lifecycle-routing/archive-handling.md) | Manual validation that skills under z_archive/ and z-future/ are indexed for visibility but are not surfaced as active routing candidates. | single |
+| lifecycle-routing | LC-004 | [Outdated Skill Graph Database Discard and Rescan](lifecycle-routing/schema-migration.md) | An old-schema skill graph database is deleted on open and rebuilt by a rescan. | single |
+| scorer-fusion | SC-001 | [Analytical Lane Fusion](scorer-fusion/lane-fusion.md) | Lane fusion produces weighted scores using the canonical weights. | single |
+| scorer-fusion | SC-002 | [Registry Projection Drift Guard and workflowMode Publication](scorer-fusion/projection.md) | Scorer projection stays prompt-safe while routing projection stays aligned. | single |
+| scorer-fusion | SC-003 | [Top-2 Ambiguity Window](scorer-fusion/ambiguity.md) | Manual validation that when the top two candidates are within 0.05 confidence, the advisor returns an ambiguous brief rather than a single top-1 recommendation. | single |
+| scorer-fusion | SC-004 | [Lane Contribution Attribution](scorer-fusion/lane-attribution.md) | Manual validation that includeAttribution: true returns per-lane contribution metadata and a prompt-safe why_recommended string without leaking prompt content. | single |
+| scorer-fusion | SC-006 | [Pasted Reply Stripping](scorer-fusion/pasted-reply-stripping.md) | Manual validation that the scorer removes an attributed pasted reply before it scores the task that follows. | single |
+| python-compat | PC-001 | [Python Shim --stdin Round-Trip](python-compat/stdin-mode.md) | Manual validation that skill_advisor.py reads exactly one prompt from stdin, routes through native-first compatibility and returns the legacy JSON-array shape. | single |
+| python-compat | PC-002 | [force-native and --force-local Toggles](python-compat/force-native-force-local.md) | Manual validation that --force-native requires the native advisor and fails when unavailable and that --force-local bypasses delegation and uses Python scoring. | single |
+| python-compat | PC-003 | [threshold Confidence Flag](python-compat/threshold-flag.md) | Manual validation that --threshold adjusts the shim's confidence cutoff for Python-path scoring and affects which skills pass the dual-threshold check. | single |
+| python-compat | PC-004 | [Python Regression Dataset](python-compat/regression-suite.md) | Manual validation that scripts/skill_advisor_regression.py runs the checked-in P0 regression dataset to completion and reports pass/fail totals. | single |
+| python-compat | PC-005 | [Python Bench Runner](python-compat/bench-runner.md) | Manual validation that scripts/skill_advisor_bench.py runs the performance bench and emits latency measurements within documented limits. | single |
 
-This playbook package follows the sk-doc manual testing playbook template. The current corpus is the historical operator scenario set merged into the canonical manual-testing package on 2026-05-07, with former `SAD-NNN` scenarios absorbed into their current `NC` and `CL` homes.
+Scenarios: 49 across 9 categories. Next free ID: NC-013.
+<!-- playbook-index:end -->
 
-Canonical package artifacts:
-- `manual-testing-playbook.md`
-- `native-cli-tools/`
-- `cli-hooks-and-plugin/`
-- `compat-and-disable/`
-- `operator-h5/`
-- `auto-update-daemon/`
-- `auto-indexing/`
-- `lifecycle-routing/`
-- `scorer-fusion/`
-- `python-compat/`
+## How to run
 
-### Result persistence
-
-<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome, its reason and its evidence paths are saved into `.skilled/skills/system-skilled-advisor/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/` by `record-playbook-run.cjs`, the one writer for run folders: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs --playbook .skilled/skills/system-skilled-advisor/manual-testing-playbook --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`. The first recorded run creates that folder.
-
----
-
-## 1. OVERVIEW
-
-This playbook provides 49 scenario files across 9 categories, one of them a live conversation scenario, validating the Skill Advisor surface. Scenario IDs use a multi-prefix scheme: `NC` for the native command surface, `CL` for CLI hooks plus plugin behavior, `CP` for compatibility plus disable controls, `OP` for operator H5 states, `AU` for auto-update daemon behavior, `AI` for auto-indexing, `LC` for lifecycle routing, `SC` for scorer fusion and `PC` for Python compatibility.
-
-Coverage note (2026-05-07): the prior operator scenario corpus now lives under `manual-testing-playbook/` as the canonical manual validation package. Former `SAD-NNN` IDs are deprecated plus mapped to current feature files in section 18. The source root index describes 42 scenarios. The category tree holds 49 scenario files named by feature, none of them `NNN-*.md`, and still no `CL-002`. This root playbook reflects the live file inventory.
-
-### Realistic Test Model
-
-1. A realistic user request is given to an operator or runtime.
-2. The operator decides whether to call the native command through the CLI, run a prompt-time hook, execute compatibility shims or inspect daemon/indexing behavior.
-3. The operator captures command transcripts, CLI JSON envelopes, hook stdout/stderr and final verdicts.
-4. The scenario passes only when observed output is prompt-safe, user-visible and consistent with the documented feature contract.
-
-### What Each Feature File Should Explain
-
-- The realistic user request or operational state that should trigger the behavior.
-- The deterministic setup and execution steps.
-- The expected signals and failure modes.
-- The desired user-visible outcome.
-- The implementation, automated test or catalog anchors that justify the scenario.
-
----
-
-## 2. GLOBAL PRECONDITIONS
-
-1. Working directory is the repository root.
-2. Node.js and Python 3 are available.
-3. The advisor runtime build is current:
-
-```bash
-npm --prefix .skilled/skills/system-skilled-advisor/runtime run build
-```
-
-4. `SPECKIT_SKILL_ADVISOR_HOOK_DISABLED` is unset unless a scenario explicitly sets it.
-5. Operators can run the documented advisor CLI and Node/Python commands from the repo root.
-6. Destructive or stateful scenarios use a disposable workspace copy unless the scenario explicitly validates the live checkout.
-
----
-
-## 3. GLOBAL EVIDENCE REQUIREMENTS
-
-- Scenario ID and per-feature file path.
-- User request or operational condition used.
-- Exact command transcript or CLI call payload.
-- Full JSON output or a focused excerpt containing asserted fields.
-- Exit code for shell commands.
-- Hook stdout and stderr captured separately when hook scripts are involved.
-- Final user-facing verdict with rationale.
-- Triage notes for every `FAIL` or `SKIP`.
-
----
-
-## 4. DETERMINISTIC COMMAND NOTATION
+### Command notation
 
 - CLI commands shown as `bash: <command>`.
 - CLI calls shown as `node .skilled/bin/skill-advisor.cjs <command> --format json`.
@@ -91,213 +74,52 @@ npm --prefix .skilled/skills/system-skilled-advisor/runtime run build
 - `->` separates sequential steps inside one scenario contract.
 - File references use repo-root-relative paths unless otherwise stated.
 
----
+### Run order
 
-## 5. REVIEW PROTOCOL AND RELEASE READINESS
+Probe build state first. Run native command-surface scenarios before hook scenarios. Run rebuild and daemon scenarios in disposable workspaces. Assign explicit scenario IDs before parallel execution. Keep evidence in scenario-specific files under `/tmp/skill-advisor-playbook/`. Record verdicts after each wave.
 
-### Inputs Required
+Wave 1: `NC-001..NC-009`, `NC-011`, `NC-012`. Wave 2: `CL-001`, `CL-005..CL-011`. Wave 3: `CP-001..CP-005`. Wave 4: `OP-001..OP-003`. Wave 5: `AU-001..AU-005`. Wave 6: `AI-002`, `AI-003`, `AI-006`, `AI-007`. Wave 7: `LC-001, LC-003 and LC-004`. Wave 8: `SC-001..SC-004`, `SC-006`. Wave 9: `PC-001..PC-005`.
 
-1. `manual-testing-playbook.md`.
-2. Referenced per-feature files under each category folder, such as `manual-testing-playbook/native-cli-tools/`.
-3. Scenario execution evidence.
-4. Feature-to-scenario coverage map.
-5. Triage notes for all non-pass outcomes.
+### Result persistence
 
-### Scenario Acceptance Rules
+<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome, its reason and its evidence paths are saved into `.skilled/skills/system-skilled-advisor/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/` by `record-playbook-run.cjs`, the one writer for run folders: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs --playbook .skilled/skills/system-skilled-advisor/manual-testing-playbook --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`. The first recorded run creates that folder.
 
-For each executed scenario, check:
+## Rules
 
-1. Preconditions were satisfied.
-2. Prompt and command sequence were executed as written.
-3. Expected signals are present in the captured output.
-4. Evidence is complete and readable.
-5. Raw prompt text is not leaked into diagnostics, attribution, cache metadata or trust-state fields unless the scenario explicitly validates input echo behavior.
-6. Outcome rationale is explicit and references the user-visible behavior.
+### Preconditions
 
-Scenario verdict:
-- `PASS`: all acceptance checks true.
-- `FAIL`: expected behavior missing, contradictory output appears, prompt text leaks or a critical check failed.
-- `SKIP`: a real sandbox, dependency or runtime blocker prevents execution and is documented.
+1. Working directory is the repository root.
+2. Node.js and Python 3 are available.
+3. The advisor runtime build is current: `npm --prefix .skilled/skills/system-skilled-advisor/runtime run build`.
+4. `SPECKIT_SKILL_ADVISOR_HOOK_DISABLED` is unset unless a scenario explicitly sets it.
+5. Operators can run the documented advisor CLI and Node/Python commands from the repo root.
+6. Destructive or stateful scenarios use a disposable workspace copy unless the scenario explicitly validates the live checkout.
 
-### Feature Verdict Rules
+### Evidence
 
-- `PASS`: all mapped scenarios for the feature are `PASS`.
-- `SKIP`: no mapped scenario is `FAIL` and at least one is `SKIP`.
-- `FAIL`: any mapped scenario is `FAIL`.
+- Scenario ID and per-feature file path.
+- User request or operational condition used.
+- Exact command transcript or CLI call payload.
+- Full JSON output or a focused excerpt containing asserted fields.
+- Exit code for shell commands.
+- Hook stdout/stderr captured separately when hook scripts are involved.
+- Final user-facing verdict with rationale.
+- Triage notes for every `FAIL` or `SKIP`.
 
-### Release Readiness Rule
+### Review
+
+For each executed scenario, check: preconditions were satisfied, the prompt and command sequence were executed as written, expected signals are present, evidence is complete and readable, raw prompt text is not leaked into diagnostics, attribution, cache metadata or trust-state fields unless the scenario explicitly validates input echo behavior, and the outcome rationale references the user-visible behavior. The scenario passes only when observed output is prompt-safe, user-visible and consistent with the documented feature contract.
+
+Scenario verdict: `PASS` when all acceptance checks are true. `FAIL` when expected behavior is missing, contradictory output appears, prompt text leaks or a critical check failed. `SKIP` when a real sandbox, dependency or runtime blocker prevents execution and is documented.
+
+Feature verdict rules: `PASS` when all mapped scenarios are `PASS`. `SKIP` when no mapped scenario is `FAIL` and at least one is `SKIP`. `FAIL` when any mapped scenario is `FAIL`.
+
+## Release
 
 Release is `READY` only when all 49 scenario files are `PASS` or have an approved `SKIP` with a real blocker and no prompt-safety, rebuild, daemon, indexing, lifecycle, scorer or compatibility failure remains unresolved.
 
----
-
-## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
-
-### Purpose
-
-This section records wave planning for the canonical Skill Advisor manual test package. The scenario corpus is large enough to split across operators while keeping category ownership clear.
-
-### Operational Rules
-
-1. Probe build state first with the advisor runtime build command.
-2. Run native command-surface scenarios before hook scenarios so runtime failures can be separated from scorer or command failures.
-3. Run rebuild and daemon scenarios in disposable workspaces when validating repair or generated state.
-4. Assign explicit scenario IDs before parallel execution.
-5. Keep stdout, stderr and CLI JSON evidence in scenario-specific files under `/tmp/skill-advisor-playbook/`.
-6. After each wave, record verdicts and blockers before starting the next wave.
-
-### Recommended Wave Plan
-
-- **Wave 1**: `NC-001..NC-009`, `NC-011` and `NC-012` native command-surface behavior.
-- **Wave 2**: `CL-001`, `CL-005..CL-011` runtime hooks, the OpenCode plugin, CLI fallback and the goal plugin.
-- **Wave 3**: `CP-001..CP-005` compatibility and disable controls.
-- **Wave 4**: `OP-001..OP-003` H5 operator states.
-- **Wave 5**: `AU-001..AU-005` auto-update daemon behavior.
-- **Wave 6**: `AI-002`, `AI-003`, `AI-006` and `AI-007` auto-indexing behavior.
-- **Wave 7**: `LC-001, LC-003 and LC-004` lifecycle routing.
-- **Wave 8**: `SC-001..SC-004` and `SC-006` scorer fusion.
-- **Wave 9**: `PC-001..PC-005` Python compatibility.
-
----
-
-## 7. NATIVE COMMAND SURFACE
-
-This category validates native command-surface scenarios `NC-001..NC-009`, `NC-011` and `NC-012`.
-
-| ID | Scenario | File |
-|---|---|---|
-| NC-001 | Native advisor_recommend Happy Path | [native-recommend-happy-path.md](native-cli-tools/native-recommend-happy-path.md) |
-| NC-002 | Native advisor_status Transitions | [native-status-transitions.md](native-cli-tools/native-status-transitions.md) |
-| NC-003 | Native advisor_validate Slice Bundle | [native-validate-slices.md](native-cli-tools/native-validate-slices.md) |
-| NC-004 | Ambiguous Brief Rendering | [ambiguous-brief-rendering.md](native-cli-tools/ambiguous-brief-rendering.md) |
-| NC-005 | Lifecycle Redirect Metadata | [lifecycle-redirect-metadata.md](native-cli-tools/lifecycle-redirect-metadata.md) |
-| NC-006 | Advisor Status and Rebuild Separation | [advisor-status-rebuild-separation.md](native-cli-tools/advisor-status-rebuild-separation.md) |
-| NC-007 | Skill Graph Status | [skill-graph-status.md](native-cli-tools/skill-graph-status.md) |
-| NC-008 | Skill Graph Query | [skill-graph-query.md](native-cli-tools/skill-graph-query.md) |
-| NC-009 | Skill Graph Validate | [skill-graph-validate.md](native-cli-tools/skill-graph-validate.md) |
-| NC-011 | Hub Recommendation Names Its Slash Command | [hub-command-attachment.md](native-cli-tools/hub-command-attachment.md) |
-| NC-012 | A Command the Prompt Does Not Ask For Is Not Offered | [command-offer-fit-gates.md](native-cli-tools/command-offer-fit-gates.md) |
-
----
-
-## 8. CLI HOOKS AND PLUGIN
-
-This category validates cli hooks and plugin scenarios `CL-001`, `CL-005..CL-011`.
-
-| ID | Scenario | File |
-|---|---|---|
-| CL-001 | Claude Code UserPromptSubmit Hook | [claude-user-prompt-submit.md](cli-hooks-and-plugin/claude-user-prompt-submit.md) |
-| CL-004 | OpenCode Native Hooks And Wrapper Fallback | 004-opencode-hook-and-wrapper.md (not yet authored) |
-| CL-005 | OpenCode Plugin | [005-opencode-plugin-bridge.md](cli-hooks-and-plugin/opencode-plugin-bridge.md) |
-| CL-006 | skill-advisor CLI Fallback Surface (028) | [006-skill-advisor-cli-fallback.md](cli-hooks-and-plugin/skill-advisor-cli-fallback.md) |
-| CL-007 | Goal OpenCode Plugin | [goal-opencode-plugin.md](cli-hooks-and-plugin/goal-opencode-plugin.md) |
-| CL-008 | Goal OpenCode Later-Turn Injection | [goal-opencode-plugin-conversation.md](cli-hooks-and-plugin/goal-opencode-plugin-conversation.md) |
-| CL-009 | The Brief's Command Policy Word in a Parent and a Child Session | [brief-command-policy-word.md](cli-hooks-and-plugin/brief-command-policy-word.md) |
-| CL-010 | The Vibe Brief Names Each Command's Document | [vibe-command-documents.md](cli-hooks-and-plugin/vibe-command-documents.md) |
-| CL-011 | Weak Follow-Up Route-Receipt Guard | [weak-follow-up-route-receipt-guard.md](cli-hooks-and-plugin/weak-follow-up-route-receipt-guard.md) |
-
----
-
-## 9. COMPAT AND DISABLE
-
-This category validates compat and disable scenarios `CP-001..CP-005`.
-
-| ID | Scenario | File |
-|---|---|---|
-| CP-001 | Python Shim --stdin Mode | [001-python-shim-stdin.md](compat-and-disable/python-shim-stdin.md) |
-| CP-002 | Force Local And Force Native Toggles | [002-force-local-force-native.md](compat-and-disable/force-local-force-native.md) |
-| CP-003 | Global Disable Flag | [003-global-disable-flag.md](compat-and-disable/global-disable-flag.md) |
-| CP-004 | Daemon Absent Fallback | [004-daemon-absent-fallback.md](compat-and-disable/daemon-absent-fallback.md) |
-| CP-005 | Legacy Name Acceptance | [005-legacy-name-acceptance.md](compat-and-disable/legacy-name-acceptance.md) |
-
----
-
-## 10. OPERATOR H5
-
-This category validates operator h5 scenarios `OP-001..OP-003`.
-
-| ID | Scenario | File |
-|---|---|---|
-| OP-001 | Degraded Daemon | [001-degraded-daemon.md](operator-h5/degraded-daemon.md) |
-| OP-002 | Quarantined Daemon | [002-quarantined-daemon.md](operator-h5/quarantined-daemon.md) |
-| OP-003 | Unavailable Daemon | [003-unavailable-daemon.md](operator-h5/unavailable-daemon.md) |
-
----
-
-## 11. AUTO UPDATE DAEMON
-
-This category validates auto update daemon scenarios `AU-001..AU-005`.
-
-| ID | Scenario | File |
-|---|---|---|
-| AU-001 | Chokidar Watcher Narrow Scope | [001-watcher-narrow-scope.md](auto-update-daemon/watcher-narrow-scope.md) |
-| AU-002 | Workspace Single-Writer Lease | [002-lease-single-writer.md](auto-update-daemon/lease-single-writer.md) |
-| AU-003 | Daemon Lifecycle and SIGTERM | [003-daemon-lifecycle-shutdown.md](auto-update-daemon/daemon-lifecycle-shutdown.md) |
-| AU-004 | Generation-Tagged Snapshot Publication | [004-generation-publication.md](auto-update-daemon/generation-publication.md) |
-| AU-005 | Rebuild From Source on Corrupt SQLite | [005-rebuild-from-source.md](auto-update-daemon/rebuild-from-source.md) |
-
----
-
-## 12. AUTO INDEXING
-
-This category validates auto indexing scenarios `AI-002`, `AI-003`, `AI-006` and `AI-007`.
-
-| ID | Scenario | File |
-|---|---|---|
-| AI-002 | Metadata and Label Sanitizers | [002-sanitizer-boundaries.md](auto-indexing/sanitizer-boundaries.md) |
-| AI-003 | Trust Lanes and Edge Provenance | [003-provenance-and-trust-lanes.md](auto-indexing/provenance-and-trust-lanes.md) |
-| AI-006 | Doc-Frontmatter Trigger Harvest | [006-doc-frontmatter-harvest.md](auto-indexing/doc-frontmatter-harvest.md) |
-| AI-007 | Private Skill Roots Variable | [private-skill-roots.md](auto-indexing/private-skill-roots.md) |
-
----
-
-## 13. LIFECYCLE ROUTING
-
-This category validates lifecycle routing scenarios `LC-001, LC-003 and LC-004`.
-
-| ID | Scenario | File |
-|---|---|---|
-| LC-001 | Derived-Lane-Only Age Haircut | [001-age-haircut.md](lifecycle-routing/age-haircut.md) |
-| LC-003 | Archive and Future Skills Indexed But Not Routed | [003-archive-handling.md](lifecycle-routing/archive-handling.md) |
-| LC-004 | Outdated Skill Graph Database Discard and Rescan | [004-schema-migration.md](lifecycle-routing/schema-migration.md) |
-
----
-
-## 14. SCORER FUSION
-
-This category validates scorer fusion scenarios `SC-001..SC-004` and `SC-006`.
-
-| ID | Scenario | File |
-|---|---|---|
-| SC-001 | Analytical Lane Fusion | [001-lane-fusion.md](scorer-fusion/lane-fusion.md) |
-| SC-002 | Registry Projection Drift Guard and workflowMode Publication | [002-projection.md](scorer-fusion/projection.md) |
-| SC-003 | Top-2 Ambiguity Window | [003-ambiguity.md](scorer-fusion/ambiguity.md) |
-| SC-004 | Lane Contribution Attribution | [004-lane-attribution.md](scorer-fusion/lane-attribution.md) |
-| SC-006 | Pasted Reply Stripping | [pasted-reply-stripping.md](scorer-fusion/pasted-reply-stripping.md) |
-
----
-
-## 15. PYTHON COMPAT
-
-This category validates python compat scenarios `PC-001..PC-005`.
-
-| ID | Scenario | File |
-|---|---|---|
-| PC-001 | Python Shim --stdin Round-Trip | [001-stdin-mode.md](python-compat/stdin-mode.md) |
-| PC-002 | --force-native and --force-local Toggles | [002-force-native-force-local.md](python-compat/force-native-force-local.md) |
-| PC-003 | threshold Confidence Flag | [003-threshold-flag.md](python-compat/threshold-flag.md) |
-| PC-004 | Python Regression Dataset | [004-regression-suite.md](python-compat/regression-suite.md) |
-| PC-005 | Python Bench Runner | [005-bench-runner.md](python-compat/bench-runner.md) |
-
----
-
-## 16. DOCTOR COMMAND SCENARIOS
-
-Doctor command scenarios for the Skill Advisor now live in the [system-skilled-doctor playbook](../../system-skilled-doctor/manual-testing-playbook/manual-testing-playbook.md).
-
----
-
-## 17. AUTOMATED TEST CROSS-REFERENCE
+## Automated test cross-reference
 
 The active inventory check lives at `.skilled/skills/system-skilled-advisor/runtime/tests/manual-testing-playbook.vitest.ts`. It verifies the root playbook rows, the live per-feature file inventory and the scenario package count.
 
@@ -310,47 +132,28 @@ The active inventory check lives at `.skilled/skills/system-skilled-advisor/runt
 
 Validator limitation: `validate_document.py` validates this root document and per-feature documents individually, but it does not prove that every command can execute in the current sandbox. Operators must capture execution evidence during release review.
 
----
+## Feature catalog cross-reference
 
-## 18. FEATURE CATALOG CROSS-REFERENCE INDEX
+The catalog uses 7 groups. The playbook uses 9 categories. Mapping is intentionally asymmetric: catalog groups model feature ownership while playbook categories model operator workflow.
 
-| Scenario prefix | Category | Feature file directory |
-|---|---|---|
-| NC | Native command surface | `native-cli-tools/` |
-| CL | CLI hooks and plugin | `cli-hooks-and-plugin/` |
-| CP | Compat and disable | `compat-and-disable/` |
-| OP | Operator H5 | `operator-h5/` |
-| AU | Auto update daemon | `auto-update-daemon/` |
-| AI | Auto indexing | `auto-indexing/` |
-| LC | Lifecycle routing | `lifecycle-routing/` |
-| SC | Scorer fusion | `scorer-fusion/` |
-| PC | Python compat | `python-compat/` |
+| Feature catalog group | Maps to playbook category |
+|---|---|
+| `daemon-and-freshness` | `auto-update-daemon` plus `operator-h5` |
+| `auto-indexing` | `auto-indexing` |
+| `lifecycle-routing` | `lifecycle-routing` |
+| `scorer-fusion` | `scorer-fusion` |
+| `cli-surface` | `native-cli-tools` plus `cli-hooks-and-plugin` |
+| `hooks-and-plugin` | `cli-hooks-and-plugin` plus `compat-and-disable` |
+| `python-compat` | `python-compat` |
+| (none) | `compat-and-disable`, `operator-h5` |
 
 Per-feature files include SOURCE FILES sections with implementation, catalog and test anchors where the source scenario provided them.
 
-### 18.5 Catalog group ↔ playbook category mapping (F37 cross-reference)
-
-The catalog uses 7 groups. The playbook uses 9 categories. Mapping is intentionally asymmetric, not 1:1. This table documents the relationships so operators can navigate between surfaces without surprise.
-
-| Feature catalog group | Maps to playbook category | Notes |
-|---|---|---|
-| `daemon-and-freshness` | `auto-update-daemon` (primary) plus `operator-h5` (operator state subset) | Catalog group split across 2 playbook categories: daemon mechanics in 05, operator-facing trust-state scenarios in 04 |
-| `auto-indexing` | `auto-indexing` | 1:1 mapping |
-| `lifecycle-routing` | `lifecycle-routing` | 1:1 mapping |
-| `scorer-fusion` | `scorer-fusion` | 1:1 mapping |
-| `cli-surface` | `native-cli-tools` plus `cli-hooks-and-plugin` | Catalog group split across 2 playbook categories: native command-surface scenarios in 01, CLI hook plus plugin invocation scenarios in 02 |
-| `hooks-and-plugin` | `cli-hooks-and-plugin` (primary) plus `compat-and-disable` (rollback states) | Catalog group split across 2 playbook categories: happy-path hook behavior in 02, disable plus rollback flags in 03 |
-| `python-compat` | `python-compat` | 1:1 mapping |
-| (none) | `compat-and-disable` | Compat plus disable flags cut across multiple catalog groups. No single catalog group owns them |
-| (none) | `operator-h5` | H5 operator state scenarios cut across catalog groups. No single catalog group owns them |
-
-**Why asymmetric**: catalog groups model feature ownership (what the code does), while playbook categories model operator workflow (what an operator validates in one sitting). A single feature group can require multiple operator scenarios that span different runtime contexts (native command surface vs CLI hook vs compat shim). The asymmetry is documented here rather than removed by renumbering because renumbering would break checked-in inventory tests plus deep cross-references in earlier packets.
-
----
-
-## 19. LEGACY ID CROSS-REFERENCE
+## Legacy ID cross-reference
 
 - SAD-001 -> NC-001 (native-cli-tools/native-recommend-happy-path.md)
 - SAD-002 -> NC-004 (native-cli-tools/ambiguous-brief-rendering.md)
 - SAD-003 -> CL-001 (cli-hooks-and-plugin/claude-user-prompt-submit.md)
 - SAD-004 -> NC-006 (native-cli-tools/advisor-status-rebuild-separation.md)
+
+Doctor command scenarios for the Skill Advisor now live in the [system-skilled-doctor playbook](../../system-skilled-doctor/manual-testing-playbook/manual-testing-playbook.md).

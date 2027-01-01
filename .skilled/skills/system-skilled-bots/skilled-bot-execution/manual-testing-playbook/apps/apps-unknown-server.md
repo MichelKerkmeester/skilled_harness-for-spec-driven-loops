@@ -1,6 +1,6 @@
 ---
 title: "BOT-052 -- An unknown app name is refused by name and the checker fails on it"
-description: "This scenario proves that a declared name which is not a `manual_call_templates[].name` is refused `apps-unknown-server` with every unknown name in the detail, that the checker reports it as a hard invariant with one `FAIL:` line and exit 1, that a non-list or an empty-string entry is refused `apps-invalid`, and that a run with no worktree declaring apps is refused `apps-unenforceable`."
+description: "An unknown app name is refused by name, the checker fails on it and a shared run is refused."
 version: 1.0.9.0
 ---
 

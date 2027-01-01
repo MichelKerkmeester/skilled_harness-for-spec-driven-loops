@@ -2,7 +2,7 @@
 title: "USR-001 -- List all users"
 description: "This scenario validates a read-only paginated user listing through the confirmed notion_list-all-users tool."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # USR-001 -- List all users
@@ -81,6 +81,7 @@ Capture tool discovery, schema, and the raw `results` array plus pagination fiel
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `list-all-users.md` (feature-catalog Users category) | Feature-catalog source describing the implementation contract |
+| [List users](../../references/feature-catalog/features--users-comments-and-gap-fills.md#list-users) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,6 +1,6 @@
 ---
 title: "ASD-018 -- Console + network event capture"
-description: "This scenario validates Chrome-DevTools Console/Network parity for `ASD-018` in the aside REPL on 2.26.1206.512. The console listener is unsupported. `page.console.logs()` returns the lines. The request and response listeners deliver events. It carries the exact repl code, the honest HAR-assembly gap and a SKIP-valid path when no bound session exists."
+description: "This scenario validates that console lines come from `page.console.logs()` and the network listeners deliver events, with no HAR parity claimed."
 version: 1.0.6.0
 ---
 

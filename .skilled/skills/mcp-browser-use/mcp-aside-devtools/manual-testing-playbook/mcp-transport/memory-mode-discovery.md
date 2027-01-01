@@ -1,7 +1,7 @@
 ---
 title: "ASD-025 -- Memory-mode discovery"
 description: "This scenario validates memory-mode tool discovery for `ASD-025`. It focuses on the read-only inventory that `aside mcp --memory` advertises and on keeping memory and history content out of the evidence."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # ASD-025 -- Memory-mode discovery
@@ -77,6 +77,7 @@ The build string from step 1, the four tool names from step 3 and the required i
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `references/feature-catalog/features--repl-and-task.md#memory-and-history` | Feature catalog entry that names this scenario |
+| [Mcp](../../references/feature-catalog/features--install-and-mcp.md#mcp) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

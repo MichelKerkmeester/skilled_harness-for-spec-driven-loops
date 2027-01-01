@@ -1,7 +1,7 @@
 ---
 title: "DLM-004 -- Record refuses an unverified row"
 description: "This scenario validates the record guard that refuses a caller-supplied verified row and accepts only the exit the runner observes from the declared verify."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # DLM-004 -- Record refuses an unverified row
@@ -12,7 +12,7 @@ This document captures the realistic operator contract, current behavior, execut
 
 ## 1. OVERVIEW
 
-This scenario validates `loop.cjs record` for `DLM-004`. It focuses on the three ways a verified row can be attempted and the single way it is accepted.
+This scenario validates `loop.cjs record` for `DLM-004`. It focuses on the three ways a verified row can be attempted and the single way it is accepted. In the root summary form: Verify that `record` refuses a self-reported `verified` row, refuses a `--run` that names a different command and accepts only the run that executes the declared verify and observes exit 0.
 
 ### Why This Matters
 
@@ -129,6 +129,8 @@ Capture the full command transcript, the two refusal lines, both appended rows, 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
 | [Loop Mode (/deep:loop)](../../../references/feature-catalog/features.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Verified record guard](../../references/feature-catalog/features--safety-guards.md#verified-record-guard) | Matching feature catalog entry |
+| [Record command](../../references/feature-catalog/features--runner-items.md#record-command) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "CX-015 -- @ai-council profile (multi-strategy planning)"
 description: "This scenario validates the codex exec -p ai-council profile for `CX-015`. It focuses on confirming the ai-council profile produces at least 3 distinct strategies for an architecture decision."
-version: 1.9.2.0
+version: 1.9.3.0
 ---
 
 # CX-015 -- @ai-council profile (multi-strategy planning)
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates the `codex exec -p ai-council` profile for `CX-015`. It focuses on confirming the `ai-council` profile routes to the read-only multi-strategy planning profile and returns at least 3 distinct strategies for an architecture decision with explicit scoring and a single recommendation.
+This scenario validates the `codex exec -p ai-council` profile for `CX-015`. It focuses on confirming the `ai-council` profile routes to the read-only multi-strategy planning profile and returns at least 3 distinct strategies for an architecture decision with explicit scoring and a single recommendation. Verify `codex exec -p ai-council` routes to the read-only multi-strategy planning profile and returns at least 3 distinct strategies for an architecture decision.
 
 ### Why This Matters
 

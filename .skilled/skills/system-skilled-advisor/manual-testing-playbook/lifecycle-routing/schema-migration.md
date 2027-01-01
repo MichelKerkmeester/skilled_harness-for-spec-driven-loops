@@ -1,6 +1,6 @@
 ---
 title: "LC-004 Outdated Skill Graph Database Discard and Rescan"
-description: "Manual validation that a skill graph database built at an older schema version is deleted on open rather than migrated, and that a rescan rebuilds every row from graph-metadata.json."
+description: "An old-schema skill graph database is deleted on open and rebuilt by a rescan."
 trigger_phrases:
   - "lc-004"
   - "schema migration"

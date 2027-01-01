@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Loop lifecycle, run flow"
 description: "Feature catalog for the loop lifecycle category of the deep-review skill."
-version: 1.11.23.0
+version: 1.11.24.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -76,6 +76,8 @@ Use this when a review run starts. It turns the requested target into a working 
 | `manual-testing-playbook/initialization-and-state-setup/resume-classification-from-valid-prior-review-state.md` | Playbook | Verifies resume classification from a valid prior packet. |
 | `manual-testing-playbook/initialization-and-state-setup/invalid-or-contradictory-review-state-halts-for-repair.md` | Playbook | Confirms contradictory state halts instead of being guessed into shape. |
 | `manual-testing-playbook/initialization-and-state-setup/scope-discovery-and-dimension-ordering.md` | Playbook | Checks target resolution, dimension ordering and initial strategy content. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/entry-points-and-modes/confirm-mode-checkpointed-review.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/entry-points-and-modes/auto-mode-deep-review-kickoff.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -144,6 +146,7 @@ Use this after the loop stops. It converts the accumulated review packet into th
 | `manual-testing-playbook/synthesis-save-and-guardrails/review-report-synthesis-has-all-9-sections.md` | Playbook | Verifies the report structure and synthesis output. |
 | `manual-testing-playbook/synthesis-save-and-guardrails/review-verdict-determines-post-review-workflow.md` | Playbook | Confirms verdict routing after synthesis. |
 | `manual-testing-playbook/synthesis-save-and-guardrails/finding-deduplication-and-registry.md` | Playbook | Exercises synthesis-time deduplication and registry alignment. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/synthesis-save-and-guardrails/zero-iteration-review-report.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -312,6 +315,7 @@ When `config.fanout` is present, three YAML steps activate in the review loop. T
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts` | Test | Pool dispatch + lineage dir isolation |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-merge.vitest.ts` | Test | Review strongest-restriction (5 tests) + attribution |
 | `.skilled/skills/system-deep-loop/runtime/tests/fanout-review-focus.vitest.ts` | Test | Review focus in each lineage's setup bindings and rendered iteration prompt, plus the unchanged no-focus prompt |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/fanout/fan-out-merged-coverage-surfaces.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

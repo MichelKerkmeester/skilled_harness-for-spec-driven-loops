@@ -1,7 +1,7 @@
 ---
 title: "FAIL-001 -- Missing Auth Recovery"
 description: "This scenario validates Missing Auth Recovery for `FAIL-001`. Objective: Verify that after `cupt logout`, commands fail with AuthError and `cupt auth` re."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # FAIL-001 -- Missing Auth Recovery
@@ -29,6 +29,8 @@ Verify that after `cupt logout`, commands fail with AuthError and `cupt auth` re
 
 ---
 
+This file also covers CU-008 (logout, DESTRUCTIVE, Wave 6: prompt `"Log out of cupt and verify credentials are cleared."`), FAIL-001 (missing auth recovery: prompt `"Simulate missing credentials and recover by re-authenticating."`), and FAIL-004 (MCP connection failure: prompt `"Call clickup_get_workspace_hierarchy after the OAuth approval has lapsed."`, MCP returns 401/auth error).
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -53,6 +55,8 @@ PRE: Run against a non-production workspace; have credentials ready to re-enter.
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Logout](../../references/feature-catalog/features--cupt-setup-and-time.md#logout) | Feature catalog source |
+| [Auth status](../../references/feature-catalog/features--cupt-setup-and-time.md#auth-status) | Matching feature catalog entry |
+| [Direct token](../../references/feature-catalog/features--cupt-setup-and-time.md#direct-token) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -67,5 +71,6 @@ PRE: Run against a non-production workspace; have credentials ready to re-enter.
 
 - Group: Recovery
 - Playbook ID: FAIL-001
+- Catalog reference: `../references/feature-catalog/features--cupt-setup-and-time.md#logout` (CU-008)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `recovery-and-failure/missing-auth.md`

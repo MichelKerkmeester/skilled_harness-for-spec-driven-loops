@@ -2,7 +2,7 @@
 id: OC-009
 category: language_standards
 title: 'Rust standards routing'
-description: "This scenario validates RUST routing for `OC-009`. It confirms a napi-rs/WASM prompt loads the full seventeen-file Rust style-guide, quality-standards, and quick-reference trio, including the interop-model and TypeScript-parity anchors, instead of a partial or generic resource set."
+description: "A napi-rs/WASM prompt loads the Rust style-guide, quality-standards, and quick-reference trio including the interop model."
 expected_surface: SKILLED
 expected_intent: RUST
 expected_resources:

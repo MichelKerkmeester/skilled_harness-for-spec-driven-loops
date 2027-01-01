@@ -1,6 +1,6 @@
 ---
 title: "CO-037 -- MiniMax design build dispatch carries a measured Style Reference"
-description: "Verifies that MiniMax-M3 design/UI build dispatches use the profiled small-model prompt shape and carry a measured Style Reference (extracted via sk-design-md-generator), required files, measured-token manifest, and fidelity proof instead of thin generic design context."
+description: "MiniMax design dispatches use the profiled prompt shape with a measured Style Reference."
 version: 1.4.10.0
 ---
 

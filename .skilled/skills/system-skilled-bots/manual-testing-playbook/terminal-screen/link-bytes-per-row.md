@@ -1,6 +1,6 @@
 ---
 title: "BOT-090 -- A long link costs one OSC 8 pair per row, not one per cell"
-description: "This scenario proves that a chat reply holding six links of about 100 characters, drawn on a terminal that takes links, reaches the terminal with every OSC 8 open matched by a close, no pair wrapping a single character, and at most one open per link row per frame, so a redraw pays a link's target once per row instead of once per cell."
+description: "This scenario proves that a long link costs one OSC 8 pair per row of link cells, not one per cell, with every open closed."
 version: 1.0.12.0
 ---
 

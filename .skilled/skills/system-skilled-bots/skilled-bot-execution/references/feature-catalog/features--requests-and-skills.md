@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Requests and skills"
 description: "Feature catalog for requests and skills."
-version: 1.0.19.0
+version: 1.0.20.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -103,6 +103,7 @@ Use this to queue run requests for a bot and let the drain run them later.
 | `.skilled/skills/system-skilled-bots/backend/tests/dedupe.vitest.ts` | Test | A re-sent event is stored once |
 | `.skilled/skills/system-skilled-bots/backend/tests/queue-priority.vitest.ts` | Test | The priority field, the cost guess, the order helper and the drain reorder |
 | `.skilled/skills/system-skilled-bots/backend/tests/identity-refusal.vitest.ts` | Test | Enqueue refuses an unknown identity |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/enqueue-dedupe-and-drain.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -242,6 +243,8 @@ Use this to run every request that waits in the queue. The installed drain job r
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/busy-bot-request-waits.md` | Playbook | BOT-091 A request for a busy bot waits for the bot instead of going to quarantine |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/reused-pid-claim-and-lease.md` | Playbook | BOT-093 A reused pid leaves an orphaned claim and a stale lease recoverable |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/workflow-approve.md` | Playbook | BOT-222 bots workflow approve approves one workflow file by its hash |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/retry-timeout-opt-in.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/priority-with-short-window.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

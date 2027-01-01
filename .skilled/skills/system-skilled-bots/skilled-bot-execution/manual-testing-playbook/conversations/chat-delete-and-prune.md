@@ -1,7 +1,7 @@
 ---
 title: "BOT-116 -- Chat delete removes one conversation and prune removes only the old ones"
-description: "This scenario validates the conversations for `BOT-116`. It holds two shell conversations and seeds one 400 days old, proves `--prune` refuses a missing or bad day count with exit 2 before anything is removed and a bot run may not prune, then removes only the old conversation with `--older-than 30` and one named conversation with `--delete`, on the stub executor and on pi DeepSeek V4.1 Flash."
-version: 1.0.13.0
+description: "Chat delete removes one conversation and prune removes only the old ones, with refusals first."
+version: 1.0.14.0
 ---
 
 # BOT-116 -- Chat delete removes one conversation and prune removes only the old ones
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 A conversation is removed when an operator or a routine asks, or by a running listener or the status rebuild once it is older than `channels.conversationDays`; this scenario covers the asked removals. The world holds two fresh shell conversations and one whose newest message is 400 days old. A prune with no day count, `0`, `-3` or `ten` is refused with exit 2 and removes nothing. A prune of 30 days removes `old-talk` and nothing else. A delete removes the named `standup` conversation, and a second delete reports there is none and still exits 0.
+
+Verify a prune with a missing or bad day count exits 2 before any remove, a bot run may not prune, the prune removes only old conversations and the delete one named conversation.
 
 ### Why This Matters
 

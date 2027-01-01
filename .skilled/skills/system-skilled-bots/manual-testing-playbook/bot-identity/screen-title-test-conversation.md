@@ -1,6 +1,6 @@
 ---
 title: "BOT-179 -- A scripted conversation names itself, is renamed from the screen and keeps the name"
-description: "This scenario proves through a scripted conversation typed into the screen that a new conversation takes its first message as its title in the conversation's fields, that the command menu's `rename` entry renames it, and that a later message keeps the operator's title."
+description: "This scenario proves that a scripted conversation takes its first message as its title, keeps a rename, and counts its messages."
 version: 1.0.12.0
 ---
 

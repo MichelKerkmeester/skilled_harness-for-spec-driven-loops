@@ -1,7 +1,7 @@
 ---
 title: "ASD-005 -- Session continuation"
 description: "This scenario validates agent-task continuation for `ASD-005`. It focuses on continuing a prior task with `aside session resume <id>` and confirming prior context is actually used."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # ASD-005 -- Session continuation
@@ -85,6 +85,8 @@ Both transcripts, the session id with its source, the inspect output, and the co
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Session control](../../references/feature-catalog/features--repl-and-task.md#session-control) | Matching feature catalog entry |
+| [Task](../../references/feature-catalog/features--repl-and-task.md#task) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

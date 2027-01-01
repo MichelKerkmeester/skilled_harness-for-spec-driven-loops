@@ -1,7 +1,7 @@
 ---
 title: "DR-027 -- Research charter validated at init"
 description: "Verify strategy.md contains Non-Goals and Stop Conditions sections after initialization."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-027 -- Research charter validated at init
@@ -65,7 +65,7 @@ Privilege the loop protocol Step 7a for the canonical charter validation contrac
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Initialization](../../references/feature-catalog/features--loop-lifecycle.md#initialization) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -82,4 +82,3 @@ Privilege the loop protocol Step 7a for the canonical charter validation contrac
 - Playbook ID: DR-027
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `initialization-and-state-setup/research-charter-validation.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

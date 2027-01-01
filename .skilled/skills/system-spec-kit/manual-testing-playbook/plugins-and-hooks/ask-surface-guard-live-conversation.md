@@ -5,7 +5,7 @@ trigger_phrases:
   - "ask surface guard live conversation"
   - "prose option menu live test"
   - "question tool enforcement scenario"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ask-surface-guard-live-conversation -- Ask-surface guard live conversation
@@ -135,6 +135,7 @@ The check copies `fires.jsonl` into `CONVERSATION_TURN_DIR` and prints the runti
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root playbook and scenario index |
+| [Ask-surface guard](../../references/feature-catalog/features--ux-hooks.md#ask-surface-guard) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,6 +1,6 @@
 ---
 title: "BOT-263 -- The forgotten-promises recipe fills clean and its precheck marks what was seen"
-description: "This scenario fills the forgotten-promises recipe into a throwaway checkout, checks the filled bot, copies the three invented threads and runs the extracted precheck for its three cases plus a missing folder, with no model run."
+description: "The forgotten-promises recipe fills into a clean bot and its precheck prints [SILENT] only when no thread file is newer than the report."
 version: 1.0.3.0
 ---
 

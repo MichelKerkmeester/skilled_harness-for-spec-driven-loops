@@ -1,6 +1,6 @@
 ---
 title: "119-C -- Comment Hygiene — OpenCode Plugin Injection + Pre-Commit Gate"
-description: "This scenario validates comment hygiene enforcement for OpenCode sessions in `119-C`. OpenCode has no write-time hook (ADR-001). Enforcement relies on the comment hygiene rule injected via the spec-kit skill-advisor plugin at session start, backed by the git pre-commit gate as the blocking backstop."
+description: "OpenCode comment hygiene enforcement via the skill-advisor plugin at session start, backed by the git pre-commit gate."
 version: 1.6.6.0
 id: ux-hooks-c-comment-hygiene-opencode-plugin
 expected_workflow_mode: UNKNOWN

@@ -2,7 +2,7 @@
 id: CQ-007
 category: quality_gate
 title: 'Envelope round trip keeps both verdicts intact'
-description: "This scenario validates the envelope round trip for `CQ-007`. It renders the blocking envelope CQ-002 records and the unverified envelope CQ-006 records, extracts the fields the verify workflow reads, and confirms each gate reaches its own reader decision without losing a field."
+description: "The blocking envelope from CQ-002 and the `UNVERIFIED` envelope from CQ-006 keep their fields when the verify reader parses them."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md

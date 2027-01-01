@@ -1,6 +1,6 @@
 ---
 title: "CR-032 -- PR-state content-hash dedup"
-description: "This scenario validates the M-1 PR-state content-hash dedup gate for `CR-032`. It focuses on the two-hash signature, the cache file outside the reviewed repository, the exact skip status line, the cache write after a full review, and the pathspec scope that keeps its own key."
+description: "The two-hash signature, cache file outside the repo, skip status line, cache write after review and pathspec scope."
 version: 1.0.2.0
 ---
 

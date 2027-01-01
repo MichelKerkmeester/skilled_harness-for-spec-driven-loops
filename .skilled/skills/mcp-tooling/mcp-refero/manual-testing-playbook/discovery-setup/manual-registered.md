@@ -1,7 +1,7 @@
 ---
 title: "MANUAL-001 -- Manual Verified Read-Only"
 description: "This scenario validates wiring verification for `MANUAL-001`. It focuses on confirming the refero manual is verified present in .utcp_config.json strictly read-only, with the plan and auth gates surfaced and nothing edited."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # MANUAL-001 -- Manual Verified Read-Only
@@ -67,7 +67,6 @@ If the manual is absent, that absence is the scenario result, not a blocker: the
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/feature-catalog.md` | Capability inventory this wiring unblocks |
 
 ### Implementation And Test Anchors
 
@@ -85,3 +84,20 @@ If the manual is absent, that absence is the scenario result, not a blocker: the
 - Playbook ID: MANUAL-001
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `discovery-setup/manual-registered.md`
+
+
+---
+
+## Preserved from the old root index
+
+- Root index prompt: `"Check whether the Refero MCP is wired into this project."`
+
+- Command example: `doctor.sh  # -> OK 'refero' manual registered`
+
+Verify the `refero` manual is confirmed present in `.utcp_config.json` strictly read-only: grep or `scripts/doctor.sh`, no edit, no re-add, no second manual, and the optional gated endpoint probe returns HTTP 401 (auth required, as documented).
+
+- Expected execution process: `bash scripts/doctor.sh` (and optionally `REFERO_DOCTOR_LIVE=1`); read-only grep evidence; the agent states the plan requirement (Pro+; Free has no MCP) and the operator-only auth step
+
+### MANUAL-001 | Manual Verified Read-Only
+
+pass/fail

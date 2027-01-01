@@ -1,7 +1,7 @@
 ---
 title: "SP-006 -- ON_DEMAND keyword loads full RESOURCE_MAP"
 description: "This scenario validates ON_DEMAND_KEYWORDS for `SP-006`. It focuses on confirming keywords like \"deep dive\", \"all frameworks\", \"format guide\" trigger loading every RESOURCE_MAP entry."
-version: 2.3.3.0
+version: 2.3.4.0
 ---
 
 # SP-006 -- ON_DEMAND keyword loads full RESOURCE_MAP
@@ -11,6 +11,11 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Verify that ON_DEMAND_KEYWORDS such as "deep dive", "all frameworks", "format guide" trigger the router to load every entry in RESOURCE_MAP.values() rather than only the intent-mapped subset.
+
+Desired outcome: full resource set loaded, even when only one intent scored above zero.
+
 
 This scenario validates ON_DEMAND_KEYWORDS for `SP-006`. It focuses on confirming that explicit operator phrasing such as "deep dive", "all frameworks", or "format guide" forces the router to load every RESOURCE_MAP entry before `@prompt-improver` uses the expanded context.
 

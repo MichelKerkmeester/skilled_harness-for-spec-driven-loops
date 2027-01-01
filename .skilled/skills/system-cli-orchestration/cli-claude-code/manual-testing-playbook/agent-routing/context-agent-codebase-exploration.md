@@ -1,7 +1,7 @@
 ---
 title: "CC-011 -- Context agent codebase exploration"
 description: "This scenario validates Context agent codebase exploration for `CC-011`. It focuses on confirming `--agent context --permission-mode plan` produces a structured architecture map in read-only mode."
-version: 1.5.1.0
+version: 1.5.2.0
 ---
 
 # CC-011 -- Context agent codebase exploration
@@ -24,7 +24,7 @@ The `context` agent is the canonical read-only explorer for the cli-claude-code 
 
 Operators run the exact prompt and command sequence for `CC-011` and confirm the expected signals without contradictory evidence.
 
-- Objective: Confirm `--agent context --permission-mode plan` produces a structured architecture map of a target directory in read-only mode.
+- Objective: Verify `--agent context --permission-mode plan` produces a structured architecture map of a target directory in read-only mode.
 - Real user request: `Use Claude Code to give me an architecture map of the auth services - I'm new to this codebase and want entry points, dependencies, and key patterns. Read-only.`
 - RCAF Prompt: `As an external-AI conductor needing to understand an unfamiliar module before implementing a change, dispatch claude -p --agent context --permission-mode plan against @./src/services/ (or any non-trivial source directory) and capture the architecture map. Verify the response identifies entry points, key modules, dependency flow, and notable patterns, and that no file writes occur. Return a concise user-facing pass/fail verdict with the main reason.`
 - Expected execution process: External-AI orchestrator picks a real source directory in the repo (e.g., `.skilled/skills/system-cli-orchestration/cli-claude-code/`), captures all file mtimes as a baseline, dispatches with `--agent context --permission-mode plan`, then verifies mtimes are unchanged and the response is structured.

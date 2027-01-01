@@ -1,6 +1,6 @@
 ---
 title: "BOT-113 -- A WhatsApp chat follows its own conversation across three turns"
-description: "This scenario validates the conversations for `BOT-113`. It sends a three-line fixture conversation through the WhatsApp transport's local stand-in, runs each line with the real drain on the stub executor and on pi DeepSeek V4.1 Flash, and proves each later run was handed the earlier lines and their replies."
+description: "A three-line fixture conversation through the WhatsApp local stand-in proves each later run was handed the earlier lines and their replies."
 version: 1.0.10.0
 ---
 

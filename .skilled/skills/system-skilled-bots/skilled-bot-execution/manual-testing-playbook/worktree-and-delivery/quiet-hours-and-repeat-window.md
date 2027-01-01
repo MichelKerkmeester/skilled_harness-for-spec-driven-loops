@@ -1,6 +1,6 @@
 ---
 title: "BOT-362 -- Quiet hours and a repeat window"
-description: "This scenario holds a completed notice inside its quiet window, releases it with a drain after the window leaves the definition, and records a second run of the same news as a repeat."
+description: "Quiet hours hold a notice and a repeat window tells the same news once."
 version: 1.0.3.0
 ---
 

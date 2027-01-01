@@ -1,8 +1,8 @@
 ---
 title: "RRX-001 -- Experiment environment build"
-description: "This scenario validates the experiment environment build for `RRX-001`. It focuses on building every arm as its own git repository whose only difference from its sibling is the arm's declared edit, with the rule corpus still passing its own checks."
+description: "Every experiment arm builds as its own git repository, passes the corpus checks, and differs from its sibling only by the declared edit."
 stage: routing
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # RRX-001 -- Experiment environment build
@@ -26,6 +26,8 @@ The build is deterministic and needs no executor. It writes only under a tempora
 ## 2. SCENARIO CONTRACT
 
 Operators run the exact prompt and command sequence for `RRX-001` and confirm the expected signals without contradictory evidence.
+
+Verify that every experiment arm builds as its own git repository, passes the corpus checks it should, and differs from its sibling arm only by the edit its arms file declares.
 
 - Objective: build the table wording arms and the card arms, prove each arm is a clean git repository, and prove the arm difference is exactly the declared edit
 - Real user request: `Before we burn executor quota, check the experiment arms actually build and only differ where they should.`

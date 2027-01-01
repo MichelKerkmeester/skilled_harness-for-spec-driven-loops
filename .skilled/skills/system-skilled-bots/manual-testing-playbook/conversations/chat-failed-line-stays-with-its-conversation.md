@@ -1,7 +1,7 @@
 ---
 title: "BOT-089 -- A failed send's line returns only to the conversation it was sent from"
-description: "This scenario proves that a chat line whose run fails after the operator moved to another conversation of the same bot goes into no draft there, the resend key stays with the originating conversation, `Up` still recalls the line from the bot's history and both conversation files keep what each send appended."
-version: 1.0.18.0
+description: "This scenario proves that a failed send's line returns only to the conversation it was sent from and stays recallable from history."
+version: 1.0.19.0
 ---
 
 # BOT-089 -- A failed send's line returns only to the conversation it was sent from
@@ -28,7 +28,7 @@ Before this fix the send's reply named only its bot, so a failed line came back 
 - Real user request: `Send my bot a line, switch to another of its conversations while it runs, and show me the failed line does not end up in that other conversation's draft.`
 - Prompt: `Send my bot a line, switch to another of its conversations while it runs, and show me the failed line does not end up in that other conversation's draft.`
 - Expected execution process: build the binary, make the world with one chat bot, seed conversation `side` with one CLI send, open the screen at 120 columns by 30 rows, type `run the report` and press `Enter`, wait for the notice row, then press `Esc`, `Ctrl+P`, type `conv` and press `Enter` on `side`, read the composer and the notice row, press `Up`, leave with `Ctrl+D` twice, then read both conversations as JSON.
-- Expected signals: after the switch the transcript shows the seeded line `hello side` and its bot reply in place of the bot's own turns. After the failure the composer row on `side` reads a bare `❯`, at rest and once `Enter` focuses it, never `❯ run the report`. The notice row above the composer names `bots: chat --message exited 1`. `Up` draws `❯ run the report`. `exit=0` for both reads, `pb-chat`'s own conversation holding `run the report` and a bot message whose text starts `failed: `, and `side` holding only its seeded messages.
+- Expected signals: after the switch the transcript shows the seeded line `hello side` and its bot reply in place of the bot's own turns. After the failure the composer row on `side` reads a bare `❯`, at rest and once `Enter` focuses it, never `❯ run the report`. The notice row above the composer names `bots: chat --message exited 1`. `Up` draws `❯ run the report`. `exit=0` for both reads, `pb-chat`'s own conversation holding `run the report` and a bot message whose text starts `failed: `, and `side` holding only its seeded messages. After the failure the composer row on `side` stands bare on its prompt `❯`, at rest and once `Enter` focuses it, never `❯ run the report`.
 - Desired user-visible outcome: the operator sees the failure named while reading `side`, finds no stray line in `side`'s draft, and can still pull the line back on purpose with `Up`.
 - Pass/fail: PASS if the composer on `side` stays empty after the failure, the notice row names the failure, `Up` recalls the line and the two files hold what this contract names. FAIL if `run the report` appears in the composer on `side` without `Up`, or either file holds another count or text.
 

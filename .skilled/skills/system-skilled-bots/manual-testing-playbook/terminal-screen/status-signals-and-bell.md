@@ -1,6 +1,6 @@
 ---
 title: "BOT-070 -- The footer's first line, the bell and the terminal title"
-description: "This scenario proves that the terminal title reads `bots` on launch and `! 1 waiting - bots` once one item waits on an answer, that a chat send that finishes draws `✓ pb-chat done` on the first quiet footer line under the input for about five seconds, that a double-click copy draws `Copied <n> characters with <tool>` there for about three, that a first `Ctrl+C` draws `Second Ctrl+C quits` there for one to two seconds, that a parked ask draws the cue `? pb-release needs you · /bots or Option+N` (Option on macOS, Alt elsewhere) at the right edge of that line and raises the bots list's `? 1 needs you` count and the terminal title to `! 1 waiting - bots`, and raises one `bots: pb-release asks: Ship the release notes now or wait for review?` notification under `--bell`, and that exit puts the old title back."
+description: "This scenario proves that the footer's first line, the bell and the terminal title each signal what waits or what finished."
 version: 1.1.16.0
 ---
 

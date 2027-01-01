@@ -1,7 +1,7 @@
 ---
 title: "BOT-366 -- The catch-up key checks and the status note reads without ClickUp"
-description: "This scenario checks a bot that opts into the ClickUp poll catch-up, refuses two bad keys, refuses a bad team and reads a catch-up note from a report file the page writes itself. It runs in a throwaway world with no model run and no network."
-version: 1.0.0.0
+description: "The catch-up key checks its refusals and the status note reads a catch-up report without ClickUp."
+version: 1.0.1.0
 ---
 
 # BOT-366 -- The catch-up key checks and the status note reads without ClickUp
@@ -236,6 +236,7 @@ Every command's output with its exit code, the two FAIL lines, the two refusal l
 |---|---|
 | `manual-testing-playbook.md` | Scenario index |
 | `request-queue/clickup-catch-up.md` | Focused execution contract |
+| [Routine layer](../../../skilled-bot-scheduling/references/feature-catalog/features--routines.md#routine-layer) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

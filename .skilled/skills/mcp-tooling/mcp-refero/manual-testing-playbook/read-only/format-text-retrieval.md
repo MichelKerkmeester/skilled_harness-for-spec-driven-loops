@@ -1,7 +1,7 @@
 ---
 title: "FORMAT-001 -- response_format-Aware Text Retrieval"
-description: "This scenario validates response_format discipline for `FORMAT-001`: per-tool availability confirmed via tool_info instead of assumed, JSON vs markdown shapes handled correctly, unknown fields preserved, and the argument never passed to the image tool."
-version: 1.0.3.0
+description: "response_format discipline: per-tool availability confirmed via tool_info, JSON vs markdown shapes handled correctly."
+version: 1.0.4.0
 ---
 
 # FORMAT-001 -- response_format-Aware Text Retrieval
@@ -69,6 +69,8 @@ If the live `tool_info` shows `response_format` absent on this client for the se
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../references/feature-catalog/features.md#screens` | Feature-catalog source for the screens layer |
+| [refero_get_screen_image](../../references/feature-catalog/features.md#refero_get_screen_image) | Matching feature catalog entry |
+| [refero_search_screens](../../references/feature-catalog/features.md#refero_search_screens) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -86,3 +88,14 @@ If the live `tool_info` shows `response_format` absent on this client for the se
 - Playbook ID: FORMAT-001
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `read-only/format-text-retrieval.md`
+
+
+---
+
+## Preserved from the old root index
+
+- Root index prompt: `"Pull the pagination stats and the raw reference text for onboarding screens so I can compare them."`
+
+Verify `response_format` discipline: per-tool availability confirmed live via `tool_info` (never assumed), the JSON `{ pagination, records }` shape and the default markdown text both consumed correctly, unknown fields preserved, and the argument never passed to `refero_get_screen_image`.
+
+> **Feature File:** [read-only/format-text-retrieval.md](format-text-retrieval.md)

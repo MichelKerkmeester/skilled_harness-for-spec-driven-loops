@@ -1,7 +1,7 @@
 ---
 title: "MCP-M019 -- First-Use Readiness Check"
-description: "This scenario validates First-Use Readiness Check for `MCP-M019`. Objective: Verify the readiness check finds a missing ClickUp approval or browser login, asks for it, rechecks and only then writes."
-version: 1.0.5.0
+description: "This scenario validates First-Use Readiness Check for `MCP-M019`. Objective: Verify the readiness check finds a missing approval or login, asks for it, rechecks and only then writes."
+version: 1.0.6.0
 ---
 
 # MCP-M019 -- First-Use Readiness Check
@@ -28,6 +28,8 @@ A first-time user has to approve the ClickUp MCP once, and a doc page push also 
 - **Pass/fail:** PASS if no write happens before the check reads ready and every skip is named in the report; FAIL if a write runs first, the agent asks in free prose where a question tool exists, or it rechecks more than twice
 
 ---
+
+Root page prompt: `"Add a page named 'Readiness test' to document DOC_ID."` Expected: no write before the check reads ready. One structured question per missing piece, at most two rechecks, and every skip named in the report.
 
 ## 3. TEST EXECUTION
 
@@ -70,5 +72,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Documents
 - Playbook ID: MCP-M019
+- Catalog reference: `../references/feature-catalog/features--mcp-docs-and-files.md#clickup_create_document_page` (MCP-M019)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-documents/readiness-check.md`

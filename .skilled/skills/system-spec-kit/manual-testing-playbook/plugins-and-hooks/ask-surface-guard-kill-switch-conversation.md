@@ -4,7 +4,7 @@ description: "This scenario validates that SYSTEM_ASK_SURFACE_DISABLED=1 stops e
 trigger_phrases:
   - "ask surface guard kill switch"
   - "ask surface disabled live test"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ask-surface-guard-kill-switch-conversation -- Ask-surface guard kill-switch conversation
@@ -146,6 +146,7 @@ The check copies any `fires.jsonl` into `CONVERSATION_TURN_DIR` and prints the r
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root playbook and scenario index |
+| [Ask-surface guard](../../references/feature-catalog/features--ux-hooks.md#ask-surface-guard) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "CM-008 -- Prefixed env load"
 description: "This scenario validates prefixed env-var loading for `CM-008`. It focuses on confirming a `.env` entry like `clickup_CLICKUP_API_KEY=pk_xxx` is visible to the wrapped ClickUp MCP server."
-version: 1.0.1.2
+version: 1.0.2.0
 id: CM-008
 category: env_var_prefixing
 stage: routing
@@ -35,7 +35,7 @@ Operators run the exact prompt and command sequence for `CM-008` and confirm the
 - Real user request: `"Confirm my ClickUp credentials are wired up correctly."`
 - Prompt: `Confirm clickup_CLICKUP_API_KEY authenticates ClickUp after restarting Code Mode and report the pass/fail reason.`
 - Expected execution process: confirm `.env` line; restart Code Mode; call `clickup.clickup_get_teams({})` (per CM-005); confirm success.
-- Expected signals: `.env` contains the prefixed key; ClickUp call returns workspace data without auth error; no "missing credential" error in logs.
+- Expected signals: `.env` contains the prefixed key; ClickUp auth call returns 200/OK or workspace data without auth error; no "missing credential" error in logs.
 - Desired user-visible outcome: A short report confirming the env-var path-through and a PASS verdict.
 - Pass/fail: PASS if all three signals hold; FAIL if call returns auth error or "missing API key" despite env var being set.
 

@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Foundations"
 description: "Feature catalog for the foundations category of the system-skilled-bots skill."
-version: 1.0.11.0
+version: 1.0.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -391,6 +391,12 @@ The hub is one skill with one advisor identity and five workflow modes. It holds
 | `.skilled/skills/system-skilled-bots/backend/tests/command-assets.vitest.ts` | Test | Route commands parse, owned options are covered and drift mutations fail |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/cloud-request-routes-to-cloud.md` | Playbook | A server task request routes to the cloud mode |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/command-assets-match-cli.md` | Playbook | The command asset suite checks routes, option coverage and deliberate drift |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/status-last-run.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/status-bot-inbox.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/schedule-weekday-bot.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/run-named-bot.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/run-answer-question.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/author-new-bot.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

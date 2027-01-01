@@ -1,6 +1,6 @@
 ---
 title: "DOC-413 -- Doctor mcp Peekaboo check"
-description: "Manual scenario validating that /doctor:mcp debug reports the optional Peekaboo manual as PASS when registered, WARN when it cannot launch and SKIP when it is not registered, without changing any exit code for a SKIP."
+description: "/doctor:mcp debug reports the Peekaboo manual as PASS when registered, WARN when it cannot launch, and SKIP when not registered, exit code unchanged."
 version: 1.0.0.0
 id: doctor-commands-doctor-mcp-peekaboo
 expected_workflow_mode: UNKNOWN

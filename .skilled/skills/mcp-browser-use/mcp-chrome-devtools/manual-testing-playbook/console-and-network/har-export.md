@@ -1,7 +1,7 @@
 ---
 title: "BDG-013 -- HAR export"
 description: "This scenario validates HAR network archive export for `BDG-013`. It focuses on confirming `bdg network har` writes a valid HAR-format JSON file to disk."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BDG-013 -- HAR export
@@ -81,6 +81,7 @@ Capture the file path, size, parsed HAR version and entry count. A HAR file carr
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [HAR export](../../references/feature-catalog/features--cli.md#har-export) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

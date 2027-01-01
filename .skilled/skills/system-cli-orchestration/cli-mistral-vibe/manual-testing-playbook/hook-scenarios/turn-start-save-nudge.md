@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-005 -- Turn start raises the save nudge for a captured answer"
-description: "This scenario validates that the Vibe turn-start composer raises the decision-capture save nudge once, at the turn start after an operator answer is captured, judged from the session journal."
+description: "The Vibe turn-start composer raises the decision-capture save nudge once, at the turn start after an operator answer is captured."
 version: 1.0.3.0
 ---
 

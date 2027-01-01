@@ -1,6 +1,6 @@
 ---
 title: "LS-006: SKILLED Rust Sub-Detection"
-description: "Verify that within SKILLED surface, Rust evidence (.rs, then the Cargo markers and napi-rs or wasm-bindgen vocabulary) loads the rust/* references, and that Rust never displaces the TypeScript trio on a parity task that touches both languages."
+description: "Rust evidence loads the rust references and never displaces the TypeScript trio on a parity task that touches both languages."
 version: 1.5.7.0
 ---
 

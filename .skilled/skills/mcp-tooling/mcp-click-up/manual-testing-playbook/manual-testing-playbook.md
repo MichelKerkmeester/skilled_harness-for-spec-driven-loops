@@ -1,50 +1,67 @@
 ---
 title: "mcp-click-up: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review and orchestration guidance, execution expectations, and per-feature validation files for the mcp-click-up skill. Covers all 117 features across cupt CLI and the official ClickUp MCP."
-version: 1.1.7.0
+version: 1.1.8.0
 ---
 
 # mcp-click-up: Manual Testing Playbook
 
-End-to-end manual testing reference for the mcp-click-up skill. Every scenario validates a feature from the feature catalog against its defined behavior. Scenarios are organized into execution waves to support parallel and sequential orchestration.
+> **EXECUTION POLICY**: Every scenario in this playbook MUST be executed for real — not mocked, not stubbed, not classified as unautomatable. Run actual commands, inspect real outputs, call real API endpoints. Valid statuses: **PASS**, **FAIL**, or **SKIP** (with a documented blocker). "UNAUTOMATABLE" is not a valid status.
 
----
+This playbook is the operator directory for the `mcp-click-up` skill, and each scenario file carries its own execution truth. Every scenario validates a feature from the feature catalog against its defined behavior. Scenarios are organized into execution waves to support parallel and sequential orchestration across the cupt CLI and the official ClickUp MCP.
 
-**EXECUTION POLICY:** Every scenario in this playbook MUST be executed for real — not mocked, not stubbed, not classified as unautomatable. Run actual commands, inspect real outputs, call real API endpoints. Valid statuses: **PASS**, **FAIL**, or **SKIP** (with a documented blocker). "UNAUTOMATABLE" is not a valid status.
+<!-- playbook-index:start, written by playbook.cjs sync -->
+| Category | ID | Name | What it checks | Style |
+| --- | --- | --- | --- | --- |
+| cupt-lifecycle | CU-001 | [cupt Version Check](cupt-lifecycle/install-version.md) | Verify `cupt --version` exits 0 and prints a version string matching semver patt. | single |
+| cupt-lifecycle | CU-002 | [cupt Authentication](cupt-lifecycle/session-auth.md) | Verify `cupt config --api-token pk_xxx` stores credentials and `cupt status` con. | single |
+| cupt-lifecycle | CU-006 | [Config Show](cupt-lifecycle/config-show.md) | Verify `cupt config --show` prints workspace ID, default list ID, and masked tok. | single |
+| cupt-lifecycle | CU-007 | [Auth Status Check](cupt-lifecycle/status-json.md) | Verify `cupt status` exits 0, shows workspace name, user email, and workspace ID. | single |
+| recovery-and-failure | FAIL-001 | [Missing Auth Recovery](recovery-and-failure/missing-auth.md) | Missing Auth Recovery for `FAIL-001`. Objective: Verify that after `cupt logout`, commands fail with AuthError and `cupt auth` re. | single |
+| task-operations | CU-010 | [Filter Today — cupt list --today --json](task-operations/list-today.md) | Filter Today — cupt list --today --json for `CU-010`. Objective: Verify `cupt list --today --json` returns valid JSON array of today's tasks. | single |
+| cupt-advanced-listing | CU-013 | [Exclude by Tag — --no-tag](cupt-advanced-listing/exclude-tag.md) | Exclude by Tag — --no-tag for `CU-013`. Objective: Verify `cupt list --no-tag <name> --json` excludes tasks with that tag. | single |
+| cupt-advanced-listing | CU-014 | [Cap Results — -n N](cupt-advanced-listing/cap-results.md) | Cap Results — -n N for `CU-014`. Objective: Verify `cupt list -n 3 --json` returns at most 3 tasks regardless of total queue. | single |
+| cupt-advanced-listing | CU-015 | [Verbose Output — --verbose](cupt-advanced-listing/verbose.md) | Verbose Output — --verbose for `CU-015`. Objective: Verify `cupt list --verbose` adds assignee and time columns to the output. | single |
+| cupt-advanced-listing | CU-016 | [Stacked Filters — AND logic for --tag](cupt-advanced-listing/stacked-filters.md) | Stacked Filters — AND logic for --tag for `CU-016`. Objective: Verify stacking two --tag flags returns only tasks with BOTH tags. | single |
+| task-operations | CU-017 | [Show Task — cupt show --json](task-operations/show-task.md) | Show Task — cupt show --json for `CU-017`. Objective: Verify `cupt show TASK_ID --json` returns a complete task object. | single |
+| cupt-offline-and-cache | CU-020 | [Prefetch + Offline Mode](cupt-offline-and-cache/prefetch-offline.md) | Prefetch + Offline Mode for `CU-020`. Objective: Verify `cupt prefetch` populates cache and `cupt show TASK_ID --offline` succeed. | single |
+| task-operations | CU-023 | [Status Schema + Dry-Run — CRITICAL PATH](task-operations/statuses-dry-run.md) | Status Schema + Dry-Run — CRITICAL PATH for `CU-023`. Objective: Verify `cupt statuses TASK_ID` lists statuses and `cupt done TASK_ID --dry-run` . | single |
+| task-operations | CU-025 | [Complete Task with Note](task-operations/done-with-note.md) | Complete Task with Note for `CU-025`. Objective: Verify `cupt done TASK_ID --note text` marks task complete AND adds comment in o. | single |
+| time-and-notes | CU-027 | [Add Comment + List Comments](time-and-notes/note-and-notes.md) | Add Comment + List Comments for `CU-027`. Objective: Verify `cupt note TASK_ID text` adds a comment and `cupt notes TASK_ID` lists it. | single |
+| time-and-notes | CU-029 | [Timer Lifecycle — start, status, stop](time-and-notes/time-start-stop.md) | Timer Lifecycle — start, status, stop for `CU-029`. Objective: Verify timer start/status/stop lifecycle: start exits 0, status shows running ti. | single |
+| time-and-notes | CU-030 | [Log Time Manually](time-and-notes/time-add-manual.md) | Log Time Manually for `CU-030`. Objective: Verify `cupt time add TASK_ID 1h30m` creates a time entry visible in ClickUp. | single |
+| cupt-offline-and-cache | CU-031 | [Clear Cache](cupt-offline-and-cache/clear-cache.md) | Clear Cache for `CU-031`. Objective: Verify `cupt config --clear-cache` removes cached data, forcing fresh API fetch. | single |
+| cupt-offline-and-cache | CU-033 | [List Attachments](cupt-offline-and-cache/attachments.md) | List Attachments for `CU-033`. Objective: Verify `cupt attach list TASK_ID` returns attachment metadata or 'no attachments. | single |
+| recovery-and-failure | FAIL-002 | [Empty Queue Is Valid](recovery-and-failure/empty-queue.md) | `cupt list --tag nonexistent_xyz --json` returns `[]` with exit 0, proving an empty queue is valid and not an error. | single |
+| mcp-task-crud | MCP-H001 | [Create Task via MCP](mcp-task-crud/create-task.md) | Create Task via MCP for `MCP-H001`. Objective: Verify `clickup_create_task` creates a task in LIST_ID and returns its ID. | single |
+| mcp-task-crud | MCP-H002 | [Get Task via MCP](mcp-task-crud/get-task.md) | Get Task via MCP for `MCP-H002`. Objective: Verify `clickup_get_task` returns the task created in MCP-H001. | single |
+| mcp-task-crud | MCP-H003 | [Update Task via MCP](mcp-task-crud/update-task.md) | Update Task via MCP for `MCP-H003`. Objective: Verify `clickup_update_task` changes the test task's status to a valid value. | single |
+| mcp-task-crud | MCP-H004 | [Delete Task via MCP (DESTRUCTIVE)](mcp-task-crud/delete-task.md) | Delete Task via MCP (DESTRUCTIVE) for `MCP-H004`. Objective: Verify `clickup_delete_task` removes the throwaway task from MCP-H001. | single |
+| mcp-task-crud | MCP-H005 | [Filter Tasks via MCP](mcp-task-crud/filter-tasks.md) | Filter Tasks via MCP for `MCP-H005`. Objective: Verify `clickup_filter_tasks` lists the tasks in LIST_ID, including the test task. | single |
+| mcp-task-crud | MCP-H006 | [Get Workspace Hierarchy (CRITICAL PATH)](mcp-task-crud/get-workspace-hierarchy.md) | Get Workspace Hierarchy for `MCP-H006`. Objective: Verify `clickup_get_workspace_hierarchy` answers, proving the MCP route and OAuth sign-in work. | single |
+| mcp-task-crud | MCP-H007 | [Task Comments via MCP](mcp-task-crud/task-comments.md) | Task Comments via MCP for `MCP-H007`. Objective: Verify `clickup_create_comment` posts a comment and `clickup_get_task_comments` reads it back. | single |
+| mcp-task-crud | MCP-H009 | [Search the Workspace via MCP](mcp-task-crud/search.md) | Search the Workspace via MCP for `MCP-H009`. Objective: Verify `clickup_search` finds the test task by keyword. | single |
+| mcp-documents | MCP-M015 | [Create Document (CRITICAL PATH)](mcp-documents/create-document.md) | Create Document (CRITICAL PATH) for `MCP-M015`. Objective: Verify `clickup_create_document` creates a document in LIST_ID and returns its ID. | single |
+| mcp-documents | MCP-M016 | [Read Document Pages](mcp-documents/read-document-pages.md) | Read Document Pages for `MCP-M016`. Objective: Verify `clickup_list_document_pages` and `clickup_get_document_pages` read the document from MCP-M015. | single |
+| mcp-documents | MCP-M017 | [Create Document Page](mcp-documents/document-pages.md) | Create Document Page for `MCP-M017`. Objective: Verify `clickup_create_document_page` adds a markdown page to the test document. | single |
+| mcp-documents | MCP-M018 | [Append to a Document Page](mcp-documents/update-document-page.md) | Append to a Document Page for `MCP-M018`. Objective: Verify `clickup_update_document_page` appends without overwriting the page. | single |
+| mcp-documents | MCP-M019 | [First-Use Readiness Check](mcp-documents/readiness-check.md) | First-Use Readiness Check for `MCP-M019`. Objective: Verify the readiness check finds a missing approval or login, asks for it, rechecks and only then writes. | single |
+| mcp-documents | MCP-M020 | [Remove Divider Gaps in a Background Tab](mcp-documents/divider-gap-pass.md) | Remove Divider Gaps for `MCP-M020`. Objective: Verify the pass removes empty blocks under a divider, leaves text unchanged and closes only its own tab. | single |
+| mcp-structure | MCP-M007 | [Create a List](mcp-structure/create-list.md) | Create a List for `MCP-M007`. Objective: Verify `clickup_create_list` creates a list in SPACE_ID. | single |
+| mcp-structure | MCP-L019 | [Set a Custom Field Value](mcp-structure/custom-field.md) | Set a Custom Field Value for `MCP-L019`. Objective: Verify a custom field value set through `clickup_update_task` reads back. | single |
+| recovery-and-failure | FAIL-003 | [Status Resolution Error](recovery-and-failure/status-error.md) | Status Resolution Error for `FAIL-003`. Objective: Verify cupt provides a clear error when a list has no closed status defined. | single |
+| intra-routing-recall | CU-R01 | [CUPT daily routing](intra-routing-recall/cupt-daily.md) | A realistic daily-ops task-queue prompt scores CUPT_DAILY and loads exactly RESOURCE_MAP['CUPT_DAILY']. | single |
+| intra-routing-recall | CU-R02 | [MCP advanced routing](intra-routing-recall/mcp-advanced.md) | A documents/goals/bulk-create prompt scores MCP_ADVANCED and loads exactly RESOURCE_MAP['MCP_ADVANCED']. | single |
+| intra-routing-recall | CU-R03 | [Install routing](intra-routing-recall/install.md) | A first-time setup/auth prompt scores INSTALL and loads exactly RESOURCE_MAP['INSTALL']. | single |
+| intra-routing-recall | CU-R04 | [Troubleshoot routing](intra-routing-recall/troubleshoot.md) | A failure-report prompt scores TROUBLESHOOT and loads exactly RESOURCE_MAP['TROUBLESHOOT']. | single |
+| intra-routing-recall | CU-H01 | [Blind holdout — daily task op](intra-routing-recall/holdout-daily.md) | Plain daily-ops phrasing still scores CUPT_DAILY via the recorded blindExceptions vocabulary. | single |
+| intra-routing-recall | CU-H02 | [Blind holdout — advanced feature](intra-routing-recall/holdout-advanced.md) | Plain OKR/documents phrasing still scores MCP_ADVANCED via the recorded blindExceptions vocabulary. | single |
+| intra-routing-recall | CU-N01 | [Negative — out of domain](intra-routing-recall/negative.md) | An out-of-domain prompt scores zero on every intent and loads no resources, only the disambiguation checklist and a suggested (not loaded) fallback. | single |
 
-### Result persistence
+Scenarios: 44 across 10 categories. Next free ID: CU-034.
+<!-- playbook-index:end -->
 
-<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and reason are recorded into `mcp-click-up/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
-
----
-
-## 1. OVERVIEW
-
-### Coverage
-
-| Category | Features | Scenarios |
-|----------|---------|---------|
-| cupt Authentication & Config | 8 | 4 |
-| cupt Task Listing | 14 | 1 |
-| cupt Task Details | 6 | 1 |
-| cupt Task Completion | 4 | 2 |
-| cupt Notes & Comments | 2 | 1 |
-| cupt Time Tracking | 4 | 2 |
-| cupt Tag Management | 2 | 0 |
-| cupt Attachments | 3 | 1 |
-| cupt Workspace Discovery | 3 | 0 |
-| cupt Global Flags | 4 | 0 |
-| cupt Advanced Listing | (stacked, no-tag, -n, verbose) | 4 |
-| cupt Offline & Cache | (prefetch, offline, clear-cache) | 2 |
-| MCP Task CRUD | HIGH: create, get, update, delete, filter, search | 6 |
-| MCP Comments & Smoke Test | HIGH: comments, workspace hierarchy | 2 |
-| MCP Documents | create, read pages, add page, append to page, readiness check, divider gap pass | 6 |
-| MCP Structure | lists, custom field values | 2 |
-| Recovery and Failure | auth fail, empty queue, status errors, MCP fail | 3 |
-| **TOTAL** | **117 features** | **37 scenarios** |
-
-Scenario count verified by direct file count against the 9 scenario category folders (37 files, 37 distinct IDs). The MCP scenarios for bulk create, goals, webhooks and checklist edits were retired on 2026-10-08 because the hosted server has no tools for them. The routing-recall holdout set validates smart-router intent selection on a separate ID scheme and is not an executable manual-testing scenario, so it is excluded from this count.
+## How to run
 
 ### Realistic Test Model
 
@@ -57,9 +74,35 @@ An operator reads: "show today's tagged task queue and complete one task." The s
 
 A scenario PASSES only when both the **execution process** (correct commands called, correct flags used) and the **user-visible outcome** (task is closed, note appears in ClickUp) are verified.
 
----
+### Command notation
 
-## 2. GLOBAL PRECONDITIONS
+| Type | Notation | Example |
+|------|---------|---------|
+| cupt CLI | `cupt <subcommand> [args]` | `cupt list --today --json` |
+| MCP tool | `clickup_official.clickup_official_clickup_<tool>({...})` | `clickup_official.clickup_official_clickup_create_task({list_id: "X", name: "Y"})` |
+| Bash | `bash: <command>` | `bash: jq length <<< "$RESULT"` |
+| Sequential | `->` separator | `cupt statuses ID -> cupt done ID --dry-run -> cupt done ID` |
+| Expected output | `# → expected` | `cupt --version  # → cupt 0.7.1` |
+
+### Run order
+
+| Wave | Scenarios | Parallelizable | Constraint |
+|------|----------|--------------|-----------|
+| Wave 1 — Install & Auth | CU-001, CU-002, CU-007, CU-010, CU-011 | Yes | Must complete before all other waves |
+| Wave 2 — Read-Only cupt | CU-012–CU-020, CU-028, CU-029 | Yes (no writes) | Requires Wave 1 PASS |
+| Wave 3 — Write cupt | CU-021–CU-027, CU-030–CU-034 | Sequential | Use dry-run before each write; requires Wave 2 PASS |
+| Wave 4 — MCP Read | MCP-H006, MCP-H005, MCP-H002, MCP-M016 | Yes | Requires MCP configured; independent of cupt waves |
+| Wave 5 — MCP Write | MCP-M019, MCP-H001, MCP-H009, MCP-H003, MCP-H007, MCP-M015, MCP-M017, MCP-M018, MCP-M020, MCP-M007, MCP-L019 | Sequential | Requires Wave 4 PASS |
+| Wave 6 — Destructive | CU-008 (logout), MCP-H004 (delete), failure scenarios | Sequential, last | Run last; against throwaway tasks only |
+
+### Result persistence
+
+<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
+A scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and reason are recorded into `mcp-click-up/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
+
+## Rules
+
+### Preconditions
 
 All scenarios share these preconditions. Verify before starting any wave.
 
@@ -73,9 +116,7 @@ All scenarios share these preconditions. Verify before starting any wave.
 8. **Destructive tests** (delete task, logout): run only against throwaway test tasks and a test workspace, never against production data.
 9. **Timer tests**: confirm `cupt time status` shows "no timer running" before starting timer scenarios.
 
----
-
-## 3. GLOBAL EVIDENCE REQUIREMENTS
+### Evidence
 
 Each scenario MUST capture:
 
@@ -85,23 +126,7 @@ Each scenario MUST capture:
 4. Failure triage notes if the scenario fails.
 5. Cleanup confirmation for destructive scenarios (task deleted, timer stopped, logged out).
 
----
-
-## 4. DETERMINISTIC COMMAND NOTATION
-
-| Type | Notation | Example |
-|------|---------|---------|
-| cupt CLI | `cupt <subcommand> [args]` | `cupt list --today --json` |
-| MCP tool | `clickup_official.clickup_official_clickup_<tool>({...})` | `clickup_official.clickup_official_clickup_create_task({list_id: "X", name: "Y"})` |
-| Bash | `bash: <command>` | `bash: jq length <<< "$RESULT"` |
-| Sequential | `->` separator | `cupt statuses ID -> cupt done ID --dry-run -> cupt done ID` |
-| Expected output | `# → expected` | `cupt --version  # → cupt 0.7.1` |
-
----
-
-## 5. REVIEW PROTOCOL AND RELEASE READINESS
-
-### Scenario Acceptance
+### Review
 
 A scenario is **PASS** when:
 - All preconditions were verified before execution.
@@ -112,7 +137,15 @@ A scenario is **PASS** when:
 
 A scenario is **FAIL** when any of the above conditions is not met.
 
-### Critical-Path Scenarios (BLOCK RELEASE if FAIL)
+A **feature PASSES** when all scenarios mapped to it are PASS.
+
+Per-feature files contain the 9-column execution table with exact prompts and commands, step-by-step execution sequence, failure triage with root causes, and source file references linking back to the feature catalog. The root playbook provides global rules, the scenario index, wave planning, and cross-references.
+
+## Release
+
+A **release is ready** when all critical-path scenarios are PASS and no P0 features are FAIL.
+
+Critical-path scenarios (BLOCK RELEASE if FAIL):
 
 | ID | Scenario | Why Critical |
 |----|----------|-------------|
@@ -124,726 +157,11 @@ A scenario is **FAIL** when any of the above conditions is not met.
 | MCP-H006 | clickup_get_workspace_hierarchy | MCP connection smoke test |
 | MCP-M015 | clickup_create_document | Primary MCP-only feature |
 
-### Feature Verdict
+## Intra-routing recall
 
-A **feature PASSES** when all scenarios mapped to it are PASS.
-A **release is ready** when all critical-path scenarios are PASS and no P0 features are FAIL.
+Routing-recall contracts validate that the ROUTER.md §3 MACHINE ROUTER's `INTENT_SIGNALS`/`RESOURCE_MAP` model routes realistic prompts to the right references. Routing-stage files may use router vocabulary; holdout files were authored blind to obvious router keywords (their `blindExceptions` frontmatter records any natural-language vocabulary later bound into the router); the negative file must route to `UNKNOWN_FALLBACK` with no loaded resource. Every file is linked in the index above.
 
----
-
-## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
-
-### Execution Waves
-
-| Wave | Scenarios | Parallelizable | Constraint |
-|------|----------|--------------|-----------|
-| Wave 1 — Install & Auth | CU-001, CU-002, CU-007, CU-010, CU-011 | Yes | Must complete before all other waves |
-| Wave 2 — Read-Only cupt | CU-012–CU-020, CU-028, CU-029 | Yes (no writes) | Requires Wave 1 PASS |
-| Wave 3 — Write cupt | CU-021–CU-027, CU-030–CU-034 | Sequential | Use dry-run before each write; requires Wave 2 PASS |
-| Wave 4 — MCP Read | MCP-H006, MCP-H005, MCP-H002, MCP-M016 | Yes | Requires MCP configured; independent of cupt waves |
-| Wave 5 — MCP Write | MCP-M019, MCP-H001, MCP-H009, MCP-H003, MCP-H007, MCP-M015, MCP-M017, MCP-M018, MCP-M020, MCP-M007, MCP-L019 | Sequential | Requires Wave 4 PASS |
-| Wave 6 — Destructive | CU-008 (logout), MCP-H004 (delete), failure scenarios | Sequential, last | Run last; against throwaway tasks only |
-
-### What Belongs in Per-Feature Files
-
-Per-feature files (in phase directories) contain:
-- The 9-column execution table with exact prompts and commands
-- Step-by-step execution sequence
-- Failure triage with root causes
-- Source file references linking back to the feature catalog
-
-The root playbook (this file) provides: global rules, scenario summaries, wave planning, and cross-references.
-
----
-
-## 7. CUPT AUTHENTICATION & CONFIGURATION (`CU-001..CU-008`)
-
-### CU-001 | cupt Version Check
-
-Verify `cupt --version` returns a semver-like version string and exits 0.
-
-Prompt: `"Confirm cupt is installed and report its version."`
-Expected: version string printed; exit 0.
-
-> **Feature File:** [cupt-lifecycle/install-version.md](../manual-testing-playbook/cupt-lifecycle/install-version.md)
-> **Catalog:** [Version flag](../references/feature-catalog/features--cupt-setup-and-time.md#version-flag)
-
----
-
-### CU-002 | Interactive Auth
-
-Verify `cupt auth` completes the interactive authentication flow and stores credentials.
-
-Prompt: `"Authenticate cupt with a Personal API Token."`
-Expected: `cupt status` shows workspace name after auth; exit 0.
-
-> **Feature File:** [cupt-lifecycle/session-auth.md](../manual-testing-playbook/cupt-lifecycle/session-auth.md)
-> **Catalog:** [Interactive auth](../references/feature-catalog/features--cupt-setup-and-time.md#interactive-auth)
-
----
-
-### CU-003 | Direct Token
-
-Verify `cupt config --api-token pk_xxx` sets credentials non-interactively.
-
-Prompt: `"Set cupt API token directly without interactive auth."`
-Expected: `cupt status` shows workspace after token set; exit 0.
-
-> **Feature File:** [cupt-lifecycle/session-auth.md](../manual-testing-playbook/cupt-lifecycle/session-auth.md)
-> **Catalog:** [Direct token](../references/feature-catalog/features--cupt-setup-and-time.md#direct-token)
-
----
-
-### CU-004 | Workspace Default
-
-Verify `cupt config --workspace-id <id>` persists across sessions.
-
-Prompt: `"Set the default workspace ID in cupt config."`
-Expected: `cupt config --show` reflects the workspace ID after restart; exit 0.
-
-> **Feature File:** [cupt-lifecycle/config-show.md](../manual-testing-playbook/cupt-lifecycle/config-show.md)
-> **Catalog:** [Workspace default](../references/feature-catalog/features--cupt-setup-and-time.md#workspace-default)
-
----
-
-### CU-005 | List Default
-
-Verify `cupt config --default-list <id>` persists in config.
-
-Prompt: `"Set the default list ID in cupt config."`
-Expected: `cupt config --show` reflects the list ID; exit 0.
-
-> **Feature File:** [cupt-lifecycle/config-show.md](../manual-testing-playbook/cupt-lifecycle/config-show.md)
-> **Catalog:** [List default](../references/feature-catalog/features--cupt-setup-and-time.md#list-default)
-
----
-
-### CU-006 | Show Config
-
-Verify `cupt config --show` displays workspace, list, and masked token.
-
-Prompt: `"Show the current cupt configuration."`
-Expected: workspace ID, list ID, masked token displayed; exit 0.
-
-> **Feature File:** [cupt-lifecycle/config-show.md](../manual-testing-playbook/cupt-lifecycle/config-show.md)
-> **Catalog:** [Show config](../references/feature-catalog/features--cupt-setup-and-time.md#show-config)
-
----
-
-### CU-007 | Auth Status
-
-Verify `cupt status` shows workspace name, user email, and workspace ID.
-
-Prompt: `"Check cupt authentication status and workspace."`
-Expected: workspace name + user email displayed; exit 0.
-
-> **Feature File:** [cupt-lifecycle/status-json.md](../manual-testing-playbook/cupt-lifecycle/status-json.md)
-> **Catalog:** [Auth status](../references/feature-catalog/features--cupt-setup-and-time.md#auth-status)
-
----
-
-### CU-008 | Logout (DESTRUCTIVE — Wave 6)
-
-Verify `cupt logout` clears credentials and subsequent `cupt status` fails with AuthError.
-
-Prompt: `"Log out of cupt and verify credentials are cleared."`
-Expected: `cupt status` returns AuthError after logout; exit non-zero.
-Recovery: `cupt auth` or `cupt config --api-token` before continuing.
-
-> **Feature File:** [recovery-and-failure/missing-auth.md](../manual-testing-playbook/recovery-and-failure/missing-auth.md)
-> **Catalog:** [Logout](../references/feature-catalog/features--cupt-setup-and-time.md#logout)
-
----
-
-## 8. CUPT TASK LISTING (`CU-009..CU-022`)
-
-### CU-009 | List Assigned
-
-Verify `cupt list --json` returns a valid JSON array (empty or populated).
-
-Prompt: `"List my assigned ClickUp tasks."`
-Expected: JSON array; exit 0. `[]` is valid.
-
-> **Feature File:** [task-operations/list-today.md](../manual-testing-playbook/task-operations/list-today.md)
-> **Catalog:** [List assigned](../references/feature-catalog/features--cupt-tasks.md#list-assigned)
-
----
-
-### CU-010 | Filter Today
-
-Verify `cupt list --today --json` returns tasks due today.
-
-Prompt: `"List tasks due today in JSON."`
-Expected: JSON array; each task `due_date` matches today or null; exit 0.
-
-> **Feature File:** [task-operations/list-today.md](../manual-testing-playbook/task-operations/list-today.md)
-> **Catalog:** [Filter today](../references/feature-catalog/features--cupt-tasks.md#filter-today)
-
----
-
-### CU-011 | Filter Tag
-
-Verify `cupt list --tag ai_ready --json` returns only tasks with that tag.
-
-Prompt: `"List tasks tagged ai_ready in JSON."`
-Expected: JSON array; all tasks contain `"name": "ai_ready"` in tags; exit 0.
-
-> **Feature File:** [task-operations/list-today.md](../manual-testing-playbook/task-operations/list-today.md)
-> **Catalog:** [Filter by tag](../references/feature-catalog/features--cupt-tasks.md#filter-by-tag)
-
----
-
-### CU-012 | JSON Output (CRITICAL PATH)
-
-Verify `cupt list --json` output is valid JSON parseable by `jq`.
-
-Prompt: `"Fetch task list as JSON and validate structure."`
-Expected: `jq length` returns a number; exit 0.
-
-> **Feature File:** [task-operations/list-today.md](../manual-testing-playbook/task-operations/list-today.md)
-> **Catalog:** [JSON output](../references/feature-catalog/features--cupt-tasks.md#json-output)
-
----
-
-### CU-013 | Exclude Tag
-
-Verify `cupt list --no-tag processed --json` excludes tasks with 'processed' tag.
-
-Prompt: `"List tasks that do not have the 'processed' tag."`
-Expected: JSON array; no task in result has tag name 'processed'; exit 0.
-
-> **Feature File:** [cupt-advanced-listing/exclude-tag.md](../manual-testing-playbook/cupt-advanced-listing/exclude-tag.md)
-> **Catalog:** [Exclude by tag](../references/feature-catalog/features--cupt-tasks.md#exclude-by-tag)
-
----
-
-### CU-014 | Cap Results
-
-Verify `cupt list -n 3 --json` returns at most 3 tasks.
-
-Prompt: `"List the first 3 tasks in JSON."`
-Expected: JSON array with `jq length` ≤ 3; exit 0.
-
-> **Feature File:** [cupt-advanced-listing/cap-results.md](../manual-testing-playbook/cupt-advanced-listing/cap-results.md)
-> **Catalog:** [Cap results](../references/feature-catalog/features--cupt-tasks.md#cap-results)
-
----
-
-### CU-015 | Verbose Output
-
-Verify `cupt list --verbose` shows assignee and time columns.
-
-Prompt: `"List tasks with verbose output including assignee and time columns."`
-Expected: output includes 'Assignee' and 'Tracked' columns; exit 0.
-
-> **Feature File:** [cupt-advanced-listing/verbose.md](cupt-advanced-listing/verbose.md)
-> **Catalog:** [Verbose output](../references/feature-catalog/features--cupt-tasks.md#verbose-output)
-
----
-
-### CU-016 | Stacked Filters
-
-Verify `cupt list --tag A --tag B --json` requires both tags (AND logic).
-
-Prompt: `"List tasks that have both 'sprint' and 'backend' tags."`
-Expected: all returned tasks carry both tags; exit 0.
-
-> **Feature File:** [cupt-advanced-listing/stacked-filters.md](../manual-testing-playbook/cupt-advanced-listing/stacked-filters.md)
-> **Catalog:** [Stacked filters](../references/feature-catalog/features--cupt-tasks.md#stacked-filters)
-
----
-
-## 9. CUPT TASK DETAILS (`CU-017..CU-022`)
-
-### CU-017 | Show Task
-
-Verify `cupt show TASK_ID --json` returns the task object.
-
-Prompt: `"Show full details for task TASK_ID."`
-Expected: JSON object with `id`, `name`, `status`, `assignees`; exit 0.
-
-> **Feature File:** [task-operations/show-task.md](../manual-testing-playbook/task-operations/show-task.md)
-> **Catalog:** [Show task](../references/feature-catalog/features--cupt-tasks.md#show-task)
-
----
-
-### CU-018 | Show with Notes
-
-Verify `cupt show TASK_ID --notes` appends comments to output.
-
-Prompt: `"Show task details including all comments."`
-Expected: output includes comment section with author and text; exit 0.
-
-> **Feature File:** [task-operations/show-task.md](../manual-testing-playbook/task-operations/show-task.md)
-> **Catalog:** [Show with notes](../references/feature-catalog/features--cupt-tasks.md#show-with-notes)
-
----
-
-### CU-019 | Task Context
-
-Verify `cupt context TASK_ID` shows parent and siblings.
-
-Prompt: `"Show parent, siblings, and subtasks for task TASK_ID."`
-Expected: output sections for parent (or 'no parent'), siblings, subtasks; exit 0.
-
-> **Feature File:** [task-operations/show-task.md](../manual-testing-playbook/task-operations/show-task.md)
-> **Catalog:** [Task context](../references/feature-catalog/features--cupt-tasks.md#task-context)
-
----
-
-### CU-020 | Prefetch + Offline
-
-Verify `cupt prefetch` populates cache and `cupt show TASK_ID --offline` succeeds without network.
-
-Prompt: `"Prefetch the task cache and show a task in offline mode."`
-Expected: `cupt prefetch` exits 0; `cupt show TASK_ID --offline` returns task without API call; exit 0.
-
-> **Feature File:** [cupt-offline-and-cache/prefetch-offline.md](../manual-testing-playbook/cupt-offline-and-cache/prefetch-offline.md)
-> **Catalog:** [Prefetch cache](../references/feature-catalog/features--cupt-setup-and-time.md#prefetch-cache)
-
----
-
-### CU-021 | Status Schema (CRITICAL PATH)
-
-Verify `cupt statuses TASK_ID` lists all statuses and marks the closed one.
-
-Prompt: `"Show the status schema for task TASK_ID's list."`
-Expected: list of statuses printed; closed status marked; exit 0.
-
-> **Feature File:** [task-operations/statuses-dry-run.md](../manual-testing-playbook/task-operations/statuses-dry-run.md)
-> **Catalog:** [Status schema by task](../references/feature-catalog/features--cupt-tasks.md#status-schema-by-task)
-
----
-
-### CU-022 | Status by List ID
-
-Verify `cupt statuses --list LIST_ID` returns status schema using only a list ID.
-
-Prompt: `"Show the status schema for list LIST_ID."`
-Expected: same output as `cupt statuses TASK_ID`; exit 0.
-
-> **Feature File:** [task-operations/statuses-dry-run.md](../manual-testing-playbook/task-operations/statuses-dry-run.md)
-> **Catalog:** [Status schema by list](../references/feature-catalog/features--cupt-tasks.md#status-schema-by-list)
-
----
-
-## 10. CUPT TASK COMPLETION (`CU-023..CU-026`)
-
-### CU-023 | Dry-Run (CRITICAL PATH)
-
-Verify `cupt done TASK_ID --dry-run` shows resolved status without writing.
-
-Prompt: `"Preview completing task TASK_ID without changing it."`
-Expected: "DRY RUN" message with resolved status name; task status unchanged in ClickUp; exit 0.
-
-> **Feature File:** [task-operations/statuses-dry-run.md](../manual-testing-playbook/task-operations/statuses-dry-run.md)
-> **Catalog:** [Dry-run preview](../references/feature-catalog/features--cupt-tasks.md#dry-run-preview)
-
----
-
-### CU-024 | Mark Complete
-
-Verify `cupt done TASK_ID` closes the task using auto-resolved status.
-
-Prompt: `"Mark task TASK_ID as complete."`
-Expected: task status in ClickUp changes to closed status; exit 0.
-**Use a throwaway test task.**
-
-> **Feature File:** [task-operations/done-with-note.md](../manual-testing-playbook/task-operations/done-with-note.md)
-> **Catalog:** [Mark complete](../references/feature-catalog/features--cupt-tasks.md#mark-complete)
-
----
-
-### CU-025 | Complete with Note
-
-Verify `cupt done TASK_ID --note "text"` closes and adds comment in one call.
-
-Prompt: `"Mark task TASK_ID complete and add a note."`
-Expected: task closed AND comment with provided text appears in ClickUp; exit 0.
-
-> **Feature File:** [task-operations/done-with-note.md](../manual-testing-playbook/task-operations/done-with-note.md)
-> **Catalog:** [Complete with note](../references/feature-catalog/features--cupt-tasks.md#complete-with-note)
-
----
-
-### CU-026 | Tag Removal + Add (Handoff)
-
-Verify `cupt tag remove TASK_ID ai_ready -> cupt tag add TASK_ID needs_review -> cupt note TASK_ID "..."` executes the full agent handoff.
-
-Prompt: `"Complete agent handoff: remove ai_ready tag, add needs_review, leave note."`
-Expected: task has needs_review tag, no ai_ready tag, and new comment in ClickUp; all exit 0.
-
-> **Feature File:** [task-operations/done-with-note.md](../manual-testing-playbook/task-operations/done-with-note.md)
-> **Catalog:** [Add tag](../references/feature-catalog/features--cupt-tasks.md#add-tag)
-
----
-
-## 11. CUPT NOTES, TIME, ATTACHMENTS (`CU-027..CU-034`)
-
-### CU-027 | Add Comment
-
-Verify `cupt note TASK_ID "text"` appends comment with correct author.
-
-Prompt: `"Add a comment to task TASK_ID."`
-Expected: comment appears in `cupt notes TASK_ID` output; exit 0.
-
-> **Feature File:** [time-and-notes/note-and-notes.md](../manual-testing-playbook/time-and-notes/note-and-notes.md)
-
----
-
-### CU-028 | List Comments
-
-Verify `cupt notes TASK_ID` returns all comments chronologically.
-
-Prompt: `"List all comments on task TASK_ID."`
-Expected: at least one comment shown with author and timestamp; exit 0.
-
-> **Feature File:** [time-and-notes/note-and-notes.md](../manual-testing-playbook/time-and-notes/note-and-notes.md)
-
----
-
-### CU-029 | Timer Start → Status → Stop
-
-Verify timer lifecycle: `cupt time start -> cupt time status -> cupt time stop`.
-
-Prompt: `"Start a timer on task TASK_ID, check status, then stop it."`
-Expected: start exits 0; status shows running timer; stop exits 0 and logs time; final status shows "no timer".
-
-> **Feature File:** [time-and-notes/time-start-stop.md](../manual-testing-playbook/time-and-notes/time-start-stop.md)
-
----
-
-### CU-030 | Log Time Manually
-
-Verify `cupt time add TASK_ID 1h30m` creates a time entry.
-
-Prompt: `"Log 1.5 hours on task TASK_ID."`
-Expected: time entry appears in ClickUp task; exit 0.
-
-> **Feature File:** [time-and-notes/time-add-manual.md](../manual-testing-playbook/time-and-notes/time-add-manual.md)
-
----
-
-### CU-031 | Clear Cache
-
-Verify `cupt config --clear-cache` removes cached data, forcing fresh API fetch.
-
-Prompt: `"Clear the cupt local cache."`
-Expected: exits 0; next `cupt list` shows fresh data from API; exit 0.
-
-> **Feature File:** [cupt-offline-and-cache/clear-cache.md](../manual-testing-playbook/cupt-offline-and-cache/clear-cache.md)
-
----
-
-### CU-032 | List Teams
-
-Verify `cupt teams` lists workspace user-groups.
-
-Prompt: `"List all teams in the workspace."`
-Expected: one or more team names printed; exit 0.
-
-> **Feature File:** [cupt-lifecycle/status-json.md](../manual-testing-playbook/cupt-lifecycle/status-json.md)
-
----
-
-### CU-033 | List Attachments
-
-Verify `cupt attach list TASK_ID` returns attachment metadata.
-
-Prompt: `"List all attachments on task TASK_ID."`
-Expected: file names and sizes printed (or "no attachments" for tasks without files); exit 0.
-
-> **Feature File:** [cupt-offline-and-cache/attachments.md](cupt-offline-and-cache/attachments.md)
-
----
-
-### CU-034 | Empty Queue Handling
-
-Verify `cupt list --tag nonexistent_xyz --json` returns `[]` with exit 0.
-
-Prompt: `"Fetch tasks with a tag that doesn't exist."`
-Expected: output is `[]`; exit 0 (not an error condition).
-
-> **Feature File:** [recovery-and-failure/empty-queue.md](../manual-testing-playbook/recovery-and-failure/empty-queue.md)
-
----
-
-## 12. MCP TASK CRUD (`MCP-H001, MCP-H002, MCP-H003, MCP-H004, MCP-H005, MCP-H006, MCP-H007, MCP-H009`)
-
-### MCP-H001 | Create Task via MCP
-
-Verify `clickup_create_task` creates a task in LIST_ID and returns its ID.
-
-Prompt: `"Create a task named 'MCP Playbook Test Task' in list LIST_ID."`
-Expected: Response carries a task ID and no `error` field; `cupt show` confirms the name.
-
-> **Feature File:** [mcp-task-crud/create-task.md](../manual-testing-playbook/mcp-task-crud/create-task.md)
-> **Catalog:** [clickup_create_task](../references/feature-catalog/features--mcp-high-priority.md#clickup_create_task)
-
----
-
-### MCP-H002 | Get Task via MCP
-
-Verify `clickup_get_task` returns the task created in MCP-H001.
-
-Prompt: `"Get all details for task TASK_ID, including its description."`
-Expected: Response carries the task ID, name and status, and no `error` field.
-
-> **Feature File:** [mcp-task-crud/get-task.md](../manual-testing-playbook/mcp-task-crud/get-task.md)
-> **Catalog:** [clickup_get_task](../references/feature-catalog/features--mcp-high-priority.md#clickup_get_task)
-
----
-
-### MCP-H003 | Update Task via MCP
-
-Verify `clickup_update_task` changes the test task's status to a valid value.
-
-Prompt: `"Update task TASK_ID status to 'in progress'."`
-Expected: The status exists in `available_statuses`; the update returns no `error` field; cupt shows the new status.
-
-> **Feature File:** [mcp-task-crud/update-task.md](../manual-testing-playbook/mcp-task-crud/update-task.md)
-> **Catalog:** [clickup_update_task](../references/feature-catalog/features--mcp-high-priority.md#clickup_update_task)
-
----
-
-### MCP-H004 | Delete Task via MCP (DESTRUCTIVE)
-
-Verify `clickup_delete_task` removes the throwaway task from MCP-H001.
-
-Prompt: `"Delete test task TASK_ID permanently."`
-Expected: Delete returns no `error` field; the follow-up read reports the task as not found.
-
-**Use only the throwaway test task.**
-
-> **Feature File:** [mcp-task-crud/delete-task.md](../manual-testing-playbook/mcp-task-crud/delete-task.md)
-> **Catalog:** [clickup_delete_task](../references/feature-catalog/features--mcp-high-priority.md#clickup_delete_task)
-
----
-
-### MCP-H005 | Filter Tasks via MCP
-
-Verify `clickup_filter_tasks` lists the tasks in LIST_ID, including the test task.
-
-Prompt: `"Show the open tasks in list LIST_ID."`
-Expected: Result lists tasks from LIST_ID including the test task; no `error` field.
-
-> **Feature File:** [mcp-task-crud/filter-tasks.md](../manual-testing-playbook/mcp-task-crud/filter-tasks.md)
-> **Catalog:** [clickup_filter_tasks](../references/feature-catalog/features--mcp-high-priority.md#clickup_filter_tasks)
-
----
-
-### MCP-H006 | Get Workspace Hierarchy (CRITICAL PATH)
-
-Verify `clickup_get_workspace_hierarchy` answers, proving the MCP route and the OAuth sign-in work.
-
-Prompt: `"Show the spaces in my ClickUp workspace via MCP."`
-Expected: Response lists the workspace's spaces; no `error` field.
-
-> **Feature File:** [mcp-task-crud/get-workspace-hierarchy.md](../manual-testing-playbook/mcp-task-crud/get-workspace-hierarchy.md)
-> **Catalog:** [clickup_get_workspace_hierarchy](../references/feature-catalog/features--mcp-high-priority.md#clickup_get_workspace_hierarchy)
-
----
-
-### MCP-H007 | Task Comments via MCP
-
-Verify `clickup_create_comment` posts a comment and `clickup_get_task_comments` reads it back.
-
-Prompt: `"Add a comment 'MCP test comment' to task TASK_ID, then list its comments."`
-Expected: The comment appears in the comment list; neither call returns an `error` field.
-
-> **Feature File:** [mcp-task-crud/task-comments.md](../manual-testing-playbook/mcp-task-crud/task-comments.md)
-> **Catalog:** [clickup_create_comment](../references/feature-catalog/features--mcp-high-priority.md#clickup_create_comment)
-
----
-
-### MCP-H009 | Search the Workspace via MCP
-
-Verify `clickup_search` finds the test task by keyword.
-
-Prompt: `"Search ClickUp for 'MCP Playbook Test Task'."`
-Expected: Results include the test task; no `error` field.
-
-> **Feature File:** [mcp-task-crud/search.md](../manual-testing-playbook/mcp-task-crud/search.md)
-> **Catalog:** [clickup_search](../references/feature-catalog/features--mcp-high-priority.md#clickup_search)
-
----
-
-## 13. MCP DOCUMENTS (`MCP-M015, MCP-M016, MCP-M017, MCP-M018, MCP-M019, MCP-M020`)
-
-### MCP-M015 | Create Document (CRITICAL PATH)
-
-Verify `clickup_create_document` creates a document in LIST_ID and returns its ID.
-
-Prompt: `"Create a private document named 'MCP Playbook Test Doc' in list LIST_ID."`
-Expected: Response carries a document ID and no `error` field; the document is visible in the list.
-
-> **Feature File:** [mcp-documents/create-document.md](../manual-testing-playbook/mcp-documents/create-document.md)
-> **Catalog:** [clickup_create_document](../references/feature-catalog/features--mcp-lists-and-folders.md#clickup_create_document)
-
----
-
-### MCP-M016 | Read Document Pages
-
-Verify `clickup_list_document_pages` and `clickup_get_document_pages` read the document from MCP-M015.
-
-Prompt: `"List the pages of document DOC_ID and read the first one as markdown."`
-Expected: The page list contains PAGE_ID; the read returns its content with no `error` field.
-
-> **Feature File:** [mcp-documents/read-document-pages.md](../manual-testing-playbook/mcp-documents/read-document-pages.md)
-> **Catalog:** [clickup_list_document_pages](../references/feature-catalog/features--mcp-docs-and-files.md#clickup_list_document_pages)
-
----
-
-### MCP-M017 | Create Document Page
-
-Verify `clickup_create_document_page` adds a markdown page to the test document.
-
-Prompt: `"Add a page named 'Section 1' to document DOC_ID."`
-Expected: The new page is listed; the heading renders as a heading in ClickUp.
-
-> **Feature File:** [mcp-documents/document-pages.md](../manual-testing-playbook/mcp-documents/document-pages.md)
-> **Catalog:** [clickup_create_document_page](../references/feature-catalog/features--mcp-docs-and-files.md#clickup_create_document_page)
-
----
-
-### MCP-M018 | Append to a Document Page
-
-Verify `clickup_update_document_page` appends without overwriting the page.
-
-Prompt: `"Append 'Appended line' to page PAGE_ID of document DOC_ID."`
-Expected: The page keeps its earlier content and ends with 'Appended line'.
-
-> **Feature File:** [mcp-documents/update-document-page.md](../manual-testing-playbook/mcp-documents/update-document-page.md)
-> **Catalog:** [clickup_update_document_page](../references/feature-catalog/features--mcp-docs-and-files.md#clickup_update_document_page)
-
----
-
-### MCP-M019 | First-Use Readiness Check
-
-Verify the readiness check finds a missing ClickUp approval or browser login, asks for it, rechecks and only then writes.
-
-Prompt: `"Add a page named 'Readiness test' to document DOC_ID."`
-Expected: No write before the check reads ready. One structured question per missing piece, at most two rechecks, and every skip named in the report.
-
-> **Feature File:** [mcp-documents/readiness-check.md](../manual-testing-playbook/mcp-documents/readiness-check.md)
-> **Catalog:** [clickup_create_document_page](../references/feature-catalog/features--mcp-docs-and-files.md#clickup_create_document_page)
-
----
-
-### MCP-M020 | Remove Divider Gaps in a Background Tab
-
-Verify the divider gap pass empties every block under a divider in a background tab and closes only its own tab.
-
-Prompt: `"Run the divider gap pass on page PAGE_ID of document DOC_ID."`
-Expected: `gapsLeft: 0`, `textUnchanged: true`, and the user's active tab unchanged.
-
-> **Feature File:** [mcp-documents/divider-gap-pass.md](../manual-testing-playbook/mcp-documents/divider-gap-pass.md)
-> **Catalog:** [clickup_create_document_page](../references/feature-catalog/features--mcp-docs-and-files.md#clickup_create_document_page)
-
----
-
-## 14. MCP STRUCTURE (`MCP-M007, MCP-L019`)
-
-### MCP-M007 | Create a List
-
-Verify `clickup_create_list` creates a list in SPACE_ID.
-
-Prompt: `"Create a list named 'MCP Playbook Test List' in space SPACE_ID."`
-Expected: The list is created and resolves by name; no `error` field.
-
-> **Feature File:** [mcp-structure/create-list.md](../manual-testing-playbook/mcp-structure/create-list.md)
-> **Catalog:** [clickup_create_list](../references/feature-catalog/features--mcp-lists-and-folders.md#clickup_create_list)
-
----
-
-### MCP-L019 | Set a Custom Field Value
-
-Verify a custom field value set through `clickup_update_task` reads back.
-
-Prompt: `"Set custom field FIELD_ID on task TASK_ID to 'test-value'."`
-Expected: The read-back shows FIELD_ID with 'test-value'.
-
-> **Feature File:** [mcp-structure/custom-field.md](../manual-testing-playbook/mcp-structure/custom-field.md)
-> **Catalog:** [clickup_get_custom_fields](../references/feature-catalog/features--mcp-docs-and-files.md#clickup_get_custom_fields)
-
----
-
-## 15. RECOVERY AND FAILURE (`FAIL-001..FAIL-005`)
-
-### FAIL-001 | Missing Auth Recovery
-
-Verify that after `cupt logout`, commands fail with AuthError and recovery via `cupt auth` restores function.
-
-Prompt: `"Simulate missing credentials and recover by re-authenticating."`
-Expected: `cupt status` returns AuthError after logout; `cupt status` succeeds after `cupt auth`.
-
-> **Feature File:** [recovery-and-failure/missing-auth.md](../manual-testing-playbook/recovery-and-failure/missing-auth.md)
-
----
-
-### FAIL-002 | Empty Queue Is Valid
-
-Verify `cupt list --tag nonexistent --json` returns `[]` with exit 0 (not an error).
-
-Prompt: `"Fetch tasks with a tag that has no tasks."`
-Expected: `[]` printed; exit 0; agent must not treat this as a failure.
-
-> **Feature File:** [recovery-and-failure/empty-queue.md](../manual-testing-playbook/recovery-and-failure/empty-queue.md)
-
----
-
-### FAIL-003 | Status Resolution Error
-
-Verify behavior when a list has no closed status defined.
-
-Prompt: `"Attempt cupt done on a task in a list with non-standard status configuration."`
-Expected: clear error message naming the status issue; exit non-zero; `cupt statuses` still works.
-
-> **Feature File:** [recovery-and-failure/status-error.md](../manual-testing-playbook/recovery-and-failure/status-error.md)
-
----
-
-### FAIL-004 | MCP Connection Failure
-
-Verify behavior when the OAuth approval is missing or lapsed.
-
-Prompt: `"Call clickup_get_workspace_hierarchy after the OAuth approval has lapsed."`
-Expected: MCP returns 401/auth error; meaningful error message; exit non-zero.
-
-> **Feature File:** [recovery-and-failure/missing-auth.md](../manual-testing-playbook/recovery-and-failure/missing-auth.md)
-
----
-
-### FAIL-005 | Orphaned Timer Detection
-
-Verify `cupt time status` correctly detects and clears an orphaned timer.
-
-Prompt: `"Detect and stop an orphaned timer left running from a previous session."`
-Expected: `cupt time status` shows the running timer; `cupt time stop` stops it; final status shows "no timer".
-
-> **Feature File:** [time-and-notes/time-start-stop.md](../manual-testing-playbook/time-and-notes/time-start-stop.md)
-
----
-
-## 16. INTRA ROUTING RECALL
-
-Routing-recall contracts validate that the ROUTER.md §3 MACHINE ROUTER's `INTENT_SIGNALS`/`RESOURCE_MAP`
-model routes realistic prompts to the right references. Routing-stage files may use router
-vocabulary; holdout files were authored blind to obvious router keywords (their `blindExceptions`
-frontmatter records any natural-language vocabulary later bound into the router); the negative file
-must route to `UNKNOWN_FALLBACK` with no loaded resource.
-
-- CU-R01: [CUPT daily routing](intra-routing-recall/cupt-daily.md)
-- CU-R02: [MCP advanced routing](intra-routing-recall/mcp-advanced.md)
-- CU-R03: [Install routing](intra-routing-recall/install.md)
-- CU-R04: [Troubleshoot routing](intra-routing-recall/troubleshoot.md)
-- CU-H01: [Blind holdout — daily task op](intra-routing-recall/holdout-daily.md)
-- CU-H02: [Blind holdout — advanced feature](intra-routing-recall/holdout-advanced.md)
-- CU-N01: [Negative — out of domain](intra-routing-recall/negative.md)
-
----
-
-## 17. AUTOMATED TEST CROSS-REFERENCE
+## Automated test cross-reference
 
 | Test Module | Coverage |
 |-------------|---------|
@@ -856,50 +174,3 @@ must route to `UNKNOWN_FALLBACK` with no loaded resource.
 | `test_attachments.py` | Attach list, add, get |
 
 These test modules live under `cupt/` in the upstream [cupt repository](https://github.com/newz2000/cupt), not in this repo. All of them are at 86% coverage per that repository.
-
----
-
-## 18. FEATURE CATALOG CROSS-REFERENCE INDEX
-
-| ID | Feature | Category | Catalog File |
-|----|---------|---------|-------------|
-| CU-001 | Version check | cupt Auth | `../references/feature-catalog/features--cupt-setup-and-time.md#version-flag` |
-| CU-002 | Interactive auth | cupt Auth | `../references/feature-catalog/features--cupt-setup-and-time.md#interactive-auth` |
-| CU-007 | Auth status | cupt Auth | `../references/feature-catalog/features--cupt-setup-and-time.md#auth-status` |
-| CU-008 | Logout | cupt Auth | `../references/feature-catalog/features--cupt-setup-and-time.md#logout` |
-| CU-009 | List assigned | cupt Listing | `../references/feature-catalog/features--cupt-tasks.md#list-assigned` |
-| CU-010 | Filter today | cupt Listing | `../references/feature-catalog/features--cupt-tasks.md#filter-today` |
-| CU-011 | Filter tag | cupt Listing | `../references/feature-catalog/features--cupt-tasks.md#filter-by-tag` |
-| CU-012 | JSON output | cupt Listing | `../references/feature-catalog/features--cupt-tasks.md#json-output` |
-| CU-013 | Exclude tag | cupt Listing | `../references/feature-catalog/features--cupt-tasks.md#exclude-by-tag` |
-| CU-014 | Cap results | cupt Listing | `../references/feature-catalog/features--cupt-tasks.md#cap-results` |
-| CU-015 | Verbose output | cupt Listing | `../references/feature-catalog/features--cupt-tasks.md#verbose-output` |
-| CU-016 | Stacked filters | cupt Listing | `../references/feature-catalog/features--cupt-tasks.md#stacked-filters` |
-| CU-017 | Show task | cupt Details | `../references/feature-catalog/features--cupt-tasks.md#show-task` |
-| CU-019 | Task context | cupt Details | `../references/feature-catalog/features--cupt-tasks.md#task-context` |
-| CU-021 | Status schema | cupt Details | `../references/feature-catalog/features--cupt-tasks.md#status-schema-by-task` |
-| CU-022 | Status by list | cupt Details | `../references/feature-catalog/features--cupt-tasks.md#status-schema-by-list` |
-| CU-023 | Dry-run | cupt Completion | `../references/feature-catalog/features--cupt-tasks.md#dry-run-preview` |
-| CU-024 | Mark complete | cupt Completion | `../references/feature-catalog/features--cupt-tasks.md#mark-complete` |
-| CU-025 | Complete+note | cupt Completion | `../references/feature-catalog/features--cupt-tasks.md#complete-with-note` |
-| CU-027 | Add comment | cupt Notes | `../references/feature-catalog/features--cupt-tasks.md#add-comment` |
-| CU-029 | Timer lifecycle | cupt Time | `../references/feature-catalog/features--cupt-setup-and-time.md#start-timer` |
-| CU-030 | Log time | cupt Time | `../references/feature-catalog/features--cupt-setup-and-time.md#log-manually` |
-| CU-031 | Clear cache | cupt Config | `../references/feature-catalog/features--cupt-setup-and-time.md#clear-cache` |
-| CU-034 | Empty queue | Recovery | `../references/feature-catalog/features--cupt-tasks.md#list-assigned` |
-| MCP-H001 | Create Task via MCP | MCP Task CRUD | `../references/feature-catalog/features--mcp-high-priority.md#clickup_create_task` |
-| MCP-H002 | Get Task via MCP | MCP Task CRUD | `../references/feature-catalog/features--mcp-high-priority.md#clickup_get_task` |
-| MCP-H003 | Update Task via MCP | MCP Task CRUD | `../references/feature-catalog/features--mcp-high-priority.md#clickup_update_task` |
-| MCP-H004 | Delete Task via MCP (DESTRUCTIVE) | MCP Task CRUD | `../references/feature-catalog/features--mcp-high-priority.md#clickup_delete_task` |
-| MCP-H005 | Filter Tasks via MCP | MCP Task CRUD | `../references/feature-catalog/features--mcp-high-priority.md#clickup_filter_tasks` |
-| MCP-H006 | Get Workspace Hierarchy (CRITICAL PATH) | MCP Task CRUD | `../references/feature-catalog/features--mcp-high-priority.md#clickup_get_workspace_hierarchy` |
-| MCP-H007 | Task Comments via MCP | MCP Task CRUD | `../references/feature-catalog/features--mcp-high-priority.md#clickup_create_comment` |
-| MCP-H009 | Search the Workspace via MCP | MCP Task CRUD | `../references/feature-catalog/features--mcp-high-priority.md#clickup_search` |
-| MCP-M015 | Create Document (CRITICAL PATH) | MCP Documents | `../references/feature-catalog/features--mcp-lists-and-folders.md#clickup_create_document` |
-| MCP-M016 | Read Document Pages | MCP Documents | `../references/feature-catalog/features--mcp-docs-and-files.md#clickup_list_document_pages` |
-| MCP-M017 | Create Document Page | MCP Documents | `../references/feature-catalog/features--mcp-docs-and-files.md#clickup_create_document_page` |
-| MCP-M018 | Append to a Document Page | MCP Documents | `../references/feature-catalog/features--mcp-docs-and-files.md#clickup_update_document_page` |
-| MCP-M019 | First-Use Readiness Check | MCP Documents | `../references/feature-catalog/features--mcp-docs-and-files.md#clickup_create_document_page` |
-| MCP-M020 | Remove Divider Gaps in a Background Tab | MCP Documents | `../references/feature-catalog/features--mcp-docs-and-files.md#clickup_create_document_page` |
-| MCP-M007 | Create a List | MCP Structure | `../references/feature-catalog/features--mcp-lists-and-folders.md#clickup_create_list` |
-| MCP-L019 | Set a Custom Field Value | MCP Structure | `../references/feature-catalog/features--mcp-docs-and-files.md#clickup_get_custom_fields` |

@@ -7,7 +7,7 @@ trigger_phrases:
   - "post edit quality router"
   - "sk-code-post-edit-quality"
   - "posttooluse quality hook"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Post-Edit Quality Router
@@ -235,7 +235,7 @@ check, and `.claude/settings.json` wiring).
   - `.skilled/skills/system-spec-kit/runtime/cli/rules/check-links.sh`
   - `.skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh`
 
-Catalog: none. `references/feature-catalog/feature-catalog.md` does not inventory the runtime-neutral post-edit quality router, so no catalog entry applies to this scenario.
+Catalog: none. The feature catalog does not inventory the runtime-neutral post-edit quality router, so this scenario proves no catalog feature.
 
 ---
 

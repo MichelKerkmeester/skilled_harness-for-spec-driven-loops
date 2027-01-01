@@ -1,7 +1,7 @@
 ---
 title: "BOT-019 -- A request for a paused bot is quarantined, not run"
 description: "This scenario validates the request queue for `BOT-019`. It focuses on the drain moving a paused bot's request to quarantine with its reason and leaving the watched folder empty."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-019 -- A request for a paused bot is quarantined, not run
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 The operator pauses a bot, then an event queues a run for it. The drain must not run the bot. It must move the request to quarantine with the reason `paused` and leave nothing in the watched folder, so a queue agent does not keep firing on it. Resuming the bot does not replay the quarantined request.
+
+Verify a paused bot's request is quarantined with its reason and never dispatched.
 
 ### Why This Matters
 

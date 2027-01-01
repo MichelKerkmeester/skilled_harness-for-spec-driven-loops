@@ -1,6 +1,6 @@
 ---
 title: "CO-003 -- Working directory from the spawn directory"
-description: "This scenario validates the spawn directory for `CO-003`. It focuses on confirming the dispatched session's working directory matches the directory the dispatch started in, so the session loads the correct repository's plugins, skills, and MCP servers."
+description: "The dispatched session working directory matches the spawn directory."
 version: 1.4.15.0
 ---
 

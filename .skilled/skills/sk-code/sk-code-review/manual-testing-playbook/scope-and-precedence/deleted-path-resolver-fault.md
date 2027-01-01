@@ -1,6 +1,6 @@
 ---
 title: "CR-037 -- Deleted path in the resolver call"
-description: "This scenario validates the resolver's deleted-path defence for `CR-037`. It focuses on the FILE_NOT_FOUND stop and exit 3 that one deleted path causes, the --diff-filter=d filter that leaves it out, and the Not checked line a review owes a deleted path whose removal matters."
+description: "A deleted path causes FILE_NOT_FOUND and exit 3; --diff-filter=d leaves it out and the review owes a Not checked line."
 version: 1.0.0.0
 ---
 

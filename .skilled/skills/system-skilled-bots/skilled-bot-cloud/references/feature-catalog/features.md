@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-cloud: Cloud agent work"
 description: "Feature catalog for the cloud agent work category of the skilled-bot-cloud skill."
-version: 1.0.5.0
+version: 1.0.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -144,6 +144,13 @@ A bot is written as a `BOT.md` and repeats on a schedule or an event. This mode 
 | `.skilled/skills/system-skilled-bots/backend/tests/server-vault.vitest.ts` | Test | Vault setup, unlock, the five new folders and both services started together |
 | `.skilled/skills/system-skilled-bots/backend/tests/command-assets.vitest.ts` | Test | The `/bots:cloud` command assets against the CLI parser |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/cloud-request-routes-to-cloud.md` | Playbook | A server task request routes to `skilled-bot-cloud` |
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/whole-job-path-on-stand-ins.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/stop-keeps-the-copy.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/start-and-follow-a-job.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/open-and-leave-a-job.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/follow-up-to-working-job-refused.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/follow-up-to-a-finished-job.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/conversation-hands-task-to-server.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -273,6 +280,7 @@ Use this to pull a job's commits back to this Mac and to delete the job copy on 
 | `.skilled/skills/system-skilled-bots/backend/tests/cloud.vitest.ts` | Test | Ref limits and cut packages and loss naming and fingerprint races |
 | `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/fetch-writes-only-its-ref.md` | Playbook | BOT-215 proves the ref limit and the empty fetch |
 | `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/remove-names-unfetched-work.md` | Playbook | BOT-216 proves naming first and the closed refusal |
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/package-over-byte-limit.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -340,6 +348,7 @@ bots cloud app off
 | `.skilled/skills/system-skilled-bots/backend/tests/cloud.vitest.ts` | Test | Refusal with a token login and on and status and off. The switch goes off again when the process ends or never starts |
 | `.skilled/skills/system-skilled-bots/backend/tests/docker-agents.vitest.ts` | Test | The start script loop with the switch file present and absent |
 | `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/claude-app-switch.md` | Playbook | BOT-217 runs status and on and off on a live server |
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/app-switch-without-full-login.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

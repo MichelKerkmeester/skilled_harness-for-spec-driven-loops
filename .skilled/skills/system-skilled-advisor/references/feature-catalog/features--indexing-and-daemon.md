@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: Indexing and daemon"
 description: "Feature catalog for auto-indexing and daemon and freshness."
-version: 1.0.9.0
+version: 1.0.10.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -252,6 +252,7 @@ A skill whose folder name starts with `local-` belongs to one checkout, usually 
 | `.skilled/bin/system-skilled-advisor-launcher.cjs` | Code | `SPECKIT_PRIVATE_SKILL_ROOTS` in `CHILD_ENV_ALLOWLIST` |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/private-skill-target.vitest.ts` | Test | Trusted and untrusted links, the self-root refusal and the declared roots |
 | `.skilled/bin/launcher-private-skill-roots.vitest.ts` | Test | The launcher forwards the variable to the daemon child |
+| `.skilled/skills/system-skilled-advisor/manual-testing-playbook/auto-indexing/private-skill-roots.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

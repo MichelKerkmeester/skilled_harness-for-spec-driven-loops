@@ -1,7 +1,7 @@
 ---
 title: "system-deep-loop: Deep-loop mode routing"
 description: "Feature catalog for the deep-loop mode routing category of the system-deep-loop skill."
-version: 1.0.8.0
+version: 1.0.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -108,6 +108,28 @@ Use this to run a bounded, verified loop of work. The /deep:loop command routes 
 | [single-writer-next.md](../../manual-testing-playbook/loop-mode/single-writer-next.md) | Playbook | Checks that next returns one ready mutating item. |
 | [verified-record-guard.md](../../manual-testing-playbook/loop-mode/verified-record-guard.md) | Playbook | Checks verified-record requirements and unchanged state after refusal. |
 | [rotation-stop-status.md](../../manual-testing-playbook/loop-mode/rotation-stop-status.md) | Playbook | Checks done and no-progress rotation status. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/verify-swap-needs-rebind.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/regular-state-file-guard.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rebind-edited-contract.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/prompt-self-improvement-graph-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/migration-diamond-graph-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/feature-build-graph-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/doc-alignment-graph-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/blocked-graph-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-unknown-flag.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/next-single-writer.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/protected-file-change-refused.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/goal-lint-loop-cap.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/check-contract-shapes.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/always-true-verify-refused.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/resume-after-restart-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/confirm-setup-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/changed-contract-refusal-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-verify-review-gate.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-missing-situation-conversation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/advisor-loop-offer-conversation.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

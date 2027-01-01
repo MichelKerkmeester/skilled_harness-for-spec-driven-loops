@@ -1,7 +1,7 @@
 ---
 title: "AGR-001 -- OpenCode permission object"
 description: "This scenario validates the OpenCode permission object, runtime placement and leaf authority boundary for a new agent."
-version: 1.0.0.3
+version: 1.0.1.0
 ---
 
 # AGR-001 -- OpenCode permission object
@@ -9,6 +9,8 @@ version: 1.0.0.3
 This document captures the OpenCode frontmatter contract for a leaf agent.
 
 ---
+
+The draft uses `.skilled/agents/`, sets `mode: subagent`, gives only the permissions used by the role and sets `task: deny`. A standalone `tools:` list is not used.
 
 ## 1. OVERVIEW
 

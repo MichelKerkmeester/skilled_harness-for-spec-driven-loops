@@ -1,6 +1,6 @@
 ---
 title: "BMR-001 -- Promote a completed MCP result"
-description: "This scenario validates MCP promotion for BMR-001. A completed result with an accepted decision, stable fixture and replay commands becomes a skill-local benchmark report and source pointer."
+description: "A completed result with an accepted decision, stable fixture and replay commands becomes a skill-local benchmark report."
 version: 1.5.4.0
 ---
 

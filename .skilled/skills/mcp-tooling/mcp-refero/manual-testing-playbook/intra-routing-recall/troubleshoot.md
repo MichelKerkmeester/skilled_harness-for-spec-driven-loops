@@ -3,7 +3,7 @@ id: RF-R05
 category: intra-routing-recall
 stage: routing
 title: 'Troubleshoot routing'
-description: "This scenario validates TROUBLESHOOT routing for `RF-R05`. It focuses on confirming the mcp-refero smart router's INTENT_MODEL classifier and RESOURCE_MAP load the troubleshooting reference and the MCP wiring reference for a failure-report prompt."
+description: "A failure-report prompt routes to the troubleshooting reference and the MCP wiring reference."
 expected_intent: TROUBLESHOOT
 expected_resources:
   - references/troubleshooting.md

@@ -2,7 +2,7 @@
 id: OC-001
 category: language_standards
 title: 'TypeScript standards routing'
-description: "This scenario validates TYPESCRIPT routing for `OC-001`. It confirms a TypeScript implementation prompt loads the strict-mode style guide, type-system quality standards, and tsconfig/module quick reference instead of a generic implementation checklist."
+description: "A TypeScript implementation prompt loads the strict-mode style guide, type-system quality standards, and tsconfig quick reference."
 expected_surface: SKILLED
 expected_intent: TYPESCRIPT
 expected_resources:

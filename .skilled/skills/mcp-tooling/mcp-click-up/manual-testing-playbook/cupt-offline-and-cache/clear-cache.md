@@ -1,7 +1,7 @@
 ---
 title: "CU-031 -- Clear Cache"
 description: "This scenario validates Clear Cache for `CU-031`. Objective: Verify `cupt config --clear-cache` removes cached data, forcing fresh API fetch."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-031 -- Clear Cache
@@ -51,6 +51,8 @@ Verify `cupt config --clear-cache` removes cached data, forcing fresh API fetch 
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Clear cache](../../references/feature-catalog/features--cupt-setup-and-time.md#clear-cache) | Feature catalog source |
+| [Offline listing](../../references/feature-catalog/features--cupt-tasks.md#offline-listing) | Matching feature catalog entry |
+| [Offline mode flag](../../references/feature-catalog/features--cupt-setup-and-time.md#offline-mode-flag) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -65,5 +67,6 @@ Verify `cupt config --clear-cache` removes cached data, forcing fresh API fetch 
 
 - Group: cupt Offline
 - Playbook ID: CU-031
+- Catalog reference: `../references/feature-catalog/features--cupt-setup-and-time.md#clear-cache` (CU-031)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `cupt-offline-and-cache/clear-cache.md`

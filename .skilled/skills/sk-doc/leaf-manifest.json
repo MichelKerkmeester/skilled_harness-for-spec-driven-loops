@@ -184,6 +184,7 @@
       "leaves": [
         "assets/catalog/feature-catalog-snippet-template.md",
         "assets/catalog/feature-catalog-template.md",
+        "assets/catalog/second-reader-order.md",
         "references/catalog/README.md",
         "references/catalog/catalog-workflow.md",
         "references/catalog/common-pitfalls.md",

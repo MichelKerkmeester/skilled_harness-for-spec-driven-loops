@@ -1,6 +1,6 @@
 ---
 title: "SKD-013 -- Overlay relayout moves a sibling folder's old-layout sources onto their layout paths"
-description: "This scenario validates that status on a tree whose overlay folder sits beside it prints 20 LAYOUT lines and one overflow line and still passes, that status --json lists all 21 sources in offLayout, that apply --relayout backs them up beside the tree and moves all 21, and that the plain apply and status that follow both pass with no LAYOUT line."
+description: "A sibling overlay folder's 21 sources print as 20 LAYOUT lines plus one overflow line, list in offLayout, move in one run, and status then passes."
 catalog_applicable: false
 version: 1.0.2.0
 ---

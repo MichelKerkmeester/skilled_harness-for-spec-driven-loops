@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-013 -- MCP route guard refuses a native call with a Code Mode manual"
-description: "This scenario validates that the Vibe mcp-route-guard pre_tool hook refuses a native MCP call whose family has a Code Mode manual registered, judged from the session journal."
+description: "The Vibe mcp-route-guard pre_tool hook refuses a native MCP call whose family has a Code Mode manual registered."
 version: 1.0.3.0
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "CHG-011 -- Write search metadata into a global entry"
 description: "This scenario validates the frontmatter contract for CHG-011. A global entry opens with the five-key block, both identity phrases for its path and a topic phrase from its own words."
-version: 1.3.0.0
+version: 1.3.1.0
 ---
 
 # CHG-011 -- Write search metadata into a global entry
@@ -79,6 +79,7 @@ Capture the prompt, the contract text, the component name, the draft path, the v
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root policy and scenario index |
 | No feature-catalog entry | This mode has no catalog package for this scenario |
+| [Changelog Entry Frontmatter Check](../../../references/feature-catalog/features--modes-and-routing.md#changelog-entry-frontmatter-check) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

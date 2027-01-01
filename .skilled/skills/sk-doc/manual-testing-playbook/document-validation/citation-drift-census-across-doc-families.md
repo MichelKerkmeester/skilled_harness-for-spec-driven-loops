@@ -1,6 +1,6 @@
 ---
 title: "SD-022 -- Citation drift census across doc families"
-description: "This scenario validates the citation drift census across doc families for `SD-022`. It focuses on the skills census printing its family and totals lines ending in the corpus and commit, `--moved` adding only the `cite moved:` lines, and the working tree staying unchanged."
+description: "The skills census prints family and totals lines ending in the corpus and commit; `--moved` adds only `cite moved:` lines."
 version: 2.3.4.0
 ---
 

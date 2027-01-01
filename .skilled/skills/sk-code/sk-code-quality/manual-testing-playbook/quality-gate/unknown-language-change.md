@@ -2,14 +2,14 @@
 id: CQ-003
 category: quality_gate
 title: 'A change with no checkable file reports nothing checked'
-description: "This scenario validates the gate run for `CQ-003`. It replays fixture F05, a change that holds one language with no comment family and one binary file, and confirms the gate reports `NOTHING_CHECKED` with each file listed as unchecked rather than clean."
+description: "A change written in a language no surface declares is reported as uncovered and never as clean."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md
   - scripts/quality-gate.cjs
   - assets/comment-syntax.json
 catalog_applicable: true
-version: 1.1.9.0
+version: 1.1.10.0
 ---
 
 # CQ-003: A Change With No Checkable File Reports Nothing Checked
@@ -31,6 +31,8 @@ This scenario validates the gate run for `CQ-003`. Fixture F05 seeds two files. 
 ## 2. SCENARIO CONTRACT
 
 Operators confirm that a change with no checkable file returns `NOTHING_CHECKED`, that both files are listed as unchecked with their reason, and that nothing in the run reads as clean.
+
+Verify that a change written in a language no surface declares is reported as uncovered and never as clean.
 
 - Objective: confirm the gate value, the exit code, the empty finding list and the two unchecked rows for fixture F05.
 - Real user request: `I added a Zig file and a small binary blob to a JavaScript repository. Tell me whether the quality gate passed.`

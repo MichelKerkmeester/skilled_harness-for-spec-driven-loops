@@ -1,6 +1,6 @@
 ---
 title: BOT-358 -- A grant for a kind that always asks is refused
-description: This scenario validates run control for `BOT-358`. It focuses on the refusal `grant-kind-always-asks` when an answer tries to stand a grant for a kind that always asks, here `pay`, while the same answer with `--scope once` is accepted and enqueues its resume request.
+description: A grant for a kind that always asks is refused, while scope once is accepted.
 version: 1.0.3.0
 ---
 

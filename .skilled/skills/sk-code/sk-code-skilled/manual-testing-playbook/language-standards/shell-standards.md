@@ -2,7 +2,7 @@
 id: OC-003
 category: language_standards
 title: 'Shell standards routing'
-description: "This scenario validates SHELL routing for `OC-003`. It confirms a bash `.sh` review prompt loads the shell style guide, the priority-blocker and shellcheck-backed quality standards, and the shell quick reference instead of a generic checklist."
+description: "A bash .sh review prompt loads the shell style guide, priority-blocker and shellcheck-backed quality standards, and quick reference."
 expected_surface: SKILLED
 expected_intent: SHELL
 expected_resources:

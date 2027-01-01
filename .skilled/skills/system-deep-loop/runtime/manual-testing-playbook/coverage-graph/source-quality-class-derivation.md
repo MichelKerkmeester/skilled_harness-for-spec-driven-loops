@@ -1,6 +1,6 @@
 ---
 title: "DLR-061 -- Source quality class derivation"
-description: "This scenario validates the derived quality_class on research SOURCE nodes for `DLR-061`. It focuses on the path-first classification at upsert and on the source-diversity signal that reads it."
+description: "The derived quality_class on research SOURCE nodes is set by path-first classification at upsert and read by the source-diversity signal."
 version: 1.0.7.0
 ---
 

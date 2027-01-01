@@ -1,7 +1,7 @@
 ---
 title: "FMV-005 -- No frontmatter is skipped"
-description: "This scenario validates the no-frontmatter rule for `FMV-005`. A file with no frontmatter block is skipped and reported by a versioning pass, never given a synthesized block, and the corpus gate counts it as skipped rather than failed."
-version: 1.0.0.4
+description: "A file with no frontmatter block is skipped and reported, never given a synthesized block."
+version: 1.0.1.0
 ---
 
 # FMV-005 -- No frontmatter is skipped
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates the no-frontmatter rule for `FMV-005`. A file with no frontmatter block at all is skipped and reported by a versioning pass, never given a synthesized block, and the corpus gate counts it as skipped rather than failed.
+This scenario validates the no-frontmatter rule for `FMV-005`. A file with no frontmatter block at all is skipped and reported by a versioning pass, never given a synthesized block, and the corpus gate counts it as skipped rather than failed. In the root summary form: Verify that an in-scope file with no frontmatter block at all is skipped and reported, never given a synthesized block, and that the corpus gate treats it as skipped rather than failed. In the root summary form: The instinct is to add a block. A versioning pass never synthesizes one, and the gate counts frontmatter-less docs as skipped by design rather than as a gap to be closed by the pass. Whether a block belongs there at all is a class question, and it is answered somewhere else.
 
 ### Why This Matters
 

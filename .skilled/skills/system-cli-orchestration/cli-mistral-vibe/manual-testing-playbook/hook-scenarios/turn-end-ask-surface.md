@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-008 -- Turn end sends a prose option menu back once"
-description: "This scenario validates that the Vibe turn-end composer sends a reply that closes on a prose option menu back through one ask-surface retry naming ask_user_question, judged from the session journal."
+description: "The Vibe turn-end composer sends a reply that closes on a prose option menu back through one ask-surface retry naming ask_user_question."
 version: 1.0.3.0
 ---
 

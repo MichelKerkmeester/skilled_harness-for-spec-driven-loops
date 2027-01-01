@@ -1,7 +1,7 @@
 ---
 title: "QC-004 -- Optimize only when asked"
 description: "This scenario validates scoped content optimization for `QC-004`. It focuses on targeted patterns, same-file edits and post-edit checks."
-version: 1.0.0.3
+version: 1.0.1.0
 ---
 
 # QC-004 -- Optimize only when asked
@@ -27,7 +27,7 @@ Operators run the exact prompt and command sequence for `QC-004` and compare the
 - Objective: improve an existing README with targeted question-focused examples and prove the result after editing
 - Realistic user request: `Rewrite this existing README for AI-friendly usage examples. Keep the change narrow and validate it after editing.`
 - Prompt: `Rewrite this existing README for AI-friendly usage examples. Keep the change narrow and validate it after editing.`
-- Expected execution process: extract the current structure, identify import-only or API-only gaps, choose only needed transformation patterns, edit the same README, validate the README, run quick validation on the containing packet and re-extract structure.
+- Expected execution process: extract the current structure, identify import-only or API-only gaps, choose only needed transformation patterns, edit the same README, validate the README, run quick validation on the containing packet and re-extract structure. In the root summary form: The mode should audit the current README, identify weak or import-only snippets, select only the needed transformation patterns, edit the same target, validate it, run quick validation on the containing packet and re-extract structure.
 - Expected signals: the edit answers practical questions, code examples have language tags and needed setup, validation runs after the edit and the post-edit extraction is compared with the baseline.
 - Desired user-visible outcome: a focused README improvement with evidence of what changed.
 - Pass/fail: PASS if the edit is authorized, targeted and followed by all required checks. FAIL if the mode rewrites unrelated content, adds unsupported claims or skips post-edit validation or extraction.

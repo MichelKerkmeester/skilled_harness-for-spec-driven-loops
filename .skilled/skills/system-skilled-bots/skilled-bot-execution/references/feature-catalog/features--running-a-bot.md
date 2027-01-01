@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Runs, running a bot"
 description: "Feature catalog for the runs category of the skilled-bot-execution skill."
-version: 1.0.12.0
+version: 1.0.13.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -148,6 +148,9 @@ The run mode reaches the runner through `bots run <id>`.
 | `.skilled/skills/system-skilled-bots/backend/tests/lease-heartbeat.vitest.ts` | Test | The heartbeat moves forward during a dispatch, and a reclaimed lease whose pid is alive under another start time closes the killed run |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md` | Document | Run verbs and exit codes for operators |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/run-named-bot.md` | Playbook | Routes a run request to the run mode |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/timeout-ends-process-group.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/manual-run-timeout.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/manual-run-completes.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

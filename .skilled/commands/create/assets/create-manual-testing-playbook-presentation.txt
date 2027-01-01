@@ -122,7 +122,7 @@ Hard stops:
 
 Proceed only when every required field validates.
 
-Generated playbook trees use `manual-testing-playbook/manual-testing-playbook.md`, kebab-case scenario category directories, and kebab-case scenario filenames.
+The tool checks the tree shape: run playbook.cjs check and repair what it prints.
 
 ## 5. Completion Result Template
 

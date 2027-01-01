@@ -1,7 +1,7 @@
 ---
 title: "DR-023 -- Composite Convergence Passes but Guard Fails → Blocked Stop"
 description: "Verify the full block path: composite score >0.60 → STOP → guards check → guard fails → blocked decision with its blocked_stop row → loop continues."
-version: 1.14.6.0
+version: 1.14.7.0
 ---
 
 # DR-023 -- Composite Convergence Passes but Guard Fails → Blocked Stop
@@ -78,7 +78,8 @@ Trace the path from convergence.md Decision Order (canonical order) through conv
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Quality guards](../../references/feature-catalog/features--convergence.md#quality-guards) | Matching feature catalog entry |
+| [Convergence check](../../references/feature-catalog/features--loop-lifecycle.md#convergence-check) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -97,4 +98,3 @@ Trace the path from convergence.md Decision Order (canonical order) through conv
 - Playbook ID: DR-023
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/convergence-passes-guard-fails-override.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

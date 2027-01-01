@@ -2,7 +2,7 @@
 id: OC-002
 category: language_standards
 title: 'Python standards routing'
-description: "This scenario validates PYTHON routing for `OC-002`. It confirms a `.py` argparse/docstring review prompt loads the Python style guide, quality standards, and quick reference triad instead of a generic implementation checklist."
+description: "A Python argparse/docstring review prompt loads the Python style guide, quality standards, and quick reference triad."
 expected_surface: SKILLED
 expected_intent: PYTHON
 expected_resources:

@@ -1,6 +1,6 @@
 ---
 title: "DOC-393 -- Doctor CI scaffold"
-description: "Manual scenario validating that /doctor:ci scaffold prints its plan and the whole proposed workflow under --dry-run without writing a file, and that answering no to the approval prompt also writes nothing."
+description: "/doctor:ci scaffold prints its plan and the whole proposed workflow under --dry-run without writing a file, and answering no also writes nothing."
 version: 1.0.4.0
 id: doctor-commands-doctor-ci-scaffold
 expected_workflow_mode: UNKNOWN

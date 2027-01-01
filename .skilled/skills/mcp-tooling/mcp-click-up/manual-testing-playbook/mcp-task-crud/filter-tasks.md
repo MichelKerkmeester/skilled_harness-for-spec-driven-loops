@@ -1,7 +1,7 @@
 ---
 title: "MCP-H005 -- Filter Tasks via MCP"
 description: "This scenario validates Filter Tasks via MCP for `MCP-H005`. Objective: Verify `clickup_filter_tasks` lists the tasks in LIST_ID, including the test task."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MCP-H005 -- Filter Tasks via MCP
@@ -28,6 +28,8 @@ Verify `clickup_filter_tasks` lists the tasks in LIST_ID, including the test tas
 - **Pass/fail:** PASS if the test task appears; FAIL if the response has an `error` field OR the test task is missing
 
 ---
+
+Root page prompt: `"Show the open tasks in list LIST_ID."`
 
 ## 3. TEST EXECUTION
 
@@ -67,5 +69,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Task CRUD
 - Playbook ID: MCP-H005
+- Catalog reference: `../references/feature-catalog/features--mcp-high-priority.md#clickup_filter_tasks` (MCP-H005)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-task-crud/filter-tasks.md`

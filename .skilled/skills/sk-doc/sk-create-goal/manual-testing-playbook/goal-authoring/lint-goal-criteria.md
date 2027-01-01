@@ -1,6 +1,6 @@
 ---
 title: "SCG-009 -- Lint goal criteria for rules 4 and 5"
-description: "This scenario validates the criteria lint's advisory rules 4 and 5 for `SCG-009`. It focuses on the lint flagging a dangling reference and a check that needs another document, skipping a scratch fixture goal, exiting 0 on goals with no review loop and leaving the goal check green."
+description: "This scenario validates the criteria lint's advisory rules 4 and 5 for `SCG-009`. It focuses on the lint flagging a dangling reference and a check that needs another document while leaving the goal check green."
 stage: routing
 version: 1.3.1.0
 ---

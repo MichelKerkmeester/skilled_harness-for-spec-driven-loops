@@ -1,6 +1,6 @@
 ---
 title: "CX-008 -- explicit approval policies"
-description: "This scenario validates the current Codex approval policies for `CX-008`, with headless never and TTY-only untrusted/on-request checks."
+description: "This scenario validates the current Codex approval policies for `CX-008`. It focuses on confirming the headless never policy runs without a prompt and the untrusted/on-request policies prompt only in a TTY."
 version: 1.9.1.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "155 -- Post-save quality review"
-description: "This scenario validates the POST-SAVE QUALITY REVIEW block a JSON mode save prints, which reports SKIPPED because the save target is the packet folder, and the reviewer's own suite for issue grading."
+description: "The POST-SAVE QUALITY REVIEW block a JSON mode save prints reports SKIPPED for a packet-folder target, plus the reviewer suite."
 audited_post_018: true
 version: 1.7.6.0
 id: memory-quality-and-indexing-post-save-quality-review

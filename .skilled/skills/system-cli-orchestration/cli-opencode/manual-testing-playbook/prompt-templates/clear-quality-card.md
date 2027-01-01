@@ -1,6 +1,6 @@
 ---
 title: "CO-024 -- CLEAR quality card 5-check"
-description: "This scenario validates the OpenCode prompt-quality-card pointer for `CO-024`. It focuses on resolving the canonical card in sk-prompt and confirming its CLEAR 5-check, 7-framework selection table, and escalation rule to @prompt-improver at complexity >= 7/10."
+description: "The CLEAR quality card resolves with its 5-check and framework selection table."
 version: 1.4.1.0
 ---
 

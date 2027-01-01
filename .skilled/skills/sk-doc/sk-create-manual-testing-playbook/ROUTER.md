@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-create-manual-testing-playbook routing"
 importance_tier: normal
 contextType: general
-version: 1.2.0.0
+version: 1.2.1.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -24,7 +24,7 @@ Requests reach this skill when the `sk-doc` hub routes manual validation authori
 
 Requests also reach this skill when the `sk-doc` hub routes benchmark authoring here: the request names a benchmark report, a benchmark package, a behavior benchmark or an MCP promotion, and the hub's `sk-create-manual-testing-playbook-benchmark` mode signal selects this packet.
 
-The router selects from the playbook resource families and the benchmark resource family. The playbook scaffolds sit under `assets/`: `assets/manual-testing-playbook-template.md` builds the root playbook, `assets/manual-testing-playbook-snippet-template.md` builds each single-prompt scenario file and `assets/manual-testing-playbook-conversation-snippet-template.md` builds each conversation scenario file. The playbook references sit under `references/`: `references/README.md` is the route map, `references/prompt-voice.md` carries the natural-human versus RCAF voice decision, `references/conversation-scenarios.md` defines the `json conversation` script format, its evidence and the shared runner, `references/common-pitfalls.md` lists the recurring package defects and `references/examples.md` the shipped reference playbooks.
+The router selects from the playbook resource families and the benchmark resource family. One entry point `playbook.cjs` in `scripts/` owns every computed part: `add` makes a scenario file, `sync` keeps the links, counts and the generated index table in the root playbook, and `check` judges the package. The playbook scaffolds sit under `assets/`: `assets/manual-testing-playbook-template.md` builds the root playbook with the markers for the generated index table, `assets/manual-testing-playbook-snippet-template.md` builds each single-prompt scenario file and `assets/manual-testing-playbook-conversation-snippet-template.md` builds each conversation scenario file. The playbook references sit under `references/`: `references/README.md` is the route map, `references/prompt-voice.md` carries the natural-human versus RCAF voice decision, `references/conversation-scenarios.md` defines the `json conversation` script format, its evidence and the shared runner, `references/common-pitfalls.md` lists the recurring package defects and `references/examples.md` the shipped reference playbooks.
 
 The benchmark resources sit under `references/benchmark/` and `assets/benchmark/`: `references/benchmark/benchmark-workflow.md` is the authoritative workflow, `references/benchmark/README.md` is the benchmark route map, and the templates in `assets/benchmark/` scaffold the report, the source pointer, the behavior index, the scenario contract and the baseline.
 

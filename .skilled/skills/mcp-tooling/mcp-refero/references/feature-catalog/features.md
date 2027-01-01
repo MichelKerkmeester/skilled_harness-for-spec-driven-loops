@@ -1,7 +1,7 @@
 ---
 title: "mcp-refero: Screens flows and styles"
 description: "Feature catalog for screens, flows and styles."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -249,6 +249,7 @@ Use this layer to research concrete UI patterns from real shipped apps: page str
 | `references/mcp-wiring.md` | Document | Doubled-prefix callable rule and the discovery-first contract |
 | `manual-testing-playbook/read-only/funnel-walk.md` | Playbook | Walks the full styles, screens and flows funnel including the screens shortlist step |
 | `manual-testing-playbook/pairing/design-pairing.md` | Playbook | Tries the design pairing: `sk-design-md-generator` is paired before retrieval and the transport gives no verdict |
+| `.skilled/skills/mcp-tooling/mcp-refero/manual-testing-playbook/read-only/format-text-retrieval.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -476,6 +477,7 @@ Use this layer for visual direction from real shipped web pages: typography, col
 | `references/tool-surface.md` | Document | Style tool arguments, bounds, result shape, and the funnel role |
 | `references/mcp-wiring.md` | Document | Doubled-prefix callable rule and the discovery-first contract |
 | `manual-testing-playbook/read-only/styles-funnel.md` | Playbook | Tries the metadata-first styles funnel read-only with cited evidence |
+| `.skilled/skills/mcp-tooling/mcp-refero/manual-testing-playbook/pairing/design-pairing.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

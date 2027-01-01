@@ -10,7 +10,7 @@ expected_workflow_mode: sk-create-with-human-voice
 expected_leaf_resources:
   - workflow_mode: sk-create-with-human-voice
     leaf_resource_id: references/hvr-rules.md
-version: 2.1.4.0
+version: 2.1.5.0
 ---
 
 # SD-004: References-Only Resource Loading (HVR)
@@ -126,4 +126,5 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 - Playbook ID: SD-004
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `resource-loading/references-global-only.md`
+- **SD-004** — `resource-loading/references-global-only.md` — HVR loads only `sk-create-with-human-voice/references/hvr-rules.md`.
 

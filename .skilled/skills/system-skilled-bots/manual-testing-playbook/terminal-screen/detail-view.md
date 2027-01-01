@@ -1,6 +1,6 @@
 ---
 title: "BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them"
-description: "This scenario proves that the command menu's `fields` entry docks the conversation's fields over the input at the foot of the page, that `d` or Esc closes them and restores the frame, that `d` on the page and in the box is a letter of the message, that the panel stands above the chat input at every height, and that with no bot chosen `d` opens nothing."
+description: "This scenario proves that the menu's fields entry docks the conversation's fields above the input, and d or Esc closes them."
 version: 1.0.19.0
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BDG-006 -- Describe Page domain"
 description: "This scenario validates CDP domain introspection for `BDG-006`. It focuses on confirming `bdg cdp --describe Page` summarizes the domain and `bdg cdp Page --list` names the core navigate and reload methods."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BDG-006 -- Describe Page domain
@@ -74,6 +74,8 @@ Capture the full `--describe Page` output, the full `Page --list` output, and th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Raw CDP execution](../../references/feature-catalog/features--cli.md#raw-cdp-execution) | Matching feature catalog entry |
+| [Describe domain or method](../../references/feature-catalog/features--cli.md#describe-domain-or-method) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

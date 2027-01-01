@@ -1,6 +1,6 @@
 ---
 title: "CO-012 -- Effort levels (minimal/low/medium/high)"
-description: "This scenario validates the `#<level>` effort suffix for `CO-012`. It focuses on confirming the `opencode-go/deepseek-v4.1-flash` effort range (minimal through the skill-verified `high` default) maps to reasoning effort and produces materially different response depth between extremes."
+description: "The effort range maps to reasoning effort and produces different output depth."
 version: 1.4.19.0
 ---
 

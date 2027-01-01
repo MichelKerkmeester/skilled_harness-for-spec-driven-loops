@@ -1,7 +1,7 @@
 ---
 title: "REPORT-001 -- Report And Preview Generation"
 description: "This scenario validates report, preview, and proof generation for REPORT-001. It focuses on confirming report-gen.ts, preview-gen.ts, and proof.ts each run and emit their HTML/visual artifacts from a DESIGN.md + tokens.json pair."
-version: 1.0.1.0
+version: 1.0.2.0
 expected_intent: REPORT
 expected_resources:
   - references/design-md-format.md
@@ -83,6 +83,7 @@ If the user wants to confirm the report embeds validation data, run `validate.ts
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Report and preview](../../references/feature-catalog/features--write-and-validate.md#report-and-preview) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

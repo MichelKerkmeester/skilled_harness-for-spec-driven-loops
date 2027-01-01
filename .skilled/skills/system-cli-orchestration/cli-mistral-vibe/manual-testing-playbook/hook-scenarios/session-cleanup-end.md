@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-021 -- Session cleanup writes its log line when the session closes"
-description: "This scenario validates that closing a Vibe session runs the session-cleanup-end session_end hook, which writes the cleanup script's log line, judged from the cleanup log the hook writes."
+description: "Closing a Vibe session runs the session-cleanup-end session_end hook, which writes the cleanup script's log line."
 version: 1.0.4.0
 ---
 

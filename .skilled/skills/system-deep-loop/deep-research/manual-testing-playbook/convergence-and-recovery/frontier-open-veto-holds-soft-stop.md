@@ -1,7 +1,7 @@
 ---
 title: "DR-072 -- Frontier open veto holds a soft stop"
-description: "This scenario validates that under the expansive mode an open frontier node turns a composite convergence stop into CONTINUE, and that the cap, the floor, stuck recovery, convergence off and the max-iterations policy still decide first, for `DR-072`."
-version: 1.16.5.0
+description: "Under the expansive mode an open frontier node turns a composite convergence stop into CONTINUE, while cap, floor and stuck recovery decide first."
+version: 1.16.6.0
 ---
 
 # DR-072 -- Frontier open veto holds a soft stop
@@ -80,6 +80,7 @@ Command 1 prints `Tests  28 passed` (the rest of the file skipped), because the 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Depth mode flag (--depth-mode)](../../../references/feature-catalog/features.md#depth-mode-flag---depth-mode) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

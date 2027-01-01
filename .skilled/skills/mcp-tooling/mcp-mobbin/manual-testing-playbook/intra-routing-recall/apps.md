@@ -3,7 +3,7 @@ id: MB-R01
 category: intra-routing-recall
 stage: routing
 title: 'Apps routing'
-description: "This scenario validates APPS routing for `MB-R01`. It focuses on confirming the mcp-mobbin smart router's INTENT_MODEL classifier and RESOURCE_MAP load the tool-surface taxonomy for an app-comparison research prompt."
+description: "The router's INTENT_MODEL classifier and RESOURCE_MAP load the tool-surface taxonomy for an app-comparison prompt."
 expected_intent: APPS
 expected_resources:
   - references/tool-surface.md

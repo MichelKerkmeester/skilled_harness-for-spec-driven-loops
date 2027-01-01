@@ -1,7 +1,7 @@
 ---
 title: "CU-001 -- cupt Version Check"
 description: "This scenario validates cupt Version Check for `CU-001`. It focuses on Verify `cupt --version` exits 0 and prints a version string matching semver patt."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-001 -- cupt Version Check
@@ -68,5 +68,6 @@ Operators run the exact prompt and command sequence for `CU-001` and confirm the
 
 - Group: cupt Lifecycle
 - Playbook ID: CU-001
+- Catalog reference: `../references/feature-catalog/features--cupt-setup-and-time.md#version-flag` (CU-001)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `cupt-lifecycle/install-version.md`

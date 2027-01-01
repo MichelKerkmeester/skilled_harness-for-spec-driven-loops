@@ -1,7 +1,7 @@
 ---
 title: "CC-003 -- Output format text vs json"
 description: "This scenario validates Output format text vs json for `CC-003`. It focuses on confirming the difference between `--output-format text` (plain prose) and `--output-format json` (envelope with metadata)."
-version: 1.5.0.11
+version: 1.5.1.0
 ---
 
 # CC-003 -- Output format text vs json
@@ -24,7 +24,7 @@ Many downstream scenarios depend on JSON output to capture `session_id` (CC-016)
 
 Operators run the exact prompt and command sequence for `CC-003` and confirm the expected signals without contradictory evidence.
 
-- Objective: Confirm `--output-format text` returns plain stdout while `--output-format json` returns a JSON envelope with `result`, `cost` and `session_id` fields.
+- Objective: Verify that `--output-format text` returns plain stdout while `--output-format json` returns a JSON envelope containing `result`, `cost`, `duration` and `session_id` fields.
 - Real user request: `Run the same Claude Code prompt twice - once for a human-readable answer and once as JSON I can pipe into a script - so I can confirm the JSON envelope is parseable.`
 - Prompt: `Run the same Claude Code prompt as text and JSON, then verify prose output, jq parseability, and expected metadata keys.`
 - Expected execution process: External-AI orchestrator dispatches both calls in sequence with identical prompt bodies, then parses the JSON output with `jq` to extract the answer and metadata.

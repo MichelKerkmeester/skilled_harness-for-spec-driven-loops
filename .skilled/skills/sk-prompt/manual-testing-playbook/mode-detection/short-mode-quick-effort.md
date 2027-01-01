@@ -1,7 +1,7 @@
 ---
 title: "SP-003 -- $short runs the quick checklist"
 description: "This scenario validates `$short` mode for `SP-003`. It focuses on confirming the quick effort level checks only rows 1, 3, 4 and 6, runs no quick test, and still applies the CLEAR screen."
-version: 3.0.0.0
+version: 3.0.1.0
 ---
 
 # SP-003 -- $short runs the quick checklist
@@ -11,6 +11,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Confirm that `$short` checks only rows 1, 3, 4 and 6, runs no quick test, and still applies the CLEAR screen.
+
 
 This scenario validates `$short` mode for `SP-003`. It confirms that the quick effort level narrows the checklist to four rows, runs no quick test, and leaves the CLEAR screen in place.
 

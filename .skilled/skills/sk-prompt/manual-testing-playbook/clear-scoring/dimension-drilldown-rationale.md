@@ -1,7 +1,7 @@
 ---
 title: "SP-018 -- CLEAR dimension rationale included"
 description: "This scenario validates per-dimension CLEAR rationale for `SP-018`. It focuses on explaining why each score was assigned."
-version: 2.3.1.0
+version: 2.3.2.0
 ---
 
 # SP-018 -- CLEAR dimension rationale included
@@ -11,6 +11,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Desired user-visible outcome: Transparency report containing five lines of the form `<Dimension>: <score> - <rationale>`.
+
 
 This scenario validates that CLEAR scoring includes rationale, not only numbers. The operator asks for a data-validation prompt score and verifies that `@prompt-improver` explains each dimension score.
 

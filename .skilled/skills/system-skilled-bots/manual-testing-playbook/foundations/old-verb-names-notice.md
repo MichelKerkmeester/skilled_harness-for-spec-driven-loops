@@ -1,6 +1,6 @@
 ---
 title: "BOT-203 -- An old read name prints one notice and the same rows"
-description: "This scenario validates the verb aliases for `BOT-203`. It focuses on `bots status` and `bots activity` printing one stderr line that names `bots list`, the same stdout as before, no notice under `--json`, and bare `bots` printing the list when piped."
+description: "This scenario proves that an old read name prints one stderr notice that names `bots list`, the same stdout, and no notice under `--json`."
 version: 1.0.5.0
 ---
 

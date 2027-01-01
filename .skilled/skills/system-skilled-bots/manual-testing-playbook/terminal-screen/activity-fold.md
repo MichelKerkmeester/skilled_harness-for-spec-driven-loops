@@ -1,6 +1,6 @@
 ---
 title: "BOT-121 -- The bots list keeps the picked row in view and counts the rows a short terminal hides"
-description: "This scenario proves that the bots list draws its bots as flat rows with no group headings, that typing searches the rows, that a click picks a row and a second click on the picked row opens it, and that a list taller than the terminal scrolls a window that keeps the picked row in view and counts the rows hidden above and below."
+description: "This scenario proves that the bots list keeps the picked row in view when the list outgrows the window and counts the rows it hides."
 version: 1.0.16.0
 ---
 

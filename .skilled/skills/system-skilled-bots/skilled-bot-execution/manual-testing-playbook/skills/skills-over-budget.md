@@ -1,6 +1,6 @@
 ---
 title: "BOT-057 -- Both byte caps refuse before the prompt is built"
-description: "This scenario proves the two byte caps on skill bodies, 16,384 bytes for one body and 20,480 bytes for the list, that neither cap truncates, that the list cap names the skill that crossed the line, that a duplicate name and a name outside the grammar are refused at parse time, and that the checker reports the two budget invariants without a run."
+description: "Both byte caps on skill bodies refuse before the prompt is built."
 version: 1.0.12.0
 ---
 

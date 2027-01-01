@@ -1,6 +1,6 @@
 ---
 title: "BOT-039 -- Ten consecutive failures fatigue a bot and one enable brings it back"
-description: "This scenario proves that ten consecutive failed runs set the `disabled` switch, record `fatiguedAt` and raise the fatigue item under the bot's own id, that a later run is refused `routine-fatigued`, and that `bots enable` answers the item, clears the record and restarts the count."
+description: "This scenario proves that ten failed runs fatigue the bot, and that `bots enable` answers the item, clears the record and restarts the count."
 version: 1.0.11.0
 ---
 

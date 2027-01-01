@@ -1,7 +1,7 @@
 ---
 title: "MCP-M016 -- Read Document Pages"
 description: "This scenario validates Read Document Pages for `MCP-M016`. Objective: Verify `clickup_list_document_pages` and `clickup_get_document_pages` read the document from MCP-M015."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MCP-M016 -- Read Document Pages
@@ -29,6 +29,8 @@ Verify `clickup_list_document_pages` and `clickup_get_document_pages` read the d
 
 ---
 
+Root page prompt: `"List the pages of document DOC_ID and read the first one as markdown."`
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -53,6 +55,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [clickup_list_document_pages](../../references/feature-catalog/features--mcp-docs-and-files.md#clickup_list_document_pages) | Feature catalog source |
+| [clickup_get_document_pages](../../references/feature-catalog/features--mcp-docs-and-files.md#clickup_get_document_pages) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -67,5 +70,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Documents
 - Playbook ID: MCP-M016
+- Catalog reference: `../references/feature-catalog/features--mcp-docs-and-files.md#clickup_list_document_pages` (MCP-M016)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-documents/read-document-pages.md`

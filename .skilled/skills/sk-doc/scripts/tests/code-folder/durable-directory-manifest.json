@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 880,
+  "derived_count": 881,
   "directories": [
     ".",
     ".claude",
@@ -27,6 +27,7 @@
     ".skilled/changelog/skilled",
     ".skilled/commands/bots/assets",
     ".skilled/commands/create/assets",
+    ".skilled/commands/create/assets/tests",
     ".skilled/commands/deep/assets",
     ".skilled/commands/deep/assets/compiled",
     ".skilled/commands/deep/assets/legacy",

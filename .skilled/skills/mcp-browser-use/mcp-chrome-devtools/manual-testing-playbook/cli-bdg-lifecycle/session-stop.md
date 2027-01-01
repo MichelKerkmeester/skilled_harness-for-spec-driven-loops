@@ -1,7 +1,7 @@
 ---
 title: "BDG-004 -- Session stop"
 description: "This scenario validates bdg session termination for `BDG-004`. It focuses on confirming `bdg stop` cleanly terminates an active session and no Chrome processes leak."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BDG-004 -- Session stop
@@ -28,7 +28,7 @@ Operators run the exact prompt and command sequence for `BDG-004` and confirm th
 - Real user request: `"Stop my debug session and clean up."`
 - Prompt: `Stop my active bdg session and confirm status shows no active session.`
 - Expected execution process: assumes active session from BDG-002; run stop; verify status; check for leaked processes.
-- Expected signals: stop exits 0; status shows no active session; `pgrep -f chrome` does not show bdg-launched Chrome processes (or count returns to baseline).
+- Expected signals: stop exits 0; status shows no active session; `pgrep -f chrome` does not show bdg-launched Chrome processes (or count returns to baseline). In the root summary form: Expected signals: Step 1: `bdg stop` exits 0; Step 2: `bdg status` shows no active session; Step 3: no leaked Chrome processes (`pgrep -f chrome` returns empty or only unrelated processes).
 - Desired user-visible outcome: A short report confirming cleanup with a PASS verdict.
 - Pass/fail: PASS if all three signals hold; FAIL if stop errors or session persists or leaked processes detected.
 
@@ -78,6 +78,7 @@ Capture all command outputs and process counts.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Session stop](../../references/feature-catalog/features--cli.md#session-stop) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

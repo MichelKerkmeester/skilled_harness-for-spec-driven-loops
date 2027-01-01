@@ -1,7 +1,7 @@
 ---
 title: "EXTRACT-001 -- Live Extraction Produces Valid tokens.json"
 description: "This scenario validates live extraction for EXTRACT-001. It focuses on confirming extract.ts --fast against a real URL produces a valid, non-empty tokens.json with populated token arrays."
-version: 1.0.1.0
+version: 1.0.2.0
 expected_intent: EXTRACT_WRITE
 expected_resources:
   - references/design-md-format.md
@@ -89,6 +89,7 @@ If the user requests a deeper crawl, re-run with `--max-pages 10` (no `--fast`) 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Extract](../../references/feature-catalog/features--extraction.md#extract) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

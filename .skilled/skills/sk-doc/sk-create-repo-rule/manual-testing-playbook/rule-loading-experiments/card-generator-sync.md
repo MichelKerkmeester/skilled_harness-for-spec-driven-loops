@@ -1,8 +1,8 @@
 ---
 title: "RRX-004 -- Card generator sync"
-description: "This scenario validates the card generator sync for `RRX-004`. It focuses on idempotent card generation in a copy, the drift check catching an orphan card, a normal run deleting it, and the corpus checker's card sync check on both the copy and the live repository."
+description: "Card generation is idempotent in a copy, the drift check catches an orphan card, a normal run deletes it, and card sync passes on both."
 stage: routing
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # RRX-004 -- Card generator sync
@@ -26,6 +26,8 @@ The scenario is deterministic and needs no executor. It works in a copy under a 
 ## 2. SCENARIO CONTRACT
 
 Operators run the exact prompt and command sequence for `RRX-004` and confirm the expected signals without contradictory evidence.
+
+Desired user-visible outcome: the operator trusts that cards can only equal what the rules render today.
 
 - Objective: prove card generation is idempotent, the drift check fails on an orphan, a normal run removes it, and card sync passes on the copy and on the live repository's committed cards
 - Real user request: `Make sure the rule card generator does not drift or leave stale cards behind.`

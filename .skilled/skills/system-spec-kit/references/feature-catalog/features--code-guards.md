@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, code guards"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 1.6.5.0
+version: 1.6.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -66,6 +66,8 @@ Use this guard to keep the package sections from importing across their boundari
 |---|---|---|
 | `runtime/cli/evals/check-architecture-boundaries.ts` | Code | Enforces both rules (GAP A shared neutrality, GAP B wrapper-only scripts) |
 | `runtime/cli/tests/architecture-boundary-enforcement.vitest.ts` | Test | Violation tests: T39 (GAP A multi-syntax imports), T40-T43 (GAP B wrapper failures and bypass patterns), T44 (valid wrapper pass), T45 (no false positives for allowed cross-module imports) |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/no-symlinks-in-lib-tree.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/architecture-boundary-enforcement.md` | Playbook | Scenario that names this feature |
 
 ---
 
@@ -141,6 +143,8 @@ File-level evidence at HEAD covers 10 files with 1 header each:
 | File | Type | Role |
 |---|---|---|
 | `runtime/cli/continuity/generate-context.ts` | Code | Owns the per-spec-folder save lock and the lock constants named in the evidence above |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/module-header-compliance-via-verify-alignment-drift-py.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/code-standards-alignment.md` | Playbook | Scenario that names this feature |
 
 No test.
 
@@ -239,6 +243,7 @@ Use this guard to catch documentation links that point at files that no longer e
 |---|---|---|
 | `.skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` | Code | Repo-wide markdown-link resolver with fenced and inline code stripping, exclusion segments, allowlist and `--self-test` |
 | `.github/workflows/markdown-link-integrity.yml` | Config | Runs the guard on pull requests touching the documentation trees |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/markdown-link-integrity-guard.md` | Playbook | Scenario that names this feature |
 
 No test.
 
@@ -291,5 +296,8 @@ Use this after deleting or refactoring source files, to find compiled output tha
 | File | Type | Role |
 |---|---|---|
 | `runtime/cli/evals/check-source-dist-alignment.ts` | Code | Scans dist/lib/*.js, maps each to lib/*.ts and reports orphans |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/source-dist-alignment-validation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/runtime-lineage-naming-parity.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/runtime-family-count-census.md` | Playbook | Scenario that names this feature |
 
 No test. The script is self-verifying (exit code 0 = pass, 1 = violations, 2 = missing dist root).

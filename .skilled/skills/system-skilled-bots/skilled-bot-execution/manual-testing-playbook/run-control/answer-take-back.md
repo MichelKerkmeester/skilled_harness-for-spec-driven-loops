@@ -1,6 +1,6 @@
 ---
 title: BOT-350 -- Taking back an answer reopens the item and drops its resume
-description: This scenario validates run control for `BOT-350`. It focuses on `bots answer <item-id> --take-back` reopening an answered item, dropping the waiting resume request, and refusing once the resumed run has started or inside a bot run.
+description: Taking back an answer reopens the item and drops its waiting resume.
 version: 1.0.3.0
 ---
 

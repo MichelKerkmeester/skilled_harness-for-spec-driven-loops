@@ -2,7 +2,7 @@
 id: CQ-021
 category: quality_gate
 title: 'Two checklists at one level that disagree leave the rule unverified'
-description: "This scenario validates the same-level rule-conflict path for `CQ-021`. It commits a repository config naming two checklists that answer one rule differently for the same file, then reads `rule_conflicts`, the unverified list, the accepted rows and the envelope entry the conflict adds."
+description: "Two checklists declaring one rule differently for one file are reported in `rule_conflicts`, leave the rule unverified and apply neither row."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md

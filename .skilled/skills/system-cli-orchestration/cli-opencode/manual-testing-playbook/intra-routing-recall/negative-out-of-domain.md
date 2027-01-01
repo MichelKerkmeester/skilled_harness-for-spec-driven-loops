@@ -3,7 +3,7 @@ id: CO-N01
 category: intra_routing_recall
 stage: negative
 title: 'Negative: out-of-domain prompt routes nothing'
-description: "This scenario validates the hub's UNKNOWN_FALLBACK path for CO-N01: an out-of-domain prompt must score zero against every INTENT_SIGNALS entry and route to the documented UNKNOWN_FALLBACK_CHECKLIST instead of guessing an intent."
+description: "An out-of-domain prompt scores zero against every intent and routes to fallback."
 expected_intent: none
 expected_resources: []
 version: 1.4.4.0

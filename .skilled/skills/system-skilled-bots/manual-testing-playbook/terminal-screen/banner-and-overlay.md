@@ -1,6 +1,6 @@
 ---
 title: "BOT-045 -- Every bound key is drawn in the frame that binds it"
-description: "This scenario proves that every bound key is drawn in the frame that binds it or listed in the help panel for the same place, that the bots list draws its own keys row, that the source names `1-9 Choose`, `↑↓ Move` and `Enter Send` for an open question and no letter that denies or approves, that the command menu names `Enter Run` and `Esc Back`, and that a conversation draws no status bar and no tab row."
+description: "This scenario proves that every bound key is drawn in the frame that binds it or listed in the help panel for the same place."
 version: 1.0.19.0
 ---
 

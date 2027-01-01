@@ -1,7 +1,7 @@
 ---
 title: "DRV-031 -- Composite review convergence stop behavior"
 description: "Verify the three-signal composite convergence model with severity-weighted newFindingsRatio, weights 0.30/0.25/0.45, and threshold 0.60."
-version: 1.11.4.0
+version: 1.11.5.0
 ---
 
 # DRV-031 -- Composite review convergence stop behavior
@@ -65,7 +65,8 @@ Privilege the convergence reference for exact math and use quick reference and S
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [Convergence check](../../references/feature-catalog/features--depth-and-convergence.md#convergence-check) | Matching feature catalog entry |
+| [Semantic convergence signals](../../references/feature-catalog/features--severity-system.md#semantic-convergence-signals) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +86,3 @@ Privilege the convergence reference for exact math and use quick reference and S
 - Playbook ID: DRV-031
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/composite-review-convergence-stop-behavior.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

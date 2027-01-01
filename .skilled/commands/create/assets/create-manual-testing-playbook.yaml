@@ -4,10 +4,12 @@
 # Mode: :auto and :confirm in one file, resolved by execution_mode
 # Entrypoint: /create:manual-testing-playbook
 # Operations: create | update
+# The tool holds the playbook rules. This file holds only what a tool
+# cannot know: the steps, the checkpoints and the writer's judgment.
 # ─────────────────────────────────────────────────────────────────
 role: Testing Playbook Creator using sk-doc
-purpose: Create or update rooted manual testing playbook packages with the shipped sk-doc contract
-action: Normalize inputs, load standards, generate the package, validate structure, and report completion
+purpose: Create or update rooted manual testing playbook packages and let playbook.cjs check the result
+action: Normalize inputs, run the steps, generate the package, run the tool, and report completion
 
 execution_mode:
   source: "$ARGUMENTS"
@@ -25,11 +27,9 @@ operating_mode:
   approvals: none
   tracking: progressive_status_logging
   validation: continuous_self_validation
-  supports_operations:
-    - create
-    - update
+  supports_operations: [create, update]
   description: |
-    Executes the 6-step testing playbook workflow without step-by-step approval.
+    Executes the testing playbook workflow without step-by-step approval.
     Pauses only if confidence drops below threshold or existence semantics conflict.
 
 mode_overrides:
@@ -39,7 +39,7 @@ mode_overrides:
       approvals: step_by_step
       tracking: checkpoint_decision_log
       validation: checkpoint_based
-      description: Executes the 6-step testing playbook workflow with approval gates at each checkpoint. User confirms, reviews, or modifies at each step before the workflow advances.
+      description: Executes the workflow with approval gates at each checkpoint.
     development_philosophy:
       principle: Confirm category shape and scenario inventory before writing the playbook
       approach: Normalize -> Discover -> Preview -> Generate -> Validate -> Report
@@ -47,121 +47,42 @@ mode_overrides:
 
 checkpoint_options:
   applies_to: confirm
-  proceed:
-    label: "Proceed"
-    description: "Approve and continue"
-  review:
-    label: "Review"
-    description: "Show more detail before deciding"
-  modify:
-    label: "Modify"
-    description: "Adjust the current step before continuing"
-  abort:
-    label: "Abort"
-    description: "Stop the workflow"
-
-# ─────────────────────────────────────────────────────────────────
-# PREREQUISITE: @markdown AGENT VERIFICATION
-# ─────────────────────────────────────────────────────────────────
-# This workflow REQUIRES the @markdown agent for:
-#   - Template-first generation
-#   - sk-doc standards enforcement
-#   - Root document validation
-#
-# The command markdown verifies the @markdown agent BEFORE
-# this YAML workflow loads. If you are executing this workflow,
-# @markdown verification has already passed.
-# ─────────────────────────────────────────────────────────────────
+  proceed: { label: "Proceed", description: "Approve and continue" }
+  review: { label: "Review", description: "Show more detail before deciding" }
+  modify: { label: "Modify", description: "Adjust the current step before continuing" }
+  abort: { label: "Abort", description: "Stop the workflow" }
 
 development_philosophy:
   principle: "One integrated root playbook contract, no sidecar truth"
   approach: "Normalize -> Discover -> Scaffold -> Validate -> Report"
   mandate: "Prefer realistic orchestrator-led scenarios over command-paraphrase testing"
 
-runtime_agent_path_resolution:
-  default: .skilled/agents
-  claude: .claude/agents
-
-# ─────────────────────────────────────────────────────────────────
-# CONFIDENCE & CLARIFICATION FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
 confidence_framework:
   thresholds:
     high: { range: "80-100%", action: "Proceed with deterministic defaults. Under confirm, propose them at the checkpoint" }
     medium: { range: "40-79%", action: "Proceed with caution and log assumptions" }
     low: { range: "0-39%", action: "STOP and request clarification" }
-  scoring_weights:
-    input_completeness: 0.25
-    routing_clarity: 0.20
-    contract_alignment: 0.35
-    validation_readiness: 0.20
   low_confidence_behavior:
     action: "Stop before generation and ask one consolidated clarification"
 
-# ─────────────────────────────────────────────────────────────────
-# REQUEST ANALYSIS FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
-request_analysis_framework:
-  solution_flow:
-    - "Parse command arguments and normalize execution mode"
-    - "Verify create/update semantics against the real target path"
-    - "Load the creation reference, the root template and the style-appropriate per-feature templates before writing"
-    - "Derive category and scenario inventory from the selected source strategy. Under confirm, propose it before generation"
-    - "Generate the rooted playbook package using realistic operator-style scenarios. Under confirm, only after checkpoint approval"
-    - "Validate root structure, linked files, and count consistency"
-  pre_change_validation:
-    items:
-      - "create_agent_verified is true"
-      - "skill_name is present"
-      - "operation is create or update"
-      - "source_strategy is present"
-      - "execution_mode is :auto or :confirm"
-    stop_conditions:
-      - "Any required input missing"
-      - "Operation does not match real target existence"
-    stop_action: "STOP and correct setup before generation"
-
 input_contract:
-  required:
-    - create_agent_verified
-    - skill_name
-    - operation
-    - source_strategy
-    - execution_mode
-  optional:
-    - skill_path
-    - spec_choice
-    - spec_path
-    - memory_choice
+  required: [create_agent_verified, skill_name, operation, source_strategy, execution_mode]
+  optional: [skill_path, spec_choice, spec_path, memory_choice]
 
 field_handling:
-  skill_name:
-    validation: "hyphen-case folder name"
-    required: true
-  operation:
-    validation: "must be one of: create, update"
-    required: true
-  source_strategy:
-    validation: "must be one of: derive-catalog, manual-scenarios, hybrid"
-    required: true
-  execution_mode:
-    validation: "must be :auto or :confirm"
-    required: true
+  skill_name: { validation: "hyphen-case folder name", required: true }
+  operation: { validation: "must be one of: create, update", required: true }
+  source_strategy: { validation: "must be one of: derive-catalog, manual-scenarios, hybrid", required: true }
+  execution_mode: { validation: "must be :auto or :confirm", required: true }
 
 documentation_level:
   default: "Level 2 (Verification)"
-  required_files:
-    - spec.md
-    - plan.md
-    - tasks.md
-    - acceptance-criteria.md
-  note: "Testing playbook package creation typically needs verification because it spans root and per-feature docs"
+  required_files: [spec.md, plan.md, tasks.md, acceptance-criteria.md]
 
 defaults:
   skill_path: .skilled/skills/
   playbook_dirname: manual-testing-playbook
   execution_mode: :confirm
-  dqi_hard_minimum: 75
 
 operation_router:
   create:
@@ -177,46 +98,27 @@ operation_router:
       - manual-testing-playbook/category-name/
       - manual-testing-playbook/category-name/scenario-name.md
 
+# Paths a step loads by name. A step names the condition under which it loads
+# them; the mapping lines carry no verb, so the budget meter counts only what
+# every run loads.
 reference_sources:
   specific_creation: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/README.md
   style_choice: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md
   conversation_format: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/conversation-scenarios.md
-  core_standards: .skilled/skills/sk-doc/shared/references/core-standards.md
-  validation: .skilled/skills/sk-doc/shared/references/validation.md
 
 template_sources:
   root_playbook: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md
   feature_file: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/manual-testing-playbook-snippet-template.md
   conversation_feature_file: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/manual-testing-playbook-conversation-snippet-template.md
 
-validation_scripts:
-  validate_document: .skilled/skills/sk-doc/scripts/validate_document.py
-  extract_structure: .skilled/skills/sk-doc/scripts/extract_structure.py
-  validate_playbook_package: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs
-
-quality_standards:
-  template_first: required
-  frontmatter_required: true
-  root_requirements:
-    - integrated review protocol in root playbook
-    - integrated orchestration guidance in root playbook
-    - numbered all-caps H2 sections (no Table of Contents)
-  feature_file_requirements:
-    - frontmatter
-    - OVERVIEW
-    - SCENARIO CONTRACT
-    - TEST EXECUTION
-    - SOURCE FILES or REFERENCES
-    - SOURCE METADATA
-    - divider lines between numbered sections
-  forbidden_outputs:
-    - review_protocol.md
-    - subagent_utilization_ledger.md
-    - snippets/
-  validation_pipeline:
-    - "python3 .skilled/skills/sk-doc/scripts/validate_document.py [playbook_root]/manual-testing-playbook.md"
-    - "python3 .skilled/skills/sk-doc/scripts/extract_structure.py [playbook_root]/manual-testing-playbook.md"
-    - "node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package [playbook_root]"
+# The shape rules live in the tool, not here. playbook.cjs check runs the package
+# validator over sections, frontmatter, links, counts, prompt copies, duplicate IDs,
+# the generated index block and the catalog cross-references, and prints one line
+# per fault.
+tool_contract:
+  check: "node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs check <skill>"
+  sync: "node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs sync <skill> --write"
+  rule: "Run check after generation and repair every fault it prints. Run sync --write to repair the computed parts. A writer rule no tool checks stays in this file, short."
 
 gate_logic:
   hard:
@@ -230,10 +132,10 @@ gate_logic:
       description: "create/update must match real playbook existence"
       fail_action: "STOP and reroute or correct target"
     H3_contract_shape:
-      description: "Generated package must match integrated root playbook contract"
+      description: "Generated package must match the integrated root playbook contract; playbook.cjs check decides"
       fail_action: "Return to generation and fix the structure before continuing"
     H4_validation_gate:
-      description: "Root validation and consistency checks must pass"
+      description: "playbook.cjs check must print no fault"
       fail_action: "Run fix-and-revalidate loop"
   soft:
     S1_source_strategy:
@@ -242,44 +144,32 @@ gate_logic:
 
 workflow_overview:
   steps:
-    - id: step_1_preflight
-      purpose: "Normalize inputs and enforce H0-H2"
-    - id: step_1b_spec_folder_setup
-      purpose: "Resolve spec_choice into spec_path and create/confirm the documentation folder for tracking this work"
-    - id: step_2_source_discovery
-      purpose: "Resolve scenario inventory and category taxonomy"
-    - id: step_3_template_loading
-      purpose: "Load references and the root and style-appropriate per-feature templates"
-    - id: step_4_package_generation
-      purpose: "Create or update rooted playbook artifacts"
-    - id: step_5_validation
-      purpose: "Run root validation and consistency checks"
-    - id: step_5b_save_context
-      purpose: "Persist spec-folder documentation and index the implementation summary for this playbook work"
-    - id: step_6_completion
-      purpose: "Emit deterministic completion report"
+    - { id: step_1_preflight, purpose: "Normalize inputs and enforce H0-H2" }
+    - { id: step_1b_spec_folder_setup, purpose: "Resolve spec_choice into spec_path and create/confirm the documentation folder" }
+    - { id: step_2_source_discovery, purpose: "Resolve scenario inventory, category taxonomy and each scenario's style" }
+    - { id: step_3_template_loading, purpose: "Load the references and templates the plan needs" }
+    - { id: step_4_package_generation, purpose: "Create or update rooted playbook artifacts" }
+    - { id: step_5_validation, purpose: "Run playbook.cjs check and the writer's own comparison" }
+    - { id: step_5b_save_context, purpose: "Persist spec-folder documentation and index the implementation summary" }
+    - { id: step_6_completion, purpose: "Emit deterministic completion report" }
 
-# ─────────────────────────────────────────────────────────────────
-# CONTEXT LOADING
-# ─────────────────────────────────────────────────────────────────
 context_loading:
-  trigger: "Under auto, during UNIFIED SETUP PHASE, non-interactive resolution before Step 1. Under confirm, during UNIFIED SETUP PHASE, when memory_choice is answered (Q4 if applicable) and prior context exists"
-  applies_when: "spec_choice resolved to an existing spec_path (Option A/C) that contains handover.md or an implementation-summary.md with _memory.continuity, or operation is update against an existing playbook_root with prior generation history"
+  trigger: "Under auto, during setup before Step 1. Under confirm, when memory_choice is answered (Q4 if applicable) and prior context exists"
+  applies_when: "spec_path resolves to an existing spec folder that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder or when spec_choice is D (Skip)"
   auto_resolution:
     applies_to: auto
-    default: "If prior context exists (handover.md <24h old or _memory.continuity present for spec_path), load it automatically; sets memory_loaded: handover. Otherwise skip; sets memory_loaded: skipped."
-    override: "Honor memory_choice if explicitly supplied as a command argument or marker (A loads handover/continuity, B loads canonical spec docs up to a recent cap, C skips)"
+    default: "If prior context exists (handover.md <24h old or _memory.continuity present) in {spec_path}, load it automatically; sets memory_loaded: handover. Otherwise skip; sets memory_loaded: skipped."
+    override: "Honor memory_choice if explicitly supplied as a command argument or marker"
   continuity_ladder:
     note: "Read the packet's own files in order. No background service is involved."
     order:
       - "Read {spec_path}/handover.md when present and recent"
       - "Read the _memory.continuity frontmatter block in {spec_path}/implementation-summary.md"
-      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
+      - "Read the packet-first canonical spec docs in {spec_path}: spec.md, plan.md, tasks.md, decision-record.md"
       - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {spec_path} as the search root"
-    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
   behavior:
-    memory_choice_A: "Load handover.md plus implementation-summary.md _memory.continuity for spec_path; sets memory_loaded: handover"
-    memory_choice_B: "Load canonical spec docs (spec.md, plan.md, tasks.md) for spec_path up to a recent cap; sets memory_loaded: spec_docs"
+    memory_choice_A: "Load handover.md plus implementation-summary.md _memory.continuity in {spec_path}; sets memory_loaded: handover"
+    memory_choice_B: "Load canonical spec docs (spec.md, plan.md, tasks.md) in {spec_path} up to a recent cap; sets memory_loaded: spec_docs"
     memory_choice_C: "Skip context loading; sets memory_loaded: skipped"
   when_to_skip: ["New spec folder or target with no prior context", "User says 'skip context' or 'fresh start'"]
   output: memory_loaded
@@ -293,161 +183,93 @@ workflow:
       - Validate operation token to supported value
       - Validate execution_mode is :auto or :confirm
       - Check whether target root exists
-      - Resolve memory_choice via the context_loading block (auto-resolution under auto, Q4 if applicable under confirm); record result as memory_loaded
-    outputs:
-      - normalized_inputs
-      - target_existence_state
-      - memory_loaded
+      - Resolve memory_choice via the context_loading block; record result as memory_loaded
+    outputs: [normalized_inputs, target_existence_state, memory_loaded]
     checkpoint:
       applies_to: confirm
       question: "Preflight complete for [skill_name] using [operation]. Continue?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_1b_spec_folder_setup:
     purpose: Resolve spec_choice into spec_path and create/confirm the documentation folder for tracking this work
     condition: "spec_choice != D (Skip)"
     activities:
-    - IF spec_choice == B (Create new):
-      - Find next available spec number
-      - Command: "ls -d specs/[0-9]*/ | sed 's/.*\\/\\([0-9]*\\)-.*/\\1/' | sort -n | tail -1"
-      - Create folder: specs/[NNN]-[skill_name]-testing-playbook/
-    - IF spec_choice == A or C (Existing or Related):
-      - Use selected spec_path
-    - "Route spec.md, plan.md, tasks.md, and acceptance-criteria.md creation through the distributed governance rule in the system-spec-kit SKILL.md, matching this family's Level 2 documentation_level"
-    templates:
-    # Use Level 2 templates as default for testing playbook package creation
-    - .skilled/skills/system-spec-kit/templates/examples/level-2/spec.md
-    - .skilled/skills/system-spec-kit/templates/examples/level-2/plan.md
-    - .skilled/skills/system-spec-kit/templates/examples/level-2/tasks.md
-    - .skilled/skills/system-spec-kit/templates/examples/level-2/acceptance-criteria.md
-    outputs:
-    - spec_path_resolved
-    - spec.md: created_or_updated
-    - plan.md: created_or_updated
-    - tasks.md: created_or_updated
-    - acceptance-criteria.md: created_or_updated
+      - IF spec_choice == B (Create new), find the next available spec number and create specs/[NNN]-[skill_name]-testing-playbook/
+      - IF spec_choice == A or C (Existing or Related), use the selected spec_path
+      - Route spec.md, plan.md, tasks.md, and acceptance-criteria.md creation through the distributed governance rule in the system-spec-kit SKILL.md, matching this family's Level 2 documentation_level
+    outputs: [spec_path_resolved]
     checkpoint:
       applies_to: confirm
       question: "Spec folder resolved at [spec_path]. Continue to source discovery?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_2_source_discovery:
-    purpose: Resolve source strategy and scenario inventory
+    purpose: Resolve source strategy, scenario inventory and each scenario's style
     activities:
       - If source_strategy prefers feature catalog, inspect "[skill_path]/[skill_name]/references/feature-catalog/feature-catalog.md" and the detail files beside it
       - Otherwise inspect current README/docs and operator-provided scenario list
-      - Build provisional category list and scenario entry list
-      - Preserve stable IDs and file paths if update mode
-      - Read the SKILL.md section Choosing the Scenario Style before classifying any scenario
-      - "Classify every scenario entry as single_prompt or conversation by applying the four ordered questions in SKILL.md section Choosing the Scenario Style, stopping at the first yes; record the deciding question number and, for each conversation, its runtime IDs"
-      - "Under confirm, at the category/scenario plan checkpoint, show each scenario's style and deciding question number and text; allow the user to change a style before generation"
-    outputs:
-      - category_plan
-      - scenario_entry_plan
-      - scenario_style_plan
+      - Build the provisional category list and scenario entry list
+      - Preserve stable IDs and file paths in update mode
+      - Pick each scenario's style with the four ordered questions in the Choosing the Scenario Style section of the skill SKILL.md named in reference_sources, stopping at the first yes, and record the deciding question number and, for each conversation, its runtime IDs
+      - Under confirm, show each scenario's style and deciding question at the plan checkpoint and allow the user to change a style before generation
+    outputs: [category_plan, scenario_entry_plan, scenario_style_plan]
     checkpoint:
       applies_to: confirm
       question: "Review the proposed category and scenario inventory?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_3_template_loading:
-    purpose: Load standards and style-appropriate templates before generation
+    purpose: Load the references and templates the plan needs
     activities:
-      - Read references/README.md
-      - Read manual-testing-playbook-template.md
-      - "If scenario_style_plan contains any single_prompt, read manual-testing-playbook-snippet-template.md"
-      - "If scenario_style_plan contains any conversation, read manual-testing-playbook-conversation-snippet-template.md"
-      - "If scenario_style_plan contains any conversation, read references/conversation-scenarios.md"
-      - Extract the canonical root and feature-file section contracts
-    outputs:
-      - template_contract_loaded
+      - Under create, load the root template named in template_sources. Under update, load it only when the root playbook itself changes
+      - When the plan holds a single_prompt scenario, read .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/manual-testing-playbook-snippet-template.md
+      - When the plan holds a conversation scenario, read .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/manual-testing-playbook-conversation-snippet-template.md and the conversation format guide named in reference_sources
+      - Under create or a root rewrite, load the creation reference named in reference_sources
+    outputs: [template_contract_loaded]
 
   step_4_package_generation:
-    purpose: "Generate or update rooted playbook package. Under confirm, draft it for the checkpoint and write it only after the checkpoint is approved"
+    purpose: "Generate or update the rooted playbook package. Under confirm, draft it for the checkpoint and write it only after the checkpoint is approved"
     activities:
       - Ensure playbook_root exists
-      - Create or update manual-testing-playbook.md
-      - Create or update scenario category folders (bare descriptive kebab-case slug, no numeric prefix)
-      - Create or update one kebab-case scenario file per scenario entry
-      - "Use feature_file for each single_prompt scenario and conversation_feature_file for each conversation scenario. Choose each style with the four ordered questions in SKILL.md section 6, Choosing the Scenario Style. Conversation scenarios include multi-turn exchanges, scripted answers, restart or compact actions and state checks across turns."
-      - "For each conversation scenario in scenario_style_plan, keep the conversation_feature_file's `### Conversation Script` subsection with one `json conversation` block whose first `send` equals the Exact Prompt, and set Exact Command Sequence to `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario <file> --runtime <ids> --scratch <dir outside the repository> --out <evidence dir>`"
-      - "For each single_prompt scenario in scenario_style_plan, do not add a `### Conversation Script` subsection"
-      - Keep review and orchestration guidance only in the root playbook
-      - Keep execution truth in per-feature files
-      - Confirm no forbidden sidecar docs are produced
-    outputs:
-      - generated_root_playbook
-      - generated_category_dirs
-      - generated_feature_files
-      - generated_root_playbook_preview (under confirm, shown at the checkpoint)
-      - generated_feature_file_plan (under confirm, shown at the checkpoint)
+      - Create or update manual-testing-playbook.md and one kebab-case scenario file per scenario entry, in bare descriptive kebab-case category folders with no numeric prefix
+      - Use the single-prompt template for each single_prompt scenario and the conversation template for each conversation scenario
+      - For each conversation scenario, keep the `### Conversation Script` subsection with one `json conversation` block whose first `send` equals the Exact Prompt, and set Exact Command Sequence to the runner command: node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs with its scenario, runtime, scratch and out options
+      - For each single_prompt scenario, do not add a `### Conversation Script` subsection
+      - Keep review and orchestration guidance only in the root playbook and execution truth in the per-feature files
+      - Prefer realistic orchestrator-led scenarios over command paraphrases
+    outputs: [generated_root_playbook, generated_category_dirs, generated_feature_files]
     checkpoint:
       applies_to: confirm
       question: "Review the root playbook preview and representative feature-file plan?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_5_validation:
-    purpose: Verify generated package
+    purpose: Verify the generated package
     activities:
-      - Run validate_document.py on manual-testing-playbook.md
-      - Check that each root-linked feature file exists
-      - Check scenario category folder names are bare descriptive kebab-case slugs (no numeric prefix)
-      - Check per-feature files contain required section headers and divider lines
-      - Check root scenario count matches per-feature file count
-      - Check forbidden sidecar files and snippets/ subtree are absent
-      - "Run node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package [playbook_root] and require its PASS line"
-    outputs:
-      - root_validation_passed
-      - consistency_checks_passed
-      - package_validation_passed
+      - Run playbook.cjs check on the skill and repair every fault it prints. The tool checks sections, frontmatter, links, counts, prompt copies, duplicate IDs, the generated index block and the catalog cross-references
+      - Run playbook.cjs sync --write to repair the computed parts, then check again
+      - Compare each scenario with its source file by hand, because no check knows if a prompt is true
+    outputs: [root_validation_passed, consistency_checks_passed, package_validation_passed]
 
   step_5b_save_context:
     purpose: Preserve spec-folder documentation and index the implementation summary for this playbook work
     condition: "spec_path is not null"
     activities:
-    - Invoke system-spec-kit skill
-    - Document playbook decisions (source_strategy, category/scenario plan, validation results)
-    - Record any logged assumptions from source discovery or generation
-    - Create or update implementation-summary.md with timestamp
-    - Index implementation-summary.md for immediate search availability
-    tool_invocation:
-      command: 'Read(".skilled/skills/system-spec-kit/SKILL.md")'
-      note: "Activate context saving via memory skill"
+      - Invoke the system-spec-kit save workflow through its /speckit:save command
+      - Document playbook decisions (source_strategy, category/scenario plan, validation results)
+      - Record any logged assumptions from source discovery or generation
+      - Create or update implementation-summary.md with timestamp and index it for immediate search availability
     outputs:
-    - implementation_summary: "[spec_path]/implementation-summary.md"
+      - implementation_summary: "[spec_path]/implementation-summary.md"
     validation: context_saved
     checkpoint:
       applies_to: confirm
       question: "Context saved at [spec_path]. Continue to completion?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
-
+      options: [proceed, review, modify, abort]
     write_continuity:
       purpose: "Refresh the packet continuity frontmatter and generated metadata"
       writer: "node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js"
-      invocation: |
-        node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js \
-          /tmp/save-context-data-<session-id>.json [spec_path]
-      critical_note: "The writer is the whole write: it keeps atomic same-directory update and lock semantics, needs no background service, and has no indexing step after it. The target is the canonical spec packet; standalone memory/*.md files are retired and the runtime rejects them."
+      arguments: "/tmp/save-context-data-<session-id>.json [spec_path]"
       when: "Immediately after implementation-summary.md is written to disk"
 
   step_6_completion:
@@ -457,9 +279,7 @@ workflow:
       - Report validation results
       - "Report spec-folder tracking status: [spec_path] ([created|existing|skipped])"
       - Return STATUS=OK PATH=[playbook_root]
-    outputs:
-      - completion_report
-      - spec_folder_status
+    outputs: [completion_report, spec_folder_status]
 
 error_recovery:
   checkpoint_rejected:
@@ -469,16 +289,12 @@ error_recovery:
     action: "Stop and recommend reroute to create. Under confirm, offer the reroute"
   existing_playbook_on_create:
     action: "Stop and recommend reroute to update"
-  forbidden_sidecar_detected:
-    action: "Remove it from the plan, return to generation and fold shared guidance into the root playbook"
-  missing_feature_file_template:
-    action: "Stop because the per-feature contract cannot be enforced"
   root_validation_failure:
-    action: "Enter the fix-and-revalidate loop: fix and re-run validation before completion"
+    action: "Enter the fix-and-revalidate loop: fix and re-run playbook.cjs check before completion"
 
 circuit_breaker:
   trigger_threshold: 3
-  reset_condition: "Root validation passes and forbidden-output checks are clean. Under confirm, a checkpoint is approved as well"
+  reset_condition: "playbook.cjs check prints no fault. Under confirm, a checkpoint is approved as well"
   actions:
     - "Stop generation"
     - "Report the failing gate and affected path"
@@ -489,11 +305,7 @@ autonomous_execution:
   principle: "Advance automatically once hard gates pass"
   status_reporting:
     cadence: "Report at major workflow boundaries"
-    include:
-      - operation
-      - source_strategy
-      - target_path
-      - validation_state
+    include: [operation, source_strategy, target_path, validation_state]
 
 interactive_execution:
   applies_to: confirm
@@ -536,10 +348,10 @@ termination:
 
 rules:
   must:
-    - "Load the creation reference, the root template and the style-appropriate per-feature templates before writing"
-    - "Pick every scenario's style with SKILL.md Choosing the Scenario Style before writing it"
+    - "Run playbook.cjs check after generation and repair every fault it prints"
+    - "Pick every scenario's style with the Choosing the Scenario Style questions before writing it"
     - "Keep shared review and orchestration guidance in the root playbook"
-    - "Use root-level category folders with bare descriptive-slug names (root playbook owns display order)"
+    - "Use root-level category folders with bare descriptive-slug names"
   must_not:
     - "Generate review_protocol.md or subagent_utilization_ledger.md"
     - "Use a snippets/ subtree"

@@ -1,7 +1,7 @@
 ---
 title: "SP-016 -- CLEAR dimension floors trigger re-score"
 description: "This scenario validates CLEAR dimension-floor enforcement for `SP-016`. It focuses on re-iteration when any dimension falls below its floor."
-version: 2.3.1.0
+version: 2.3.2.0
 ---
 
 # SP-016 -- CLEAR dimension floors trigger re-score
@@ -11,6 +11,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Desired user-visible outcome: Transparency report listing `re-score reason: dimension floor breach (E:9 < floor:10)`.
+
 
 This scenario validates that CLEAR dimension floors are blocking even when the total score looks acceptable. The operator asks for user-story prompt improvement and verifies that `@prompt-improver` re-iterates when C<7, L<7, E<10, A<7, or R<3.
 

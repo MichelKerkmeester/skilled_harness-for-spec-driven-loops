@@ -1,6 +1,6 @@
 ---
 title: "BOT-087 -- The first live conversation through the screen"
-description: "This scenario proves that a first chat send from the composer to a real model draws the working line with a counting elapsed label, lands one non-empty bot turn in the transcript, and leaves a two message transcript and a dispatch receipt that names the route `opencode-go/deepseek-v4.1-flash`."
+description: "A first chat send to a real model draws the working line with a counting elapsed label and lands one non-empty bot turn in the transcript."
 version: 1.0.23.0
 ---
 

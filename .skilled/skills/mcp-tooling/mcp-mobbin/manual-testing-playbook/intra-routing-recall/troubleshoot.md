@@ -3,7 +3,7 @@ id: MB-R06
 category: intra-routing-recall
 stage: routing
 title: 'Troubleshoot routing'
-description: "This scenario validates TROUBLESHOOT routing for `MB-R06`. It focuses on confirming the mcp-mobbin smart router's INTENT_MODEL classifier and RESOURCE_MAP load the troubleshooting reference and the MCP wiring reference for a failure-report prompt."
+description: "The router loads the troubleshooting reference and MCP wiring reference for a failure-report prompt."
 expected_intent: TROUBLESHOOT
 expected_resources:
   - references/troubleshooting.md

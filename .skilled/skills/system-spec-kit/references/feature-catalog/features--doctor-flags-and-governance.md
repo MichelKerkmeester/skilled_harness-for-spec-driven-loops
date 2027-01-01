@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Doctor flags and governance"
 description: "Feature catalog for doctor commands, configuration contracts and governance."
-version: 2.0.11.0
+version: 2.0.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -101,12 +101,12 @@ Run one of these commands to diagnose and repair a spec-kit subsystem. Each rout
 | `.skilled/commands/doctor/env.md` | Document | `/doctor:env` guided environment switches |
 | `.skilled/commands/doctor/git.md` | Document | `/doctor:git <hooks\|standards\|setup>` hook gate settings, `.sk-git/` rule changes and a read-only setup check |
 | `.skilled/commands/doctor/ci.md` | Document | `/doctor:ci report\|scaffold\|toggle` GitHub Actions workflow report, scaffold and switch toggle |
-| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/README.md` | Playbook | Scope of the doctor scenarios and the shared DOC- ID series |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/README.md` | Document | Scope of the doctor scenarios and the shared DOC- ID series |
 | `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-setup-run.md` | Playbook | Tries the `/doctor:setup` umbrella run: every target listed, the six read-only legs and one repair command per failing leg |
 | `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-helper-read-only-pick.md` | Playbook | Tries `/doctor:helper` ranking a described problem over the route manifest, with a read-only pick run in place |
 | `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-speckit-retrieval-healthy.md` | Playbook | Tries `/doctor:speckit` against a fresh trigger index, with a working lookup and ripgrep recipes |
 | `.skilled/commands/doctor/scripts/route-validate.sh` | Code | CI assertion that verifies the route manifest against the router source |
-| `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs` | Playbook | Operator-scenario contract check for the playbook that holds the doctor scenarios |
+| `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs` | Code | Operator-scenario contract check for the playbook that holds the doctor scenarios |
 | `.skilled/skills/sk-doc/scripts/validate_document.py` | Code | Markdown structure and HVR validator for the playbook README and category overview |
 | `.skilled/commands/doctor/scripts/tests/agents-md-manifest.test.cjs` | Code | The manifest generator: the 38 sections, the match prefixes, the pins, the release history and every refusal |
 | `.skilled/commands/doctor/scripts/tests/agents-md-check.test.cjs` | Code | The check engine over the nine composed fixture recipes: the state each one plants, the retired and adapted states, the row it must fail, the exit codes, JSON parity and the tree digests |

@@ -2,7 +2,7 @@
 title: "SCG-006 -- Detect an unbound phase"
 description: "This scenario validates the unbound-phase detection for `SCG-006`. It focuses on a phase folder missing from the parent binding table failing the `missing-binding-row` check even when the phase name appears elsewhere in the goal."
 stage: routing
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # SCG-006 -- Detect an unbound phase
@@ -17,7 +17,7 @@ This scenario validates the unbound-phase detection for `SCG-006`. It focuses on
 
 ### Why This Matters
 
-The strict validator checks only the targets a binding row names and never proves a row exists for every phase folder, so a phase can vanish from the binding table while the goal still reads as complete. The prose trap is the subtle part. A phase named in the objective or a decision reads like coverage to a skimming reviewer while the binding table stays silent and the evaluator who follows the binding never opens that phase. The check must key on the table rows and on the disk folders rather than on the goal's prose.
+The strict validator checks only the targets a binding row names and never proves a row exists for every phase folder, so a phase can vanish from the binding table while the goal still reads as complete. The prose trap is the subtle part. A phase named in the objective or a decision reads like coverage to a skimming reviewer while the binding table stays silent and the evaluator who follows the binding never opens that phase. The check must key on the table rows and on the disk folders rather than on the goal's prose. The seeded parent goal names the unbound phase in its objective prose and binds only the other phase.
 
 ---
 

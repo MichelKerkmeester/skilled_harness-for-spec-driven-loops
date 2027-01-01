@@ -2,7 +2,7 @@
 title: "RRX-002 -- Table wording run"
 description: "This scenario validates the table wording run for `RRX-002`. It focuses on a small limited run on one executor, pooled scoring that prints aggregates only, and reading the arm difference against the preregistered decision rule."
 stage: routing
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # RRX-002 -- Table wording run
@@ -28,6 +28,8 @@ This scenario consumes executor quota. It writes only under a temporary director
 ## 2. SCENARIO CONTRACT
 
 Operators run the exact prompt and command sequence for `RRX-002` and confirm the expected signals without contradictory evidence.
+
+Verify that a limited table wording run on one executor scores pooled into aggregates only, with the table rate split into unasked and rule-delivered, a delivery rate, and an arm difference with a Newcombe interval.
 
 - Objective: run the first eight scheduled table wording jobs on one executor, score them pooled, and state which preregistered branch the arm difference falls in
 - Real user request: `Do a quick dry run of the table wording experiment so we know the numbers come out before the full batch.`

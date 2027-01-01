@@ -6,7 +6,7 @@ trigger_phrases:
   - "python shim --stdin mode"
   - "python shim"
   - "python"
-version: 0.8.2.0
+version: 0.8.3.0
 id: CP-001
 category: compat_and_disable
 stage: routing
@@ -81,6 +81,18 @@ printf '%s' "save this conversation context to memory" | python3 .skilled/skills
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Python CLI Shim (skill_advisor.py)](../../references/feature-catalog/features--hooks-lifecycle-and-python.md#python-cli-shim-skill_advisorpy) | Matching feature catalog entry |
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Stable compat/index.ts Entrypoint](../../references/feature-catalog/features--cli-surface.md#stable-compatindexts-entrypoint) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - `.skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py`

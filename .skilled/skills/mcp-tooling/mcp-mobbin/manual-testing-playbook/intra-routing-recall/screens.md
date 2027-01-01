@@ -3,7 +3,7 @@ id: MB-R02
 category: intra-routing-recall
 stage: routing
 title: 'Screens routing'
-description: "This scenario validates SCREENS routing for `MB-R02`. It focuses on confirming the mcp-mobbin smart router's INTENT_MODEL classifier and RESOURCE_MAP load the tool-surface taxonomy for a screen-example prompt."
+description: "The router's INTENT_MODEL classifier and RESOURCE_MAP load the tool-surface taxonomy for a screen-example prompt."
 expected_intent: SCREENS
 expected_resources:
   - references/tool-surface.md

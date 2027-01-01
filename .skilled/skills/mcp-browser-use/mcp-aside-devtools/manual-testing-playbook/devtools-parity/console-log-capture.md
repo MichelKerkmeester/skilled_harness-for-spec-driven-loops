@@ -1,7 +1,7 @@
 ---
 title: "ASD-026 -- Console log capture"
-description: "This scenario validates Console-panel parity for `ASD-026` through `page.console.logs()` in the aside REPL: one evaluation opens example.com, logs a sentinel from the page and prints the captured entries with their level and timestamp."
-version: 1.0.0.0
+description: "This scenario validates that `page.console.logs()` returns the console lines of a bound tab, each with level, message and timestamp."
+version: 1.0.1.0
 ---
 
 # ASD-026 -- Console log capture
@@ -79,6 +79,7 @@ The REPL transcript and the printed JSON. Record the entry count, the `level` an
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Console and Network Capture](../../references/feature-catalog/features--devtools-parity.md#console-and-network-capture) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

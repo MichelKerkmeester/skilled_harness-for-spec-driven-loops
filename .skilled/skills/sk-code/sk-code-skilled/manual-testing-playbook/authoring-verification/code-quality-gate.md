@@ -2,7 +2,7 @@
 id: OC-007
 category: authoring_verification
 title: 'Code quality gate routing'
-description: "This scenario validates CODE_QUALITY routing for `OC-007`. It confirms a lint/format/naming/code-smell prompt loads the full twelve-file authoring checklist set — universal, the JavaScript checklist with its three-part js-css-style tier, TypeScript, Python, Shell, and the four-part Rust checklist — instead of a single-language subset."
+description: "A lint/format/naming/code-smell prompt loads the full twelve-file authoring checklist set including the JavaScript checklist."
 expected_surface: SKILLED
 expected_intent: CODE_QUALITY
 expected_resources:

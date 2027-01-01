@@ -1,6 +1,6 @@
 ---
 title: BOT-355 -- The stuck judge ends a run whose tool error repeats
-description: This scenario validates run control for `BOT-355`. It focuses on the `stuck_repeats` key ending a run whose child prints the same tool error as many times in a row as the bot allows, recorded as `stuck-repeating-error` with class `author`, while a clean twin run completes.
+description: The stuck judge ends a run whose tool error repeats.
 version: 1.0.3.0
 ---
 

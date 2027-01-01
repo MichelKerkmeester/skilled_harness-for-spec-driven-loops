@@ -1,6 +1,6 @@
 ---
 title: "BOT-164 -- The checker refuses a shared alias and an alias that is an id, and status carries the alias"
-description: "This scenario proves that the definition checker fails `duplicate-alias` and `alias-id-clash`, passes a unique alias, and that `bots status --json` carries the alias on the bot row and in `checkout.aliases` after a run."
+description: "The checker refuses a shared alias and an alias that is an id, and status carries the alias."
 version: 1.0.10.0
 ---
 

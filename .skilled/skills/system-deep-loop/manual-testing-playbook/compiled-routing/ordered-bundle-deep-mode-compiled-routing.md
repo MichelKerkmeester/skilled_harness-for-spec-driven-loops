@@ -3,6 +3,7 @@ id: DL-CR-001
 category: compiled_routing
 stage: routing
 title: "system-deep-loop research mode serves compiled and matches legacy"
+description: "The compiled router serves the research mode's ordered protocol, state and convergence leaves and matches the legacy routing decision."
 route_shape: orderedBundle
 expected_intent: research
 expected_resources:

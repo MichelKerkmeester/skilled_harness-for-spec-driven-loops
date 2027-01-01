@@ -1,7 +1,7 @@
 ---
 title: "ASD-022 -- Session inspect and stop"
 description: "This scenario validates the agent-task stop path for `ASD-022`. It focuses on a run that outlives a `--timeout` wait, then inspects and stops the session that is still running before any retry."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # ASD-022 -- Session inspect and stop
@@ -81,6 +81,7 @@ The full transcript of every command in section 3 and the session id. Include bo
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Session control](../../references/feature-catalog/features--repl-and-task.md#session-control) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

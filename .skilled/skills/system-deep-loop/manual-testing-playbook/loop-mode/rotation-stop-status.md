@@ -7,7 +7,7 @@ description: "Verify status reports done and no_progress for completed rotations
 expected_intent: loop
 expected_workflow_mode: loop
 expected_leaf_resources: []
-version: "1.0.3.0"
+version: "1.0.4.0"
 ---
 
 # LM-004: Rotation Stop Status
@@ -136,3 +136,4 @@ node "$REPO_ROOT/.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs" st
 - **Sandbox**: A temporary directory created by `mktemp -d`.
 - **Concurrent-safe**: Yes
 - **Last validated**: See captured run evidence.
+- Feature file path: `loop-mode/rotation-stop-status.md`

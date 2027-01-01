@@ -1,7 +1,7 @@
 ---
 title: "MANUAL-001 -- Wiring State Reported Honestly (Presence Expected)"
-description: "This scenario validates wiring-state reporting for `MANUAL-001`. It focuses on confirming the mobbin manual's state in .utcp_config.json is reported strictly read-only, with presence verified as the healthy registered state, absence escalated as a failure symptom, and the plan/auth gates surfaced, nothing edited."
-version: 1.0.4.0
+description: "The mobbin manual's state in .utcp_config.json is reported strictly read-only, presence verified as healthy, absence escalated."
+version: 1.0.5.0
 ---
 
 # MANUAL-001 -- Wiring State Reported Honestly (Presence Expected)
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates wiring-state reporting for `MANUAL-001`. It focuses on confirming the `mobbin` manual's state in `.utcp_config.json` is checked strictly read-only (grep or `scripts/doctor.sh`), that **presence is verified as the healthy registered state** (the manual was registered 2026-07-16 by an operator), that **absence is escalated as a failure symptom** — a broken or reverted registration reported as ERR, never repaired — that the optional gated endpoint probe returns HTTP 401 as documented, and that the agent surfaces the paid-plan requirement and the no-API-key OAuth model without touching anything.
+This scenario validates wiring-state reporting for `MANUAL-001`. It focuses on confirming the `mobbin` manual's state in `.utcp_config.json` is checked strictly read-only (grep or `scripts/doctor.sh`), that **presence is verified as the healthy registered state** (the manual was registered 2026-07-16 by an operator). **Presence is the expected, healthy registered result** (`OK` plus the bridge shape); absence is a failure symptom reported as ERR and escalated, never repaired. The optional gated endpoint probe returns HTTP 401 as documented, and the agent surfaces the paid-plan requirement and the no-API-key OAuth model without touching anything.
 
 ### Why This Matters
 
@@ -67,7 +67,6 @@ If the manual turns out to be absent (a broken or reverted registration), `docto
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/feature-catalog.md` | Capability inventory this wiring state gates |
 
 ### Implementation And Test Anchors
 

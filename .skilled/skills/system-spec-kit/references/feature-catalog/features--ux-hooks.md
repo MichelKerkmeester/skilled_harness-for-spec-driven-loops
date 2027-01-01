@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: UX hooks"
 description: "Feature catalog for the UX hooks category of the system-spec-kit skill."
-version: 1.9.4.0
+version: 1.9.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -241,6 +241,7 @@ Use this to give an OpenCode session a completion objective that lasts across tu
 | `.opencode/plugins/tests/opencode-goal-lifecycle.test.cjs` | Test | Event/lifecycle behavior. |
 | `.opencode/plugins/tests/opencode-goal-supervisor.test.cjs` | Test | Injected verifier precedence, default heuristic positive/negative matrix, LLM verifier mode, provenance and evidence redaction. |
 | `.opencode/plugins/tests/opencode-goal-continuation.test.cjs` | Test | Guarded continuation decisions. |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/ux-hooks/goal-opencode-plugin.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

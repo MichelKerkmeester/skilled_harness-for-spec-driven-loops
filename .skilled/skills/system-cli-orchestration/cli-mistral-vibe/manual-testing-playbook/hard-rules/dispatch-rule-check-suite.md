@@ -1,6 +1,6 @@
 ---
 title: "VIB-HR-001 -- Dispatch rule-check suite"
-description: "This scenario validates that the dispatch rule-check suite passes and that every Vibe hard rule refuses its own violation through the shared evaluator."
+description: "The dispatch rule-check suite passes and that every Vibe hard rule refuses its own violation through the shared evaluator."
 version: 1.0.6.0
 ---
 

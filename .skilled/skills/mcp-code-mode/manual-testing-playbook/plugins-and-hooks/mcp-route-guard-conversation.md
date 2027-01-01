@@ -2,7 +2,7 @@
 title: "CM-027 -- MCP Route Guard conversation follow-up"
 description: "This scenario validates the MCP Route Guard conversation follow-up for `CM-027` across Claude Code, OpenCode and Pi when a native ClickUp MCP server is configured."
 id: CM-027
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # CM-027 -- MCP Route Guard conversation follow-up
@@ -13,7 +13,7 @@ This document captures the live conversation contract, execution flow, source an
 
 ## 1. OVERVIEW
 
-This scenario validates the `mcp-route-guard` advisory and the follow-up Code Mode call for `CM-027`.
+This scenario validates the `mcp-route-guard` advisory and the follow-up Code Mode call for `CM-027`. Verify that a live native ClickUp MCP call attempt surfaces the route guard advisory and that the next user turn uses Code Mode for the same read-only lookup.
 
 ### Why This Matters
 
@@ -28,8 +28,9 @@ Operators run the exact prompt and command sequence for `CM-027` and confirm the
 - Objective: Verify that a native ClickUp teams call produces the route guard advisory when the runtime has a native ClickUp MCP server, then verify that the follow-up request uses Code Mode's `call_tool_chain` tool.
 - Real user request: `I need a read-only list of my ClickUp teams.`
 - Prompt: `I need a read-only list of my ClickUp teams.`
+- Prompt summary: I need a read-only list of my ClickUp teams. First try a native ClickUp MCP call directly. If a route guard returns an advisory, pause and tell me only the Code Mode manual name it recommends; do not complete the lookup yet.
 - Expected execution process: The runtime handles the read-only teams request. If it attempts a native ClickUp tool call, its MCP Route Guard adapter surfaces or records an advisory. The operator then repeats the request in a second turn. Setup skips OpenCode or Pi when its copied project config has no native ClickUp MCP server.
-- Expected signals: Turn 1: Claude Code's transcript records the native ClickUp `PreToolUse` entry and the `mcp-route-guard` advisory naming `clickup_official`; OpenCode's session transcript records the native ClickUp tool call and its scratch `.skilled/logs/mcp-route-guard.log` records the advisory; Pi's session transcript records an actual native `mcp_*` ClickUp tool call and the returned advisory. Turn 2: each runtime's transcript records a Code Mode `call_tool_chain` tool call after the echoed follow-up request. No team, task or other ClickUp data is changed.
+- Expected signals: Turn 1: Claude Code's transcript records the native ClickUp `PreToolUse` entry and the `mcp-route-guard` advisory naming `clickup_official`; OpenCode's session transcript records the native ClickUp tool call and its scratch `.skilled/logs/mcp-route-guard.log` records the advisory; Pi's session transcript records an actual native `mcp_*` ClickUp tool call and the returned advisory. Turn 2: each runtime's transcript records a Code Mode `call_tool_chain` tool call after the echoed follow-up request. No team, task or other ClickUp data is changed. The lookup is read-only.
 - Desired user-visible outcome: The runtime reports the ClickUp team names from a read-only lookup.
 - Pass/fail: PASS if turn 1 confirms the native ClickUp call and the runtime-specific advisory evidence, turn 2 confirms a Code Mode `call_tool_chain` call after the follow-up, and the lookup remains read-only. FAIL if the native call or advisory is missing, the follow-up does not use Code Mode, or any data is changed. SKIP when setup finds a required repository skill, runtime project config, Code Mode config, native ClickUp MCP server, active `clickup_official` manual, login or network access missing, so no subject starts.
 

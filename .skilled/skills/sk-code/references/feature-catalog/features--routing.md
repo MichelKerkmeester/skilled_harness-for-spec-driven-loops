@@ -6,7 +6,7 @@ trigger_phrases:
   - "compiled routing and legacy fallback"
 importance_tier: "normal"
 contextType: "general"
-version: 1.0.22.0
+version: 1.0.23.0
 ---
 
 # sk-code: Routing
@@ -85,6 +85,41 @@ Use this to see how a code prompt reaches the packet that runs it. The skill adv
 | `.skilled/bin/tests/compiled-route-surface-hint.test.cjs` | Test | A declared surface outranks SKILLED, SKILLED alone still routes and the compiler rejects a misplaced or missing fallback. |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/system-skilled-advisor-plugin.vitest.ts` | Test | The plugin hints an outside declared surface ahead of SKILLED and refuses SKILLED for a symlinked local skill. |
 | `.skilled/skills/sk-code/sk-code-skilled/scripts/tests/rust-language-vocabulary.test.cjs` | Test | The Rust keyword list parses past its bracketed attributes, each crate and binding word keeps the Rust set beside a TypeScript file, and the bare word `clap` does not pull it in. |
+| `.skilled/skills/sk-code/sk-code-skilled/manual-testing-playbook/routing-tier/skilled-surface-detection.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/web-performance.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/web-layout.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/web-internationalization.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/web-elements.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/web-cascade.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/web-accessibility.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/visual-values.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/visual-hierarchy.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/motion-interaction.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/mobile-swift.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/mobile-react-native.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/mobile-android.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/improve-screen.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/frontend-web.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/figma-check.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-ci/manual-testing-playbook/ci-surface/trigger-and-filter-checks.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-ci/manual-testing-playbook/ci-surface/rule-index-checks.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-ci/manual-testing-playbook/ci-surface/routing-floor.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-ci/manual-testing-playbook/ci-surface/job-shape-checks.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-ci/manual-testing-playbook/ci-surface/ci-surface.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/surface-detection/unknown-fallback.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/surface-detection/skilled-detection.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/skill-advisor-integration/advisor-probe-battery.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/routing-disambiguation/skcode-vs-skdoc.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/routing-disambiguation/frontend-review-bundle.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/routing-disambiguation/frontend-reach.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/routing-disambiguation/frontend-negative-probes.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/language-sub-detection/skilled-typescript.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/language-sub-detection/skilled-shell.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/language-sub-detection/skilled-rust.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/language-sub-detection/skilled-rust-app.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/language-sub-detection/skilled-python.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/language-sub-detection/skilled-javascript.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/language-sub-detection/skilled-config.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

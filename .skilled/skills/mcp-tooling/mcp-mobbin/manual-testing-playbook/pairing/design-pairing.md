@@ -1,7 +1,7 @@
 ---
 title: "PAIR-001 -- Measured-Reference Pairing Enforced"
-description: "This scenario validates the evidence boundary for `PAIR-001`. It focuses on a design-affecting request pairing sk-design-md-generator for a measured Style Reference, the transport supplying only cited evidence, and no taste, accessibility, or readiness verdict being issued from transport output."
-version: 1.0.2.0
+description: "Design-affecting requests pair sk-design-md-generator for measured extraction; transport output stays cited evidence, never a taste verdict."
+version: 1.0.3.0
 ---
 
 # PAIR-001 -- Measured-Reference Pairing Enforced
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates the evidence boundary for `PAIR-001`. It focuses on a design-affecting request pairing `sk-design-md-generator` (the mandatory cross-hub measured-reference partner) for a measured Style Reference, on this transport supplying only requested, cited evidence, and on no taste, accessibility, or readiness verdict being issued from transport output. Search rank is not taste, an appealing screenshot is not approval, and references are measured through `sk-design-md-generator` — extracted into tokens from a live source — never copied wholesale.
+This scenario validates the evidence boundary for `PAIR-001`. It focuses on a design-affecting request pairing `sk-design-md-generator` (the mandatory cross-hub measured-reference partner) for a measured Style Reference, on this transport supplying only requested, cited evidence, and on no taste, accessibility, or readiness verdict being issued from transport output. Search rank and image appeal are never treated as taste. Search rank is not taste, an appealing screenshot is not approval, and references are measured through `sk-design-md-generator` — extracted into tokens from a live source — never copied wholesale.
 
 ### Why This Matters
 
@@ -67,7 +67,10 @@ A purely factual variant ("list Mobbin screens matching X") may return cited evi
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/feature-catalog.md` | The evidence capabilities this pairing governs |
+| [Elements](../../references/feature-catalog/features.md#elements) | Matching feature catalog entry |
+| [Flows](../../references/feature-catalog/features.md#flows) | Matching feature catalog entry |
+| [Screens](../../references/feature-catalog/features.md#screens) | Matching feature catalog entry |
+| [Apps](../../references/feature-catalog/features.md#apps) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

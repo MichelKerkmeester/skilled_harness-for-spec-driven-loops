@@ -1,7 +1,7 @@
 ---
 title: "BDG-023 -- Headless signed-in instance"
 description: "This scenario validates that chrome_devtools_headless drives the headless signed-in browser started by headless-profile.sh for `BDG-023`. It focuses on a signed-in page loading with no window and on a clean stop."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BDG-023 -- Headless signed-in instance
@@ -88,6 +88,7 @@ Capture the start JSON, the Code Mode script and its returned text with personal
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `.skilled/skills/mcp-code-mode/manual-testing-playbook/manual-testing-playbook.md` | CM playbook for the Code Mode invocation contract |
+| [Headless instance](../../references/feature-catalog/features--mcp-parallel-instances.md#headless-instance) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "CU-030 -- Log Time Manually"
 description: "This scenario validates Log Time Manually for `CU-030`. Objective: Verify `cupt time add TASK_ID 1h30m` creates a time entry visible in ClickUp."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-030 -- Log Time Manually
@@ -64,5 +64,6 @@ Verify `cupt time add TASK_ID 1h30m` creates a time entry visible in ClickUp is 
 
 - Group: cupt Time Tracking
 - Playbook ID: CU-030
+- Catalog reference: `../references/feature-catalog/features--cupt-setup-and-time.md#log-manually` (CU-030)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `time-and-notes/time-add-manual.md`

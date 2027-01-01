@@ -1,7 +1,7 @@
 ---
 title: "DOC-373 -- Doctor git standards refuse invalid"
 description: "Manual scenario validating that /doctor:git standards refuses a rule change the hooks would reject and returns the operator to the change menu."
-version: 1.2.1.0
+version: 1.2.2.0
 id: doctor-commands-doctor-git-standards-refuse-invalid
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -80,6 +80,12 @@ If the change is accepted, inspect `contractShapeErrors` and the `warnLength` co
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Repository settings and setup check](../../../sk-git/references/feature-catalog/features--workflows-and-remotes.md#repository-settings-and-setup-check) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Command entrypoint: [.skilled/commands/doctor/git.md](../../../../commands/doctor/git.md)

@@ -8,7 +8,7 @@ trigger_phrases:
   - "elements"
 importance_tier: "normal"
 contextType: "general"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # mcp-mobbin: Features
@@ -60,6 +60,7 @@ Traced to [the tool surface contract](../tool-surface.md).
 | `references/mcp-wiring.md` | Document | Callable naming and the discovery-first contract |
 | `manual-testing-playbook/read-only/screens-search.md` | Playbook | Tries the search contract that app-intent queries run on |
 | `manual-testing-playbook/pairing/design-pairing.md` | Playbook | Tries the pairing with sk-design-md-generator for a measured Style Reference |
+| `.skilled/skills/mcp-tooling/mcp-mobbin/manual-testing-playbook/limits-access/rate-limit-backoff.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -117,6 +118,8 @@ Traced to [the tool surface contract](../tool-surface.md).
 | `references/mcp-wiring.md` | Document | Callable naming and the discovery-first contract |
 | `manual-testing-playbook/read-only/screens-search.md` | Playbook | Tries the screen-search contract and citation discipline |
 | `manual-testing-playbook/pairing/design-pairing.md` | Playbook | Tries the pairing with sk-design-md-generator for a measured Style Reference |
+| `.skilled/skills/mcp-tooling/mcp-mobbin/manual-testing-playbook/read-only/platform-filter.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/mcp-tooling/mcp-mobbin/manual-testing-playbook/discovery-setup/discovery-first.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

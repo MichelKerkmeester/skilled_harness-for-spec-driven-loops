@@ -17,14 +17,14 @@ expected_leaf_resources:
     leaf_resource_id: references/state/state-jsonl.md
   - workflow_mode: research
     leaf_resource_id: references/convergence/convergence.md
-version: "1.2.1.0"
+version: "1.2.2.0"
 ---
 
 # MO-004: Mode-Hint Override
 
 ## 1. OVERVIEW
 
-This scenario verifies the hub rule that a mode hint overrides dominant-intent classification. The test uses `research:` on an otherwise audit-flavored prompt and expects `workflowMode: research`.
+This scenario verifies the hub rule that a mode hint overrides dominant-intent classification. The test uses `research:` on an otherwise audit-flavored prompt and expects `workflowMode: research`. An explicit mode hint such as `research: <request>` overrides ambiguous wording and resolves through the matching registry entry.
 
 ---
 
@@ -106,3 +106,4 @@ research: Investigate whether our deep review findings are repeating because the
 - **Sandbox**: `/tmp/dlw-MO-004/`
 - **Concurrent-safe**: Yes
 - **Last validated**: pending first manual run
+- Feature file path: `mode-routing/mode-hint-override.md`

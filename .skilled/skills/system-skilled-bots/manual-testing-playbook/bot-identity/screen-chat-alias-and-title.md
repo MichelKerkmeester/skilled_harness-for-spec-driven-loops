@@ -1,6 +1,6 @@
 ---
 title: "BOT-172 -- The Chat page names its bot by alias and its conversation by title"
-description: "This scenario proves that the first footer line names the bot's alias, that the detail fields name the conversation's title and keep the id beside it, and that no message row carries a clock time or a speaker name while the turn closes with one quiet line under the reply."
+description: "This scenario proves that the chat page names its bot by alias on the first footer line and its conversation by title in the fields."
 version: 1.0.16.0
 ---
 

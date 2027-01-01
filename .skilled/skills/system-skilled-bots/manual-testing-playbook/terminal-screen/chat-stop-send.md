@@ -1,6 +1,6 @@
 ---
 title: "BOT-186 -- Ctrl+C and Enter stop the chat's own send, draw it as stopped by you and leave another bot's run alone"
-description: "This scenario proves that `Ctrl+C` on a chat send that is out asks whether its run must stop, that `Enter` stops it, that the working line then says `Stopping…`, that the turn reads stopped by you behind the stopped mark rather than a red failure, that the sent line does not come back into the input, that the run record says stopped-by-operator and that a run of another bot keeps going."
+description: "This scenario proves that `Ctrl+C` and Enter stop the chat's own send, draw it as stopped by you, and leave another bot's run alone."
 version: 1.0.16.0
 ---
 

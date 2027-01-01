@@ -1,7 +1,7 @@
 ---
 title: "DOC-400 -- Doctor helper ranks a problem and runs a read-only pick"
-description: "Manual scenario validating that /doctor:helper turns a described problem into a ranked list, and that a read-only pick runs in place under its own command while nothing is written."
-version: 1.0.0.0
+description: "/doctor:helper turns a described problem into a ranked list, and a read-only pick runs in place under its own command while nothing is written."
+version: 1.0.1.0
 id: doctor-commands-doctor-helper-read-only-pick
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -75,6 +75,12 @@ If no route is ranked, read the JSON: an empty candidate list means the phrases 
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Doctor commands overview](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#doctor-commands-overview) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Command entrypoint: [.skilled/commands/doctor/helper.md](../../../../commands/doctor/helper.md)

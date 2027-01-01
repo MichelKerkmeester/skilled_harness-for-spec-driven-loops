@@ -1,6 +1,6 @@
 ---
 title: "SD-002: SKILLED Surface Detection"
-description: "Verify sk-code routes system-code prompts (paths under .skilled/) to the SKILLED surface and loads the opencode/* reference and asset trees with correct sub-language detection."
+description: "sk-code routes system-code prompts to the SKILLED surface and loads the opencode reference and asset trees with correct sub-language detection."
 version: 1.5.11.0
 ---
 

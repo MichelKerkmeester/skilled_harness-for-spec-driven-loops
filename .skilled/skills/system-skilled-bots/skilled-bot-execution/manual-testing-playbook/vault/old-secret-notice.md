@@ -1,7 +1,7 @@
 ---
 title: "BOT-364 -- An old stored secret gets a readiness note and never its value"
-description: "This scenario stores a fake secret in a throwaway world, ages its vault row, and proves that bots status --ready prints no note without the secret_max_age key, prints one secret-old note with the key, answers ready the same in both runs, and never prints the value."
-version: 1.0.3.0
+description: "An old stored secret gets a readiness note and never its value."
+version: 1.0.4.0
 ---
 
 # BOT-364 -- An old stored secret gets a readiness note and never its value
@@ -13,6 +13,8 @@ This document records the command, expected output and pass rule for `BOT-364`.
 ## 1. OVERVIEW
 
 The operator builds a throwaway world with one bot that names a vault secret, stores a fake value in the file store, and writes an old date into the vault index with node. The first readiness run has no `secret_max_age` key and prints no note. The key is added and the bot is approved again. The second run prints one note that starts with `secret-old` and names the secret, its age in whole days and the limit. The ready answer and the exit code are the same in both runs, and the fake value appears in no output.
+
+Verify a bot with `secret_max_age` gets one note on an old secret, that its ready answer stays the same and that the value is never printed.
 
 ### Why This Matters
 
@@ -142,7 +144,7 @@ Both readiness outputs with their exits, the four comparison lines, the note lin
 | `.skilled/skills/system-skilled-bots/backend/lib/secrets.ts` | Owns the index row and its `updatedAt` date |
 | `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | The key table: off, default, bounds and refusals |
 | `.skilled/skills/system-skilled-bots/backend/tests/readiness.vitest.ts` | The note, the unchanged ready, no value and no write |
-| `.skilled/skills/system-skilled-bots/skilled-bot-execution/references/feature-catalog/features--needs-you-and-vault.md` | Feature catalog entry for the vault and the note |
+| [Secret vault](../../references/feature-catalog/features--needs-you-and-vault.md#secret-vault) | Feature catalog entry for the vault and the old-secret note |
 
 ---
 

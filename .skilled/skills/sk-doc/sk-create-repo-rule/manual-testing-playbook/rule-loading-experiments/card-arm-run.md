@@ -2,7 +2,7 @@
 title: "RRX-003 -- Card arm run"
 description: "This scenario validates the card arm run for `RRX-003`. It focuses on scoring write tasks against a full-rule arm and a card arm for reply-rule miss, card fallback and delivered rule bytes."
 stage: routing
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # RRX-003 -- Card arm run
@@ -28,6 +28,8 @@ This scenario consumes executor quota and the tasks write files. Every write lan
 ## 2. SCENARIO CONTRACT
 
 Operators run the exact prompt and command sequence for `RRX-003` and confirm the expected signals without contradictory evidence.
+
+The arms differ only in the Gate 6 fallback line of their `AGENTS.md`.
 
 - Objective: run the first eight scheduled write tasks on one executor against the `full` and `cards` arms and read the three card metrics per arm
 - Real user request: `Try the reply-rule cards on a few real edit tasks and tell me if sessions still get the rules.`

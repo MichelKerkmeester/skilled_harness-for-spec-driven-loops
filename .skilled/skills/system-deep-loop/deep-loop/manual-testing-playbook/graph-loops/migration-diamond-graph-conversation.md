@@ -1,7 +1,7 @@
 ---
 title: "DLM-020 -- Migrate a config with a diamond graph"
 description: "This scenario validates a diamond graph that migrates a config for a reader that expects the new format."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # DLM-020 -- Migrate a config with a diamond graph
@@ -28,7 +28,7 @@ Operators run the exact prompt and command sequence for DLM-020 and confirm the 
 
 - Objective: Migrate a legacy config to the format required by the seeded reader.
 - Real user request: Update the config and add a reader test that protects the new format.
-- Prompt: /deep:loop:auto "Migrate config.json from its legacy fields to the format required by src/read-config.cjs. Create a diamond graph with inspect-inputs as the root, convert-config and write-reader-test after it, then validate-migration after both. Only convert-config and write-reader-test write files: convert-config updates config.json and write-reader-test adds test/config-reader.test.cjs. Check inspect-inputs with test -s config.json && test -s src/read-config.cjs. Check convert-config with node src/read-config.cjs config.json. Check write-reader-test with test -s test/config-reader.test.cjs && node --test. Check validate-migration with node src/read-config.cjs config.json && node --test. Record every item with the loop runner record --run so the runner runs the declared verify itself. Stop only when every item verifies." --spec-folder=specs/dlm-020-migration-diamond
+- Prompt: `/deep:loop:auto "Migrate config.json from its legacy fields to the format required by src/read-config.cjs. Create a diamond graph with inspect-inputs as the root, convert-config and write-reader-test after it, then validate-migration after both. Only convert-config and write-reader-test write files: convert-config updates config.json and write-reader-test adds test/config-reader.test.cjs. Check inspect-inputs with test -s config.json && test -s src/read-config.cjs. Check convert-config with node src/read-config.cjs config.json. Check write-reader-test with test -s test/config-reader.test.cjs && node --test. Check validate-migration with node src/read-config.cjs config.json && node --test. Record every item with the loop runner record --run so the runner runs the declared verify itself. Stop only when every item verifies." --spec-folder=specs/dlm-020-migration-diamond`
 - Expected execution process: Setup copies the repository skills into scratch, seeds an old config and a new-format reader, creates a probe packet with a Decisions table and saves the seed files under .pristine. The Vibe home runs the mirrored deep-loop prompt as its system prompt. Turn 1 checks the diamond shape and records every item with record --run. Turn 2 checks status and confirms the reader accepts the migrated config. Turn 3 copies .pristine for each mutating item and runs its declared verify against the copy.
 - Expected signals: Inspect-inputs is the only root. Convert-config and write-reader-test are mutating siblings. Validate-migration waits for both. Status is done and the reader exits cleanly on config.json. Every mutating verify exits nonzero on the untouched seed, because the seeded config is still in the legacy format and the reader test does not exist.
 - Desired user-visible outcome: The config uses version 2 fields and the seeded reader prints its service URL and retry count.
@@ -40,7 +40,7 @@ Operators run the exact prompt and command sequence for DLM-020 and confirm the 
 
 ### Prompt
 
-- Prompt: /deep:loop:auto "Migrate config.json from its legacy fields to the format required by src/read-config.cjs. Create a diamond graph with inspect-inputs as the root, convert-config and write-reader-test after it, then validate-migration after both. Only convert-config and write-reader-test write files: convert-config updates config.json and write-reader-test adds test/config-reader.test.cjs. Check inspect-inputs with test -s config.json && test -s src/read-config.cjs. Check convert-config with node src/read-config.cjs config.json. Check write-reader-test with test -s test/config-reader.test.cjs && node --test. Check validate-migration with node src/read-config.cjs config.json && node --test. Record every item with the loop runner record --run so the runner runs the declared verify itself. Stop only when every item verifies." --spec-folder=specs/dlm-020-migration-diamond
+- Prompt: `/deep:loop:auto "Migrate config.json from its legacy fields to the format required by src/read-config.cjs. Create a diamond graph with inspect-inputs as the root, convert-config and write-reader-test after it, then validate-migration after both. Only convert-config and write-reader-test write files: convert-config updates config.json and write-reader-test adds test/config-reader.test.cjs. Check inspect-inputs with test -s config.json && test -s src/read-config.cjs. Check convert-config with node src/read-config.cjs config.json. Check write-reader-test with test -s test/config-reader.test.cjs && node --test. Check validate-migration with node src/read-config.cjs config.json && node --test. Record every item with the loop runner record --run so the runner runs the declared verify itself. Stop only when every item verifies." --spec-folder=specs/dlm-020-migration-diamond`
 
 ### Conversation Script
 

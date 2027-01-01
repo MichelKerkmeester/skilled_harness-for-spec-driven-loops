@@ -1,7 +1,7 @@
 ---
 title: "FMV-004 -- Idempotent rerun"
-description: "This scenario validates idempotency for `FMV-004`. Re-running the versioning over an already-versioned tree is a byte-level no-op, and a run that rewrites bytes is a failure even when every version string is correct."
-version: 1.0.0.4
+description: "Re-running the versioning over an already-versioned tree is a byte-level no-op."
+version: 1.0.1.0
 ---
 
 # FMV-004 -- Idempotent rerun
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates idempotency for `FMV-004`. Re-running the versioning over an already-versioned tree is a byte-level no-op, and a run that rewrites bytes is a failure even when every version string it produces is correct.
+This scenario validates idempotency for `FMV-004`. Re-running the versioning over an already-versioned tree is a byte-level no-op, and a run that rewrites bytes is a failure even when every version string it produces is correct. In the root summary form: It is safe only because the standard requires a byte-level no-op and requires line-wise edits. A YAML re-serializer produces the same version strings and a different file, which is why byte equality rather than value equality is the assertion.
 
 ### Why This Matters
 

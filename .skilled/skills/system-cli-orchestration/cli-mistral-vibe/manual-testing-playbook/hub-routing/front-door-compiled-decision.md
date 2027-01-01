@@ -1,6 +1,6 @@
 ---
 title: "VIB-ROUTE-001 -- Front-door compiled decision"
-description: "This scenario validates that the compiled-routing front door serves the cli-mistral-vibe decision for a Vibe prompt, and that it does so only because the snapshot identity matches the activation manifest."
+description: "The compiled-routing front door serves the cli-mistral-vibe decision for a Vibe prompt only if the snapshot identity matches the activation manifest."
 version: 1.0.6.0
 ---
 

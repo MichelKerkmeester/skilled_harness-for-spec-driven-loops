@@ -1,7 +1,7 @@
 ---
 title: "SP-024 -- Escalation trigger thresholds"
 description: "This scenario validates deep-path escalation to `@prompt-improver` for `SP-024`. It focuses on complexity, sensitivity, multi-stakeholder, and ambiguity routing to the deep path."
-version: 2.3.1.0
+version: 2.3.2.0
 ---
 
 # SP-024 -- Escalation trigger thresholds
@@ -11,6 +11,11 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Escalation count: 1/1 on the primary prompt, with an optional second variant. Desired outcome: the compliance trigger reaches the deep path.
+
+Desired user-visible outcome: The routing decision logged as `Escalation: @prompt-improver (<trigger reason>)`, plus the `@prompt-improver` input payload.
+
 
 This scenario validates that a high-risk prompt routes to `@prompt-improver` (the deep path) instead of being handled inline. The operator gives a HIPAA-sensitive data-handling prompt and verifies escalation occurs and names the reason.
 

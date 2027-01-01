@@ -1,7 +1,7 @@
 ---
 title: "GIT-012 -- Finish merge to main"
 description: "This scenario validates Finish merge to main for `GIT-012`. It focuses on verify finished work is merged locally on a current base branch and tested once on the merged result before any push."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # GIT-012 -- Finish merge to main
@@ -62,6 +62,7 @@ Re-run the scenario in a disposable scratch repository when the operator needs p
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../integration-and-pr/finish-merge-to-main.md` | Canonical per-feature execution contract |
+| [Finish and integration workflows](../../references/feature-catalog/features--workflows-and-remotes.md#finish-and-integration-workflows) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

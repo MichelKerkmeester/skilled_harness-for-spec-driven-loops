@@ -1,6 +1,6 @@
 ---
 title: "BOT-035 -- A routine block renders on the routines verb and its conflicts are refused"
-description: "This scenario proves that `bots routines` and `bots routines --json` list every bot carrying a routine block with its what, its parsed start, its does, its until and its switch, and that a routine beside a trigger and a tell beside a delivery target are each refused by name."
+description: "This scenario proves that `bots routines` lists every routine block with its parsed fields, and that a routine beside a trigger is refused by name."
 version: 1.0.12.0
 ---
 

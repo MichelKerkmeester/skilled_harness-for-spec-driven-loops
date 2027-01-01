@@ -1,6 +1,6 @@
 ---
 title: "BOT-296 -- An install with and without --full-access"
-description: "This scenario validates the full-access grant for `BOT-296`. It focuses on an install without the flag recording no grant, the refusal of the flag without a tty, and an install with the flag recording the grant and marking the job file."
+description: "This scenario proves that `--full-access` is refused without a tty, and that an install with the flag records the grant and marks the job file."
 version: 1.0.4.0
 ---
 

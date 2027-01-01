@@ -2,7 +2,7 @@
 id: one-command
 title: "one-command -- the show command builds the board and --out moves the page"
 description: "This scenario validates that one command builds the board of a packet and prints where it stands, and that --out puts the one page in another folder without changing the packet."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # one-command -- the show command builds the board and --out moves the page
@@ -133,6 +133,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, each turn's `history.txt` 
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [Show and the four views](../../references/feature-catalog/features.md#show-and-the-four-views) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

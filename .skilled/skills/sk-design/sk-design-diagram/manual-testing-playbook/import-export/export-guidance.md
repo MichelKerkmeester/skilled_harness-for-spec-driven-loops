@@ -1,7 +1,7 @@
 ---
 title: "IMP-003 -- Export guidance"
 description: "This scenario validates PNG/SVG export for `IMP-003`. It focuses on manual-only, diagram-only export via references/import-export/export.md, the Playwright PNG path, and an unchanged source HTML."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # IMP-003 -- Export guidance
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates PNG/SVG export for `IMP-003`. It focuses on manual-only, diagram-only export via `references/import-export/export.md`, the Playwright PNG path, and an unchanged source HTML.
+Verify that PNG/SVG export is manual-only, diagram-only, follows `references/import-export/export.md`, keeps the source HTML byte-unchanged, and never runs unprompted.
+
 
 ### Why This Matters
 

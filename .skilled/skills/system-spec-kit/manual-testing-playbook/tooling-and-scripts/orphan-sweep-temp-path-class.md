@@ -1,6 +1,6 @@
 ---
 title: "487 -- Orphan Sweep Temp-Path Class"
-description: "Manual check for the temp-path orphan kill class, the Darwin session-tree pgrep fix and the advisor preserve rules, combining the automated class matrix with a live dry run inside a working session."
+description: "The temp-path orphan kill class, the Darwin session-tree pgrep fix and the advisor preserve rules, with a live dry run."
 version: 1.0.4.0
 id: tooling-and-scripts-orphan-sweep-temp-path-class
 expected_workflow_mode: UNKNOWN

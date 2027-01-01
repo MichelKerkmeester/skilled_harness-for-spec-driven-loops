@@ -1,7 +1,7 @@
 ---
 title: "DLM-006 -- Status reports each stop value"
 description: "This scenario validates the runner's status output for the done, blocked, no_progress and capped stop values and the record refusal each final stop applies."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # DLM-006 -- Status reports each stop value
@@ -223,6 +223,9 @@ Capture the full command transcript, every appended row, the four status JSON li
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
 | [Loop Mode (/deep:loop)](../../../references/feature-catalog/features.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Stop values](../../references/feature-catalog/features--runner-items.md#stop-values) | Matching feature catalog entry |
+| [Status command](../../references/feature-catalog/features--runner-items.md#status-command) | Matching feature catalog entry |
+| [Setup and result presentation](../../references/feature-catalog/features--commands-contract-and-routing.md#setup-and-result-presentation) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

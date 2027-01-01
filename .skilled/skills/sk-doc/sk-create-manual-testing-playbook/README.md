@@ -9,7 +9,7 @@ trigger_phrases:
   - "benchmark package"
   - "behavior benchmark"
   - "/create:benchmark"
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # create-manual-testing-playbook
@@ -31,7 +31,9 @@ version: 1.0.11.0
 
 ### What It Does
 
-The mode authors a `manual-testing-playbook/` package for a skill or a system that needs repeatable manual validation. The root file `manual-testing-playbook/manual-testing-playbook.md` holds shared policy: the global preconditions, the evidence requirements, the review protocol and the release criteria. Each feature gets one file in a kebab-case category folder. That file is the only home of its execution truth, which covers the exact prompt, the exact command sequence, the expected signals, the evidence to capture and the pass or fail bar. A second operator can rerun the scenario from that file alone.
+The mode authors a `manual-testing-playbook/` package for a skill or a system that needs repeatable manual validation. One entry point `playbook.cjs` in `scripts/` owns every computed part. A writer writes only how a scenario is run. `playbook.cjs add` makes the scenario file with the next free ID. `playbook.cjs sync` keeps the links, the counts and the generated index table in the root playbook. `playbook.cjs check` and the commit gate judge the result.
+
+The root file `manual-testing-playbook/manual-testing-playbook.md` holds shared policy and one generated index table between the markers `<!-- playbook-index:start, written by playbook.cjs sync -->` and `<!-- playbook-index:end -->`. No per-scenario block stands on the root page any more. Each scenario gets one file in a kebab-case category folder. That file is the only home of its execution truth, which covers the exact prompt, the exact command sequence, the expected signals, the evidence to capture and the pass or fail bar. The `description` of a scenario is one plain sentence below 150 characters, because it becomes the table cell. A second operator can rerun the scenario from that file alone.
 
 The mode also authors benchmark packages across two families. MCP promotion writes a ten-section `benchmark-report.md` and a `source.md` pointer into a consuming skill's `mcp-server/benchmarks/benchmark-<YYYY-MM-DD>/` folder. Behavior benchmark writes a `<mode>/behavior-benchmark/` package holding an index, one scenario contract per table row and a Claude baseline. The packet never runs a benchmark and never writes a scorer.
 
@@ -43,13 +45,14 @@ A release decision often rests on a checklist someone wrote the night before. No
 
 ### The Scenario Contract
 
-Each per-feature file fills the same nine display fields from the root template's 9-column scenario contract. When all nine are filled, a different operator reproduces the run without asking the author a question.
+Each scenario file carries its execution truth: the exact prompt, the exact command sequence, the expected signals, the evidence to capture and the pass or fail bar. The `description` in its frontmatter is one plain sentence below 150 characters, because `playbook.cjs sync --index` copies it into the generated index table as the cell that says what the scenario checks. When the file is complete, a different operator reproduces the run without asking the author a question.
+
+The scenario file pins down what a second operator needs to reproduce the run:
 
 | Contract field | What the field pins down |
 |---|---|
-| **Feature ID** | a stable `{PREFIX}-{NNN}` label that ties the scenario to one feature file |
-| **Feature Name** | the short name a reader can restate |
-| **Scenario Name / Objective** | what the scenario proves, in one sentence |
+| **Scenario ID** | a stable `{PREFIX}-{NNN}` label that `playbook.cjs add` assigns |
+| **Description** | one plain sentence below 150 characters, becomes the table cell |
 | **Exact Prompt** | the verbatim text an operator or agent sends |
 | **Exact Command Sequence** | the ordered commands, with `->` between steps |
 | **Expected Signals** | the observable output that shows the scenario progressing |
@@ -80,16 +83,21 @@ The full workflow, report contract, naming convention and rules live in [`refere
 mkdir -p <skill>/manual-testing-playbook
 ```
 
-Expected result: no output. Then copy the fenced root scaffold from section 5 of [the playbook template](./assets/manual-testing-playbook-template.md) into `<skill>/manual-testing-playbook/manual-testing-playbook.md`. The template's other sections are the standards to read, not text to copy. The scaffold holds the policy sections, the category sections and the feature index.
+Expected result: no output. Then copy the fenced root scaffold from section 5 of [the playbook template](./assets/manual-testing-playbook-template.md) into `<skill>/manual-testing-playbook/manual-testing-playbook.md`. The scaffold holds the policy sections and the markers for the generated index table. Run `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs sync <skill> --index --write` to fill the table. The template's other sections are the standards to read, not text to copy.
 
-**Step 3: Validate the scaffold.**
+**Step 3: Add a scenario.**
 
 ```bash
-python3 .skilled/skills/sk-doc/scripts/validate_document.py \
-  <skill>/manual-testing-playbook/manual-testing-playbook.md --type playbook
+node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs add <skill> --category <name> --name <name>
 ```
 
-Expected output starts with `✅ VALID`. The report also names `Document type: playbook`, reports `Total issues: 0` and exits 0.
+Expected result: a skeleton scenario file with the next free ID. Fill in how the scenario is run, then run `playbook.cjs sync <skill> --write` to update the table, counts and links.
+
+**Step 4: Validate the package.**
+
+```bash
+node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs check <skill>
+```
 
 ---
 
@@ -204,10 +212,10 @@ The write sandbox also needs macOS. Elsewhere the run records `sandbox: unavaila
 
 | Check | How to run it | Pass looks like |
 |---|---|---|
+| Package check | `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs check <skill>` | One line when all is well, exit 0 |
+| Generated parts current | `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs sync <skill>` | Reports nothing, exit 0. With `--write` it repairs what it may |
 | Root playbook structure | `python3 .skilled/skills/sk-doc/scripts/validate_document.py <skill>/manual-testing-playbook/manual-testing-playbook.md --type playbook` | `✅ VALID` with `Total issues: 0` and exit 0 |
 | Operator contract | `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package <skill>/manual-testing-playbook` | One `PASS package=...` line with `violations=0 warnings=0` and exit 0 |
-| Authored benchmark report | `python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py <file> --type readme` against the new `benchmark-report.md` | A valid verdict. One section-order warning on `HEADLINE / OVERVIEW` is expected |
-| Authored artifact name | `python3 .skilled/skills/sk-doc/shared/scripts/check_authored_name_kebab.py benchmark-report` | `PASS: authored artifact name is kebab-case: benchmark-report` |
 
 The mode's own package passes the second check:
 
@@ -239,7 +247,8 @@ Expected final line: `PASS package=sk-doc/sk-create-manual-testing-playbook tier
 | [`assets/benchmark/benchmark-report-template.md`](./assets/benchmark/benchmark-report-template.md) | Fillable ten-section benchmark report scaffold |
 | [`assets/benchmark/source-template.md`](./assets/benchmark/source-template.md) | Fillable source pointer scaffold |
 | [`assets/benchmark/behavior-benchmark-index-template.md`](./assets/benchmark/behavior-benchmark-index-template.md) | Behavior benchmark package index scaffold |
-| [`scripts/validate-playbook-package.cjs`](./scripts/validate-playbook-package.cjs) | Operator-contract validator |
+| [`scripts/playbook.cjs`](./scripts/playbook.cjs) | One entry point: check, sync, add, drift, facts, run, record, benchmark |
+| [`scripts/validate-playbook-package.cjs`](./scripts/validate-playbook-package.cjs) | Operator-contract validator, an older name of the same work |
 | [`scripts/run-conversation-scenario.cjs`](./scripts/run-conversation-scenario.cjs) | Shared conversation runner |
 | [`scripts/record-playbook-run.cjs`](./scripts/record-playbook-run.cjs) | Saves a run into the skill's `manual-testing-playbook/z_benchmark/reports/` folder |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The mode's own operator package: scenarios across playbook and benchmark categories |

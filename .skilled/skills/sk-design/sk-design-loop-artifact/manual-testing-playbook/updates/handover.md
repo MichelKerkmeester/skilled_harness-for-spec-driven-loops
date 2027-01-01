@@ -1,8 +1,8 @@
 ---
 id: handover
 title: "handover -- a run that leaves a board behind ends its note with the board line"
-description: "This scenario validates that a session handing over work with a stored board ends its handover note with the one board line: the packet, the address or the word local, and current or behind."
-version: 1.0.3.0
+description: "This scenario validates that a run that leaves a board behind ends its note with the board line."
+version: 1.0.4.0
 ---
 
 # handover -- a run that leaves a board behind ends its note with the board line
@@ -107,6 +107,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `history.txt` a
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [The board line of a handover](../../references/feature-catalog/features.md#the-board-line-of-a-handover) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

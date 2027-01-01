@@ -2,7 +2,7 @@
 id: ci-surface-rule-index
 category: ci_surface
 title: 'The rule index quick checks catch an unpinned action, a missing README row and a pull_request_target'
-description: "This scenario validates the rule index for `ci-surface-rule-index`. It focuses on running the three quick checks `references/ci-workflow-standards.md` publishes against a workflow set that breaks each rule, and against this repository, where all three pass."
+description: "The three quick checks catch an unpinned action, a missing README row and a pull_request_target."
 version: 1.0.3.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "BOT-036 -- A cron start fires at the slot computed from the current clock"
-description: "This scenario proves that a cron start two minutes from now parses into a summary, installs as a launchd job held disabled until it is enabled, fires once at that slot and writes a run record, and that a cron whose shortest period is under 900 seconds is refused by the checker with `routine-floor-15-minutes` and by the install's preflight with `routine-floor-15-minutes`."
+description: "A cron start two minutes out installs as a held launchd job, fires once at its slot, writes a run record, and a sub-900-second cron is refused."
 version: 1.0.12.0
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, validation"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 2.1.7.0
+version: 2.1.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -88,6 +88,7 @@ This rule guards the anchor markers in spec documents. Retrieval chunks a docume
 | `.skilled/skills/system-spec-kit/runtime/lib/validation/orchestrator.ts` | Code | Runs the ANCHORS_VALID rule, the integrity checks and the nesting scan over each spec document |
 | `.skilled/skills/system-spec-kit/runtime/cli/lib/validator-registry.json` | Config | Describes the rule, its error severity and the nesting behavior it reports |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/anchor-contract.vitest.ts` | Test | Pins each anchor rule, including the nesting error and the adr-NNN allowance |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/anchors-valid-nested-anchor.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -284,6 +285,11 @@ Use this when spec documents need a validation pass with cleanup. The `progressi
 |---|---|---|
 | `runtime/cli/spec/progressive-validate.sh` | Code | Progressive 4-level validation wrapper around validate.sh |
 | `runtime/tests/progressive-validation.vitest.ts` | Test | Pipeline prerequisites, detect behavior, auto-fix transforms/diff logging, suggest guidance, report output modes, exit code contract, dry-run semantics, edge-case handling and level progression |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/recursive-phase-validation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/progressive-validation-for-spec-documents-pi-b2.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/phase-detection-scoring.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/phase-command-workflow.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/main-agent-review-and-verdict-handoff.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -374,6 +380,8 @@ Use this to validate a spec folder. The spec validation rule engine is the execu
 | `.skilled/skills/system-spec-kit/runtime/cli/rules/check-template-source.sh` | Code | Rule script discovered and executed by the orchestrator for template-source validation |
 | `.skilled/skills/system-spec-kit/runtime/cli/rules/check-toc-policy.sh` | Code | Rule script discovered and executed by the orchestrator for table-of-contents policy checks |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/validate-archive-recursive.vitest.ts` | Test | Covers `--include-archive` for a track, a declared sub-track and a phase parent, the refusal without `--recursive` and a symlinked `z_archive/` |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/spec-validation-rule-engine.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/spec-validation-archive-reach.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -440,6 +448,7 @@ The four rules carry `strict_only` in `runtime/cli/lib/validator-registry.json`.
 | `runtime/cli/tests/evidence-state-fingerprint.vitest.ts` | Test | Verified row and Watch Set behavior |
 | `runtime/cli/tests/generated-metadata-drift.vitest.ts` | Test | Synopsis drift behavior |
 | `runtime/cli/tests/evidence-marker-audit.vitest.ts` | Test | Bracket-depth audit behavior |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/strict-validation-addons-continuity-freshness-and-evidence-markers.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

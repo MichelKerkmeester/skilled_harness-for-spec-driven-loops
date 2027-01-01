@@ -1,6 +1,6 @@
 ---
 title: "CHT-006 -- The index resolves in both directions"
-description: "This scenario validates the chart lookup for `CHT-006`. It confirms every catalog row reaches a file that identifies itself with the same id, and that every chart form on disk appears in the catalog."
+description: "Every catalog row reaches a file that identifies itself with the same id, and every chart form on disk appears in the catalog."
 stage: validation
 version: 0.23.0.4
 ---

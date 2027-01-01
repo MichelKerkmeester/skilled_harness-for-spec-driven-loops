@@ -8,7 +8,7 @@ trigger_phrases:
   - "skip clear screen"
 importance_tier: important
 contextType: implementation
-version: 3.0.0.0
+version: 3.0.1.0
 ---
 
 # SP-002 -- $raw passes through with no checklist
@@ -18,6 +18,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Confirm that `$raw` skips the checklist and the CLEAR screen and returns the input with only the asked-for cleanup.
+
 
 This scenario validates `$raw` passthrough for `SP-002`. It focuses on confirming the prefix bypasses the checklist and the CLEAR screen, and that the prompt comes back carrying only the change the operator requested.
 

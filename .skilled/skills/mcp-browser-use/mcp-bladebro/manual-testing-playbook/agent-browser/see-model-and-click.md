@@ -1,7 +1,7 @@
 ---
 title: "BB-007 -- Page model and a click by text"
 description: "This scenario validates `see model` and `act click` for `BB-007`. It focuses on refs in the page model and one click dispatched by its visible text."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BB-007 -- Page model and a click by text
@@ -73,6 +73,7 @@ Both JSON outputs.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `agent-browser/see-model-and-click.md` | Canonical per-feature execution contract |
+| [Page reads](../../references/feature-catalog/features--browsers-and-transport.md#page-reads) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

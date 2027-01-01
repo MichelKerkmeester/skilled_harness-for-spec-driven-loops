@@ -2,7 +2,7 @@
 id: auto-with-flag
 title: "auto-with-flag -- the --board flag answers in advance and no question is asked"
 description: "This scenario validates that a command run in auto mode with --board bound asks no board question at all, in the agreed words or any other words, and stores the flag's answer."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # auto-with-flag -- the --board flag answers in advance and no question is asked
@@ -118,6 +118,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [The question in the commands](../../references/feature-catalog/features.md#the-question-in-the-commands) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

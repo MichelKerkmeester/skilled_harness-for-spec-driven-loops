@@ -1,7 +1,7 @@
 ---
 title: "DR-074 -- Frontier graph mirror closes unanswered nodes as claims"
-description: "This scenario validates that under the expansive mode the frontier node store is mirrored into the coverage graph, that a pruned node never reaches the graph, and that a node closed without an answer is re-kinded from QUESTION to a closed CLAIM, for `DR-074`."
-version: 1.0.3.0
+description: "Under the expansive mode the frontier node store mirrors into the coverage graph, and a node closed without an answer becomes a closed CLAIM."
+version: 1.0.4.0
 ---
 
 # DR-074 -- Frontier graph mirror closes unanswered nodes as claims
@@ -24,9 +24,10 @@ Question coverage and source diversity divide by every QUESTION node in the grap
 
 Operators run the commands below and confirm the projection rules, the workflow wiring and the end-to-end upsert.
 
-- Objective: Confirm that a pruned node is never written, that an open node stays a QUESTION, that an exhausted node becomes a closed CLAIM that leaves coverage and source diversity at their base values, that a child links to its parent by `DERIVED_FROM`, and that the workflow step runs both commands and skips the upsert when no node is projected.
+- Objective: Confirm that a pruned node is never written, that an open node stays a QUESTION, that an exhausted node becomes a closed CLAIM that leaves coverage and source diversity at their base values, that a child links to its parent by `DERIVED_FROM`, and that the workflow step runs both commands and skips the upsert when no node is projected. Verify that under the expansive mode the frontier node store is mirrored into the coverage graph, that a pruned node never reaches the graph, that a node closed without an answer becomes a closed CLAIM, and that the upsert is skipped when no node is projected.
 - Real user request: Show me that the frontier reaches the coverage graph, and that a sub-question the run gave up on no longer drags the coverage numbers down.
 - Prompt: `Check that under expansive depth mode the frontier node store is mirrored into the coverage graph, that a pruned node never reaches the graph, that a node closed without an answer becomes a closed CLAIM instead of a QUESTION, and that the upsert is skipped when no node is projected. Return a PASS or FAIL verdict with the reason.`
+- Prompt summary: Check that under expansive depth mode the frontier node store is mirrored into the coverage graph, that a pruned node never reaches the graph, that a node closed without an answer becomes a closed CLAIM instead of a QUESTION, and that the upsert is skipped when no node is projected. Return a PASS or FAIL verdict with the reason.
 - Expected execution process: Run the projection cases, the workflow order case and the end-to-end mirror case by file stem, then read the closed status set in the admission helper and the skip condition on the workflow step.
 - Expected signals: The five projection cases pass. The workflow case finds the mirror step right after `step_graph_upsert`, running `frontier-admit.cjs graph` and `upsert.cjs`. The end-to-end case inserts two nodes and one edge from an open node and an exhausted child. The closed status set names `blocked`, `exhausted` and `abstained`. The step skips its second command when the first one reports no nodes.
 - Desired user-visible outcome: The operator can say the frontier reaches the graph on every expansive iteration, and that a node closed without an answer no longer lowers question coverage or source diversity.
@@ -91,7 +92,7 @@ The tests re-kind only an `exhausted` node. The `blocked` and `abstained` status
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/features--convergence.md#expansive-depth-mode---depth-modeexpansive` covers the frontier graph mirror; the implementation anchors below are the contract |
+| [Expansive depth mode (--depth-mode=expansive)](../../references/feature-catalog/features--convergence.md#expansive-depth-mode---depth-modeexpansive) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -111,4 +112,3 @@ The tests re-kind only an `exhausted` node. The `blocked` and `abstained` status
 - Playbook ID: DR-074
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/frontier-graph-mirror-closes-unanswered-nodes.md`
-- Feature catalog status: `references/feature-catalog/features--convergence.md#expansive-depth-mode---depth-modeexpansive` covers the frontier graph mirror under expansive depth mode.

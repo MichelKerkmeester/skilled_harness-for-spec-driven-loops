@@ -3,7 +3,7 @@ id: frontend-surface-mobile-swift
 category: frontend_surface
 stage: routing
 title: 'Mobile Swift routing'
-description: "This scenario validates MOBILE_SWIFT routing. It confirms a request about the SwiftUI layout of an iPhone screen loads the cross-stack core, the Swift screen review guide and the generic design sign list, rather than a markup or Figma resource set."
+description: "This scenario validates MOBILE_SWIFT routing. It confirms a request about the SwiftUI layout of an iPhone screen loads the cross-stack core, the Swift screen review guide and the generic design sign list."
 expected_intent: MOBILE_SWIFT
 expected_resources:
   - references/frontend-practice.md

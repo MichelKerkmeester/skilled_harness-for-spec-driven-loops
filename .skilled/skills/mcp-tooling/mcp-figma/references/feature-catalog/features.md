@@ -1,7 +1,7 @@
 ---
 title: "mcp-figma: Render and create"
 description: "Feature catalog for the render and create category of the mcp-figma skill."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "important"
 contextType: "general"
 trigger_phrases:
@@ -120,6 +120,8 @@ Use this to bring up and maintain the link between the terminal and Figma Deskto
 | `scripts/daemon.sh` | Code | Daemon status/health helper |
 | `manual-testing-playbook/detection-setup/safe-connect.md` | Playbook | Proves safe connect runs the plugin bridge with no patch and yolo stays consent-gated |
 | `manual-testing-playbook/daemon-health/daemon-status-diagnose.md` | Playbook | Proves the daemon health verbs are read-only and the token stays out of output |
+| `.skilled/skills/mcp-tooling/mcp-figma/manual-testing-playbook/detection-setup/figma-desktop-required.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/mcp-tooling/mcp-figma/manual-testing-playbook/detection-setup/binary-detection.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -164,6 +166,9 @@ Use this to read the live Figma document without changing it. List or find nodes
 | `references/figma-cli-reference.md` | Document | Inspect verb surface and read-only classification |
 | `references/tool-surface.md` | Document | READ-ONLY gating taxonomy for the inspect verbs |
 | `manual-testing-playbook/read-only/read-only-inspect.md` | Playbook | Proves an inspect verb returns structure without changing the document |
+| `.skilled/skills/mcp-tooling/mcp-figma/manual-testing-playbook/figma-to-code/token-drift.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/mcp-tooling/mcp-figma/manual-testing-playbook/figma-to-code/node-to-token-markup.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/mcp-tooling/mcp-figma/manual-testing-playbook/figma-to-code/check-built-screen.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

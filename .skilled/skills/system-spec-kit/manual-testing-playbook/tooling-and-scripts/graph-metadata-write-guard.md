@@ -1,6 +1,6 @@
 ---
 title: "488 -- Graph metadata write guard through a linked specs root"
-description: "This scenario validates that a backfill run from a project whose specs folder links into another workspace's track writes graph metadata at the real track path, and that a packet outside both workspaces is refused, using disposable directories under the operating-system temp directory."
+description: "A backfill from a linked specs root writes graph metadata at the real track path, and a packet outside both workspaces is refused."
 version: 1.0.3.0
 ---
 

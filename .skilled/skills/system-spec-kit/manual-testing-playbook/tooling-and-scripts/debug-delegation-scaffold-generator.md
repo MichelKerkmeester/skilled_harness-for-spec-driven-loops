@@ -1,7 +1,7 @@
 ---
 title: "DBG-SCAF-001 -- Debug-delegation scaffold generator + failure-threshold prompt rehearsal"
-description: "Validates that scaffold-debug-delegation.sh generates a well-formed debug-delegation.md from a synthetic failure trail, that versioned filenames work when prior scaffolds exist, and that the y/n/skip prompt in speckit-implement.yaml/speckit-complete.yaml never autonomously dispatches @debug."
-version: 1.6.2.0
+description: "scaffold-debug-delegation.sh generates a well-formed handoff from a failure trail, and the prompt never auto-dispatches @debug."
+version: 1.6.3.0
 id: tooling-and-scripts-debug-delegation-scaffold-generator
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -104,6 +104,12 @@ Capture, for every step in the Commands sequence above:
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Debug-delegation scaffold generator](../../references/feature-catalog/features--runtime-services.md#debug-delegation-scaffold-generator) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
 

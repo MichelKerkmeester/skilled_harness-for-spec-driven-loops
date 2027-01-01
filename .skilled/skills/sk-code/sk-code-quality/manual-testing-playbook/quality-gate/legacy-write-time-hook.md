@@ -2,7 +2,7 @@
 id: CQ-016
 category: quality_gate
 title: 'The legacy write-time hook warns on a labelled comment and says nothing else'
-description: "This scenario validates the legacy Claude `PostToolUse` adapter for `CQ-016`. It feeds the adapter a `Write` payload naming a file with one labelled comment and confirms the warning it prints and its exit status, then feeds it a payload for a tool the adapter does not handle and confirms it stays silent."
+description: "The legacy write-time adapter warns on a `Write` payload naming a labelled comment, prints nothing for an unhandled tool, and exits 0 either way."
 expected_intent: QUALITY
 expected_resources:
   - scripts/hooks/claude-posttooluse.sh

@@ -1,6 +1,6 @@
 ---
 title: "BOT-117 -- A chat message queued behind a running one sees that run's reply"
-description: "This scenario validates the conversations for `BOT-117`. It sends a second Telegram line through the local stand-in while the first line's run still holds the bot, then proves the second run is handed the first line, the first reply and its own line last, because the drain renders the conversation at dispatch, on the stub executor and on pi DeepSeek V4.1 Flash."
+description: "A chat message queued behind a running one sees that run reply before its own answer."
 version: 1.0.12.0
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "DIA-002 -- Editorial style and connectors"
 description: "This scenario validates the editorial design system and mandatory connector rules for `DIA-002`. It focuses on the 4px grid, single-accent focal rule, orthogonal elbows, fanned attach points, masked arrow labels, and bottom-strip legend."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DIA-002 -- Editorial style and connectors
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates the editorial design system and mandatory connector rules for `DIA-002`. It focuses on the 4px grid, single-accent focal rule, orthogonal elbows, fanned attach points, masked arrow labels, and bottom-strip legend.
+Verify the design system is applied exactly: 4px grid, one accent on at most 2 focal elements, the five mandatory connector rules, correct typography roles, and the legend as a bottom strip.
+
 
 ### Why This Matters
 

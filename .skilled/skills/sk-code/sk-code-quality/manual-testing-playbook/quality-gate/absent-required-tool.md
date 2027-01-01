@@ -2,7 +2,7 @@
 id: CQ-006
 category: quality_gate
 title: 'Absent required tool reports unverified'
-description: "This scenario validates the gate run for `CQ-006`. It builds fixture F06, a temporary repository whose committed config names a required P0 check for a tool that is not installed, and confirms the row reads `SKIPPED_ABSENT` with a repair line, the run is UNVERIFIED with exit 4, and the envelope keeps the changed file and makes no pass claim."
+description: "A configured required check whose tool is missing reports `UNVERIFIED` with a repair line and exits 4."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md

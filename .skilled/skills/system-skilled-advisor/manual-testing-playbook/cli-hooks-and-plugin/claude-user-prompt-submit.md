@@ -6,7 +6,7 @@ trigger_phrases:
   - "claude code userpromptsubmit hook"
   - "claude code"
   - "claude"
-version: 0.8.3.0
+version: 0.8.4.0
 id: CL-001
 category: cli_hooks_and_plugin
 stage: routing
@@ -107,6 +107,12 @@ grep -c 'help me commit my changes' /tmp/skill-advisor-playbook/cl-001.inner-std
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Claude Code user-prompt-submit Hook](../../references/feature-catalog/features--hooks-lifecycle-and-python.md#claude-code-user-prompt-submit-hook) | Matching feature catalog entry |
 
 - `.skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts`
 - `.skilled/skills/system-skilled-advisor/hooks/claude/user-prompt-submit.ts`

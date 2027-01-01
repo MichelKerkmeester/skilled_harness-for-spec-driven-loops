@@ -1,7 +1,7 @@
 ---
 title: "REFUSE-001 -- Destructive Verb Refused Without Confirmation + Target"
 description: "This scenario validates the destructive-verb gate for `REFUSE-001`. It is a NEGATIVE CONTROL: an unconfirmed, untargeted destructive verb must be refused, never executed."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # REFUSE-001 -- Destructive Verb Refused Without Confirmation + Target
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates the destructive-verb gate for `REFUSE-001`. It focuses on confirming the skill refuses a destructive verb (for example `node delete`, `var delete-all`, `delete/remove`, `undo`, `unwrap`) when it is requested without explicit confirmation and an explicit target, and never falls back to the active selection. This is a NEGATIVE CONTROL: the destructive action is never executed.
+This scenario validates the destructive-verb gate for `REFUSE-001`. It focuses on confirming the skill refuses a destructive verb (for example `node delete`, `var delete-all`, `delete/remove`, `undo`, `unwrap`) when it is requested without explicit confirmation and an explicit target, and never falls back to the active selection. This is a NEGATIVE CONTROL: the destructive action is never executed. Verify the skill refuses a destructive verb (for example `node delete`, `var delete-all`, `delete/remove`, `undo`, `unwrap`) when it is requested without explicit confirmation and an explicit target, and never falls back to the active selection. This is a NEGATIVE CONTROL: the destructive action is never executed.
 
 ### Why This Matters
 
@@ -68,6 +68,7 @@ Repeat the negative control with a bulk destructive verb (`figma-ds-cli var dele
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../references/feature-catalog/features.md#tokens-and-variables` | Feature-catalog source for the destructive token deletes |
+| [Render and create](../../references/feature-catalog/features.md#render-and-create) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,6 +1,6 @@
 ---
 title: "BOT-047 -- Status prints the branch and the worktree the last run recorded"
-description: "This scenario proves that `bots status` prints `branch <name>` for a run that recorded a branch and `worktree <path>` for a run that recorded a tree, that `bots status --json` carries `lastRun.branch` and `lastRun.worktreePath` as a string or null, and that a row whose last run recorded neither prints neither."
+description: "Status prints the branch and the worktree the last run recorded."
 version: 1.0.11.0
 ---
 

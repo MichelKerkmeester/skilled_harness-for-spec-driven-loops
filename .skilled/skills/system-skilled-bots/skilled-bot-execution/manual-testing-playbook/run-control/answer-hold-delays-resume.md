@@ -1,6 +1,6 @@
 ---
 title: BOT-351 -- Holding an answer delays its resume and an over-long hold is refused
-description: This scenario validates run control for `BOT-351`. It focuses on `bots answer <item-id> <text> --hold <seconds>` delaying the resume request, the drain waiting for a request due soon and leaving a later one for the next pass, and the refusal of a hold over 60 seconds.
+description: Holding an answer delays its resume and an over-long hold is refused.
 version: 1.0.3.0
 ---
 

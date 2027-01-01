@@ -1,7 +1,7 @@
 ---
 title: "DRV-033 -- Review reducer surfaces blocked-stop history across registry, dashboard, and next-focus"
-description: "Verify that blocked_stop events preserve the review gate bundle in blockedStopHistory, render in the dashboard, and rewrite the strategy next-focus anchor with recovery guidance."
-version: 1.11.2.0
+description: "Verify that blocked_stop events preserve the gate bundle, render in the dashboard, and rewrite the next-focus anchor."
+version: 1.11.3.0
 ---
 
 # DRV-033 -- Review reducer surfaces blocked-stop history across registry, dashboard, and next-focus
@@ -76,6 +76,12 @@ Privilege `deep-review-findings-registry.json` as the reducer-owned source of tr
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
+| [Dashboard](../../references/feature-catalog/features--state-management.md#dashboard) | Matching feature catalog entry |
+| [Findings registry](../../references/feature-catalog/features--state-management.md#findings-registry) | Matching feature catalog entry |
+| [Strategy tracking](../../references/feature-catalog/features--state-management.md#strategy-tracking) | Matching feature catalog entry |
+| [Quality gates](../../references/feature-catalog/features--severity-system.md#quality-gates) | Matching feature catalog entry |
+| [Claim adjudication](../../references/feature-catalog/features--severity-system.md#claim-adjudication) | Matching feature catalog entry |
+| [Convergence check](../../references/feature-catalog/features--depth-and-convergence.md#convergence-check) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -93,4 +99,3 @@ Privilege `deep-review-findings-registry.json` as the reducer-owned source of tr
 - Playbook ID: DRV-033
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/blocked-stop-reducer-surfacing.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

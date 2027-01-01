@@ -2,7 +2,7 @@
 id: CQ-019
 category: quality_gate
 title: 'A request the runner cannot honour exits 3 and names the reason'
-description: "This scenario validates the runner's refusal codes for `CQ-019`. It sends the runner eight requests it cannot honour and reads the gate, the exit code and the `errors[]` row each one produces: an unknown flag, a named config that is absent, a named file that is missing and one outside the root, a ref with no merge base, a config left at the old root path, a folder that is not a repository and a hub folder that carries no registry."
+description: "Each refusal code names its own unanswerable request with exit 3, and no refused run reports a gate value about the change."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md

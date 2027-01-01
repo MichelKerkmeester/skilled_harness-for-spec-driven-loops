@@ -52,7 +52,7 @@
     "entities": [],
     "causal_summary": "Phases 10 to 14 depend on each other and span several sessions, models and repositories",
     "created_at": "2027-01-01T14:25:57Z",
-    "last_save_at": "2027-01-01T17:32:39.930Z",
+    "last_save_at": "2027-01-01T21:04:12.857Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,13 +63,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:dc85ea0fdbb17c12a1e0d660c0d22e848cf9a673e46d15e36143915861a0abb3",
+    "source_fingerprint": "sha256:2160edb5b1fca3f2607a517054dc4fbac8cd25d976c4645b9c44238c4cc37e71",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b40fd8ff2b40a9fd14f2ffda3459a448412bc8e04c7d58865dbc7d3584f93bba",
       "plan.md": "42dee1cf65c1b16572e04589b3f8c6150de96e161189237a9f4d640f72c3f20b",
       "tasks.md": "0a95d5eaadc793bbd001b29ac746791a70275604c685aeb4a3b9060cb47577ec",
-      "decision-record.md": "b2ab1183fbca89896c0d5aa03b2c8529f5484c264c3016785401be6582ccbdf2"
+      "decision-record.md": "3bea2937a7101893fa80630a2edff3505db55b0ef40650178e755b4beeed3dce"
     },
     "last_active_child_id": null,
     "last_active_at": null

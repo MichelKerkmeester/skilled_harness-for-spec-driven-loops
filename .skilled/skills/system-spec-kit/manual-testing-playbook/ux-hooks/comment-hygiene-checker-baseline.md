@@ -1,7 +1,7 @@
 ---
 title: "119-A -- Comment Hygiene — Checker Script Baseline"
-description: "This scenario validates the shared comment hygiene checker script for `119-A`. It focuses on verifying violation detection, allowed-class pass-through, escape-hatch suppression, and zero false-positives on production source — the foundation all runtime enforcement tiers depend on."
-version: 1.6.1.0
+description: "The comment hygiene checker detects violations, passes allowed classes, honors escape hatches, and shows zero false positives."
+version: 1.6.2.0
 id: ux-hooks-a-comment-hygiene-checker-baseline
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -29,7 +29,7 @@ Operators run the exact prompt and command sequence for `119-A` and confirm the 
 
 - Objective: Confirm the checker correctly detects forbidden ephemeral-artifact patterns, passes all allowed-class patterns, honours the `hygiene-ok` escape, and produces zero false positives on clean production source.
 - Real user request: `Run the comment hygiene checker baseline: violation file exits 1, allowed file exits 0, mixed file with hygiene-ok escape exits 0, and spec-document-finder.ts exits 0.`
-- Prompt: `Run the comment hygiene checker baseline validation against all four fixtures and report the pass/fail verdict with evidence.`
+- Prompt: `Run check-comment-hygiene.sh on violation.ts, allowed.ts, mixed.ts, and spec-document-finder.ts. Report each exit code.`
 - Expected execution process: Create three fixture files, then run the checker on each one and on a known-clean production file. Compare exit codes against expected values.
 - Expected signals: violation.ts → exit 1 with violation line reported; allowed.ts → exit 0 with no output; mixed.ts → exit 0 (escape suppresses the ADR line); context-server.ts → exit 0
 - Desired user-visible outcome: All four assertions match expected exit codes; any deviation is reported as a failure with exact checker output.

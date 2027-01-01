@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Operator loop"
 description: "Feature catalog for the operator loop category of the skilled-bot-execution skill."
-version: 1.0.11.0
+version: 1.0.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -109,6 +109,7 @@ Use this to turn a folder of plain text meeting notes into ClickUp tickets you c
 | `.skilled/skills/system-skilled-bots/backend/tests/ticket-proposals.vitest.ts` | Test | The scan rules, the collect refusals, the untrusted read, the ClickUp states through a fake fetch and the way back after a failed confirm |
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-tickets.vitest.ts` | Test | The child write refusal as its own process and one whole run from the precheck to the raised items |
 | `.skilled/skills/system-skilled-bots/backend/tests/recipe-smoke.vitest.ts` | Test | One whole run of the recipe through the stub executor |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/meeting-notes-become-tickets.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -180,6 +181,8 @@ Use this to announce each run's outcome to its declared targets at most once, af
 | `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Test | Target resolution, one notice per failure streak and the threshold notice sent to failure targets |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/fatigue-stop-notice.md` | Playbook | A failure at the fatigue threshold still sends a stop notice to the configured target |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/delivery-channel-unknown` | Fixture | A definition with a delivery channel the checker must refuse |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/desktop-delivery-recorded.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/quiet-hours-and-repeat-window.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

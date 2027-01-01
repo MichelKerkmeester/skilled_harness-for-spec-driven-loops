@@ -1,7 +1,7 @@
 ---
 title: "MCP-M018 -- Append to a Document Page"
 description: "This scenario validates Append to a Document Page for `MCP-M018`. Objective: Verify `clickup_update_document_page` appends without overwriting the page."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # MCP-M018 -- Append to a Document Page
@@ -28,6 +28,8 @@ Verify `clickup_update_document_page` appends without overwriting the page. A fa
 - **Pass/fail:** PASS if the earlier content survives and the new line is at the end; FAIL if the earlier content is gone
 
 ---
+
+Root page prompt: `"Append 'Appended line' to page PAGE_ID of document DOC_ID."`
 
 ## 3. TEST EXECUTION
 
@@ -68,5 +70,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Documents
 - Playbook ID: MCP-M018
+- Catalog reference: `../references/feature-catalog/features--mcp-docs-and-files.md#clickup_update_document_page` (MCP-M018)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-documents/update-document-page.md`

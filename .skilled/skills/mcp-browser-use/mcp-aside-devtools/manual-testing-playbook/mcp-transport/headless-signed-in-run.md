@@ -1,7 +1,7 @@
 ---
 title: "ASD-031 -- Headless signed-in run"
-description: "This scenario validates that a headless copy of the Aside profile opens a signed-in page with no window for `ASD-031`. It starts the copy with headless-profile.sh, reads the page through the chrome_devtools_headless manual and stops it."
-version: 1.0.0.0
+description: "This scenario validates that a headless copy of the Aside profile opens a signed-in page with no window and that `stop` ends the copy."
+version: 1.0.1.0
 ---
 
 # ASD-031 -- Headless signed-in run
@@ -87,6 +87,7 @@ Capture the start JSON, the Code Mode script, its returned text with personal da
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `.skilled/skills/mcp-browser-use/mcp-chrome-devtools/manual-testing-playbook/mcp-parallel-instances/headless-instance.md` | BDG-023 drives the same headless route from the Chrome DevTools side |
+| [Headless signed-in runs](../../references/feature-catalog/features--install-and-mcp.md#headless-signed-in-runs) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

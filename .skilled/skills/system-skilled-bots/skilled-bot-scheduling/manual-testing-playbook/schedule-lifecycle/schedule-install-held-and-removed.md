@@ -1,7 +1,7 @@
 ---
 title: "BOT-021 -- A schedule installs held disabled and uninstalls cleanly"
 description: "This scenario validates the launchd installer for `BOT-021`. It focuses on a first install landing a linted job file that is held disabled, showing in status, and being removed by uninstall."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-021 -- A schedule installs held disabled and uninstalls cleanly
@@ -100,6 +100,7 @@ rm -rf "$W" && unset -f pbots records
 
 ### Expected
 
+- Generic form of the two refusal checks: `bots schedule install drain --repo <checkout without .skilled>` prints `bots: runner-unresolved: <path> is missing; install Skilled in that checkout or link its .skilled folder, then run this again` with `exit=4`, and `bots schedule preview <missing bot>` prints `bots: read failed: <bot> BOT.md: definition-missing` with `exit=4`. Both checks happen before the normal held install.
 - Install: step lines for the transaction, then `bots: installed com.skilled.bots.<...> at <plist path>`, `bots: held disabled (...); nothing fires until: bots enable pb-weekday`, `bots: next fire: ...`, `bots: check: ...` and `exit=0`.
 - The no-`.skilled` checkout prints `bots: runner-unresolved: $W/no-skilled/.skilled/bin/bots.cjs is missing; install Skilled in that checkout or link its .skilled folder, then run this again` and `exit=4`.
 - `schedule preview pb-missing` prints `bots: read failed: pb-missing BOT.md: definition-missing` and `exit=4`.

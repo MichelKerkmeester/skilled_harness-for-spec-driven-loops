@@ -1,7 +1,7 @@
 ---
 title: "DRV-010 -- Strategy next focus and dimension rotation"
 description: "Verify that the strategy rotates through dimensions and respects exhausted approaches."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-010 -- Strategy next focus and dimension rotation
@@ -65,7 +65,7 @@ Check the strategy template for explicit dimension tracking sections and verify 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [Strategy tracking](../../references/feature-catalog/features--state-management.md#strategy-tracking) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,3 @@ Check the strategy template for explicit dimension tracking sections and verify 
 - Playbook ID: DRV-010
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/strategy-next-focus-and-dimension-rotation.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

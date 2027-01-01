@@ -16,7 +16,7 @@ expected_leaf_resources:
     leaf_resource_id: assets/skill/skill-md-template.md
   - workflow_mode: sk-create-skill
     leaf_resource_id: assets/skill/skill-reference-template.md
-version: 2.1.5.0
+version: 2.1.6.0
 ---
 
 # SD-011: Large-Prompt Stress (cli-opencode stall mitigation)
@@ -27,7 +27,7 @@ This document captures the routing-gold contract, current behavior, execution no
 
 ## 1. OVERVIEW
 
-This scenario validates large-prompt SKILL_CREATION dispatch for `SD-011`. It focuses on keeping cli-opencode routing stable when the skill-creation request is long enough to require stdin-redirection mitigation.
+This scenario validates large-prompt SKILL_CREATION dispatch for `SD-011`. It focuses on keeping cli-opencode routing stable when the skill-creation request is long enough (~3000-char prompt) to require stdin-redirection mitigation.
 
 ### Why This Matters
 

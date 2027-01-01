@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-scheduling: Scheduling"
 description: "Feature catalog for the scheduling category of the skilled-bot-scheduling skill."
-version: 1.0.28.0
+version: 1.0.29.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -349,6 +349,8 @@ Every other job is.
 | `.skilled/skills/system-skilled-bots/backend/tests/label.vitest.ts` | Test | Bot labels, drain labels and foreign labels. The listener, daemon and tunnel labels are exercised through `installer.vitest.ts` |
 | `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/references/schedule-lifecycle.md` | Document | The schedule lifecycle verbs and their safety notes |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/schedule-weekday-bot.md` | Playbook | Routes a schedule request to the schedule mode |
+| `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/schedule-install-held-and-removed.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/host-backup-restore.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -552,6 +554,7 @@ A damaged switch reads as set.
 | `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Test | Disabled and paused refusals and switches out of a tampering child's reach |
 | `.skilled/skills/system-skilled-bots/backend/tests/installer.vitest.ts` | Test | A reinstall stops at a kill switch and unreadable switches are refused |
 | `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/pause-and-disable-switches.md` | Playbook | BOT-020 Pause and disable stop a bot's runs until lifted |
+| `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/weekday-schedule-conversation-pause.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

@@ -1,7 +1,7 @@
 ---
 title: "DRV-075 -- Covered custom dimension reaches the all-dimensions-clean stop"
 description: "This scenario validates that a configured custom review dimension, once covered, lets the review reach its clean stop for `DRV-075`. It focuses on the all_dimensions_clean reason and on the review pivot seeding no unswept-dimension for the covered name."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DRV-075 -- Covered custom dimension reaches the all-dimensions-clean stop
@@ -76,7 +76,7 @@ If command 1 fails, check that the reducer marks the configured custom name as c
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/features--review-dimensions.md#custom-review-dimensions` covers custom review dimensions; the implementation anchors below are the contract |
+| [Custom review dimensions](../../references/feature-catalog/features--review-dimensions.md#custom-review-dimensions) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

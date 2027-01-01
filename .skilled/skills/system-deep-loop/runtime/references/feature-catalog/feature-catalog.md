@@ -2,7 +2,7 @@
 title: "runtime/: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality source anchors for the runtime/ skill."
 importance_tier: "important"
-version: 1.4.32.0
+version: 1.4.33.0
 contextType: "general"
 trigger_phrases:
   - "runtime/ feature catalog"
@@ -17,15 +17,15 @@ The `runtime/` skill holds the shared libraries and direct `.cjs` scripts that r
 
 | Category | Features | Details |
 |---|---|---|
-| [Executor](#executor) | 7 | [features--executor-and-prompts.md](features--executor-and-prompts.md) |
-| [Prompt rendering](#prompt-rendering) | 2 | [features--executor-and-prompts.md](features--executor-and-prompts.md) |
+| [Executor](#executor) | 7 | [features--executor.md](features--executor.md) |
+| [Prompt rendering](#prompt-rendering) | 2 | [features--prompts.md](features--prompts.md) |
 | [Validation](#validation) | 3 | [features--graph-council-and-checks.md](features--graph-council-and-checks.md) |
 | [State safety](#state-safety) | 13 | [features--state-and-lifecycle.md](features--state-and-lifecycle.md) |
 | [Scoring](#scoring) | 2 | [features--graph-council-and-checks.md](features--graph-council-and-checks.md) |
 | [Coverage graph](#coverage-graph) | 7 | [features--graph-council-and-checks.md](features--graph-council-and-checks.md) |
 | [Script entry points](#script-entry-points) | 8 | [features--script-entry-points.md](features--script-entry-points.md), [features--graph-council-and-checks.md](features--graph-council-and-checks.md) |
 | [Council](#council) | 2 | [features--graph-council-and-checks.md](features--graph-council-and-checks.md) |
-| [Fan-out](#fan-out) | 10 | [features--fanout-results-and-recovery.md](features--fanout-results-and-recovery.md), [features--fanout-run.md](features--fanout-run.md) |
+| [Fan-out](#fan-out) | 10 | [features--fanout-merge.md](features--fanout-merge.md), [features--fanout-pool.md](features--fanout-pool.md), [features--fanout-run.md](features--fanout-run.md) |
 | [Lifecycle](#lifecycle) | 2 | [features--state-and-lifecycle.md](features--state-and-lifecycle.md) |
 | [Observability](#observability) | 3 | [features--state-and-lifecycle.md](features--state-and-lifecycle.md) |
 | [Testing](#testing) | 2 | [features--graph-council-and-checks.md](features--graph-council-and-checks.md) |
@@ -36,13 +36,13 @@ The `runtime/` skill holds the shared libraries and direct `.cjs` scripts that r
 
 | Feature | What it does |
 |---|---|
-| [Executor config](features--executor-and-prompts.md#executor-config) | Normalizes per-iteration executor settings for native and CLI dispatch, with per-kind capability records and context budgets. |
-| [Executor audit](features--executor-and-prompts.md#executor-audit) | Writes executor provenance into iteration logs, blocks recursive CLI dispatch and spawns audited child commands with masked receipts. |
-| [Fallback router](features--executor-and-prompts.md#fallback-router) | Decides whether a failed model falls back to a separate account pool or fails fast, and runs single-call failover across the pools. |
-| [Fallback-router typed reroute](features--executor-and-prompts.md#fallback-router-typed-reroute) | Adds typed route metadata and trace fields, and checks the fallback graph before dispatch. |
-| [Research Claude config dir](features--executor-and-prompts.md#research-claude-config-dir) | Runs a research iteration on cli-claude-code under the configured Claude config dir and records that dir in the audit. |
-| [Landed iteration is not redispatched](features--executor-and-prompts.md#landed-iteration-is-not-redispatched) | Skips the one allowed redispatch when a verify failure means the iteration already landed. |
-| [Secret redaction](features--executor-and-prompts.md#secret-redaction) | Maps credential and identity shapes to two masking tiers, with write boundaries applying the credential tier to stored model text. |
+| [Executor config](features--executor.md#executor-config) | Normalizes per-iteration executor settings for native and CLI dispatch, with per-kind capability records and context budgets. |
+| [Executor audit](features--executor.md#executor-audit) | Writes executor provenance into iteration logs, blocks recursive CLI dispatch and spawns audited child commands with masked receipts. |
+| [Fallback router](features--executor.md#fallback-router) | Decides whether a failed model falls back to a separate account pool or fails fast, and runs single-call failover across the pools. |
+| [Fallback-router typed reroute](features--executor.md#fallback-router-typed-reroute) | Adds typed route metadata and trace fields, and checks the fallback graph before dispatch. |
+| [Research Claude config dir](features--executor.md#research-claude-config-dir) | Runs a research iteration on cli-claude-code under the configured Claude config dir and records that dir in the audit. |
+| [Landed iteration is not redispatched](features--executor.md#landed-iteration-is-not-redispatched) | Skips the one allowed redispatch when a verify failure means the iteration already landed. |
+| [Secret redaction](features--executor.md#secret-redaction) | Maps credential and identity shapes to two masking tiers, with write boundaries applying the credential tier to stored model text. |
 
 ---
 
@@ -50,8 +50,8 @@ The `runtime/` skill holds the shared libraries and direct `.cjs` scripts that r
 
 | Feature | What it does |
 |---|---|
-| [Prompt pack](features--executor-and-prompts.md#prompt-pack) | Substitutes checked placeholder variables into prompt templates and trims sections that run over budget. |
-| [Research prompt pack contract](features--executor-and-prompts.md#research-prompt-pack-contract) | Defines the research pack contract: the conditional research.md write, the Recommended Next Focus heading and the read rules. |
+| [Prompt pack](features--prompts.md#prompt-pack) | Substitutes checked placeholder variables into prompt templates and trims sections that run over budget. |
+| [Research prompt pack contract](features--prompts.md#research-prompt-pack-contract) | Defines the research pack contract: the conditional research.md write, the Recommended Next Focus heading and the read rules. |
 
 ---
 
@@ -138,16 +138,16 @@ The divergent pivot in `deep-loop/divergent-pivot.ts` calls the seat-dispatch he
 
 | Feature | What it does |
 |---|---|
-| [Fan-out config schema](features--fanout-results-and-recovery.md#fan-out-config-schema) | Adds the fan-out config schema, label rules, count expansion and lineage priority on top of the single-executor config. |
-| [Fan-out worker pool](features--fanout-results-and-recovery.md#fan-out-worker-pool) | Runs work items with a concurrency cap, per-item settlement, ordered results, priorities, preemption and a status ledger. |
+| [Fan-out config schema](features--fanout-pool.md#fan-out-config-schema) | Adds the fan-out config schema, label rules, count expansion and lineage priority on top of the single-executor config. |
+| [Fan-out worker pool](features--fanout-pool.md#fan-out-worker-pool) | Runs work items with a concurrency cap, per-item settlement, ordered results, priorities, preemption and a status ledger. |
 | [Fan-out CLI lineage driver](features--fanout-run.md#fan-out-cli-lineage-driver) | Spawns N headless CLI subprocesses that each run the full loop in an isolated lineage sub-packet, with per-kind state dirs and a salvage sweep. |
-| [Fan-out write-failure salvage](features--fanout-results-and-recovery.md#fan-out-write-failure-salvage) | Recovers missing or empty iteration files from captured subprocess stdout after a lineage exits, and judges each committed pass from the lineage log. |
-| [Fan-out cross-lineage merge](features--fanout-results-and-recovery.md#fan-out-cross-lineage-merge) | Merges every lineage registry of a fan-out run into one consolidated registry and writes the attribution file, for research and for review. |
-| [Fixed-rate overrun accounting](features--fanout-results-and-recovery.md#fixed-rate-overrun-accounting) | Records fixed-rate scheduling overruns without replaying missed slots or violating single-flight dispatch semantics. |
-| [Fan-out stall watchdog](features--fanout-results-and-recovery.md#fan-out-stall-watchdog) | Aborts and requeues lineages when pending lag crosses a configured ceiling, as an opt-in watchdog. |
-| [Persisted-wait crash resume](features--fanout-results-and-recovery.md#persisted-wait-crash-resume) | Persists a pre-dispatch wait checkpoint and resumes the waiting state before dispatch after a crash restart. |
-| [Fan-out pair replay](features--fanout-results-and-recovery.md#fan-out-pair-replay) | Replays the merge's own duplicate-pair decisions with dedup on and off and reads the operator's labels up to a floor and a headroom stop. |
-| [Fan-out review coverage merge](features--fanout-results-and-recovery.md#fan-out-review-coverage-merge) | Keeps the six review coverage surfaces from the lineages when a review fan-out merges into one registry. |
+| [Fan-out write-failure salvage](features--fanout-merge.md#fan-out-write-failure-salvage) | Recovers missing or empty iteration files from captured subprocess stdout after a lineage exits, and judges each committed pass from the lineage log. |
+| [Fan-out cross-lineage merge](features--fanout-merge.md#fan-out-cross-lineage-merge) | Merges every lineage registry of a fan-out run into one consolidated registry and writes the attribution file, for research and for review. |
+| [Fixed-rate overrun accounting](features--fanout-pool.md#fixed-rate-overrun-accounting) | Records fixed-rate scheduling overruns without replaying missed slots or violating single-flight dispatch semantics. |
+| [Fan-out stall watchdog](features--fanout-pool.md#fan-out-stall-watchdog) | Aborts and requeues lineages when pending lag crosses a configured ceiling, as an opt-in watchdog. |
+| [Persisted-wait crash resume](features--fanout-pool.md#persisted-wait-crash-resume) | Persists a pre-dispatch wait checkpoint and resumes the waiting state before dispatch after a crash restart. |
+| [Fan-out pair replay](features--fanout-merge.md#fan-out-pair-replay) | Replays the merge's own duplicate-pair decisions with dedup on and off and reads the operator's labels up to a floor and a headroom stop. |
+| [Fan-out review coverage merge](features--fanout-merge.md#fan-out-review-coverage-merge) | Keeps the six review coverage surfaces from the lineages when a review fan-out merges into one registry. |
 
 ---
 
@@ -190,8 +190,8 @@ The divergent pivot in `deep-loop/divergent-pivot.ts` calls the seat-dispatch he
 
 | Category |
 |---|
-| [executor](features--executor-and-prompts.md#executor-config) |
-| [prompt-rendering](features--executor-and-prompts.md#prompt-pack) |
+| [executor](features--executor.md#executor-config) |
+| [prompt-rendering](features--prompts.md#prompt-pack) |
 | [validation](features--graph-council-and-checks.md#post-dispatch-validate) |
 | [state-safety](features--state-and-lifecycle.md#atomic-state) |
 | [scoring](features--graph-council-and-checks.md#bayesian-scorer) |

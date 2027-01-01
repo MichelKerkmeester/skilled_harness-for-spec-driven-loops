@@ -3,7 +3,7 @@ id: FG-H02
 category: intra_routing_recall
 stage: holdout
 title: 'Blind holdout: measurements'
-description: "This scenario is the natural-phrasing holdout for `FG-R03`. It focuses on confirming a prompt written in plain user language, avoiding most of INTENT_MODEL's INSPECT_EXPORT vocabulary, still routes to INSPECT_EXPORT and resolves the same RESOURCE_MAP set."
+description: "This scenario is the natural-phrasing holdout for `FG-R03`. It focuses on confirming a plain-language prompt still routes to INSPECT_EXPORT with the same RESOURCE_MAP set."
 expected_intent: INSPECT_EXPORT
 expected_resources:
   - references/figma-cli-reference.md

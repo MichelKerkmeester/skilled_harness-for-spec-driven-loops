@@ -1,6 +1,6 @@
 ---
 title: "PI-004 -- Recursive skill discovery and hub surface"
-description: "This scenario checks the configured `.pi/settings.json` skills pointer and the documented recursive `SKILL.md` discovery shape for `PI-004`, without claiming a provider-gated live hub count."
+description: "This scenario checks the configured `.pi/settings.json` skills pointer and the recursive `SKILL.md` discovery shape for `PI-004`."
 version: 1.5.1.0
 ---
 

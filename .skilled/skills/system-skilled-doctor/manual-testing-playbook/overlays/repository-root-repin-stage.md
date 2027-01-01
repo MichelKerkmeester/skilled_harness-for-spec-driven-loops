@@ -1,6 +1,6 @@
 ---
 title: "SKD-015 -- A staged re-pin at a repository root copies none of the project's own folders"
-description: "This scenario validates that repin --stage on a tree vendored at a project's repository root ends RESULT: STAGED with exit 0, copies none of the tree's .git, a project folder or a past repin-runs record into the stage, re-pins the staged copy and leaves the live tree and its run records alone."
+description: "repin --stage on a vendored tree ends RESULT: STAGED with exit 0, copies no .git or project folder into the stage and leaves the live tree alone."
 catalog_applicable: false
 version: 1.0.0.0
 ---

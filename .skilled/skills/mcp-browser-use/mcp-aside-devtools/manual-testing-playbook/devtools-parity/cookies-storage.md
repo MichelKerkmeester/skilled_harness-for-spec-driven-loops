@@ -1,6 +1,6 @@
 ---
 title: "ASD-019 -- Cookies + web storage read"
-description: "This scenario validates Chrome-DevTools Application-panel parity for `ASD-019`: the `page.context` cookie gap recorded on build 2.26.1206.512, page-visible cookie names and localStorage/sessionStorage key reads through the aside REPL, all redacted, with a SKIP-valid path when no bound session exists."
+description: "This scenario validates that `page.context` is undefined and that page-visible cookie names and storage keys stay readable, redacted."
 version: 1.0.7.0
 ---
 

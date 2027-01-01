@@ -1,7 +1,7 @@
 ---
 title: "CP-054 -- Resource-map coverage gate **(SANDBOXED)**"
 description: "Validate that deep-review command flow detects resource-map.md and carries coverage-gate evidence into state and synthesis."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # CP-054 -- Resource-map coverage gate **(SANDBOXED)**
@@ -24,7 +24,7 @@ The skill says resource-map coverage changes initialization, strategy context, t
 
 Operators run the exact command sequence and verify only file and text signals.
 
-- Objective: Confirm resource-map presence is persisted in config/state and referenced in strategy or report output.
+- Objective: Verify the resource-map coverage audit pass runs when `{spec_folder}/resource-map.md` is present and skips cleanly when absent. Confirm resource-map presence is persisted in config/state and referenced in strategy or report output.
 - Layer partition: command-flow.
 - Real user request: `Review a target with a declared resource map and prove the coverage gate is visible.`
 - Prompt: `Run the resource-map coverage scenario and prove map evidence changes deep-review state and coverage output.`
@@ -101,6 +101,12 @@ diff_field(){ label="$1"; file="$2"; if [ ! -s "$file" ]; then echo "$label: 1+"
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Resource Map Coverage Gate](../../references/feature-catalog/features--depth-and-convergence.md#resource-map-coverage-gate) | Matching feature catalog entry |
 
 | File | Lines | Role |
 |---|---:|---|

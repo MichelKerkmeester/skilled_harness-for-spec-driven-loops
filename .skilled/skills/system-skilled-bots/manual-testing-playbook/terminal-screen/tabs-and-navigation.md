@@ -1,6 +1,6 @@
 ---
 title: "BOT-064 -- Every switch key reaches its bot and a question opens on the bot's page"
-description: "This scenario proves that `Tab` opens the bots list in the place of the input and gives the keys back, that `Alt+J` walks the list to the next bot and `Tab` closes the list on its page, that `Ctrl+Left` and `Ctrl+Right` step the open bots and wrap at both ends, that `Ctrl+N` opens the waiting question on its bot's page, that `Esc` closes the question, that the menu's `refresh` reads again and `Ctrl+L` repaints, that a composer draft survives a switch, and that `Ctrl+W` closes the shown bot's open tab."
+description: "This scenario proves that every switch key reaches its bot, and a waiting question opens on the bot's page."
 version: 1.0.24.0
 ---
 

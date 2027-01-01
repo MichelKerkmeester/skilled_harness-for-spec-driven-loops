@@ -4,7 +4,7 @@ description: "This scenario validates that the ask-surface guard leaves an ordin
 trigger_phrases:
   - "ask surface guard false positive"
   - "numbered summary not a menu"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ask-surface-guard-no-false-positive-conversation -- Ask-surface guard no false positive conversation
@@ -129,6 +129,7 @@ The check copies any `fires.jsonl` into `CONVERSATION_TURN_DIR` and prints the r
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root playbook and scenario index |
+| [Ask-surface guard](../../references/feature-catalog/features--ux-hooks.md#ask-surface-guard) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

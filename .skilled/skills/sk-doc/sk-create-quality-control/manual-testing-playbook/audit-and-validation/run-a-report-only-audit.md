@@ -1,7 +1,7 @@
 ---
 title: "QC-001 -- Run a report-only audit"
 description: "This scenario validates the report-only audit path for `QC-001`. It focuses on extraction evidence, DQI reporting, HVR review and no edits."
-version: 1.0.0.3
+version: 1.0.1.0
 ---
 
 # QC-001 -- Run a report-only audit
@@ -27,7 +27,7 @@ Operators run the exact prompt and command sequence for `QC-001` and compare the
 - Objective: run a report-only audit with extraction evidence and no target edit
 - Realistic user request: `Please audit this existing skill file for structure, DQI and human voice issues. Leave the file unchanged.`
 - Prompt: `Audit this existing SKILL.md for structure, DQI and human voice issues. Do not edit it.`
-- Expected execution process: read the target, select report-only audit, run structure extraction, group blockers, warnings and recommendations, then apply HVR review after extraction.
+- Expected execution process: read the target, select report-only audit, run structure extraction, group blockers, warnings and recommendations, then apply HVR review after extraction. In the root summary form: The mode should select report-only audit, run `extract_structure.py`, report the detected type, metrics, checklist, DQI score and quality band, then review HVR without changing the target.
 - Expected signals: the report names the detected type, metrics, checklist results, DQI score, quality band, HVR issues and unchanged working-tree state.
 - Desired user-visible outcome: a concise report with observed quality evidence and no edit.
 - Pass/fail: PASS if extraction output is cited, HVR is reviewed after structure and the target is unchanged. FAIL if a DQI score is asserted without extraction or the target is edited.

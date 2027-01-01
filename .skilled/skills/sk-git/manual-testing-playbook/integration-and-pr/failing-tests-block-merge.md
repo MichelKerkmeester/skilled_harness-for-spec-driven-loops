@@ -1,7 +1,7 @@
 ---
 title: "GIT-014 -- Failing tests block merge"
 description: "This scenario validates Failing tests block merge for `GIT-014`. It focuses on verify failing tests stop merge or PR completion."
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # GIT-014 -- Failing tests block merge
@@ -62,6 +62,7 @@ Re-run the scenario in a disposable scratch repository when the operator needs p
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../integration-and-pr/failing-tests-block-merge.md` | Canonical per-feature execution contract |
+| [Finish and integration workflows](../../references/feature-catalog/features--workflows-and-remotes.md#finish-and-integration-workflows) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

@@ -1,6 +1,6 @@
 ---
 title: "BOT-061 -- The composer edits, stashes and holds a draft without sending it"
-description: "This scenario proves that the Chat composer grows a row per line feed and stops at nine rows at 30 rows tall, that `Ctrl+J`, a backslash then `Enter`, `Ctrl+W`, `Ctrl+K`, `Ctrl+Y`, `Ctrl+A`, `Ctrl+E`, `Ctrl+S`, `Ctrl+U`, `Esc` and `Enter` edit, set aside, clear and keep the draft, and that no line is sent."
+description: "This scenario proves that the composer edits, stashes and recalls a draft with its line feed and readline keys, and caps its rows at nine."
 version: 1.0.16.0
 ---
 

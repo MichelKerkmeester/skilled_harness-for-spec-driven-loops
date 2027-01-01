@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5ba69c497281842ab36c61fc73e5d9f823f03927d880f50bb513ba2ce27e402a",
+  "manifestHash": "40704bdf7e504d1207e52c81e65fec609ba600d45e79dfe0062746458e20d765",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -21613,6 +21613,9 @@
     "catalog and playbook alignment tasks": [
       "catalog and playbook alignment tasks"
     ],
+    "catalog and playbook tools": [
+      "catalog and playbook tools"
+    ],
     "catalog and readme alignment tasks": [
       "catalog and readme alignment tasks"
     ],
@@ -23922,6 +23925,9 @@
     ],
     "check 13a router version": [
       "check 13a router version"
+    ],
+    "check a catalog rewrite": [
+      "check a catalog rewrite"
     ],
     "check ac coverage": [
       "check-ac-coverage"
@@ -26414,6 +26420,9 @@
     "cli claude code 1 5 11 0": [
       "cli-claude-code 1.5.11.0"
     ],
+    "cli claude code 1 5 12 0": [
+      "cli-claude-code 1.5.12.0"
+    ],
     "cli claude code 1 5 2 0": [
       "cli-claude-code 1.5.2.0"
     ],
@@ -26470,6 +26479,9 @@
     ],
     "cli claude code plan": [
       "cli claude code plan"
+    ],
+    "cli claude code playbook table": [
+      "cli-claude-code playbook table"
     ],
     "cli claude code reference frontmatter": [
       "cli-claude-code reference frontmatter"
@@ -26554,6 +26566,9 @@
     ],
     "cli claude code v1 5 11 0": [
       "cli-claude-code v1.5.11.0"
+    ],
+    "cli claude code v1 5 12 0": [
+      "cli-claude-code v1.5.12.0"
     ],
     "cli claude code v1 5 2 0": [
       "cli-claude-code v1.5.2.0"
@@ -26693,6 +26708,9 @@
     "cli codex 1 9 2 0": [
       "cli-codex 1.9.2.0"
     ],
+    "cli codex 1 9 20 0": [
+      "cli-codex 1.9.20.0"
+    ],
     "cli codex 1 9 3 0": [
       "cli-codex 1.9.3.0"
     ],
@@ -26788,6 +26806,9 @@
     ],
     "cli codex plan": [
       "cli codex plan"
+    ],
+    "cli codex playbook table": [
+      "cli-codex playbook table"
     ],
     "cli codex read only leaf": [
       "cli-codex read-only leaf"
@@ -26926,6 +26947,9 @@
     ],
     "cli codex v1 9 2 0": [
       "cli-codex v1.9.2.0"
+    ],
+    "cli codex v1 9 20 0": [
+      "cli-codex v1.9.20.0"
     ],
     "cli codex v1 9 3 0": [
       "cli-codex v1.9.3.0"
@@ -27449,6 +27473,9 @@
     "cli mistral vibe 1 0 1 0": [
       "cli-mistral-vibe 1.0.1.0"
     ],
+    "cli mistral vibe 1 0 10 0": [
+      "cli-mistral-vibe 1.0.10.0"
+    ],
     "cli mistral vibe 1 0 2 0": [
       "cli-mistral-vibe 1.0.2.0"
     ],
@@ -27488,6 +27515,9 @@
     "cli mistral vibe mode packet": [
       "cli-mistral-vibe mode packet"
     ],
+    "cli mistral vibe playbook table": [
+      "cli-mistral-vibe playbook table"
+    ],
     "cli mistral vibe research scope": [
       "cli mistral vibe research scope"
     ],
@@ -27517,6 +27547,9 @@
     ],
     "cli mistral vibe v1 0 1 0": [
       "cli-mistral-vibe v1.0.1.0"
+    ],
+    "cli mistral vibe v1 0 10 0": [
+      "cli-mistral-vibe v1.0.10.0"
     ],
     "cli mistral vibe v1 0 2 0": [
       "cli-mistral-vibe v1.0.2.0"
@@ -27704,6 +27737,9 @@
     "cli opencode 2 0 12 0": [
       "cli-opencode 2.0.12.0"
     ],
+    "cli opencode 2 0 13 0": [
+      "cli-opencode 2.0.13.0"
+    ],
     "cli opencode 2 0 2 0": [
       "cli-opencode 2.0.2.0"
     ],
@@ -27817,6 +27853,9 @@
     ],
     "cli opencode plan": [
       "cli opencode plan"
+    ],
+    "cli opencode playbook table": [
+      "cli-opencode playbook table"
     ],
     "cli opencode reference frontmatter": [
       "cli-opencode reference frontmatter"
@@ -28001,6 +28040,9 @@
     "cli opencode v2 0 12 0": [
       "cli-opencode v2.0.12.0"
     ],
+    "cli opencode v2 0 13 0": [
+      "cli-opencode v2.0.13.0"
+    ],
     "cli opencode v2 0 2 0": [
       "cli-opencode v2.0.2.0"
     ],
@@ -28160,6 +28202,9 @@
     "cli pi 1 5 28 0": [
       "cli-pi 1.5.28.0"
     ],
+    "cli pi 1 5 29 0": [
+      "cli-pi 1.5.29.0"
+    ],
     "cli pi 1 5 3 0": [
       "cli-pi 1.5.3.0"
     ],
@@ -28280,6 +28325,9 @@
     "cli pi plan": [
       "cli pi plan"
     ],
+    "cli pi playbook table": [
+      "cli-pi playbook table"
+    ],
     "cli pi reports in z benchmark": [
       "cli-pi reports in z_benchmark"
     ],
@@ -28385,6 +28433,9 @@
     ],
     "cli pi v1 5 28 0": [
       "cli-pi v1.5.28.0"
+    ],
+    "cli pi v1 5 29 0": [
+      "cli-pi v1.5.29.0"
     ],
     "cli pi v1 5 3 0": [
       "cli-pi v1.5.3.0"
@@ -40460,6 +40511,9 @@
     "deep loop 1 0 8 0": [
       "deep-loop 1.0.8.0"
     ],
+    "deep loop 1 0 9 0": [
+      "deep-loop 1.0.9.0"
+    ],
     "deep loop agent state jsonl bypass": [
       "deep-loop agent state jsonl bypass"
     ],
@@ -41144,6 +41198,9 @@
     "deep loop playbook scenarios": [
       "deep loop playbook scenarios"
     ],
+    "deep loop playbook table": [
+      "deep-loop playbook table"
+    ],
     "deep loop policy core": [
       "deep loop policy core"
     ],
@@ -41715,6 +41772,9 @@
     "deep loop v1 0 8 0": [
       "deep-loop v1.0.8.0"
     ],
+    "deep loop v1 0 9 0": [
+      "deep-loop v1.0.9.0"
+    ],
     "deep loop version drift fixture plan": [
       "deep-loop version drift fixture plan"
     ],
@@ -41985,6 +42045,9 @@
     ],
     "deep research 1 16 8 0": [
       "deep-research 1.16.8.0"
+    ],
+    "deep research 1 16 9 0": [
+      "deep-research 1.16.9.0"
     ],
     "deep research 1 2 0 0": [
       "deep-research 1.2.0.0"
@@ -42337,6 +42400,9 @@
     ],
     "deep research playbook citation fix": [
       "deep research playbook citation fix"
+    ],
+    "deep research playbook table": [
+      "deep-research playbook table"
     ],
     "deep research policy version validation": [
       "deep research policy version validation"
@@ -42726,6 +42792,9 @@
     "deep research v1 16 8 0": [
       "deep-research v1.16.8.0"
     ],
+    "deep research v1 16 9 0": [
+      "deep-research v1.16.9.0"
+    ],
     "deep research v1 2 0 0": [
       "deep-research v1.2.0.0"
     ],
@@ -42885,6 +42954,9 @@
     ],
     "deep review 1 13 8 0": [
       "deep-review 1.13.8.0"
+    ],
+    "deep review 1 13 9 0": [
+      "deep-review 1.13.9.0"
     ],
     "deep review 1 2 0 0": [
       "deep-review 1.2.0.0"
@@ -43346,6 +43418,9 @@
     "deep review plan": [
       "deep review plan"
     ],
+    "deep review playbook table": [
+      "deep-review playbook table"
+    ],
     "deep review projection boundary": [
       "deep review projection boundary"
     ],
@@ -43792,6 +43867,9 @@
     ],
     "deep review v1 13 8 0": [
       "deep-review v1.13.8.0"
+    ],
+    "deep review v1 13 9 0": [
+      "deep-review v1.13.9.0"
     ],
     "deep review v1 2 0 0": [
       "deep-review v1.2.0.0"
@@ -73996,6 +74074,9 @@
     "mcp agent browser 1 1 4 0": [
       "mcp-agent-browser 1.1.4.0"
     ],
+    "mcp agent browser 1 1 5 0": [
+      "mcp-agent-browser 1.1.5.0"
+    ],
     "mcp agent browser catalog reading layout": [
       "mcp-agent-browser catalog reading layout"
     ],
@@ -74007,6 +74088,9 @@
     ],
     "mcp agent browser mode": [
       "mcp-agent-browser mode"
+    ],
+    "mcp agent browser playbook table": [
+      "mcp-agent-browser playbook table"
     ],
     "mcp agent browser reports in z benchmark": [
       "mcp-agent-browser reports in z_benchmark"
@@ -74034,6 +74118,9 @@
     ],
     "mcp agent browser v1 1 4 0": [
       "mcp-agent-browser v1.1.4.0"
+    ],
+    "mcp agent browser v1 1 5 0": [
+      "mcp-agent-browser v1.1.5.0"
     ],
     "mcp argument validation tightening": [
       "MCP argument validation tightening"
@@ -74095,6 +74182,9 @@
     "mcp aside devtools 2 0 1 0": [
       "mcp-aside-devtools 2.0.1.0"
     ],
+    "mcp aside devtools 2 0 10 0": [
+      "mcp-aside-devtools 2.0.10.0"
+    ],
     "mcp aside devtools 2 0 2 0": [
       "mcp-aside-devtools 2.0.2.0"
     ],
@@ -74136,6 +74226,9 @@
     ],
     "mcp aside devtools plan": [
       "mcp aside devtools plan"
+    ],
+    "mcp aside devtools playbook table": [
+      "mcp-aside-devtools playbook table"
     ],
     "mcp aside devtools reports in z benchmark": [
       "mcp-aside-devtools reports in z_benchmark"
@@ -74202,6 +74295,9 @@
     ],
     "mcp aside devtools v2 0 1 0": [
       "mcp-aside-devtools v2.0.1.0"
+    ],
+    "mcp aside devtools v2 0 10 0": [
+      "mcp-aside-devtools v2.0.10.0"
     ],
     "mcp aside devtools v2 0 2 0": [
       "mcp-aside-devtools v2.0.2.0"
@@ -74284,6 +74380,9 @@
     "mcp bladebro 1 3 6 0": [
       "mcp-bladebro 1.3.6.0"
     ],
+    "mcp bladebro 1 3 7 0": [
+      "mcp-bladebro 1.3.7.0"
+    ],
     "mcp bladebro catalog file names": [
       "mcp-bladebro catalog file names"
     ],
@@ -74295,6 +74394,9 @@
     ],
     "mcp bladebro feature catalog references": [
       "mcp-bladebro feature catalog references"
+    ],
+    "mcp bladebro playbook table": [
+      "mcp-bladebro playbook table"
     ],
     "mcp bladebro reports in z benchmark": [
       "mcp-bladebro reports in z_benchmark"
@@ -74347,6 +74449,9 @@
     "mcp bladebro v1 3 6 0": [
       "mcp-bladebro v1.3.6.0"
     ],
+    "mcp bladebro v1 3 7 0": [
+      "mcp-bladebro v1.3.7.0"
+    ],
     "mcp browser use": [
       "mcp-browser-use"
     ],
@@ -74395,6 +74500,9 @@
     "mcp browser use 1 3 2 0": [
       "mcp-browser-use 1.3.2.0"
     ],
+    "mcp browser use 1 3 3 0": [
+      "mcp-browser-use 1.3.3.0"
+    ],
     "mcp browser use advisor routing": [
       "mcp-browser-use advisor routing"
     ],
@@ -74412,6 +74520,9 @@
     ],
     "mcp browser use hub scaffold": [
       "mcp-browser-use hub scaffold"
+    ],
+    "mcp browser use playbook table": [
+      "mcp-browser-use playbook table"
     ],
     "mcp browser use playbooks": [
       "mcp-browser-use playbooks"
@@ -74475,6 +74586,9 @@
     ],
     "mcp browser use v1 3 2 0": [
       "mcp-browser-use v1.3.2.0"
+    ],
+    "mcp browser use v1 3 3 0": [
+      "mcp-browser-use v1.3.3.0"
     ],
     "mcp child restart needed": [
       "mcp child restart needed"
@@ -74581,6 +74695,9 @@
     "mcp chrome devtools 1 0 36 0": [
       "mcp-chrome-devtools 1.0.36.0"
     ],
+    "mcp chrome devtools 1 0 37 0": [
+      "mcp-chrome-devtools 1.0.37.0"
+    ],
     "mcp chrome devtools 1 0 7 0": [
       "mcp-chrome-devtools 1.0.7.0"
     ],
@@ -74619,6 +74736,9 @@
     ],
     "mcp chrome devtools plan": [
       "mcp chrome devtools plan"
+    ],
+    "mcp chrome devtools playbook table": [
+      "mcp-chrome-devtools playbook table"
     ],
     "mcp chrome devtools reference frontmatter": [
       "mcp-chrome-devtools reference frontmatter"
@@ -74727,6 +74847,9 @@
     ],
     "mcp chrome devtools v1 0 36 0": [
       "mcp-chrome-devtools v1.0.36.0"
+    ],
+    "mcp chrome devtools v1 0 37 0": [
+      "mcp-chrome-devtools v1.0.37.0"
     ],
     "mcp chrome devtools v1 0 7 0": [
       "mcp-chrome-devtools v1.0.7.0"
@@ -74851,6 +74974,9 @@
     "mcp click up 1 2 31 0": [
       "mcp-click-up 1.2.31.0"
     ],
+    "mcp click up 1 2 32 0": [
+      "mcp-click-up 1.2.32.0"
+    ],
     "mcp click up 1 2 4 0": [
       "mcp-click-up 1.2.4.0"
     ],
@@ -74901,6 +75027,9 @@
     ],
     "mcp click up plan": [
       "mcp click up plan"
+    ],
+    "mcp click up playbook table": [
+      "mcp-click-up playbook table"
     ],
     "mcp click up reference frontmatter": [
       "mcp-click-up reference frontmatter"
@@ -75003,6 +75132,9 @@
     ],
     "mcp click up v1 2 31 0": [
       "mcp-click-up v1.2.31.0"
+    ],
+    "mcp click up v1 2 32 0": [
+      "mcp-click-up v1.2.32.0"
     ],
     "mcp click up v1 2 4 0": [
       "mcp-click-up v1.2.4.0"
@@ -75139,6 +75271,9 @@
     "mcp code mode 1 0 28 0": [
       "mcp-code-mode 1.0.28.0"
     ],
+    "mcp code mode 1 0 29 0": [
+      "mcp-code-mode 1.0.29.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -75198,6 +75333,9 @@
     ],
     "mcp code mode plan": [
       "mcp code mode plan"
+    ],
+    "mcp code mode playbook table": [
+      "mcp-code-mode playbook table"
     ],
     "mcp code mode ppid orphan fix": [
       "mcp-code-mode ppid orphan fix"
@@ -75288,6 +75426,9 @@
     ],
     "mcp code mode v1 0 28 0": [
       "mcp-code-mode v1.0.28.0"
+    ],
+    "mcp code mode v1 0 29 0": [
+      "mcp-code-mode v1.0.29.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -75612,6 +75753,9 @@
     "mcp figma 1 3 4 0": [
       "mcp-figma 1.3.4.0"
     ],
+    "mcp figma 1 3 5 0": [
+      "mcp-figma 1.3.5.0"
+    ],
     "mcp figma browser hub pointer": [
       "mcp-figma browser hub pointer"
     ],
@@ -75632,6 +75776,9 @@
     ],
     "mcp figma plan": [
       "mcp figma plan"
+    ],
+    "mcp figma playbook table": [
+      "mcp-figma playbook table"
     ],
     "mcp figma router": [
       "mcp-figma router"
@@ -75716,6 +75863,9 @@
     ],
     "mcp figma v1 3 4 0": [
       "mcp-figma v1.3.4.0"
+    ],
+    "mcp figma v1 3 5 0": [
+      "mcp-figma v1.3.5.0"
     ],
     "mcp front proxy": [
       "mcp front proxy"
@@ -75828,6 +75978,9 @@
     "mcp mobbin 1 1 13 0": [
       "mcp-mobbin 1.1.13.0"
     ],
+    "mcp mobbin 1 1 14 0": [
+      "mcp-mobbin 1.1.14.0"
+    ],
     "mcp mobbin 1 1 2 0": [
       "mcp-mobbin 1.1.2.0"
     ],
@@ -75876,6 +76029,9 @@
     "mcp mobbin plan": [
       "mcp mobbin plan"
     ],
+    "mcp mobbin playbook table": [
+      "mcp-mobbin playbook table"
+    ],
     "mcp mobbin router": [
       "mcp-mobbin router"
     ],
@@ -75908,6 +76064,9 @@
     ],
     "mcp mobbin v1 1 13 0": [
       "mcp-mobbin v1.1.13.0"
+    ],
+    "mcp mobbin v1 1 14 0": [
+      "mcp-mobbin v1.1.14.0"
     ],
     "mcp mobbin v1 1 2 0": [
       "mcp-mobbin v1.1.2.0"
@@ -75954,6 +76113,9 @@
     "mcp notion 0 1 10 0": [
       "mcp-notion 0.1.10.0"
     ],
+    "mcp notion 0 1 11 0": [
+      "mcp-notion 0.1.11.0"
+    ],
     "mcp notion 0 1 2 0": [
       "mcp-notion 0.1.2.0"
     ],
@@ -75996,6 +76158,9 @@
     "mcp notion plan": [
       "mcp notion plan"
     ],
+    "mcp notion playbook table": [
+      "mcp-notion playbook table"
+    ],
     "mcp notion router": [
       "mcp-notion router"
     ],
@@ -76013,6 +76178,9 @@
     ],
     "mcp notion v0 1 10 0": [
       "mcp-notion v0.1.10.0"
+    ],
+    "mcp notion v0 1 11 0": [
+      "mcp-notion v0.1.11.0"
     ],
     "mcp notion v0 1 2 0": [
       "mcp-notion v0.1.2.0"
@@ -76125,6 +76293,9 @@
     "mcp refero 1 1 14 0": [
       "mcp-refero 1.1.14.0"
     ],
+    "mcp refero 1 1 15 0": [
+      "mcp-refero 1.1.15.0"
+    ],
     "mcp refero 1 1 2 0": [
       "mcp-refero 1.1.2.0"
     ],
@@ -76173,6 +76344,9 @@
     "mcp refero plan": [
       "mcp refero plan"
     ],
+    "mcp refero playbook table": [
+      "mcp-refero playbook table"
+    ],
     "mcp refero router": [
       "mcp-refero router"
     ],
@@ -76205,6 +76379,9 @@
     ],
     "mcp refero v1 1 14 0": [
       "mcp-refero v1.1.14.0"
+    ],
+    "mcp refero v1 1 15 0": [
+      "mcp-refero v1.1.15.0"
     ],
     "mcp refero v1 1 2 0": [
       "mcp-refero v1.1.2.0"
@@ -76501,6 +76678,9 @@
     "mcp tooling 1 10 1 0": [
       "mcp-tooling 1.10.1.0"
     ],
+    "mcp tooling 1 10 10 0": [
+      "mcp-tooling 1.10.10.0"
+    ],
     "mcp tooling 1 10 2 0": [
       "mcp-tooling 1.10.2.0"
     ],
@@ -76720,6 +76900,9 @@
     "mcp tooling orca boundary removed": [
       "mcp-tooling orca boundary removed"
     ],
+    "mcp tooling playbook table": [
+      "mcp-tooling playbook table"
+    ],
     "mcp tooling readme moves to the purpose first narrative voice": [
       "mcp-tooling README moves to the purpose-first narrative voice"
     ],
@@ -76758,6 +76941,9 @@
     ],
     "mcp tooling v1 10 1 0": [
       "mcp-tooling v1.10.1.0"
+    ],
+    "mcp tooling v1 10 10 0": [
+      "mcp-tooling v1.10.10.0"
     ],
     "mcp tooling v1 10 2 0": [
       "mcp-tooling v1.10.2.0"
@@ -97524,6 +97710,9 @@
     "playbook sweep findings remediation tasks": [
       "playbook sweep findings remediation tasks"
     ],
+    "playbook table of scenarios": [
+      "playbook table of scenarios"
+    ],
     "playbook table stale links": [
       "playbook table stale links"
     ],
@@ -117395,6 +117584,9 @@
     "second pass subjects and attribution tasks": [
       "second pass subjects and attribution tasks"
     ],
+    "second reader order": [
+      "second reader order"
+    ],
     "second repository pull request proof": [
       "second repository pull request proof"
     ],
@@ -120837,6 +121029,9 @@
     "sk code 3 12 22 0": [
       "sk-code 3.12.22.0"
     ],
+    "sk code 3 12 23 0": [
+      "sk-code 3.12.23.0"
+    ],
     "sk code 3 12 3 0": [
       "sk-code 3.12.3.0"
     ],
@@ -121182,6 +121377,9 @@
     "sk code ci 1 1 18 0": [
       "sk-code-ci 1.1.18.0"
     ],
+    "sk code ci 1 1 19 0": [
+      "sk-code-ci 1.1.19.0"
+    ],
     "sk code ci 1 1 2 0": [
       "sk-code-ci 1.1.2.0"
     ],
@@ -121217,6 +121415,9 @@
     ],
     "sk code ci plan": [
       "sk code ci plan"
+    ],
+    "sk code ci playbook table": [
+      "sk-code-ci playbook table"
     ],
     "sk code ci registration plan": [
       "sk-code-ci registration plan"
@@ -121293,6 +121494,9 @@
     ],
     "sk code ci v1 1 18 0": [
       "sk-code-ci v1.1.18.0"
+    ],
+    "sk code ci v1 1 19 0": [
+      "sk-code-ci v1.1.19.0"
     ],
     "sk code ci v1 1 2 0": [
       "sk-code-ci v1.1.2.0"
@@ -121522,6 +121726,9 @@
     "sk code frontend 1 4 0 0": [
       "sk-code-frontend 1.4.0.0"
     ],
+    "sk code frontend 1 4 1 0": [
+      "sk-code-frontend 1.4.1.0"
+    ],
     "sk code frontend browser hub": [
       "sk-code-frontend browser hub"
     ],
@@ -121533,6 +121740,9 @@
     ],
     "sk code frontend plan": [
       "sk code frontend plan"
+    ],
+    "sk code frontend playbook table": [
+      "sk-code-frontend playbook table"
     ],
     "sk code frontend screen review intents": [
       "sk-code frontend screen review intents"
@@ -121575,6 +121785,9 @@
     ],
     "sk code frontend v1 4 0 0": [
       "sk-code-frontend v1.4.0.0"
+    ],
+    "sk code frontend v1 4 1 0": [
+      "sk-code-frontend v1.4.1.0"
     ],
     "sk code frontend value references": [
       "sk-code-frontend value references"
@@ -121917,6 +122130,9 @@
     "sk code playbook gold tasks": [
       "sk-code playbook gold tasks"
     ],
+    "sk code playbook table": [
+      "sk-code playbook table"
+    ],
     "sk code poinytail based refinement phase parent spec": [
       "sk code poinytail based refinement phase parent spec"
     ],
@@ -122013,6 +122229,9 @@
     "sk code quality 1 13 24 0": [
       "sk-code-quality 1.13.24.0"
     ],
+    "sk code quality 1 13 25 0": [
+      "sk-code-quality 1.13.25.0"
+    ],
     "sk code quality 1 13 3 0": [
       "sk-code-quality 1.13.3.0"
     ],
@@ -122081,6 +122300,9 @@
     ],
     "sk code quality plan": [
       "sk code quality plan"
+    ],
+    "sk code quality playbook table": [
+      "sk-code-quality playbook table"
     ],
     "sk code quality reports in z benchmark": [
       "sk-code-quality reports in z_benchmark"
@@ -122183,6 +122405,9 @@
     ],
     "sk code quality v1 13 24 0": [
       "sk-code-quality v1.13.24.0"
+    ],
+    "sk code quality v1 13 25 0": [
+      "sk-code-quality v1.13.25.0"
     ],
     "sk code quality v1 13 3 0": [
       "sk-code-quality v1.13.3.0"
@@ -122385,6 +122610,9 @@
     "sk code review 1 9 21 0": [
       "sk-code-review 1.9.21.0"
     ],
+    "sk code review 1 9 22 0": [
+      "sk-code-review 1.9.22.0"
+    ],
     "sk code review 1 9 3 0": [
       "sk-code-review 1.9.3.0"
     ],
@@ -122447,6 +122675,9 @@
     ],
     "sk code review plan": [
       "sk code review plan"
+    ],
+    "sk code review playbook table": [
+      "sk-code-review playbook table"
     ],
     "sk code review ranked recommendations": [
       "sk-code-review ranked recommendations"
@@ -122549,6 +122780,9 @@
     ],
     "sk code review v1 9 21 0": [
       "sk-code-review v1.9.21.0"
+    ],
+    "sk code review v1 9 22 0": [
+      "sk-code-review v1.9.22.0"
     ],
     "sk code review v1 9 3 0": [
       "sk-code-review v1.9.3.0"
@@ -122811,6 +123045,9 @@
     "sk code skilled 2 3 2 0": [
       "sk-code-skilled 2.3.2.0"
     ],
+    "sk code skilled 2 3 3 0": [
+      "sk-code-skilled 2.3.3.0"
+    ],
     "sk code skilled alignment": [
       "sk-code-skilled alignment"
     ],
@@ -122837,6 +123074,9 @@
     ],
     "sk code skilled plan": [
       "sk code skilled plan"
+    ],
+    "sk code skilled playbook table": [
+      "sk-code-skilled playbook table"
     ],
     "sk code skilled readme narrative": [
       "sk-code-skilled readme narrative"
@@ -123011,6 +123251,9 @@
     ],
     "sk code skilled v2 3 2 0": [
       "sk-code-skilled v2.3.2.0"
+    ],
+    "sk code skilled v2 3 3 0": [
+      "sk-code-skilled v2.3.3.0"
     ],
     "sk code smart routing": [
       "sk-code smart routing"
@@ -123258,6 +123501,9 @@
     "sk code v3 12 22 0": [
       "sk-code v3.12.22.0"
     ],
+    "sk code v3 12 23 0": [
+      "sk-code v3.12.23.0"
+    ],
     "sk code v3 12 3 0": [
       "sk-code v3.12.3.0"
     ],
@@ -123432,6 +123678,9 @@
     "sk create agent 1 0 10 0": [
       "sk-create-agent 1.0.10.0"
     ],
+    "sk create agent 1 0 11 0": [
+      "sk-create-agent 1.0.11.0"
+    ],
     "sk create agent 1 0 2 0": [
       "sk-create-agent 1.0.2.0"
     ],
@@ -123465,6 +123714,9 @@
     "sk create agent playbook": [
       "sk-create-agent playbook"
     ],
+    "sk create agent playbook table": [
+      "sk-create-agent playbook table"
+    ],
     "sk create agent router": [
       "sk-create-agent router"
     ],
@@ -123488,6 +123740,9 @@
     ],
     "sk create agent v1 0 10 0": [
       "sk-create-agent v1.0.10.0"
+    ],
+    "sk create agent v1 0 11 0": [
+      "sk-create-agent v1.0.11.0"
     ],
     "sk create agent v1 0 2 0": [
       "sk-create-agent v1.0.2.0"
@@ -123720,6 +123975,9 @@
     "sk create changelog 1 7 2 0": [
       "sk-create-changelog 1.7.2.0"
     ],
+    "sk create changelog 1 7 3 0": [
+      "sk-create-changelog 1.7.3.0"
+    ],
     "sk create changelog concise default": [
       "sk-create-changelog concise default"
     ],
@@ -123740,6 +123998,9 @@
     ],
     "sk create changelog playbook": [
       "sk-create-changelog playbook"
+    ],
+    "sk create changelog playbook table": [
+      "sk-create-changelog playbook table"
     ],
     "sk create changelog router": [
       "sk-create-changelog router"
@@ -123852,6 +124113,9 @@
     "sk create changelog v1 7 2 0": [
       "sk-create-changelog v1.7.2.0"
     ],
+    "sk create changelog v1 7 3 0": [
+      "sk-create-changelog v1.7.3.0"
+    ],
     "sk create changelog v4 style changelog": [
       "sk create changelog v4 style changelog"
     ],
@@ -123919,6 +124183,9 @@
     "sk create command 1 0 14 0": [
       "sk-create-command 1.0.14.0"
     ],
+    "sk create command 1 0 15 0": [
+      "sk-create-command 1.0.15.0"
+    ],
     "sk create command 1 0 2 0": [
       "sk-create-command 1.0.2.0"
     ],
@@ -123952,6 +124219,9 @@
     "sk create command playbook": [
       "sk-create-command playbook"
     ],
+    "sk create command playbook table": [
+      "sk-create-command playbook table"
+    ],
     "sk create command router": [
       "sk-create-command router"
     ],
@@ -123984,6 +124254,9 @@
     ],
     "sk create command v1 0 14 0": [
       "sk-create-command v1.0.14.0"
+    ],
+    "sk create command v1 0 15 0": [
+      "sk-create-command v1.0.15.0"
     ],
     "sk create command v1 0 2 0": [
       "sk-create-command v1.0.2.0"
@@ -124153,6 +124426,9 @@
     "sk create frontmatter 1 0 11 0": [
       "sk-create-frontmatter 1.0.11.0"
     ],
+    "sk create frontmatter 1 0 12 0": [
+      "sk-create-frontmatter 1.0.12.0"
+    ],
     "sk create frontmatter 1 0 2 0": [
       "sk-create-frontmatter 1.0.2.0"
     ],
@@ -124189,6 +124465,9 @@
     "sk create frontmatter plan": [
       "sk create frontmatter plan"
     ],
+    "sk create frontmatter playbook table": [
+      "sk-create-frontmatter playbook table"
+    ],
     "sk create frontmatter remediation": [
       "sk-create-frontmatter remediation"
     ],
@@ -124212,6 +124491,9 @@
     ],
     "sk create frontmatter v1 0 11 0": [
       "sk-create-frontmatter v1.0.11.0"
+    ],
+    "sk create frontmatter v1 0 12 0": [
+      "sk-create-frontmatter v1.0.12.0"
     ],
     "sk create frontmatter v1 0 2 0": [
       "sk-create-frontmatter v1.0.2.0"
@@ -124255,6 +124537,9 @@
     ],
     "sk create goal 1 3 0 0": [
       "sk-create-goal 1.3.0.0"
+    ],
+    "sk create goal 1 4 10 0": [
+      "sk-create-goal 1.4.10.0"
     ],
     "sk create goal 1 4 2 0": [
       "sk-create-goal 1.4.2.0"
@@ -124334,6 +124619,9 @@
     "sk create goal plan": [
       "sk create goal plan"
     ],
+    "sk create goal playbook table": [
+      "sk-create-goal playbook table"
+    ],
     "sk create goal router": [
       "sk-create-goal router"
     ],
@@ -124378,6 +124666,9 @@
     ],
     "sk create goal v1 4 1 0": [
       "sk-create-goal v1.4.1.0"
+    ],
+    "sk create goal v1 4 10 0": [
+      "sk-create-goal v1.4.10.0"
     ],
     "sk create goal v1 4 2 0": [
       "sk-create-goal v1.4.2.0"
@@ -124475,6 +124766,9 @@
     "sk create manual testing playbook 1 3 5 0": [
       "sk-create-manual-testing-playbook 1.3.5.0"
     ],
+    "sk create manual testing playbook 1 3 6 0": [
+      "sk-create-manual-testing-playbook 1.3.6.0"
+    ],
     "sk create manual testing playbook implementation summary": [
       "sk create manual testing playbook implementation summary"
     ],
@@ -124483,6 +124777,9 @@
     ],
     "sk create manual testing playbook playbook": [
       "sk-create-manual-testing-playbook playbook"
+    ],
+    "sk create manual testing playbook playbook tool": [
+      "sk-create-manual-testing-playbook playbook tool"
     ],
     "sk create manual testing playbook router": [
       "sk-create-manual-testing-playbook router"
@@ -124562,6 +124859,9 @@
     "sk create manual testing playbook v1 3 5 0": [
       "sk-create-manual-testing-playbook v1.3.5.0"
     ],
+    "sk create manual testing playbook v1 3 6 0": [
+      "sk-create-manual-testing-playbook v1.3.6.0"
+    ],
     "sk create quality control": [
       "sk create quality control"
     ],
@@ -124573,6 +124873,9 @@
     ],
     "sk create quality control 1 0 1 1": [
       "sk-create-quality-control 1.0.1.1"
+    ],
+    "sk create quality control 1 0 10 0": [
+      "sk-create-quality-control 1.0.10.0"
     ],
     "sk create quality control 1 0 2 0": [
       "sk-create-quality-control 1.0.2.0"
@@ -124607,6 +124910,9 @@
     "sk create quality control playbook": [
       "sk-create-quality-control playbook"
     ],
+    "sk create quality control playbook table": [
+      "sk-create-quality-control playbook table"
+    ],
     "sk create quality control router": [
       "sk-create-quality-control router"
     ],
@@ -124624,6 +124930,9 @@
     ],
     "sk create quality control v1 0 1 1": [
       "sk-create-quality-control v1.0.1.1"
+    ],
+    "sk create quality control v1 0 10 0": [
+      "sk-create-quality-control v1.0.10.0"
     ],
     "sk create quality control v1 0 2 0": [
       "sk-create-quality-control v1.0.2.0"
@@ -124688,6 +124997,9 @@
     "sk create readme 1 3 16 0": [
       "sk-create-readme 1.3.16.0"
     ],
+    "sk create readme 1 3 17 0": [
+      "sk-create-readme 1.3.17.0"
+    ],
     "sk create readme 1 3 2 0": [
       "sk-create-readme 1.3.2.0"
     ],
@@ -124723,6 +125035,9 @@
     ],
     "sk create readme playbook": [
       "sk-create-readme playbook"
+    ],
+    "sk create readme playbook table": [
+      "sk-create-readme playbook table"
     ],
     "sk create readme problem section decision": [
       "sk-create-readme problem section decision"
@@ -124771,6 +125086,9 @@
     ],
     "sk create readme v1 3 16 0": [
       "sk-create-readme v1.3.16.0"
+    ],
+    "sk create readme v1 3 17 0": [
+      "sk-create-readme v1.3.17.0"
     ],
     "sk create readme v1 3 2 0": [
       "sk-create-readme v1.3.2.0"
@@ -124853,6 +125171,9 @@
     "sk create repo rule 2 0 2 0": [
       "sk-create-repo-rule 2.0.2.0"
     ],
+    "sk create repo rule 2 0 3 0": [
+      "sk-create-repo-rule 2.0.3.0"
+    ],
     "sk create repo rule conversation plan": [
       "sk create repo rule conversation plan"
     ],
@@ -124867,6 +125188,9 @@
     ],
     "sk create repo rule plan": [
       "sk create repo rule plan"
+    ],
+    "sk create repo rule playbook table": [
+      "sk-create-repo-rule playbook table"
     ],
     "sk create repo rule router": [
       "sk-create-repo-rule router"
@@ -124919,6 +125243,9 @@
     "sk create repo rule v2 0 2 0": [
       "sk-create-repo-rule v2.0.2.0"
     ],
+    "sk create repo rule v2 0 3 0": [
+      "sk-create-repo-rule v2.0.3.0"
+    ],
     "sk create skill": [
       "sk create skill"
     ],
@@ -124966,6 +125293,9 @@
     ],
     "sk create skill 1 16 10 0": [
       "sk-create-skill 1.16.10.0"
+    ],
+    "sk create skill 1 16 11 0": [
+      "sk-create-skill 1.16.11.0"
     ],
     "sk create skill 1 16 2 0": [
       "sk-create-skill 1.16.2.0"
@@ -125084,6 +125414,9 @@
     "sk create skill catalog subfolder": [
       "sk-create-skill catalog subfolder"
     ],
+    "sk create skill catalog tool": [
+      "sk-create-skill catalog tool"
+    ],
     "sk create skill implementation summary": [
       "sk create skill implementation summary"
     ],
@@ -125152,6 +125485,9 @@
     ],
     "sk create skill v1 16 10 0": [
       "sk-create-skill v1.16.10.0"
+    ],
+    "sk create skill v1 16 11 0": [
+      "sk-create-skill v1.16.11.0"
     ],
     "sk create skill v1 16 2 0": [
       "sk-create-skill v1.16.2.0"
@@ -125291,11 +125627,17 @@
     "sk create with human voice 1 2 8 0": [
       "sk-create-with-human-voice 1.2.8.0"
     ],
+    "sk create with human voice 1 2 9 0": [
+      "sk-create-with-human-voice 1.2.9.0"
+    ],
     "sk create with human voice implementation summary": [
       "sk create with human voice implementation summary"
     ],
     "sk create with human voice plan": [
       "sk create with human voice plan"
+    ],
+    "sk create with human voice playbook table": [
+      "sk-create-with-human-voice playbook table"
     ],
     "sk create with human voice router": [
       "sk-create-with-human-voice router"
@@ -125335,6 +125677,9 @@
     ],
     "sk create with human voice v1 2 8 0": [
       "sk-create-with-human-voice v1.2.8.0"
+    ],
+    "sk create with human voice v1 2 9 0": [
+      "sk-create-with-human-voice v1.2.9.0"
     ],
     "sk deep research cli codex dispatch": [
       "sk-deep-research cli-codex dispatch"
@@ -125386,6 +125731,9 @@
     ],
     "sk design 3 0 1 0": [
       "sk-design 3.0.1.0"
+    ],
+    "sk design 3 0 10 0": [
+      "sk-design 3.0.10.0"
     ],
     "sk design 3 0 2 0": [
       "sk-design 3.0.2.0"
@@ -125552,6 +125900,9 @@
     "sk design chart 0 23 7 0": [
       "sk-design-chart 0.23.7.0"
     ],
+    "sk design chart 0 23 8 0": [
+      "sk-design-chart 0.23.8.0"
+    ],
     "sk design chart 0 3 0 0": [
       "sk-design-chart 0.3.0.0"
     ],
@@ -125584,6 +125935,9 @@
     ],
     "sk design chart plan": [
       "sk design chart plan"
+    ],
+    "sk design chart playbook table": [
+      "sk-design-chart playbook table"
     ],
     "sk design chart reference citations": [
       "sk-design-chart reference citations"
@@ -125669,6 +126023,9 @@
     "sk design chart v0 23 7 0": [
       "sk-design-chart v0.23.7.0"
     ],
+    "sk design chart v0 23 8 0": [
+      "sk-design-chart v0.23.8.0"
+    ],
     "sk design chart v0 3 0 0": [
       "sk-design-chart v0.3.0.0"
     ],
@@ -125739,6 +126096,9 @@
     "sk design diagram 1 2 15 0": [
       "sk-design-diagram 1.2.15.0"
     ],
+    "sk design diagram 1 2 16 0": [
+      "sk-design-diagram 1.2.16.0"
+    ],
     "sk design diagram 1 2 2 0": [
       "sk-design-diagram 1.2.2.0"
     ],
@@ -125790,6 +126150,9 @@
     "sk design diagram plan": [
       "sk design diagram plan"
     ],
+    "sk design diagram playbook table": [
+      "sk-design-diagram playbook table"
+    ],
     "sk design diagram reports in z benchmark": [
       "sk-design-diagram reports in z_benchmark"
     ],
@@ -125837,6 +126200,9 @@
     ],
     "sk design diagram v1 2 15 0": [
       "sk-design-diagram v1.2.15.0"
+    ],
+    "sk design diagram v1 2 16 0": [
+      "sk-design-diagram v1.2.16.0"
     ],
     "sk design diagram v1 2 2 0": [
       "sk-design-diagram v1.2.2.0"
@@ -125937,6 +126303,9 @@
     "sk design loop artifact 1 0 16 0": [
       "sk-design-loop-artifact 1.0.16.0"
     ],
+    "sk design loop artifact 1 0 17 0": [
+      "sk-design-loop-artifact 1.0.17.0"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "sk-design-loop-artifact 1.0.2.0"
     ],
@@ -125982,6 +126351,9 @@
     "sk design loop artifact header icon": [
       "sk-design-loop-artifact header icon"
     ],
+    "sk design loop artifact playbook table": [
+      "sk-design-loop-artifact playbook table"
+    ],
     "sk design loop artifact router": [
       "sk-design-loop-artifact router"
     ],
@@ -126017,6 +126389,9 @@
     ],
     "sk design loop artifact v1 0 16 0": [
       "sk-design-loop-artifact v1.0.16.0"
+    ],
+    "sk design loop artifact v1 0 17 0": [
+      "sk-design-loop-artifact v1.0.17.0"
     ],
     "sk design loop artifact v1 0 2 0": [
       "sk-design-loop-artifact v1.0.2.0"
@@ -126105,6 +126480,9 @@
     "sk design md generator 1 2 6 0": [
       "sk-design-md-generator 1.2.6.0"
     ],
+    "sk design md generator 1 2 7 0": [
+      "sk-design-md-generator 1.2.7.0"
+    ],
     "sk design md generator catalog file names": [
       "sk-design-md-generator catalog file names"
     ],
@@ -126122,6 +126500,9 @@
     ],
     "sk design md generator plan": [
       "sk design md generator plan"
+    ],
+    "sk design md generator playbook table": [
+      "sk-design-md-generator playbook table"
     ],
     "sk design md generator router": [
       "sk-design-md-generator router"
@@ -126195,6 +126576,9 @@
     "sk design md generator v1 2 6 0": [
       "sk-design-md-generator v1.2.6.0"
     ],
+    "sk design md generator v1 2 7 0": [
+      "sk-design-md-generator v1.2.7.0"
+    ],
     "sk design metadata cleanup": [
       "sk-design metadata cleanup"
     ],
@@ -126206,6 +126590,9 @@
     ],
     "sk design parent hub benchmark": [
       "sk-design parent hub benchmark"
+    ],
+    "sk design playbook table": [
+      "sk-design playbook table"
     ],
     "sk design readme paths": [
       "sk-design readme paths"
@@ -126299,6 +126686,9 @@
     ],
     "sk design v3 0 1 0": [
       "sk-design v3.0.1.0"
+    ],
+    "sk design v3 0 10 0": [
+      "sk-design v3.0.10.0"
     ],
     "sk design v3 0 2 0": [
       "sk-design v3.0.2.0"
@@ -126594,6 +126984,9 @@
     "sk doc 4 0 8 0": [
       "sk-doc 4.0.8.0"
     ],
+    "sk doc 4 0 9 0": [
+      "sk-doc 4.0.9.0"
+    ],
     "sk doc aligned code readmes": [
       "sk-doc aligned code readmes"
     ],
@@ -126791,6 +127184,9 @@
     ],
     "sk doc playbook coverage": [
       "sk-doc playbook coverage"
+    ],
+    "sk doc playbook table": [
+      "sk-doc playbook table"
     ],
     "sk doc quick reference": [
       "sk-doc quick reference"
@@ -127164,6 +127560,9 @@
     "sk doc v4 0 8 0": [
       "sk-doc v4.0.8.0"
     ],
+    "sk doc v4 0 9 0": [
+      "sk-doc v4.0.9.0"
+    ],
     "sk doc validation off switch": [
       "sk-doc validation off switch"
     ],
@@ -127284,6 +127683,9 @@
     ],
     "sk git 1 11 26 0": [
       "sk-git 1.11.26.0"
+    ],
+    "sk git 1 11 27 0": [
+      "sk-git 1.11.27.0"
     ],
     "sk git 1 11 3 0": [
       "sk-git 1.11.3.0"
@@ -127495,6 +127897,9 @@
     "sk git playbook changelog tasks": [
       "sk git playbook changelog tasks"
     ],
+    "sk git playbook table": [
+      "sk-git playbook table"
+    ],
     "sk git rebase sentence": [
       "sk-git rebase sentence"
     ],
@@ -127653,6 +128058,9 @@
     ],
     "sk git v1 11 26 0": [
       "sk-git v1.11.26.0"
+    ],
+    "sk git v1 11 27 0": [
+      "sk-git v1.11.27.0"
     ],
     "sk git v1 11 3 0": [
       "sk-git v1.11.3.0"
@@ -127870,6 +128278,9 @@
     "sk prompt 4 0 8 0": [
       "sk-prompt 4.0.8.0"
     ],
+    "sk prompt 4 0 9 0": [
+      "sk-prompt 4.0.9.0"
+    ],
     "sk prompt architecture decision summary": [
       "sk-prompt architecture decision summary"
     ],
@@ -128065,6 +128476,9 @@
     "sk prompt plan": [
       "sk prompt plan"
     ],
+    "sk prompt playbook table": [
+      "sk-prompt playbook table"
+    ],
     "sk prompt prompt writing guidance": [
       "sk-prompt prompt-writing guidance"
     ],
@@ -128205,6 +128619,9 @@
     ],
     "sk prompt v4 0 8 0": [
       "sk-prompt v4.0.8.0"
+    ],
+    "sk prompt v4 0 9 0": [
+      "sk-prompt v4.0.9.0"
     ],
     "sk skill command name": [
       "sk-skill command name"
@@ -130275,6 +130692,9 @@
     "skilled bot cloud 0 2 4 0": [
       "skilled-bot-cloud 0.2.4.0"
     ],
+    "skilled bot cloud 0 2 5 0": [
+      "skilled-bot-cloud 0.2.5.0"
+    ],
     "skilled bot cloud catalog file names": [
       "skilled-bot-cloud catalog file names"
     ],
@@ -130289,6 +130709,9 @@
     ],
     "skilled bot cloud feature catalog references": [
       "skilled-bot-cloud feature catalog references"
+    ],
+    "skilled bot cloud playbook table": [
+      "skilled-bot-cloud playbook table"
     ],
     "skilled bot cloud router": [
       "skilled-bot-cloud router"
@@ -130314,6 +130737,9 @@
     "skilled bot cloud v0 2 4 0": [
       "skilled-bot-cloud v0.2.4.0"
     ],
+    "skilled bot cloud v0 2 5 0": [
+      "skilled-bot-cloud v0.2.5.0"
+    ],
     "skilled bot creation 0 1 0 0": [
       "skilled-bot-creation 0.1.0.0"
     ],
@@ -130332,6 +130758,9 @@
     "skilled bot creation 0 2 4 0": [
       "skilled-bot-creation 0.2.4.0"
     ],
+    "skilled bot creation 0 2 5 0": [
+      "skilled-bot-creation 0.2.5.0"
+    ],
     "skilled bot creation catalog file names": [
       "skilled-bot-creation catalog file names"
     ],
@@ -130346,6 +130775,9 @@
     ],
     "skilled bot creation feature catalog references": [
       "skilled-bot-creation feature catalog references"
+    ],
+    "skilled bot creation playbook table": [
+      "skilled-bot-creation playbook table"
     ],
     "skilled bot creation router": [
       "skilled-bot-creation router"
@@ -130371,6 +130803,9 @@
     "skilled bot creation v0 2 4 0": [
       "skilled-bot-creation v0.2.4.0"
     ],
+    "skilled bot creation v0 2 5 0": [
+      "skilled-bot-creation v0.2.5.0"
+    ],
     "skilled bot execution 0 1 0 0": [
       "skilled-bot-execution 0.1.0.0"
     ],
@@ -130389,6 +130824,9 @@
     "skilled bot execution 0 2 4 0": [
       "skilled-bot-execution 0.2.4.0"
     ],
+    "skilled bot execution 0 2 5 0": [
+      "skilled-bot-execution 0.2.5.0"
+    ],
     "skilled bot execution catalog file names": [
       "skilled-bot-execution catalog file names"
     ],
@@ -130403,6 +130841,9 @@
     ],
     "skilled bot execution feature catalog references": [
       "skilled-bot-execution feature catalog references"
+    ],
+    "skilled bot execution playbook table": [
+      "skilled-bot-execution playbook table"
     ],
     "skilled bot execution router": [
       "skilled-bot-execution router"
@@ -130428,6 +130869,9 @@
     "skilled bot execution v0 2 4 0": [
       "skilled-bot-execution v0.2.4.0"
     ],
+    "skilled bot execution v0 2 5 0": [
+      "skilled-bot-execution v0.2.5.0"
+    ],
     "skilled bot scheduling 0 1 0 0": [
       "skilled-bot-scheduling 0.1.0.0"
     ],
@@ -130446,6 +130890,9 @@
     "skilled bot scheduling 0 2 4 0": [
       "skilled-bot-scheduling 0.2.4.0"
     ],
+    "skilled bot scheduling 0 2 5 0": [
+      "skilled-bot-scheduling 0.2.5.0"
+    ],
     "skilled bot scheduling catalog file names": [
       "skilled-bot-scheduling catalog file names"
     ],
@@ -130460,6 +130907,9 @@
     ],
     "skilled bot scheduling feature catalog references": [
       "skilled-bot-scheduling feature catalog references"
+    ],
+    "skilled bot scheduling playbook table": [
+      "skilled-bot-scheduling playbook table"
     ],
     "skilled bot scheduling router": [
       "skilled-bot-scheduling router"
@@ -130485,6 +130935,9 @@
     "skilled bot scheduling v0 2 4 0": [
       "skilled-bot-scheduling v0.2.4.0"
     ],
+    "skilled bot scheduling v0 2 5 0": [
+      "skilled-bot-scheduling v0.2.5.0"
+    ],
     "skilled bot status 0 1 0 0": [
       "skilled-bot-status 0.1.0.0"
     ],
@@ -130503,6 +130956,9 @@
     "skilled bot status 0 2 4 0": [
       "skilled-bot-status 0.2.4.0"
     ],
+    "skilled bot status 0 2 5 0": [
+      "skilled-bot-status 0.2.5.0"
+    ],
     "skilled bot status catalog file names": [
       "skilled-bot-status catalog file names"
     ],
@@ -130517,6 +130973,9 @@
     ],
     "skilled bot status feature catalog references": [
       "skilled-bot-status feature catalog references"
+    ],
+    "skilled bot status playbook table": [
+      "skilled-bot-status playbook table"
     ],
     "skilled bot status router": [
       "skilled-bot-status router"
@@ -130541,6 +131000,9 @@
     ],
     "skilled bot status v0 2 4 0": [
       "skilled-bot-status v0.2.4.0"
+    ],
+    "skilled bot status v0 2 5 0": [
+      "skilled-bot-status v0.2.5.0"
     ],
     "skilled bot trailer built": [
       "skilled-bot trailer built"
@@ -131318,6 +131780,9 @@
     ],
     "skilled v4 2 3 0": [
       "skilled v4.2.3.0"
+    ],
+    "skilled v4 2 4 0": [
+      "skilled v4.2.4.0"
     ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
@@ -138238,6 +138703,9 @@
     "system cli orchestration 2 1 17 0": [
       "system-cli-orchestration 2.1.17.0"
     ],
+    "system cli orchestration 2 1 18 0": [
+      "system-cli-orchestration 2.1.18.0"
+    ],
     "system cli orchestration 2 1 2 0": [
       "system-cli-orchestration 2.1.2.0"
     ],
@@ -138327,6 +138795,9 @@
     ],
     "system cli orchestration implementation summary": [
       "system cli orchestration implementation summary"
+    ],
+    "system cli orchestration playbook table": [
+      "system-cli-orchestration playbook table"
     ],
     "system cli orchestration reports in z benchmark": [
       "system-cli-orchestration reports in z_benchmark"
@@ -138450,6 +138921,9 @@
     ],
     "system cli orchestration v2 1 17 0": [
       "system-cli-orchestration v2.1.17.0"
+    ],
+    "system cli orchestration v2 1 18 0": [
+      "system-cli-orchestration v2.1.18.0"
     ],
     "system cli orchestration v2 1 2 0": [
       "system-cli-orchestration v2.1.2.0"
@@ -138784,6 +139258,9 @@
     "system deep loop 2 3 3 0": [
       "system-deep-loop 2.3.3.0"
     ],
+    "system deep loop 2 3 30 0": [
+      "system-deep-loop 2.3.30.0"
+    ],
     "system deep loop 2 3 4 0": [
       "system-deep-loop 2.3.4.0"
     ],
@@ -138888,6 +139365,9 @@
     ],
     "system deep loop module header alignment": [
       "system-deep-loop module header alignment"
+    ],
+    "system deep loop playbook table": [
+      "system-deep-loop playbook table"
     ],
     "system deep loop reports in z benchmark": [
       "system-deep-loop reports in z_benchmark"
@@ -139176,6 +139656,9 @@
     ],
     "system deep loop v2 3 3 0": [
       "system-deep-loop v2.3.3.0"
+    ],
+    "system deep loop v2 3 30 0": [
+      "system-deep-loop v2.3.30.0"
     ],
     "system deep loop v2 3 4 0": [
       "system-deep-loop v2.3.4.0"
@@ -139867,6 +140350,9 @@
     "system skilled advisor 2 1 17 0": [
       "system-skilled-advisor 2.1.17.0"
     ],
+    "system skilled advisor 2 1 18 0": [
+      "system-skilled-advisor 2.1.18.0"
+    ],
     "system skilled advisor 2 1 2 0": [
       "system-skilled-advisor 2.1.2.0"
     ],
@@ -139911,6 +140397,9 @@
     ],
     "system skilled advisor hooks claude": [
       "system-skilled-advisor hooks/claude"
+    ],
+    "system skilled advisor playbook table": [
+      "system-skilled-advisor playbook table"
     ],
     "system skilled advisor plugin": [
       "system-skilled-advisor plugin"
@@ -139965,6 +140454,9 @@
     ],
     "system skilled advisor v2 1 17 0": [
       "system-skilled-advisor v2.1.17.0"
+    ],
+    "system skilled advisor v2 1 18 0": [
+      "system-skilled-advisor v2.1.18.0"
     ],
     "system skilled advisor v2 1 2 0": [
       "system-skilled-advisor v2.1.2.0"
@@ -140098,6 +140590,9 @@
     "system skilled bots 0 24 6 0": [
       "system-skilled-bots 0.24.6.0"
     ],
+    "system skilled bots 0 24 7 0": [
+      "system-skilled-bots 0.24.7.0"
+    ],
     "system skilled bots 0 3 0 0": [
       "system-skilled-bots 0.3.0.0"
     ],
@@ -140166,6 +140661,9 @@
     ],
     "system skilled bots operator decisions": [
       "system-skilled-bots operator decisions"
+    ],
+    "system skilled bots playbook table": [
+      "system-skilled-bots playbook table"
     ],
     "system skilled bots reports in z benchmark": [
       "system-skilled-bots reports in z_benchmark"
@@ -140281,6 +140779,9 @@
     "system skilled bots v0 24 6 0": [
       "system-skilled-bots v0.24.6.0"
     ],
+    "system skilled bots v0 24 7 0": [
+      "system-skilled-bots v0.24.7.0"
+    ],
     "system skilled bots v0 3 0 0": [
       "system-skilled-bots v0.3.0.0"
     ],
@@ -140392,6 +140893,9 @@
     "system skilled doctor 2 0 8 0": [
       "system-skilled-doctor 2.0.8.0"
     ],
+    "system skilled doctor 2 0 9 0": [
+      "system-skilled-doctor 2.0.9.0"
+    ],
     "system skilled doctor build": [
       "system skilled doctor build"
     ],
@@ -140403,6 +140907,9 @@
     ],
     "system skilled doctor playbook": [
       "system-skilled-doctor playbook"
+    ],
+    "system skilled doctor playbook table": [
+      "system-skilled-doctor playbook table"
     ],
     "system skilled doctor readme": [
       "system-skilled-doctor readme"
@@ -140490,6 +140997,9 @@
     ],
     "system skilled doctor v2 0 8 0": [
       "system-skilled-doctor v2.0.8.0"
+    ],
+    "system skilled doctor v2 0 9 0": [
+      "system-skilled-doctor v2.0.9.0"
     ],
     "system spec gate": [
       "system-spec-gate"
@@ -140980,6 +141490,9 @@
     "system spec kit 2 19 2 0": [
       "system-spec-kit 2.19.2.0"
     ],
+    "system spec kit 2 19 20 0": [
+      "system-spec-kit 2.19.20.0"
+    ],
     "system spec kit 2 19 3 0": [
       "system-spec-kit 2.19.3.0"
     ],
@@ -141216,6 +141729,9 @@
     ],
     "system spec kit playbook example": [
       "system-spec-kit playbook example"
+    ],
+    "system spec kit playbook table": [
+      "system-spec-kit playbook table"
     ],
     "system spec kit readme schema v30 front proxy": [
       "system-spec-kit readme schema v30 front-proxy"
@@ -141738,6 +142254,9 @@
     ],
     "system spec kit v2 19 2 0": [
       "system-spec-kit v2.19.2.0"
+    ],
+    "system spec kit v2 19 20 0": [
+      "system-spec-kit v2.19.20.0"
     ],
     "system spec kit v2 19 3 0": [
       "system-spec-kit v2.19.3.0"
@@ -148019,6 +148538,9 @@
     ],
     "v4 2 3 0 release notes": [
       "v4.2.3.0 release notes"
+    ],
+    "v4 2 4 0 release notes": [
+      "v4.2.4.0 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"

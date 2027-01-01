@@ -299,7 +299,7 @@ The payoff is your own subscriptions working together. Work in Claude Code and s
 
 Ask in plain words, for example "use cli-opencode to review this diff". The advisor routes it to the right bridge, which checks the CLI is installed and the request is safe to send. [Runtimes And CLI Bridges](#10--runtimes-and-cli-bridges) lists all five.
 
-Have more than one OpenCode Go account? When one hits its usage limit, calls move to the next account with quota left, so a long run keeps going. The [fallback router](.skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--executor-and-prompts.md#fallback-router) explains the setup.
+Have more than one OpenCode Go account? When one hits its usage limit, calls move to the next account with quota left, so a long run keeps going. The [fallback router](.skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--executor.md#fallback-router) explains the setup.
 
 &nbsp;
 

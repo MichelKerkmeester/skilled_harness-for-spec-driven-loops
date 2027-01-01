@@ -3,7 +3,7 @@ id: frontend-surface-web-cascade
 category: frontend_surface
 stage: routing
 title: 'Web cascade routing'
-description: "This scenario validates WEB_CASCADE routing. It confirms a request to settle a specificity conflict with cascade layers loads the cross-stack core, the web layer and the cascade reference, rather than a visual or Figma resource set."
+description: "Settling a specificity conflict with cascade layers loads the cross-stack core, web layer and cascade reference, not a visual or Figma set."
 expected_intent: WEB_CASCADE
 expected_resources:
   - references/frontend-practice.md

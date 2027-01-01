@@ -1,6 +1,6 @@
 ---
 title: "BOT-187 -- The chat's working line counts its run and leaves nothing of the progress behind"
-description: "This scenario proves that while a chat send is out the working line reads a moving star and `Working…` with the seconds in brackets, that the line leads to the steps with `Ctrl+T` once the page knows the run, and that no progress line reaches a notice or the transcript."
+description: "This scenario proves that the working line counts the run's seconds and leads to its steps, with the progress kept out of every notice."
 version: 1.0.12.0
 ---
 

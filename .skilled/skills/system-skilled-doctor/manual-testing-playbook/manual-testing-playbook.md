@@ -7,7 +7,7 @@ trigger_phrases:
   - "doctor commands manual testing playbook"
 importance_tier: "important"
 contextType: "general"
-version: 1.1.13.0
+version: 1.1.14.0
 ---
 
 # system-skilled-doctor Manual Testing Playbook
@@ -19,6 +19,97 @@ version: 1.1.13.0
 A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome, its reason and its evidence paths are recorded under the skill's `manual-testing-playbook/z_benchmark/reports/` directory by `record-playbook-run.cjs`, never by hand.
 
 ---
+
+<!-- playbook-index:start, written by playbook.cjs sync -->
+| Category | ID | Name | What it checks | Style |
+| --- | --- | --- | --- | --- |
+| routing | SKD-001 | [An integration request routes to system-skilled-doctor](routing/integration-request-routing.md) | A request to put Skilled into a project ranks system-skilled-doctor first in the skill advisor. | single |
+| routing | SKD-002 | [A moved doctor command keeps its name and behavior](routing/moved-command-contract.md) | The doctor commands this skill took over still pass their contract tests and credit system-skilled-doctor. | single |
+| routing | SKD-016 | [An MCP doctor prompt routes to system-skilled-doctor](routing/mcp-doctor-prompt-routing.md) | A request to run the MCP doctor ranks system-skilled-doctor first, while a request about MCP server code still ranks sk-code first. | single |
+| overlays | SKD-003 | [Overlay status on a tree with no overlays names the missing manifest](overlays/status-without-overlays.md) | The overlay engine's status target, run on a tree that keeps no overlays, names the manifest it looked for and writes nothing. | single |
+| overlays | SKD-004 | [Overlay status refuses a token-named file a directory entry does not protect](overlays/adopt-with-protected-file.md) | Overlay status on a tree whose overlay folder walks an unprotected token-named file reports one MISS line naming the protectedPaths fix and exits 1. | single |
+| overlays | SKD-005 | [Overlay guard refuses a write under a vendored root that no overlay owns](overlays/strict-guard-refuses-unowned-write.md) | Overlay guard with strictWrites set refuses new and unowned upstream files under a vendored root, and allows generated-glob and repin.exclude paths. | single |
+| overlays | SKD-006 | [Overlay adopt takes an unowned upstream file into the overlay folder](overlays/adopt-an-unowned-file.md) | apply --adopt on a file no overlay owns appends the manifest entry, copies the live file into the overlay, pins upstream bytes, and status passes. | single |
+| overlays | SKD-007 | [Overlay pre-commit refuses a staged change no overlay owns](overlays/pre-commit-refuses-unowned-change.md) | The pre-commit check exits 1 and names a staged vendored change no overlay owns, then exits 0 once the change is adopted and staged again. | single |
+| overlays | SKD-008 | [Overlay apply takes over a dead run's lock and repin --stage runs past it](overlays/stale-lock-takeover.md) | Apply takes over a lock whose owner names a dead process, refuses a lock whose process is alive, and repin --stage leaves the lock file in place. | single |
+| overlays | SKD-009 | [Overlay relayout moves an off-layout source onto its layout path](overlays/relayout-moves-sources.md) | status names an off-layout source on a LAYOUT line yet passes, apply --relayout moves the copy and repoints its link, and plain apply and status pass. | single |
+| overlays | SKD-010 | [Audit lists the vendored drift no overlay owns](overlays/status-audit-lists-unowned-drift.md) | status --audit on a drifted tree prints one AUDIT line for an unowned vendored file and one for a file upstream never had, prints audit=2 and fails. | single |
+| overlays | SKD-011 | [Status names a root file upstream changed since the pin](overlays/stale-root-file-fails-status.md) | Status passes while a pinned root file matches upstream, then prints one STALE line and fails once a re-pin moves to a commit that changed the file. | single |
+| overlays | SKD-012 | [Apply removes an appended item its entry set drops](overlays/dropped-item-is-removed.md) | A json-entry overlay appends two listed items, apply removes one once dropped from the entry set, and a hand-edited dropped item makes apply refuse. | single |
+| overlays | SKD-013 | [Overlay relayout moves a sibling folder's old-layout sources onto their layout paths](overlays/sibling-folder-relayout.md) | A sibling overlay folder's 21 sources print as 20 LAYOUT lines plus one overflow line, list in offLayout, move in one run, and status then passes. | single |
+| overlays | SKD-014 | [Apply removes the upstream array items a removeItems names](overlays/removed-items-leave-the-file.md) | A json-entry removeItems deletes named items from an upstream array, leaves the rest as JSON.stringify wrote it, and a second apply changes nothing. | single |
+| overlays | SKD-015 | [A staged re-pin at a repository root copies none of the project's own folders](overlays/repository-root-repin-stage.md) | repin --stage on a vendored tree ends RESULT: STAGED with exit 0, copies no .git or project folder into the stage and leaves the live tree alone. | single |
+| doctor-commands | doctor-commands-doctor-agents-md-check | [DOC-404 -- Doctor agents md check](doctor-commands/doctor-agents-md-check.md) | /doctor:agents-md check reports one repository's root instruction files as twelve rows, names the repair for every finding, and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-agents-md-embed-restore | [DOC-405 -- Doctor agents md embed and restore](doctor-commands/doctor-agents-md-embed-restore.md) | /doctor:agents-md embed shows a plan and digest, writes only against that digest after one yes, and its undo restores the scratch copy byte-identical. | single |
+| doctor-commands | doctor-commands-doctor-ci-report | [DOC-392 -- Doctor CI report](doctor-commands/doctor-ci-report.md) | /doctor:ci report lists every workflow file, returns an empty error list on a clean tree, reads switches as unknown offline and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-ci-scaffold | [DOC-393 -- Doctor CI scaffold](doctor-commands/doctor-ci-scaffold.md) | /doctor:ci scaffold prints its plan and the whole proposed workflow under --dry-run without writing a file, and answering no also writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-ci-toggle | [DOC-394 -- Doctor CI toggle](doctor-commands/doctor-ci-toggle.md) | /doctor:ci toggle prints the SKILLED_CI plan and prompt, changes nothing on a no, sets and clears SKILLED_CI on a yes, and refuses undocumented names. | single |
+| doctor-commands | DOC-410 | [Doctor CI toggle conversation](doctor-commands/doctor-ci-toggle-conversation.md) | Conversation scenario validating that declining the CI switch plan leaves the scratch tree and GitHub variable unchanged. | conversation |
+| doctor-commands | doctor-commands-doctor-deep-loop-lazy-init | [DOC-331 -- Doctor deep-loop lazy init](doctor-commands/doctor-deep-loop-lazy-init.md) | /doctor:deep-loop reports lazy-init availability for an empty graph with existing iteration folders and recommends repair without writing. | single |
+| doctor-commands | doctor-commands-doctor-deep-loop-empty-no-source | [DOC-332 -- Doctor deep-loop empty no source](doctor-commands/doctor-deep-loop-empty-no-source.md) | Manual scenario validating /doctor:deep-loop behavior when the coverage graph is empty and no iteration folders exist. | single |
+| doctor-commands | doctor-commands-doctor-deep-loop-convergence | [DOC-333 -- Doctor deep-loop convergence](doctor-commands/doctor-deep-loop-convergence.md) | Manual scenario validating /doctor:deep-loop gold-battery convergence signals for work packets with three or more iterations. | single |
+| doctor-commands | doctor-commands-doctor-deep-loop-scope | [DOC-368 -- Doctor deep-loop scope](doctor-commands/doctor-deep-loop-scope.md) | /doctor:deep-loop --scope selects the research, review, both or all sources, an absent flag asks and defaults to all, and refuses an outside value. | single |
+| doctor-commands | doctor-commands-doctor-env-inspect | [DOC-354 -- Doctor env inspect](doctor-commands/doctor-env-inspect.md) | /doctor:env list prints the parsed switch inventory and read-only source state by name, and one selector shows the default and every source. | single |
+| doctor-commands | doctor-commands-doctor-env-save-preference | [DOC-355 -- Doctor env save preference](doctor-commands/doctor-env-save-preference.md) | /doctor:env saves a preference only after it shows the exact destination line and gets an unambiguous yes, and a dry run writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-env-secret-and-per-invocation | [DOC-356 -- Doctor env secret and per-invocation](doctor-commands/doctor-env-secret-and-per-invocation.md) | /doctor:env never asks for or saves a secret switch value, and a per-invocation switch is shown only as a one-command prefix. | single |
+| doctor-commands | DOC-412 | [Doctor env change setting conversation](doctor-commands/doctor-env-change-setting-conversation.md) | A plain-language setting change routes to /doctor:env, previews the exact hook-flags.env line, and writes only after a yes. | conversation |
+| doctor-commands | doctor-commands-doctor-git-hooks-list | [DOC-369 -- Doctor git hooks list](doctor-commands/doctor-git-hooks-list.md) | /doctor:git hooks lists every shipped hook gate with its local, global and effective setting and reports the hook install state. | single |
+| doctor-commands | doctor-commands-doctor-git-hooks-switch-gate | [DOC-370 -- Doctor git hooks switch gate](doctor-commands/doctor-git-hooks-switch-gate.md) | Manual scenario validating that /doctor:git hooks switches one gate only after showing the exact git config command and getting an approval. | single |
+| doctor-commands | DOC-407 | [Doctor git hooks switch gate conversation](doctor-commands/doctor-git-hooks-switch-gate-conversation.md) | Conversation scenario validating the decline and approval branches for the cardSync hook gate. | conversation |
+| doctor-commands | doctor-commands-doctor-git-standards-copy-once | [DOC-371 -- Doctor git standards copy once](doctor-commands/doctor-git-standards-copy-once.md) | /doctor:git standards copies the shipped sk-git templates into .sk-git once and never overwrites the repository's own copies. | single |
+| doctor-commands | doctor-commands-doctor-git-standards-change-rule | [DOC-372 -- Doctor git standards change rule](doctor-commands/doctor-git-standards-change-rule.md) | Manual scenario validating that /doctor:git standards changes or removes one rule and points out the template prose that still describes the old rule. | single |
+| doctor-commands | DOC-408 | [Doctor git standards change rule conversation](doctor-commands/doctor-git-standards-change-rule-conversation.md) | Conversation scenario validating a declined and approved commit subject length edit and its template prose follow-up. | conversation |
+| doctor-commands | doctor-commands-doctor-git-standards-refuse-invalid | [DOC-373 -- Doctor git standards refuse invalid](doctor-commands/doctor-git-standards-refuse-invalid.md) | Manual scenario validating that /doctor:git standards refuses a rule change the hooks would reject and returns the operator to the change menu. | single |
+| doctor-commands | doctor-commands-doctor-git-target-menu | [DOC-374 -- Doctor git target menu](doctor-commands/doctor-git-target-menu.md) | Manual scenario validating that a missing /doctor:git target shows the startup menu and waits, and that --dry-run renders plans without writing. | single |
+| doctor-commands | doctor-commands-doctor-git-setup-check | [DOC-384 -- Doctor git setup check](doctor-commands/doctor-git-setup-check.md) | /doctor:git setup reports all eleven setup checks with a result and source each, names a repair for every failing check, and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-helper-read-only-pick | [DOC-400 -- Doctor helper ranks a problem and runs a read-only pick](doctor-commands/doctor-helper-read-only-pick.md) | /doctor:helper turns a described problem into a ranked list, and a read-only pick runs in place under its own command while nothing is written. | single |
+| doctor-commands | doctor-commands-doctor-helper-writing-handoff | [DOC-401 -- Doctor helper hands a writing pick back and offers the fallback](doctor-commands/doctor-helper-writing-handoff.md) | /doctor:helper prints a writing command as one line, never runs it or adds a flag, and falls back to the read-only setup command when nothing matches. | single |
+| doctor-commands | doctor-commands-doctor-install | [DOC-399 -- Doctor install](doctor-commands/doctor-install.md) | /doctor:install list prints six ordered steps, and a guided run with --root and --runtimes prints the build and symlink checks, then writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-mcp-install | [DOC-375 -- Doctor mcp install](doctor-commands/doctor-mcp-install.md) | /doctor:mcp install builds Code Mode, updates .utcp_config.json and registers the selected runtime, with explicit approval before each write. | single |
+| doctor-commands | doctor-commands-doctor-mcp-debug | [DOC-376 -- Doctor mcp debug](doctor-commands/doctor-mcp-debug.md) | Manual scenario validating that /doctor:mcp debug reports PASS, WARN, FAIL or SKIP for each check, names every finding and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-mcp-debug-fix | [DOC-377 -- Doctor mcp debug fix](doctor-commands/doctor-mcp-debug-fix.md) | /doctor:mcp debug --fix repairs a failing check only after explicit approval, changes nothing on a decline, validates the edited file and rechecks. | single |
+| doctor-commands | doctor-commands-doctor-mcp-target-menu | [DOC-378 -- Doctor mcp target menu](doctor-commands/doctor-mcp-target-menu.md) | /doctor:mcp shows its sub-action menu and waits when the action is missing, and a cross-sub-action flag is refused before any workflow loads. | single |
+| doctor-commands | doctor-commands-doctor-mcp-unknown-flag | [DOC-380 -- Doctor mcp unknown flag](doctor-commands/doctor-mcp-unknown-flag.md) | /doctor:mcp refuses a flag neither sub-action accepts before any workflow loads, and a flag of the other sub-action keeps the cross-sub-action error. | single |
+| doctor-commands | doctor-commands-doctor-mcp-peekaboo | [DOC-413 -- Doctor mcp Peekaboo check](doctor-commands/doctor-mcp-peekaboo.md) | /doctor:mcp debug reports the Peekaboo manual as PASS when registered, WARN when it cannot launch, and SKIP when not registered, exit code unchanged. | single |
+| doctor-commands | doctor-commands-doctor-runtime-mirrors-in-sync | [DOC-352 -- Doctor runtime mirrors in sync](doctor-commands/doctor-runtime-mirrors-in-sync.md) | Manual scenario validating that /doctor:runtime-mirrors reports every mirror checker in sync with status OK and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-runtime-mirrors-drift | [DOC-353 -- Doctor runtime mirrors drift](doctor-commands/doctor-runtime-mirrors-drift.md) | Manual scenario validating that /doctor:runtime-mirrors reports a drifted mirror surface with its repair command and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-setup-run | [DOC-391 -- Doctor setup umbrella run](doctor-commands/doctor-setup-run.md) | /doctor:setup lists each target with what it checks, runs the six read-only legs once, names the repair command per failing leg, and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-sk-code-setup | [DOC-382 -- Doctor sk-code setup](doctor-commands/doctor-sk-code-setup.md) | /doctor:sk-code setup runs the nine-leg read-only battery, maps exit codes to STATUS=OK, STATUS=FAIL and STATUS=ERROR, and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-sk-code-pre-v4-checkout | [DOC-383 -- Doctor sk-code on a pre-v4 checkout](doctor-commands/doctor-sk-code-pre-v4-checkout.md) | /doctor:sk-code setup on a pre-v4 checkout fails provisioning with the v4-layout repair, reports eight SKIP legs, exits 1 and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-sk-code-quality | [DOC-395 -- Doctor sk-code quality](doctor-commands/doctor-sk-code-quality.md) | /doctor:sk-code quality reports config source and trust state read-only, refuses existing config with CONFIG_EXISTS, and creates it after approval. | single |
+| doctor-commands | doctor-commands-doctor-sk-skill-check | [DOC-402 -- Doctor sk-skill check](doctor-commands/doctor-sk-skill-check.md) | /doctor:sk-skill check reports one skill as rows C1 to C13, quotes every finding row with the repair it needs and writes nothing on a scratch copy. | single |
+| doctor-commands | doctor-commands-doctor-sk-skill-convert | [DOC-403 -- Doctor sk-skill convert](doctor-commands/doctor-sk-skill-convert.md) | /doctor:sk-skill convert <skill> --dry-run prints the plan or the pending follow-up, and ends without asking a question or writing a byte. | single |
+| doctor-commands | doctor-commands-doctor-skill-advisor-rebuild | [DOC-348 -- Doctor skill-advisor rebuild](doctor-commands/doctor-skill-advisor-rebuild.md) | /doctor:skill-advisor rebuild backs up the skill graph, rebuilds it through the advisor CLI, and restores the backup when the rebuild fails. | single |
+| doctor-commands | doctor-commands-doctor-skill-advisor-tune | [DOC-362 -- Doctor skill-advisor tune](doctor-commands/doctor-skill-advisor-tune.md) | /doctor:skill-advisor tune re-tunes scoring lanes only after per-skill review, rebuilds the graph, verifies it and leaves a per-run rollback script. | single |
+| doctor-commands | doctor-commands-doctor-skill-advisor-graph-freshness | [DOC-363 -- Doctor skill-advisor graph freshness](doctor-commands/doctor-skill-advisor-graph-freshness.md) | /doctor:skill-advisor skill-graph-freshness diffs compiled, sqlite and on-disk graphs, names a missing identity, always exits 0, and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-skill-advisor-router-reach | [DOC-364 -- Doctor skill-advisor router reach](doctor-commands/doctor-skill-advisor-router-reach.md) | /doctor:skill-advisor router-reach probes each declared phrase on the live advisor, prints the per-hub report with the RESULT line and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-skill-advisor-skill-budget | [DOC-365 -- Doctor skill-advisor skill budget](doctor-commands/doctor-skill-advisor-skill-budget.md) | /doctor:skill-advisor skill-budget audits description counts read-only, offers fail-over checkpoint and prints OK and exceeded-threshold statuses. | single |
+| doctor-commands | doctor-commands-doctor-skill-advisor-parent-skill | [DOC-366 -- Doctor skill-advisor parent skill](doctor-commands/doctor-skill-advisor-parent-skill.md) | /doctor:skill-advisor parent-skill runs the root-metadata gate and hub checker read-only, reports each exit code and maps to documented statuses. | single |
+| doctor-commands | DOC-367 | [Doctor skill-advisor target menu](doctor-commands/doctor-skill-advisor-target-menu.md) | Conversation scenario validating the missing-target menu and answer handling for `/doctor:skill-advisor`. | conversation |
+| doctor-commands | doctor-commands-doctor-routing-setup-onboarding | [DOC-385 -- Doctor routing setup onboarding prompt](doctor-commands/doctor-routing-setup-onboarding.md) | A plain onboarding prompt with no skill match surfaces the runnable /doctor:setup line as the advisor's top recommendation. | single |
+| doctor-commands | doctor-commands-doctor-routing-env-prompt | [DOC-386 -- Doctor routing environment variables prompt](doctor-commands/doctor-routing-env-prompt.md) | Manual scenario validating that a plain environment-variables prompt surfaces the runnable /doctor:env list line as the advisor's top recommendation. | single |
+| doctor-commands | doctor-commands-doctor-routing-contested-second-line | [DOC-387 -- Doctor routing contested prompt second line](doctor-commands/doctor-routing-contested-second-line.md) | A contested prompt keeps the skill as the advisor brief's first line and appends /doctor:git setup only when the bridge anchors to the wording. | single |
+| doctor-commands | doctor-commands-doctor-routing-python-typed-command | [DOC-388 -- Doctor routing typed command in the Python fallback](doctor-commands/doctor-routing-python-typed-command.md) | The Python fallback scorer ranks a doctor bridge first only for the typed `/doctor:git setup` command and surfaces none for plain git hooks wording. | single |
+| doctor-commands | doctor-commands-doctor-routing-setup-hint | [DOC-389 -- Doctor routing setup hint on a no-match](doctor-commands/doctor-routing-setup-hint.md) | A no-match advisor brief for a prompt with setup wording adds the /doctor:setup hint line and leaves the directive block unchanged. | single |
+| doctor-commands | doctor-commands-doctor-routing-no-hint-unrelated | [DOC-390 -- Doctor routing no hint on an unrelated prompt](doctor-commands/doctor-routing-no-hint-unrelated.md) | Manual scenario validating that an unrelated prompt which matches no skill gets the plain no-match advisor line and no doctor hint. | single |
+| doctor-commands | doctor-commands-doctor-routing-helper-handoff | [DOC-406 -- Doctor routing hands a reworded problem to /doctor:helper](doctor-commands/doctor-routing-helper-handoff.md) | A doctor problem worded unlike any bridge phrase reaches /doctor:helper, and an ordinary request sharing doctor words gets no doctor line. | single |
+| doctor-commands | doctor-commands-doctor-routing-change-setting-prompt | [DOC-411 -- Doctor routing change-setting prompt](doctor-commands/doctor-routing-change-setting-prompt.md) | A plain-language change-setting prompt surfaces the runnable /doctor:env list line as the advisor's top recommendation. | single |
+| doctor-commands | doctor-commands-doctor-speckit-retrieval-healthy | [DOC-349 -- Doctor speckit retrieval healthy](doctor-commands/doctor-speckit-retrieval-healthy.md) | /doctor:speckit reports a fresh trigger index, working lookup and ripgrep recipes as OK, lists advisories without changing status and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-speckit-stale-index | [DOC-350 -- Doctor speckit stale index](doctor-commands/doctor-speckit-stale-index.md) | /doctor:speckit on a stale trigger index reports the index_content_stale signal and names the regeneration command without regenerating it. | single |
+| doctor-commands | doctor-commands-doctor-speckit-legacy-target | [DOC-351 -- Doctor speckit legacy target](doctor-commands/doctor-speckit-legacy-target.md) | /doctor:speckit deep-loop renders the moved-target notice naming /doctor:deep-loop and stops without loading a workflow. | single |
+| doctor-commands | doctor-commands-doctor-symlink | [DOC-398 -- Doctor symlink](doctor-commands/doctor-symlink.md) | /doctor:symlink check reports every framework entry in a scratch repo, a dry-run link writes nothing, and the printed unlink restores the start state. | single |
+| doctor-commands | doctor-commands-doctor-update-check | [DOC-357 -- Doctor update check](doctor-commands/doctor-update-check.md) | /doctor:update check reports release position, upstream latest and per-unit status, shows unavailable data as UNKNOWN, and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-update-align | [DOC-358 -- Doctor update align](doctor-commands/doctor-update-align.md) | /doctor:update align reviews customized Webflow and conflict sk-git units, records one decision per file in an ignored directory and writes nothing. | single |
+| doctor-commands | doctor-commands-doctor-update-apply | [DOC-359 -- Doctor update apply](doctor-commands/doctor-update-apply.md) | /doctor:update apply on the shared fixture shows the full plan, asks once before writing, applies only planned parts, and keeps a rollback record. | single |
+| doctor-commands | DOC-409 | [Doctor update apply conversation](doctor-commands/doctor-update-apply-conversation.md) | Conversation scenario validating declined and approved release apply turns, their writes and the recorded rollback path. | conversation |
+| doctor-commands | doctor-commands-doctor-update-rollback | [DOC-360 -- Doctor update rollback](doctor-commands/doctor-update-rollback.md) | /doctor:update rollback previews the paths an apply recorded, asks before restoring, restores only matching paths, and leaves later edits untouched. | single |
+| doctor-commands | doctor-commands-doctor-update-record-base | [DOC-361 -- Doctor update record base](doctor-commands/doctor-update-record-base.md) | /doctor:update record-base shows every scoped unit, refuses offline records without --trust-release, and writes the base in one approved write. | single |
+| doctor-commands | doctor-commands-doctor-update-test-environment | [DOC-379 -- Doctor update test environment](doctor-commands/doctor-update-test-environment.md) | The /doctor:update fixture worktree classifies four units as customized, local, conflict and removed, and returns to committed state after rollback. | single |
+| doctor-commands | doctor-commands-doctor-update-compat | [DOC-381 -- Doctor update compat](doctor-commands/doctor-update-compat.md) | /doctor:update compat on a v3 fixture previews the layout move without writing, refuses a dirty spec root and asks approvals separately. | single |
+
+Scenarios: 83 across 3 categories. Next free ID: DOC-413.
+<!-- playbook-index:end -->
+
 
 ## 1. OVERVIEW
 
@@ -128,142 +219,6 @@ Waves 1 to 4 write only in temporary trees. Wave 5 follows these rules:
 3. Serialize every wave that writes: the two long-lived environments in section 9 take one scenario at a time, so two writing scenarios never share one.
 4. Run the `update` fixture scenarios in their own wave, because each one mutates the fixture and resets it.
 5. After a wave, save the evidence, then start the next wave.
-
----
-
-## 7. ROUTING
-
-### SKD-001 | An integration request routes to system-skilled-doctor
-
-Verify the advisor ranks this skill first for a request to put Skilled into a project.
-
-Prompt: `put Skilled into my project repo`
-
-> **Feature File:** [SKD-001](routing/integration-request-routing.md)
-
-### SKD-002 | A moved doctor command keeps its name and behavior
-
-Verify the owned commands pass their contract tests and credit this skill.
-
-Prompt: `check that the doctor commands still work after the ownership move`
-
-> **Feature File:** [SKD-002](routing/moved-command-contract.md)
-
-### SKD-016 | An MCP doctor prompt routes to system-skilled-doctor
-
-Verify the advisor ranks this skill first for a request to run the MCP doctor, while MCP server code still ranks `sk-code` first.
-
-Prompt: `run the mcp doctor`
-
-> **Feature File:** [SKD-016](routing/mcp-doctor-prompt-routing.md)
-
----
-
-## 8. OVERLAYS
-
-### SKD-003 | Overlay status on a tree with no overlays names the missing manifest
-
-Verify `status` on an empty tree exits 2, names the default manifest path and writes nothing.
-
-Prompt: `check my vendored skilled overlays in a folder that has none`
-
-> **Feature File:** [SKD-003](overlays/status-without-overlays.md)
-
-### SKD-004 | Overlay status refuses a token-named file a directory entry does not protect
-
-Verify `status` reports one MISS line for the entry that walks an unprotected token-named file, names the `protectedPaths` fix, exits 1 and writes nothing.
-
-Prompt: `check my own overlay folder with an unprotected tokens.css file`
-
-> **Feature File:** [SKD-004](overlays/adopt-with-protected-file.md)
-
-### SKD-005 | Overlay guard refuses a write under a vendored root that no overlay owns
-
-Verify `--guard` on a manifest with `strictWrites` on exits 1 for a new file and for an unowned upstream file, and prints `allow` for a generated path and a path under `repin.exclude`.
-
-Prompt: `stop me writing into the vendored skilled tree where no overlay owns the file`
-
-> **Feature File:** [SKD-005](overlays/strict-guard-refuses-unowned-write.md)
-
-### SKD-006 | Overlay adopt takes an unowned upstream file into the overlay folder
-
-Verify `apply --adopt` on an unowned upstream file appends its manifest entry, copies the edited file into the overlay folder, pins upstream's bytes and leaves `status` passing.
-
-Prompt: `adopt an upstream skill file i edited in place so a re-pin keeps my change`
-
-> **Feature File:** [SKD-006](overlays/adopt-an-unowned-file.md)
-
-### SKD-007 | Overlay pre-commit refuses a staged change no overlay owns
-
-Verify `pre-commit` exits 1 naming a staged unowned vendored change, and exits 0 once that change is adopted.
-
-Prompt: `block the commit while a vendored file no overlay owns is staged`
-
-> **Feature File:** [SKD-007](overlays/pre-commit-refuses-unowned-change.md)
-
-### SKD-008 | Overlay apply takes over a dead run's lock and repin --stage runs past it
-
-Verify `apply` takes over a lock naming a dead process on this host with one `note:` line and removes the file, and refuses a lock naming a live process. Verify `repin --stage` reads the same dead lock, prints its own `note:` line, stages and leaves the file in place.
-
-Prompt: `my overlay run died and left a lock file, can a new run take it over`
-
-> **Feature File:** [SKD-008](overlays/stale-lock-takeover.md)
-
-### SKD-009 | Overlay relayout moves an off-layout source onto its layout path
-
-Verify `status` prints a `LAYOUT` line for an off-layout source and still passes, `apply --relayout` moves the copy and rewrites the manifest, and the `apply` and `status` that follow both pass.
-
-Prompt: `move my overlay sources onto the layout folder`
-
-> **Feature File:** [SKD-009](overlays/relayout-moves-sources.md)
-
-### SKD-010 | Audit lists the vendored drift no overlay owns
-
-Verify plain `status` passes while `status --audit` prints one `AUDIT` line for an unowned vendored file whose bytes differ from upstream and one for a tracked file upstream never had, prints `audit=2` and fails. Verify the same audit lists each overlay folder that lacks a README on a `DOCS` line and counts them in `docs=`, and that the README check never changes the result or the exit.
-
-Prompt: `list the vendored files that drifted from upstream without an agent touching them`
-
-> **Feature File:** [SKD-010](overlays/status-audit-lists-unowned-drift.md)
-
-### SKD-011 | Status names a root file upstream changed since the pin
-
-Verify `status` passes while an overlay's pinned root file matches upstream's copy at the pin, then prints one `STALE    root-file` line and fails once a re-pin moves the pin onto a commit that changed the file.
-
-Prompt: `why does status call my agents overlay stale after a re-pin`
-
-> **Feature File:** [SKD-011](overlays/stale-root-file-fails-status.md)
-
-### SKD-012 | Apply removes an appended item its entry set drops
-
-Verify `apply` records the two items a `json-entry` entry set appends, removes one from the live array once the entry set drops it, and refuses a dropped item that was edited by hand after it was applied.
-
-Prompt: `an overlay item i appended is still in my registry file after i dropped it from the overlay`
-
-> **Feature File:** [SKD-012](overlays/dropped-item-is-removed.md)
-
-### SKD-013 | Overlay relayout moves a sibling folder's old-layout sources onto their layout paths
-
-Verify `status` on a tree whose overlay folder sits beside it prints 20 `LAYOUT` lines and one overflow line and still passes, `status --json` lists all 21 sources in `offLayout`, and one `apply --relayout` backs them up beside the tree and moves them, after which `apply` and `status` both pass with no `LAYOUT` line.
-
-Prompt: `move the sources in the overlay folder beside my tree onto the layout paths`
-
-> **Feature File:** [SKD-013](overlays/sibling-folder-relayout.md)
-
-### SKD-014 | Apply removes the upstream array items a removeItems names
-
-Verify `apply` deletes the items a `removeItems` names from an upstream array while the rest of the file keeps its bytes, a second `apply` changes nothing, and `status` reads the file as in sync and notes a name the pinned copy never held.
-
-Prompt: `my vendored utcp config still lists manuals we do not use and i do not want to carry the whole file`
-
-> **Feature File:** [SKD-014](overlays/removed-items-leave-the-file.md)
-
-### SKD-015 | A staged re-pin at a repository root copies none of the project's own folders
-
-Verify `repin --stage` on a tree that holds `.git/`, a project folder and an overlay folder with a past `repin-runs/` record ends `RESULT: STAGED` with exit 0, stages none of the three, re-pins the staged copy and leaves the live tree and its run records alone.
-
-Prompt: `stage the re-pin of the skilled copy vendored at our repo root first, and keep our .git and project folders out of the stage`
-
-> **Feature File:** [SKD-015](overlays/repository-root-repin-stage.md)
 
 ---
 
@@ -422,7 +377,7 @@ Installs or debugs Code Mode, its UTCP configuration and runtime registration. T
 
 ### 10.9 `/doctor:overlay`
 
-Checks whether a vendored Skilled tree still carries its overlays, puts them back, or re-pins the tree to a newer upstream commit, after one yes. Its scenarios are `SKD-003` to `SKD-015`, indexed once in section 8, so no `DOC` row repeats them here.
+Checks whether a vendored Skilled tree still carries its overlays, puts them back, or re-pins the tree to a newer upstream commit, after one yes. Its scenarios are `SKD-003` to `SKD-015`, indexed once in the generated index table above, so no `DOC` row repeats them here.
 
 ### 10.10 `/doctor:runtime-mirrors`
 

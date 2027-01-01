@@ -8,7 +8,7 @@ trigger_phrases:
   - "playbook root structure"
 importance_tier: normal
 contextType: general
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Manual Testing Playbook Creation - Templates and Standards
@@ -31,14 +31,12 @@ Manual testing playbooks provide operator-facing validation matrices for skills.
 
 **Key Characteristics**:
 - **Deterministic**: Every scenario has an exact prompt and exact command sequence.
-- **9-column contract**: Standardized table covering Feature ID through Failure Triage.
-- **Feature-catalog rooted**: The root playbook acts as the directory, review surface, and cross-reference index.
-- **Per-feature files**: Each scenario gets its own file in a category folder at the playbook root.
+- **Tool-owned computed parts**: One entry point `playbook.cjs` writes the index table, the counts and the links. A writer writes only how a scenario is run.
+- **Generated index table**: The root playbook carries one table between the markers `<!-- playbook-index:start, written by playbook.cjs sync -->` and `<!-- playbook-index:end -->`. No per-scenario block stands on the root page.
+- **Per-scenario files**: Each scenario gets its own file in a category folder at the playbook root. `playbook.cjs add` makes the file.
 - **Orchestrator-led**: Scenarios should mimic real user testing, including coordinator prompts, delegation decisions, and user-visible outcomes.
 - **Integrated root guidance**: Review protocol and orchestration rules live inside the root playbook, not in separate canonical sidecar docs.
-- **Feature-catalog shaped files**: Per-feature playbook files should mirror feature-catalog snippet structure by leading with prose, then current reality, then structured source references.
 - **Evidence-driven**: Every scenario requires captured evidence with explicit verdicts.
-- **Validator-limited**: The current validator checks the root playbook for markdown structure, but it does not recurse into category folders or verify cross-file references yet.
 - **Evergreen**: Playbooks validate current behavior. Scenario IDs are allowed, and spec or phase packet-history references are not.
 
 **Location Convention**: `{SKILL_PATH}/manual-testing-playbook/`
@@ -314,60 +312,20 @@ This section records wave planning and capacity guidance for the manual testing 
 
 ---
 
-## 7. {CAT1_HEADING} (`{CAT1}-001..{CAT1}-NNN`)
+<!-- playbook-index:start, written by playbook.cjs sync -->
+| Category | ID | Name | What it checks | Style |
+| --- | --- | --- | --- | --- |
+<!-- playbook-index:end -->
 
-### {CAT1}-001 | {FEATURE_NAME}
-
-#### Description
-Verify {OBJECTIVE}.
-
-#### Scenario Contract
-Prompt: `{PROMPT, natural-human by default. Use RCAF "As a {ROLE}, ..." only when the actor is an AI orchestrator. See references/prompt-voice.md.}`
-
-{SCENARIO_CONTRACT_SUMMARY}
-
-Desired user-visible outcome: {DESIRED_USER_OUTCOME}
-
-#### Test Execution
-> **Feature File:** [{CAT1}-001]({CAT1_DIR}/{FEATURE_SLUG}.md)
-> **Catalog:** [{CATALOG_PATH_1}](../references/{CATALOG_PATH_1})
+Run `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs sync {SKILL_SLUG} --index --write` to fill the table. It writes one row per scenario file: category, ID, name as a link, what it checks from the scenario `description`, and style. It also writes the counts and the next free ID below the table. Never edit between the markers by hand.
 
 ---
 
-## 8. {CAT2_HEADING} (`{CAT2}-001..{CAT2}-NNN`)
-
-### {CAT2}-001 | {FEATURE_NAME_2}
-
-#### Description
-Verify {OBJECTIVE_2}.
-
-#### Scenario Contract
-Prompt: `{PROMPT_2, natural-human by default. Use RCAF only for orchestrator-as-actor scenarios per references/prompt-voice.md}`
-
-{SCENARIO_CONTRACT_SUMMARY_2}
-
-Desired user-visible outcome: {DESIRED_USER_OUTCOME_2}
-
-#### Test Execution
-> **Feature File:** [{CAT2}-001]({CAT2_DIR}/{FEATURE_SLUG_2}.md)
-> **Catalog:** [{CATALOG_PATH_2}](../references/{CATALOG_PATH_2})
-
----
-
-## 9. AUTOMATED TEST CROSS-REFERENCE
+## 7. AUTOMATED TEST CROSS-REFERENCE
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
 | `{TEST_FILE}` | {TEST_COVERAGE} | {OVERLAP_IDS} |
-
----
-
-## 10. FEATURE CATALOG CROSS-REFERENCE INDEX
-
-| Feature ID | Feature Name | Category | Feature File |
-|---|---|---|---|
-| {CAT1}-001 | {FEATURE_NAME} | {CAT1_HEADING} | [{CAT1}-001]({CAT1_DIR}/{FEATURE_SLUG}.md) |
-| {CAT2}-001 | {FEATURE_NAME_2} | {CAT2_HEADING} | [{CAT2}-001]({CAT2_DIR}/{FEATURE_SLUG_2}.md) |
 ```
 
 ---
@@ -506,24 +464,25 @@ Before publishing a playbook, verify:
 ```markdown
 Structure:
 - [ ] Canonical playbook package exists in `manual-testing-playbook/`
-- [ ] Category directory and per-feature filename values are kebab-case with no underscore path segments
-- [ ] Root-level category directories exist and use Feature Catalog-style names
+- [ ] Category directory and scenario filename values are kebab-case with no underscore path segments
+- [ ] Root-level category directories exist and use descriptive names
 - [ ] Main playbook has frontmatter and H1 intro (no Table of Contents)
 - [ ] Main playbook has Global Preconditions, Evidence Requirements, and Deterministic Command Notation
 - [ ] Main playbook has integrated review and release-readiness guidance
 - [ ] Main playbook has integrated orchestration and wave-planning guidance
-- [ ] Main playbook has Automated Test Cross-Reference and Feature Catalog Cross-Reference Index
-- [ ] Every feature listed in the root playbook links to exactly one per-feature file
-- [ ] Every per-feature file includes frontmatter with `title` and `description`
+- [ ] Main playbook carries the markers `<!-- playbook-index:start, written by playbook.cjs sync -->` and `<!-- playbook-index:end -->`
+- [ ] Main playbook has Automated Test Cross-Reference
+- [ ] Every scenario file includes frontmatter with `title` and `description`
 
 Content:
-- [ ] Every root summary block has Description, Scenario Contract, and Test Execution
-- [ ] All per-feature scenario tables use the 9-column format
-- [ ] Every Feature ID is unique across the playbook
-- [ ] Every per-feature file has an Exact Prompt
+- [ ] Every scenario file carries its execution truth: prompt, commands, signals, evidence, verdict
+- [ ] Every scenario `description` is one plain sentence below 150 characters
+- [ ] Every scenario ID is unique across the playbook
+- [ ] Every scenario file has an Exact Prompt
 - [ ] Every Expected Signals entry references step numbers
 - [ ] Every Failure Triage has 2+ ordered debugging steps
 - [ ] Destructive scenarios are identified in the root review guidance
+- [ ] The generated index table between the markers is current (`playbook.cjs sync --index` reports nothing)
 
 Validation:
 - [ ] Count of IDs in the root cross-reference index matches the count of per-feature files

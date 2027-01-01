@@ -1,7 +1,7 @@
 ---
 title: "CU-025 -- Complete Task with Note"
 description: "This scenario validates Complete Task with Note for `CU-025`. Objective: Verify `cupt done TASK_ID --note text` marks task complete AND adds comment in o."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-025 -- Complete Task with Note
@@ -29,6 +29,8 @@ Verify `cupt done TASK_ID --note text` marks task complete AND adds comment in o
 
 ---
 
+This file also covers CU-024 (mark complete: prompt `"Mark task TASK_ID as complete."`, use a throwaway test task) and CU-026 (tag removal + add handoff: `cupt tag remove TASK_ID ai_ready -> cupt tag add TASK_ID needs_review -> cupt note TASK_ID "..."`). Root page prompt for CU-025: `"Mark task TASK_ID complete and add a note."` Command: `cupt done TASK_ID --note "text"` closes and adds comment in one call.
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -53,6 +55,8 @@ PRE: Use a throwaway test task only.
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Complete with note](../../references/feature-catalog/features--cupt-tasks.md#complete-with-note) | Feature catalog source |
+| [List comments](../../references/feature-catalog/features--cupt-tasks.md#list-comments) | Matching feature catalog entry |
+| [Mark complete](../../references/feature-catalog/features--cupt-tasks.md#mark-complete) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -67,5 +71,7 @@ PRE: Use a throwaway test task only.
 
 - Group: cupt Task Completion
 - Playbook ID: CU-025
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#mark-complete` (CU-024)
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#complete-with-note` (CU-025)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `task-operations/done-with-note.md`

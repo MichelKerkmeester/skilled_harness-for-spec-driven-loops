@@ -1,6 +1,6 @@
 ---
 title: "LS-007: SKILLED Rust App Sub-Detection"
-description: "Verify that within SKILLED surface, an app-style Rust binary named only by its crate (a clap CLI, with no .rs path in the prompt) loads the rust/* references alone, and that no TypeScript, Python, Shell or Config reference loads when no other language is in play."
+description: "An app-style Rust binary named only by its crate loads the rust references alone, with no other language reference loading."
 version: 1.1.4.0
 ---
 

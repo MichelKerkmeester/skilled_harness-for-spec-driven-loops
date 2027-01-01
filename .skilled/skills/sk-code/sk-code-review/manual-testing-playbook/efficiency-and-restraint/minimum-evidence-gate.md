@@ -1,6 +1,6 @@
 ---
 title: "CR-033 -- Opt-in minimum evidence gate"
-description: "This scenario validates the M-2 minimum-evidence gate for `CR-033`. It focuses on the opt-in SK_CODE_REVIEW_MIN_CHANGED_LINES threshold, the numstat changed-line count, the exact skip status line for a small non-sensitive diff, and the sensitive-path taxonomy that forces the full review anyway."
+description: "The opt-in SK_CODE_REVIEW_MIN_CHANGED_LINES threshold, numstat count, skip line for small diffs and never-skip classes."
 version: 1.0.2.0
 ---
 

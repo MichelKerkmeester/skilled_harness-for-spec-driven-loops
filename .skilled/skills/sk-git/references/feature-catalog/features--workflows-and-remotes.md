@@ -1,7 +1,7 @@
 ---
 title: "sk-git: Workflows and remotes"
 description: "Feature catalog for workflow playbooks and remote platform integration."
-version: 1.1.5.0
+version: 1.1.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -254,6 +254,8 @@ Use this to know what rules a commit message, a PR description or a new branch n
 | `.skilled/scripts/git-hooks/tests/pre-push-message-contract.test.sh` | Test | Gate 6 against a real bare remote |
 | `.opencode/plugins/tests/sk-git-message-gate.test.cjs` | Test | The OpenCode plugin refuses, passes and fails closed on a broken block |
 | `.skilled/skills/sk-git/scripts/hooks/pi/git-message-gate.test.ts` | Test | The Pi extension's `.block` verdicts |
+| `.skilled/skills/sk-git/manual-testing-playbook/commit-formation/template-rules-block-commits.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-git/manual-testing-playbook/commit-formation/scope-alias-length-target-breaking-sections.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

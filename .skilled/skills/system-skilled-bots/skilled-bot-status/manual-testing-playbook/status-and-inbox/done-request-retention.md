@@ -1,7 +1,7 @@
 ---
 title: "BOT-196 -- Rebuild keeps only the newest done requests"
 description: "This scenario runs the focused retention test for done requests and confirms claimed, seen and quarantined requests remain untouched."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-196 -- Rebuild keeps only the newest done requests
@@ -12,7 +12,7 @@ This document records the command, expected test output and pass rule for `BOT-1
 
 ## 1. OVERVIEW
 
-The status index applies `doneRequestsPerIdentity` to the request `done/` folder. This test sets the bound to two, keeps the two newest valid files and checks that claimed, seen and quarantine folders are unchanged.
+Verify status index rebuild retains only the newest done requests within its bound. The status index applies `doneRequestsPerIdentity` to the request `done/` folder. This test sets the bound to two, keeps the two newest valid files and checks that claimed, seen and quarantine folders are unchanged.
 
 ### Why This Matters
 

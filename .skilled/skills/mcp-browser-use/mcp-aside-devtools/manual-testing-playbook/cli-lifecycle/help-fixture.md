@@ -1,7 +1,7 @@
 ---
 title: "ASD-002 -- Help fixture capture"
 description: "This scenario validates version-pinned command-surface capture for `ASD-002`. It focuses on saving `aside --help` output as a fixture and confirming the documented command groups and run flags."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # ASD-002 -- Help fixture capture
@@ -82,6 +82,9 @@ Operators run the exact prompt and command sequence for `ASD-002` and confirm th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Site skills](../../references/feature-catalog/features--repl-and-task.md#site-skills) | Matching feature catalog entry |
+| [Settings and update](../../references/feature-catalog/features--install-and-mcp.md#settings-and-update) | Matching feature catalog entry |
+| [Install](../../references/feature-catalog/features--install-and-mcp.md#install) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

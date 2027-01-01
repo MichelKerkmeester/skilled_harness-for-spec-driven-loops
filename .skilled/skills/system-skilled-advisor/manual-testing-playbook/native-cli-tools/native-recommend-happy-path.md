@@ -6,7 +6,7 @@ trigger_phrases:
   - "native advisor_recommend happy path"
   - "native advisor_recommend"
   - "native"
-version: 0.8.1.0
+version: 0.8.2.0
 id: NC-001
 category: native_cli_tools
 stage: routing
@@ -86,6 +86,12 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "save this conver
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [advisor_recommend Command](../../references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) | Matching feature catalog entry |
 
 - `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-recommend.ts`
 - `.skilled/skills/system-skilled-advisor/runtime/schemas/advisor-tool-schemas.ts`

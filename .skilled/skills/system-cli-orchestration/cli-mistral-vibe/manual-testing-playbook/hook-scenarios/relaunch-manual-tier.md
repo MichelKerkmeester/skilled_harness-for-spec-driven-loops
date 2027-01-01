@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-026 -- The manual relaunch tier hands off and a fresh session claims it"
-description: "This scenario validates the Vibe manual relaunch tier: a sender prepares a handoff note, the operator ends the session, and a fresh Vibe session started from the printed claim seed claims the note."
+description: "A sender prepares a handoff note, the operator ends the session, and a fresh Vibe session started from the printed claim seed claims the note."
 version: 1.0.11.0
 ---
 

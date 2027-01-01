@@ -1,7 +1,7 @@
 ---
 title: "BOT-232 -- Throwaway list keeps listed files out of the loss naming"
 description: "This scenario validates the throwaway list for `BOT-232`. It focuses on listed ignored files staying out of the loss naming when a job is removed."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-232 -- Throwaway list keeps listed files out of the loss naming
@@ -107,7 +107,7 @@ echo "world removed"
 - Start prints `started demo-job (<session id>). Run bots cloud list to follow it.` then `exit=0`.
 - The list read prints `.hook-state/` then `exit=0`.
 - Remove prints `exit=2`.
-- The refusal output names the unlisted folder only. It prints a header line `removing demo-job would lose work this Mac does not have:` and one loss line `lost ignored folder .other-state/ (1 file)`. It ends with `bots cloud: nothing was removed. Run bots cloud remove demo-job --yes to remove it anyway.`
+- The refusal output names the unlisted folder only. It prints a header line `removing demo-job would lose work this Mac does not have:` and one loss line `lost ignored folder .other-state/ (1 file)`. It ends with `bots cloud: nothing was removed. Run bots cloud remove demo-job --yes to remove it anyway.` The refusal names only `lost ignored folder .other-state/ (1 file)` and ends with `bots cloud: nothing was removed. Run bots cloud remove demo-job --yes to remove it anyway.`
 - The count prints `0` then `exit=1`. The exit 1 means grep matched no line. It proves the listed folder was named zero times.
 - The last line prints `world removed`.
 

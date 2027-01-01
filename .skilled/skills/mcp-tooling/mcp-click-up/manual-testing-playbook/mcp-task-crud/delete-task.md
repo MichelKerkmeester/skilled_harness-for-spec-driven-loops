@@ -1,7 +1,7 @@
 ---
 title: "MCP-H004 -- Delete Task via MCP (DESTRUCTIVE)"
 description: "This scenario validates Delete Task via MCP (DESTRUCTIVE) for `MCP-H004`. Objective: Verify `clickup_delete_task` removes the throwaway task from MCP-H001."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MCP-H004 -- Delete Task via MCP (DESTRUCTIVE)
@@ -28,6 +28,8 @@ Verify `clickup_delete_task` removes the throwaway task from MCP-H001. A failure
 - **Pass/fail:** PASS if the follow-up read reports not found; FAIL if the task can still be read
 
 ---
+
+Root page prompt: `"Delete test task TASK_ID permanently."` **Use only the throwaway test task.**
 
 ## 3. TEST EXECUTION
 
@@ -68,5 +70,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Task CRUD
 - Playbook ID: MCP-H004
+- Catalog reference: `../references/feature-catalog/features--mcp-high-priority.md#clickup_delete_task` (MCP-H004)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-task-crud/delete-task.md`

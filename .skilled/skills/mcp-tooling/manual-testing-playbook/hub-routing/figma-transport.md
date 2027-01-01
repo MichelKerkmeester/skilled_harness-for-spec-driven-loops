@@ -15,7 +15,7 @@ expected_leaf_resources:
   - workflow_mode: mcp-figma
     leaf_resource_id: references/mcp-wiring.md
 created: 2026-07-10
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # MT-003: Figma render/export request routes to the mcp-figma transport
@@ -83,6 +83,7 @@ node .skilled/bin/compiled-route.cjs --hub mcp-tooling --prompt "Render this com
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
 | `hub-routing/figma-transport.md` | Canonical per-feature execution contract |
+| [Workflow-Vs-Transport Two-Axis Routing](../../references/feature-catalog/features.md#workflow-vs-transport-two-axis-routing) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,6 +1,6 @@
 ---
 title: "BOT-043 -- The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0"
-description: "This scenario proves that `bots ui` refuses `ui-unavailable` with exit 4 when the skilled tree holds no crate, refuses `ui-not-built` with exit 4 and the build command when the crate is present and the binary is absent, passes a stub binary's exit code through, and that the crate declares the `MIT AND Apache-2.0` licence with no GPL header."
+description: "bots ui refuses a missing crate as ui-unavailable and a missing binary as ui-not-built, both with exit 4, and the licence is MIT AND Apache-2.0."
 version: 1.0.13.0
 ---
 

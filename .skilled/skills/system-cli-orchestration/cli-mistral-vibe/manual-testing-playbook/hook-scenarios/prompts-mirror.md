@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-025 -- A mirrored prompt from .vibe/prompts runs by name"
-description: "This scenario validates that a mirrored prompt from .vibe/prompts runs by name as a live Vibe session's system prompt and that the session acts on its content."
+description: "A mirrored prompt from .vibe/prompts runs by name as a live Vibe session's system prompt and that the session acts on its content."
 version: 1.0.3.0
 ---
 

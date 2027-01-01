@@ -1,6 +1,6 @@
 ---
 title: "CE-P06 -- Env Secret Guard: Inspect Without Values Conversation"
-description: "This scenario validates the cross-runtime env secret guard for CE-P06. Across three turns the agent learns what a dotenv file defines and whether two values match, and never sees a value."
+description: "The env secret guard lets the agent learn what a dotenv file defines without seeing a value."
 trigger_phrases:
   - "env secret guard conversation"
   - "dotenv inspect without values"

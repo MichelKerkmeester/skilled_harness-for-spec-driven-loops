@@ -1,7 +1,7 @@
 ---
 title: "DOC-391 -- Doctor setup umbrella run"
-description: "Manual scenario validating that /doctor:setup lists every doctor target with what it checks, runs the six read-only legs once, names the repair command for each failing leg and leaves the working tree unchanged."
-version: 1.0.16.0
+description: "/doctor:setup lists each target with what it checks, runs the six read-only legs once, names the repair command per failing leg, and writes nothing."
+version: 1.0.17.0
 id: doctor-commands-doctor-setup-run
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -103,6 +103,12 @@ If a file changed, find which leg wrote it and compare with the read-only invari
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Doctor commands overview](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#doctor-commands-overview) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Feature catalog: [Doctor Command Routing](../../../system-skilled-advisor/references/feature-catalog/features--scorer-fusion.md#doctor-command-routing)

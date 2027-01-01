@@ -2,7 +2,7 @@
 id: CQ-017
 category: quality_gate
 title: 'An unblocked hygiene layer leaves a touched-file label as debt'
-description: "This scenario validates the hygiene enforcement layers for `CQ-017`. It builds the same change twice, once with a pre-commit hook that names the checker and once with no hook, and confirms the `layers` field, the severity and origin of the one finding, and the two summaries that decide whether it blocks."
+description: "A pre-commit hook naming the checker makes a touched-file hygiene finding block; the same change with no hook counts it as debt."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md

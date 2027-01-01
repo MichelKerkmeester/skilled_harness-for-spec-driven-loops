@@ -1,7 +1,7 @@
 ---
 title: "DR-032 -- Research reducer surfaces blocked-stop history across registry, dashboard, and next-focus"
-description: "Verify that blocked_stop events become reducer-owned blockedStopHistory, render in the dashboard, and rewrite the strategy next-focus anchor with recovery guidance."
-version: 1.14.3.0
+description: "blocked_stop events become reducer-owned blockedStopHistory, render in the dashboard, and rewrite the next-focus anchor with recovery guidance."
+version: 1.14.4.0
 ---
 
 # DR-032 -- Research reducer surfaces blocked-stop history across registry, dashboard, and next-focus
@@ -76,6 +76,8 @@ Privilege `findings-registry.json` as the reducer-owned source of truth. If the 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
+| [Strategy tracking](../../references/feature-catalog/features--state-and-output.md#strategy-tracking) | Matching feature catalog entry |
+| [Convergence check](../../references/feature-catalog/features--loop-lifecycle.md#convergence-check) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -92,4 +94,3 @@ Privilege `findings-registry.json` as the reducer-owned source of truth. If the 
 - Playbook ID: DR-032
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/blocked-stop-reducer-surfacing.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

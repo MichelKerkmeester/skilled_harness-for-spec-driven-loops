@@ -1,8 +1,8 @@
 ---
 id: parent-goal
 title: "parent-goal -- a goal packet asks once and the board lands on the parent"
-description: "This scenario validates that a plain request for a progress board of a goal packet asks the one agreed question exactly once, stores the answer on the owning parent folder and builds the page."
-version: 1.0.5.0
+description: "This scenario validates that a goal packet asks the board question once and the board lands on the parent."
+version: 1.0.6.0
 ---
 
 # parent-goal -- a goal packet asks once and the board lands on the parent
@@ -117,6 +117,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [States from phase records](../../references/feature-catalog/features.md#states-from-phase-records) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

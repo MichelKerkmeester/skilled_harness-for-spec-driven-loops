@@ -1,6 +1,6 @@
 ---
 title: "DRV-060 -- Reducer search-debt registry + dashboard + report persistence"
-description: "Verify reducer registry exposes candidateCoverage / searchDebt / ruledOutCandidates / cleanSearchProof / searchCoverage. Dashboard renders ## Search Debt. Report renders ## Search Ledger."
+description: "Verify the reducer exposes search-debt fields and the dashboard and report render them."
 version: 1.11.1.0
 ---
 

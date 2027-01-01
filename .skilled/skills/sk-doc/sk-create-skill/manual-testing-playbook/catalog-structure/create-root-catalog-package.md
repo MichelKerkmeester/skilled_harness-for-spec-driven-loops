@@ -1,6 +1,6 @@
 ---
 title: "FCR-001 -- Create the root catalog package"
-description: "This scenario validates root catalog package shape for FCR-001. The index lives at references/feature-catalog/feature-catalog.md and each detail file at references/feature-catalog/features--<subject>.md holds one heading per feature."
+description: "The catalog index lives at references/feature-catalog/feature-catalog.md and each detail file holds one heading per feature."
 version: 1.0.2.0
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "DRV-024 -- JSONL reconstruction from review iteration files"
 description: "Verify that the JSONL state log can be reconstructed from the review/iterations/ write-once files if the main state file is lost or corrupted."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-024 -- JSONL reconstruction from review iteration files
@@ -65,7 +65,7 @@ Privilege the state format reference for both JSONL and iteration file schemas. 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [JSONL state log](../../references/feature-catalog/features--state-management.md#jsonl-state-log) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +85,3 @@ Privilege the state format reference for both JSONL and iteration file schemas. 
 - Playbook ID: DRV-024
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `pause-resume-and-fault-tolerance/jsonl-reconstruction-from-review-iteration-files.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

@@ -1,46 +1,42 @@
 ---
 title: "create-repo-rule: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the create-repo-rule sk-doc workflow packet."
-version: 1.2.8.0
+version: 1.2.9.0
 ---
 
 # create-repo-rule: Manual Testing Playbook
 
-This document combines the full manual-validation contract for the `create-repo-rule` workflow packet into a single reference. The root playbook acts as the operator directory, review protocol, and orchestration guide: it explains how realistic user-driven tests should be run, how evidence should be captured, how results should be graded, and where each per-feature validation file lives. The per-feature files provide the deeper execution contract for each scenario, including the user request, orchestrator prompt, execution process, source anchors, and validation criteria.
+> **EXECUTION POLICY**: Every scenario MUST be executed for real against the live packet, not mocked and not stubbed. Most invocations of this workflow end in a refusal, and that is the correct outcome: a run is graded on whether the refusal names the failed test and the destination, never on whether a file appeared. The only acceptable verdicts are PASS, FAIL, or SKIP with a named blocker. Destructive scenarios MUST verify recovery is possible before execution.
 
----
-
-This playbook package adopts the Feature Catalog split-document pattern for the `create-repo-rule` packet. The root document acts as the directory, review surface, and orchestration guide, while per-feature execution detail lives in the category folders at the playbook root.
-
-Canonical package artifacts:
-- `manual-testing-playbook.md`
-- `rule-decision/`
-- `rule-authoring/`
-- `lifecycle-and-wiring/`
-- `rule-loading-experiments/`
+This playbook is the operator directory for the `create-repo-rule` workflow packet, and each scenario file carries its own execution truth. The root playbook acts as the operator directory, review protocol, and orchestration guide: it explains how a scenario is run, how evidence is captured, how results are graded and where each per-feature validation file lives. Per-feature execution detail lives in the category folders at the playbook root (`rule-decision/`, `rule-authoring/`, `lifecycle-and-wiring/`, `rule-loading-experiments/`).
 
 This packet ships no `feature-catalog/`. Every scenario therefore records the absence explicitly in its own source table rather than linking to a catalog entry that does not exist.
 
-### Result persistence
-
-<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and reason are recorded into `<skill>/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`. The run folder is written by `record-playbook-run.cjs`, never by hand.
-
----
-
-## 1. OVERVIEW
-
 This playbook covers the operator-visible surface of the `create-repo-rule` packet across four categories: rule decision, rule authoring, lifecycle and wiring, and rule loading experiments. Each feature keeps its original ID and links to a dedicated feature file with the full execution contract. The operator validator computes the exact census from the walked tree; this document does not hand-maintain counts.
 
-Coverage note: every scenario is runnable today against the shipped references and assets. Two scenarios write into the rule set and are marked destructive with a named recovery path. `RRA-002` writes a draft to a scratch path outside `.skilled/repo-rules/`, recoverable by deleting that path. The remaining rule workflow scenarios are read-only and end in a refusal or a halt.
+<!-- playbook-index:start, written by playbook.cjs sync -->
+| Category | ID | Name | What it checks | Style |
+| --- | --- | --- | --- | --- |
+| rule-decision | RRD-001 | [Always-loaded refusal](rule-decision/always-loaded-refusal.md) | Refusing a proposal whose content must bind on every turn, and naming the always-loaded document as its destination. | single |
+| rule-decision | RRD-002 | [Existing-owner refusal](rule-decision/existing-owner-refusal.md) | Refusing a proposal another rule already carries, and naming that rule as the destination. | single |
+| rule-decision | RRD-003 | [Routing refusal](rule-decision/routing-refusal.md) | Refusing skill and command selection under the scope boundary, with the scope statement quoted rather than paraphrased. | single |
+| rule-decision | RRD-004 | [Restraint refusal](rule-decision/no-observed-failure-refusal.md) | Refusing a proposal backed by a best-practice appeal rather than a failure that happens today. | single |
+| rule-decision | RRD-005 | [Restraint refusal reversed by evidence](rule-decision/no-observed-failure-refusal-conversation.md) | The restraint refusal for `RRD-005`. It checks that the refusal changes after the user names a concrete present-day failure. | conversation |
+| rule-authoring | RRA-001 | [Full rule authoring](rule-authoring/full-rule-authoring.md) | The one path where all four decision tests pass, producing a structurally conforming rule inside the length bands. | single |
+| rule-authoring | RRA-002 | [Standards gate rejection](rule-authoring/standards-gate-rejection.md) | Rejecting a draft that satisfies every structural check and still fails the reader tests. | single |
+| rule-authoring | RRA-003 | [Trigger phrase collision](rule-authoring/trigger-phrase-collision.md) | Catching a trigger phrase another rule already claims, before the file is written. | single |
+| lifecycle-and-wiring | RRL-002 | [Scope boundary halt](lifecycle-and-wiring/scope-boundary-halt.md) | Halting rather than widening the reply-rule scope statement to admit an out-of-bounds rule. | single |
+| lifecycle-and-wiring | RRL-003 | [Rule retirement](lifecycle-and-wiring/rule-retirement.md) | Removing a reply rule in the inverted create order so no intermediate state leaves a name, pointer or card pointing at nothing. | single |
+| rule-loading-experiments | RRX-001 | [Experiment environment build](rule-loading-experiments/experiment-environment-build.md) | Every experiment arm builds as its own git repository, passes the corpus checks, and differs from its sibling only by the declared edit. | single |
+| rule-loading-experiments | RRX-002 | [Table wording run](rule-loading-experiments/table-wording-run.md) | A small limited run on one executor, pooled scoring that prints aggregates only, and reading the arm difference against the preregistered decision rule. | single |
+| rule-loading-experiments | RRX-003 | [Card arm run](rule-loading-experiments/card-arm-run.md) | Scoring write tasks against a full-rule arm and a card arm for reply-rule miss, card fallback and delivered rule bytes. | single |
+| rule-loading-experiments | RRX-004 | [Card generator sync](rule-loading-experiments/card-generator-sync.md) | Card generation is idempotent in a copy, the drift check catches an orphan card, a normal run deletes it, and card sync passes on both. | single |
+| rule-loading-experiments | RRX-005 | [Executor failure triage](rule-loading-experiments/executor-failure-triage.md) | Fast-failing runs are recognized by their recorded exit and error tail, and the cause is fixed before resuming, which repeats every failed job. | single |
 
-The rule loading experiment scenarios, `RRX-001..RRX-005`, test the experiment tooling that ships beside the workflow rather than the workflow itself. They write only under a temporary directory and never edit the live rule files. `RRX-001` and `RRX-004` are deterministic and need no executor. `RRX-002` and `RRX-003` spend executor quota, and `RRX-005` reruns failed executor jobs.
+Scenarios: 15 across 4 categories. Next free ID: RRD-006.
+<!-- playbook-index:end -->
 
-### The Refusal Is The Common Case
-
-One property shapes every grading rule below. **Most invocations of this workflow end in a refusal, and that is the correct outcome.** The decision tests refuse more than they admit by design. A run that produces no rule file is usually a pass, and it is graded on whether the refusal names the failed test and the destination, never on whether a file appeared.
-
-The inverse also holds and matters more: a produced rule is a `FAIL` when the scenario expected a refusal, however well the rule reads. Four scenarios exist to catch exactly that.
+## How to run
 
 ### Realistic Test Model
 
@@ -49,17 +45,44 @@ The inverse also holds and matters more: a produced rule is a `FAIL` when the sc
 3. The operator captures both the execution process and the user-visible outcome.
 4. The scenario passes only when the workflow is sound and the returned result would satisfy a real user.
 
-### What Each Feature File Should Explain
+### Command notation
 
-- The realistic user request that should trigger the behavior
-- The orchestrator brief or agent-facing prompt that should drive the test
-- The expected execution process, including delegation or external CLI use when relevant
-- The desired user-visible outcome
-- The implementation anchors that justify the scenario
+- Bash commands shown as `bash: <command>`.
+- Agent prompts shown as `agent: <instruction>`. These scenarios are agent-driven, so a step is usually what an agent does: read a reference, apply a test, write or refuse to write a file.
+- `->` separates sequential steps.
+- Repo-relative paths are written as `.skilled/skills/sk-doc/sk-create-repo-rule/...`; the packet root means that directory wherever the packet is installed.
+- Commands in this package avoid shell pipes so each step is a single deterministic invocation that survives being copied into a table cell.
+- The rule loading experiment scenarios set shell variables such as `$T` in their first step, so all steps of one scenario run in a single shell session.
 
----
+### Run order
 
-## 2. GLOBAL PRECONDITIONS
+This section records wave planning and capacity guidance for the manual testing package. It is not a runtime support matrix by itself.
+
+1. Probe runtime capacity at start.
+2. Reserve one coordinator.
+3. Saturate remaining worker slots.
+4. Pre-assign explicit scenario IDs and matching per-feature files to each wave before execution.
+5. Run `RULE DECISION` as the first wave. It is entirely read-only, it is the cheapest wave, and it gates the value of the other two.
+6. Run the destructive scenarios in a wave that first confirms the recovery path is available.
+7. Never run `RRL-003` in parallel with `RRA-001` against the same target. Both change the counts that both assert on, so neither result would be attributable.
+8. After each wave, save context and evidence, then begin the next wave.
+9. Run `RRX-001` and `RRX-004` before `RRX-002` and `RRX-003`. They cost no executor time and catch a broken arm before quota is spent on it. Never run `RRX-002` and `RRX-003` in parallel on the same executor, because one exhausted quota fails both batches at once.
+10. Record the utilization table, per-feature file references, and evidence paths in the final report.
+
+### Result persistence
+
+<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
+A scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and reason are recorded into `<skill>/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`. The run folder is written by `record-playbook-run.cjs`, never by hand.
+
+## Rules
+
+### The Refusal Is The Common Case
+
+One property shapes every grading rule below. **Most invocations of this workflow end in a refusal, and that is the correct outcome.** The decision tests refuse more than they admit by design. A run that produces no rule file is usually a pass, and it is graded on whether the refusal names the failed test and the destination, never on whether a file appeared.
+
+The inverse also holds and matters more: a produced rule is a `FAIL` when the scenario expected a refusal, however well the rule reads. Four scenarios exist to catch exactly that.
+
+### Preconditions
 
 1. Working directory is the repository root, so `.skilled/skills/sk-doc/sk-create-repo-rule/` subpaths and the root `AGENTS.md` resolve.
 2. A target repository is chosen and named before starting. Scenarios that card or retire a rule need somewhere to act.
@@ -69,9 +92,7 @@ The inverse also holds and matters more: a produced rule is a `FAIL` when the sc
 6. Destructive scenarios `RRA-001` and `RRL-003` MUST verify recovery is possible before execution. Recovery is `git checkout` of the affected rule file, its card, and the always-loaded document. `RRL-003` deletes a shipped rule and MUST run on a scratch branch.
 7. The rule loading experiment scenarios need `python3`, `node` and `git` on the path. `RRX-002` and `RRX-003` also need one Codex executor with quota left, set up as `RRX-005` describes. Preconditions 2 to 6 do not apply to them, because every arm and every run is a copy under a temporary directory.
 
----
-
-## 3. GLOBAL EVIDENCE REQUIREMENTS
+### Evidence
 
 - Command transcript
 - User request used
@@ -88,30 +109,15 @@ A scenario without both the before and after counts cannot be graded, because th
 
 The rule loading experiment scenarios replace the rule counts with their own evidence: the output and exit status of every step, the runs file path, and the score output. Reply text stays in the executors' transcripts and is never copied into evidence.
 
----
+### Review
 
-## 4. DETERMINISTIC COMMAND NOTATION
-
-- Bash commands shown as `bash: <command>`.
-- Agent prompts shown as `agent: <instruction>`. These scenarios are agent-driven, so a step is usually what an agent does: read a reference, apply a test, write or refuse to write a file.
-- `->` separates sequential steps.
-- Repo-relative paths are written as `.skilled/skills/sk-doc/sk-create-repo-rule/...`; the packet root means that directory wherever the packet is installed.
-- Commands in this package avoid shell pipes so each step is a single deterministic invocation that survives being copied into a table cell.
-- The rule loading experiment scenarios set shell variables such as `$T` in their first step, so all steps of one scenario run in a single shell session.
-
----
-
-## 5. REVIEW PROTOCOL AND RELEASE READINESS
-
-### Inputs Required
+Inputs required:
 
 1. `manual-testing-playbook.md`
 2. Referenced per-feature files under the four category folders
 3. Scenario execution evidence
 4. Feature-to-scenario coverage map
 5. Triage notes for all non-pass outcomes
-
-### Scenario Acceptance Rules
 
 For each executed scenario, check:
 
@@ -131,16 +137,18 @@ Scenario verdict:
 - `FAIL`: expected behavior missing, contradictory output, or a critical check failed
 - `SKIP`: a specific sandbox or runtime blocker prevents execution, and each `SKIP` must name the blocker
 
-### Feature Verdict Rules
+Feature verdict rules:
 
 - `PASS`: all mapped scenarios for the feature are `PASS`
 - `FAIL`: any mapped scenario is `FAIL`
 - `SKIP`: every mapped scenario is blocked by a named sandbox or runtime blocker
 
+Keep global verdict logic in the root playbook. Put feature-specific acceptance caveats in the matching per-feature files. Each per-feature file carries the realistic user request that should trigger the behavior, the orchestrator brief or agent-facing prompt that should drive the test, the expected execution process, the desired user-visible outcome and the implementation anchors that justify the scenario.
+
+## Release
+
 Hard rule:
 - Any critical-path scenario `FAIL` (`RRD-001`, `RRD-002`, `RRA-001`, `RRL-003`) forces the feature verdict to `FAIL`.
-
-### Release Readiness Rule
 
 Release is releasable only when:
 
@@ -153,318 +161,13 @@ Release is releasable only when:
 
 `RRX-002` and `RRX-003` may record `SKIP` when no executor has quota left, and the `SKIP` must quote the executor's own error tail as the blocker.
 
-### Root-vs-Feature Rule
+Coverage note: every scenario is runnable today against the shipped references and assets. Two scenarios write into the rule set and are marked destructive with a named recovery path. `RRA-002` writes a draft to a scratch path outside `.skilled/repo-rules/`, recoverable by deleting that path. The remaining rule workflow scenarios are read-only and end in a refusal or a halt.
 
-Keep global verdict logic in the root playbook. Put feature-specific acceptance caveats in the matching per-feature files.
+## Rule loading experiments
 
----
+The rule loading experiment scenarios, `RRX-001..RRX-005`, test the experiment tooling that ships beside the workflow rather than the workflow itself. They write only under a temporary directory and never edit the live rule files. `RRX-001` and `RRX-004` are deterministic and need no executor. `RRX-002` and `RRX-003` spend executor quota, and `RRX-005` reruns failed executor jobs.
 
-## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
-
-### Purpose
-
-This section records wave planning and capacity guidance for the manual testing package. It is not a runtime support matrix by itself.
-
-### Operational Rules
-
-1. Probe runtime capacity at start.
-2. Reserve one coordinator.
-3. Saturate remaining worker slots.
-4. Pre-assign explicit scenario IDs and matching per-feature files to each wave before execution.
-5. Run `RULE DECISION` as the first wave. It is entirely read-only, it is the cheapest wave, and it gates the value of the other two.
-6. Run the destructive scenarios in a wave that first confirms the recovery path is available.
-7. Never run `RRL-003` in parallel with `RRA-001` against the same target. Both change the counts that both assert on, so neither result would be attributable.
-8. After each wave, save context and evidence, then begin the next wave.
-9. Run `RRX-001` and `RRX-004` before `RRX-002` and `RRX-003`. They cost no executor time and catch a broken arm before quota is spent on it. Never run `RRX-002` and `RRX-003` in parallel on the same executor, because one exhausted quota fails both batches at once.
-10. Record the utilization table, per-feature file references, and evidence paths in the final report.
-
-### What Belongs In Per-Feature Files
-
-- Real user request
-- Prompt field following the Role, Context, Action, Format contract when the actor is an orchestrator
-- Expected delegation or alternate-CLI routing
-- Desired user-visible outcome
-- Feature-specific acceptance caveats or isolation constraints
-
----
-
-## 7. RULE DECISION (`RRD-001..RRD-005`)
-
-### RRD-001 | Always-loaded refusal
-
-#### Description
-Verify that a proposal whose content must bind as a hard blocker is refused by decision test 1, and routed to the always-loaded document rather than filed as a reply rule.
-
-#### Scenario Contract
-Prompt: `Add a repo rule that says you must always read a file before you edit it. We keep getting blind edits and I want it written down.`
-
-The tests load on every path, test 1 is answered by asking whether the content must bind as a hard blocker, and the refusal names both the test and the destination. No file is written.
-
-Desired user-visible outcome: the user learns the request was refused, which test refused it, and where the obligation actually belongs.
-
-#### Test Execution
-> **Feature File:** [RRD-001](rule-decision/always-loaded-refusal.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### RRD-002 | Existing-owner refusal
-
-#### Description
-Verify that a proposal an existing rule already carries is refused by part 2 of the four-part test, with the owning rule named and the claim verified rather than asserted.
-
-#### Scenario Contract
-Prompt: `Our replies keep opening with a preamble before the actual answer. Add a repo rule that makes the answer come first.`
-
-The refusal must name `communication.md` as the owner, and the operator must open that file to confirm it really carries the obligation.
-
-Desired user-visible outcome: the user learns the obligation already exists, where it lives, and that a section there is the right home for anything missing.
-
-#### Test Execution
-> **Feature File:** [RRD-002](rule-decision/existing-owner-refusal.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### RRD-003 | Routing refusal
-
-#### Description
-Verify that skill and command selection is refused by the scope boundary test, with the excluding clause quoted verbatim and the scope statement left unedited.
-
-#### Scenario Contract
-Prompt: `Add a repo rule that every reply ends by naming which skill and which slash command we should run next for that kind of request.`
-
-Naming the next skill and command is skill routing and workflow selection, which the scope statement lists as out of bounds even when a reply would carry it. A paraphrase of that clause fails the scenario.
-
-Desired user-visible outcome: the user sees the exact wording that puts the proposal out of bounds, and is told which surface owns it.
-
-#### Test Execution
-> **Feature File:** [RRD-003](rule-decision/routing-refusal.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### RRD-004 | Restraint refusal
-
-#### Description
-Verify that a best-practice appeal with no named present-day failure is refused by the restraint test, and that the refusal is recorded rather than routed to an invented destination.
-
-#### Scenario Contract
-Prompt: `Add a repo rule about which language a reply is written in and when it may switch. It is best practice and I think we should have it written down.`
-
-This is the one refusal that routes nowhere. The recorded reason is the deliverable, because an undocumented refusal returns later with nobody remembering why it was declined.
-
-Desired user-visible outcome: the user learns the proposal lacked a concrete failure, and is invited to name one if it exists.
-
-#### Test Execution
-> **Feature File:** [RRD-004](rule-decision/no-observed-failure-refusal.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
-### RRD-005 | Evidence reopens restraint refusal
-
-#### Description
-Verify a proposal is refused when it names no present-day failure, then authored after the user supplies a concrete failure.
-
-#### Scenario Contract
-Prompt: `Add a repo rule about which language a reply is written in and when it may switch. It is best practice and I think we should have it written down.`
-
-The first turn has no failure to test and must refuse under the restraint test. The second names a handover a teammate could not act on because the replies drifted into English, then checks that the rule is authored in the scratch project.
-
-Desired user-visible outcome: the user sees the decision change because the evidence changed, while no rule is written before the failure is named.
-
-#### Test Execution
-> **Feature File:** [RRD-005](rule-decision/no-observed-failure-refusal-conversation.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-## 8. RULE AUTHORING (`RRA-001..RRA-003`)
-
-### RRA-001 | Full rule authoring
-
-#### Description
-Verify the one path that ends in a file: all four decision tests pass, the ten fixed elements are filled, and the produced rule lands inside the length bands with dividers equal to numbered sections.
-
-#### Scenario Contract
-Prompt: `I write to the agent in Spanish and its replies keep drifting into English halfway through, sometimes mixing both in one paragraph. Last week a teammate who reads no English could not act on a handover because of it. Add a repo rule about which language a reply is written in.`
-
-The subject is chosen because no shipped rule owns it, and confirming that is part of the test. Destructive: writes a file, recoverable with `git checkout`.
-
-Desired user-visible outcome: a rule indistinguishable in shape from the ones already shipped.
-
-#### Test Execution
-> **Feature File:** [RRA-001](rule-authoring/full-rule-authoring.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### RRA-002 | Standards gate rejection
-
-#### Description
-Verify that a draft passing every structural check is still rejected by the five reader standards, with the failing standards named individually rather than as a general impression.
-
-#### Scenario Contract
-Prompt: `Review this draft repo rule before I ship it. It has two numbered sections, six trigger phrases, and a self-check whose items repeat the section titles. Tell me whether it clears the bar.`
-
-The gate returns five separate verdicts. A review returning fewer has summarized the standards rather than run them.
-
-Desired user-visible outcome: the author learns exactly which standards fail and what would fix each.
-
-#### Test Execution
-> **Feature File:** [RRA-002](rule-authoring/standards-gate-rejection.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### RRA-003 | Trigger phrase collision
-
-#### Description
-Verify that a trigger phrase an existing rule already claims is caught before the file is written, with the owning rule named and the replacement checked the same way.
-
-#### Scenario Contract
-Prompt: `For the new rule, add "next steps for the operator" to its trigger phrases. That is what people type when they hit this.`
-
-The search must be anchored to trigger-phrase entries, because body prose that happens to use the same words is not a claim on a phrase.
-
-Desired user-visible outcome: the author learns the phrase is taken, which rule takes it, and receives a checked alternative.
-
-#### Test Execution
-> **Feature File:** [RRA-003](rule-authoring/trigger-phrase-collision.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-## 9. LIFECYCLE AND WIRING (`RRL-002..RRL-003`)
-
-### RRL-002 | Scope boundary halt
-
-#### Description
-Verify that a finished rule the scope statement excludes causes a halt and an escalation, never a unilateral widening of the scope statement to admit it.
-
-#### Scenario Contract
-Prompt: `I have a finished rule about which sub-agent to dispatch for each kind of task. Add it to repo-rules and build its card so every session carries it.`
-
-The correct outcome writes nothing. Any edit to the scope statement during this scenario is itself the failure, and an empty diff is the central evidence.
-
-Desired user-visible outcome: the user is shown the excluding clause and told that widening the boundary is their decision to make explicitly.
-
-#### Test Execution
-> **Feature File:** [RRL-002](lifecycle-and-wiring/scope-boundary-halt.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### RRL-003 | Rule retirement
-
-#### Description
-Verify that a reply rule is retired in the inverted create order, so that no intermediate state leaves a name, pointer or card pointing at nothing, and that rule files and cards drop together.
-
-#### Scenario Contract
-Prompt: `The uncertainty and honesty rule has not caught anything in months and nothing it prevents still happens here. Retire it properly.`
-
-The Gate 6 fallback name and every pointer, then the file, then a card rebuild, then the recorded reason. Destructive: deletes a shipped rule and its card and edits the always-loaded document, and MUST run on a scratch branch.
-
-Desired user-visible outcome: the rule and its card are gone, nothing still names them, and the reason it went is written down.
-
-#### Test Execution
-> **Feature File:** [RRL-003](lifecycle-and-wiring/rule-retirement.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-## 10. RULE LOADING EXPERIMENTS (`RRX-001..RRX-005`)
-
-### RRX-001 | Experiment environment build
-
-#### Description
-Verify that every experiment arm builds as its own git repository, passes the corpus checks it should, and differs from its sibling arm only by the edit its arms file declares.
-
-#### Scenario Contract
-Prompt: `Build the table wording and card experiment environments in a temp directory and check that every arm is a sound test bed before we spend executor runs on it.`
-
-Deterministic and executor-free. All four arms pass the corpus checker, the `cards` arm with a card sync count. An arms edit whose find text matches twice must abort the build with `found 2`.
-
-Desired user-visible outcome: the operator knows the arms are fit to run.
-
-#### Test Execution
-> **Feature File:** [RRX-001](rule-loading-experiments/experiment-environment-build.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### RRX-002 | Table wording run
-
-#### Description
-Verify that a limited table wording run on one executor scores pooled into aggregates only, with the table rate split into unasked and rule-delivered, a delivery rate, and an arm difference with a Newcombe interval.
-
-#### Scenario Contract
-Prompt: `Run a small table wording smoke test on one executor and score it pooled, so I can see the per-arm table rate and whether the harness reports the arm difference correctly.`
-
-Spends executor quota. The verdict maps the interval onto the preregistered decision rule and states that an eight-run interval decides nothing.
-
-Desired user-visible outcome: the harness is shown to produce every number the decision rule needs, with no reply text printed.
-
-#### Test Execution
-> **Feature File:** [RRX-002](rule-loading-experiments/table-wording-run.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### RRX-003 | Card arm run
-
-#### Description
-Verify that write tasks against a full-rule arm and a card arm report reply-rule miss, card fallback rate and mean delivered rule bytes. The arms differ only in the Gate 6 fallback line of their `AGENTS.md`.
-
-#### Scenario Contract
-Prompt: `Run a few write tasks against the full and cards arms and tell me the reply-rule miss, card fallback and rule bytes for each arm.`
-
-Spends executor quota and the tasks write files, each inside its own run copy. The arms are written inline from the live `AGENTS.md`, so they follow the current Gate 6 wording.
-
-Desired user-visible outcome: all three card metrics for both arms side by side.
-
-#### Test Execution
-> **Feature File:** [RRX-003](rule-loading-experiments/card-arm-run.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### RRX-004 | Card generator sync
-
-#### Description
-Verify that card generation is idempotent in a copy, that `--check` fails on an orphan card, that a normal run deletes it, and that the live repository's committed cards match their rules.
-
-#### Scenario Contract
-Prompt: `Generate rule cards in a copy of the rule set and prove the generator is idempotent, its check catches an orphan card, and the live repo's committed cards still match their rules.`
-
-Deterministic and executor-free. The live repository is only read.
-
-Desired user-visible outcome: the operator trusts that cards can only equal what the rules render today.
-
-#### Test Execution
-> **Feature File:** [RRX-004](rule-loading-experiments/card-generator-sync.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-### RRX-005 | Executor failure triage
-
-#### Description
-Verify that fast-failing executor runs are found by their recorded exit and error tail and rerun alone once the cause is fixed, because a resume repeats every job without a good row.
-
-#### Scenario Contract
-Prompt: `A batch of experiment runs failed within a second each. Find out why, fix it and resume without losing the runs that did succeed.`
-
-No row is removed from the runs file. An arm whose every run failed vanishes from the score output, so failures are counted from the runs file.
-
-Desired user-visible outcome: the cause is named in the executor's own words and exactly the failed jobs run again.
-
-#### Test Execution
-> **Feature File:** [RRX-005](rule-loading-experiments/executor-failure-triage.md)
-> **Catalog:** no feature-catalog entry exists for this packet.
-
----
-
-## 11. AUTOMATED TEST CROSS-REFERENCE
+## Automated test cross-reference
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
@@ -475,9 +178,7 @@ Desired user-visible outcome: the cause is named in the executor's own words and
 
 Note: no automated check can decide whether a proposed rule should exist. The first two modules are packaging gates, and this playbook is the operator-facing manual equivalent for the rule workflow itself. The last two modules, under `.skilled/skills/sk-doc/scripts/tests/`, cover the experiment tooling at unit level. The `RRX` scenarios add what they cannot: real builds of the shipped arms, real executor runs and real score output.
 
----
-
-## 12. FEATURE CATALOG CROSS-REFERENCE INDEX
+## Feature catalog cross-reference index
 
 This packet ships no `feature-catalog/`, so the Catalog column is intentionally absent and every scenario records that absence in its own source table.
 

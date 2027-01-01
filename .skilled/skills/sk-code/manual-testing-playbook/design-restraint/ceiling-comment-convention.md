@@ -1,6 +1,6 @@
 ---
 title: "DR-003: Intentional-simplification ceiling comment"
-description: "Verify that when sk-code takes a deliberate shortcut it emits a neutral ceiling: comment naming the shortcut, its ceiling, and the upgrade trigger as a durable WHY, and that comment-hygiene passes it without allow-listing."
+description: "A deliberate shortcut emits a neutral ceiling comment naming the shortcut, its ceiling, and the upgrade trigger."
 version: 1.6.4.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "VIB-FAN-001 -- CLI adapter stress cells"
-description: "This scenario validates the cli-mistral-vibe adapter stress cells: the hermetic manifest, command, timeout, stdin, gate and export contracts pass, and the live probe is the one skipped cell."
+description: "cli-mistral-vibe adapter stress cells pass the hermetic manifest, command, timeout, stdin, gate and export contracts, skipping only the live probe."
 version: 1.0.1.0
 ---
 

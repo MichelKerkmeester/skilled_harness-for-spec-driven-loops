@@ -1,7 +1,7 @@
 ---
 title: "BB-015 -- Reads in the real-browser lane by attaching to a running browser"
 description: "This scenario validates page reads and an eval for `BB-015` by attaching to a browser the operator already runs on a fixed debug port. It focuses on reaching a signed-in site without copying the profile."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BB-015 -- Reads in the real-browser lane by attaching to a running browser
@@ -24,7 +24,7 @@ On macOS a second instance of a Chromium-family browser launched from a copied p
 
 Operators run the exact prompt and command sequence for `BB-015` and confirm the expected signals without contradictory evidence.
 
-- Objective: Attach to the running browser, read the confirmed target site, read its model and evaluate the page title, all read-only.
+- Objective: Attach to the running browser on a fixed debug port, read the confirmed target site and evaluate its title, read-only. The reads also cover the page model.
 - Real user request: `Attach Bladebro to my running browser and read the site I confirmed, without clicking or typing anything.`
 - Prompt: `Attach Bladebro to my running browser and read the site I confirmed, without clicking or typing anything.`
 - Precondition: the browser must accept a debug port on the data directory it runs. Branded Google Chrome 136 and later refuses remote debugging on its default data directory. Use one of three builds. The first is the Aside browser both recorded passes used. The second is Chromium or Chrome for Testing. The third is branded Chrome on a non-default `--user-data-dir` the operator has signed into first. A fresh data directory holds no sessions, so the site would show its sign-in page.

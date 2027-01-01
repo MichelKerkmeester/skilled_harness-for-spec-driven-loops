@@ -4,7 +4,7 @@ description: "Scaffold, validate and package standalone Skilled skills and two-a
 trigger_phrases:
   - "create skill"
   - "parent hub"
-version: 1.2.21.0
+version: 1.2.22.0
 ---
 
 # create-skill
@@ -147,7 +147,7 @@ On the parent path, the scaffolder writes the hub root and one `<hub>-primary` w
 |---|---|
 | **`create-skill`** | `SKILL.md`, `ROUTER.md`, `graph-metadata.json`, `leaf-manifest.config.json`, the generated `leaf-manifest.json` and `leaf-aliases.json`, the corpus trees |
 | **`create-skill-parent`** | `SKILL.md`, `README.md`, `ROUTER.md`, `mode-registry.json`, `hub-router.json`, `description.json`, `graph-metadata.json`, the generated `leaf-manifest.json`, `changelog/`, the corpus trees and one `<hub>-primary` packet |
-| **`create-skill-catalog`** | An index at `references/feature-catalog/feature-catalog.md` and detail files beside it, `features.md` or `features--<subject>.md`, proven by `validate_catalog_package.py` |
+| **`create-skill-catalog`** | An index at `references/feature-catalog/feature-catalog.md` and detail files beside it, `features.md` or `features--<subject>.md`. One entry point `catalog.py` owns every computed part: `check` validates, `sync` writes what can be computed, `add` writes a skeleton, `drift` reports what moved, `facts` proves a rewrite lost nothing, and `convert` runs the older converters |
 
 Both scaffolds finish by running `ci-skill-root-metadata.cjs --fix`, scoped to the new root. It writes `leaf-manifest.json`. On a standalone root it writes `leaf-aliases.json` too. Every other root JSON file is authored rather than generated. `--fix` never rewrites one, which is why a `MISSING_REQUIRED_FILE` finding asks you to write it.
 
@@ -249,8 +249,9 @@ No. `SKILL.md` is the root marker. The root metadata contract decides which JSON
 | [`scripts/init_skill.py`](./scripts/init_skill.py) | Scaffolds a standalone root or a parent hub |
 | [`scripts/validate_skill_package.py`](./scripts/validate_skill_package.py) | Runs the completion gate |
 | [`scripts/package_skill.py`](./scripts/package_skill.py) | Validates again and writes the zip |
-| [`scripts/validate_catalog_package.py`](./scripts/validate_catalog_package.py) | Validates a feature catalog package |
-| [`scripts/consolidate_catalog.py`](./scripts/consolidate_catalog.py) | First step for an old catalog, makes flat detail files |
-| [`scripts/catalog_layout.py`](./scripts/catalog_layout.py) | Second step, gives flat files the reading layout |
+| [`scripts/catalog.py`](./scripts/catalog.py) | One entry point for a feature catalog: check, sync, add, drift, facts, convert |
+| [`scripts/validate_catalog_package.py`](./scripts/validate_catalog_package.py) | Older name of the same work: the package validator |
+| [`scripts/consolidate_catalog.py`](./scripts/consolidate_catalog.py) | Older name of the same work: first converter for an old catalog |
+| [`scripts/catalog_layout.py`](./scripts/catalog_layout.py) | Older name of the same work: second converter, the reading layout |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Operator scenarios for all paths |
 | [`skill-readme-template.md`](../sk-create-readme/assets/skill-readme-template.md) | The template this file follows, owned by `create-readme` |

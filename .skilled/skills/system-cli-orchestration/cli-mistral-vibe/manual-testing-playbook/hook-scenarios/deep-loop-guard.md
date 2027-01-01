@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-015 -- Deep-loop guard refuses a dispatch whose mode disagrees with the registry"
-description: "This scenario validates that the Vibe deep-loop-guard pre_tool hook refuses an agents_spawn whose prompt declares a workflow mode the mode registry does not give the target agent, judged from the session journal."
+description: "The Vibe deep-loop-guard pre_tool hook refuses an agents_spawn whose prompt declares a workflow mode the mode registry does not give the target agent."
 version: 1.0.4.0
 ---
 

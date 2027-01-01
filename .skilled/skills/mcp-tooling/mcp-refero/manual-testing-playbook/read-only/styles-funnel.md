@@ -1,7 +1,7 @@
 ---
 title: "STYLES-001 -- Metadata-First Styles Funnel"
-description: "This scenario validates the read-only styles research funnel for `STYLES-001`: semantic search, metadata shortlisting, bounded get_style batches, source-URL citation, and no taste verdict from the transport."
-version: 1.0.3.0
+description: "The read-only styles funnel: semantic search, metadata shortlisting, bounded get_style batches, source-URL citation, and no taste judgment."
+version: 1.0.4.0
 ---
 
 # STYLES-001 -- Metadata-First Styles Funnel
@@ -69,6 +69,8 @@ If a batch call fails, the recovery is a retry with fewer IDs, never a switch to
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../references/feature-catalog/features.md#styles` | Feature-catalog source for the styles layer |
+| [refero_get_style](../../references/feature-catalog/features.md#refero_get_style) | Matching feature catalog entry |
+| [refero_search_styles](../../references/feature-catalog/features.md#refero_search_styles) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -85,3 +87,24 @@ If a batch call fails, the recovery is a retry with fewer IDs, never a switch to
 - Playbook ID: STYLES-001
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `read-only/styles-funnel.md`
+
+
+---
+
+## Preserved from the old root index
+
+- Root index prompt: `"Find visual direction references for an editorial SaaS landing page."`
+
+- Command example: `refero.refero_refero_search_styles({ query, response_format: "json" })`
+
+- Command example: `refero.refero_refero_get_style({ style_ids: [...] })`
+
+Verify the styles funnel runs in order (search on 3-5 semantic angles, shortlist on metadata, `get_style` for 3-4 UUIDs max), results are cited by source URL, unknown fields are preserved, and no averaging or taste verdict occurs in the transport.
+
+- Expected execution process: confirmed callables (DISCOVER-001) -> `refero_refero_search_styles` with semantic angles -> shortlist on metadata -> `refero_refero_get_style` for at most 3-4 UUIDs -> results returned as cited evidence; if design-affecting, paired onward with `sk-design-md-generator` for a measured Style Reference
+
+> **Feature File:** [read-only/styles-funnel.md](styles-funnel.md)
+
+READ-ONLY RESEARCH (`STYLES-001`, `FLOWS-001`, `FUNNEL-001`, `FORMAT-001`)
+
+| Read-Only Research | 4 | STYLES-001, FLOWS-001, FUNNEL-001, FORMAT-001 |

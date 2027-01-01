@@ -1,7 +1,7 @@
 ---
 title: "deep-research: Loop lifecycle"
 description: "Feature catalog for the loop lifecycle category of the deep-research skill."
-version: 1.14.8.0
+version: 1.14.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -99,6 +99,10 @@ Use this to start a research session. It creates the packet, writes the first st
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/resume-classification-from-valid-prior-state.md` | Playbook | Verifies resume classification and restart-safe continuation from valid state. |
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/invalid-or-contradictory-state-halts-for-repair.md` | Playbook | Verifies contradictory packet state halts instead of guessing. |
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/research-charter-validation.md` | Playbook | Verifies the research charter sections exist before the loop proceeds. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/extend-completed-research-run.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/pause-resume-and-fault-tolerance/resume-after-pause-sentinel-removal.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/confirm-mode-checkpointed-execution.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/auto-mode-deep-research-kickoff.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -150,6 +154,8 @@ Use this to run one research pass. It gives the LEAF agent a clean context for o
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/strategy-next-focus-and-exhausted-approach-discipline.md` | Playbook | Verifies next-focus selection and exhausted-approach discipline. |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/deep-research-reducer.vitest.ts` | Test | Verifies reducer sync writes stable registry, strategy and dashboard outputs from iteration state. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/record-iteration-evidence.vitest.ts` | Test | Verifies citation binding, snapshot redaction, seal derivation, read coverage, trust tiers and evidence use. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/pause-resume-and-fault-tolerance/pause-sentinel-halts-between-iterations.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/dashboard-generation-after-iteration.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -188,6 +194,8 @@ Use this to decide what happens after an iteration. It chooses whether the loop 
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/composite-convergence-stop-behavior.md` | Playbook | Verifies the composite convergence stop behavior. |
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/convergence-passes-guard-fails-override.md` | Playbook | Verifies that a nominated stop is overridden when the legal-stop guards fail. |
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Playbook | Verifies blocked-stop events surface through reducer-owned packet outputs. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/stop-when-all-key-questions-are-answered.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/stop-on-max-iterations.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -485,6 +493,7 @@ Use this to add more iterations to a run that already completed. `--extend=N` re
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reducers.vitest.ts` | Test | Reducer routing for the run lifecycle event stems. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/workflow-restart-lifecycle.vitest.ts` | Test | `completed-run extension` group: fan-out refusal, not-complete refusal, positive-integer flags and the `--extend-minutes` budget. |
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/extend-completed-research-run.md` | Playbook | DR-065: same-session continuation, the `run_extended` event and the synthesis snapshot. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/live-extend-expansive-research-run.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

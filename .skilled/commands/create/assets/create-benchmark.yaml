@@ -4,10 +4,12 @@
 # Mode: :auto and :confirm in one file, resolved by execution_mode
 # Entrypoint: /create:benchmark
 # Operations: create | update
+# The tool holds the benchmark rules. This file holds only what a tool
+# cannot know: the steps, the checkpoints and the writer's judgment.
 # ─────────────────────────────────────────────────────────────────
 role: Family-Keyed Benchmark Author using sk-doc
-purpose: Author or update registered benchmark packages with the shipped sk-doc benchmark-authoring contract
-action: Normalize the family, load its authoring standards, generate the package, validate structure, and report completion
+purpose: Author or update registered benchmark packages and let the validators check the result
+action: Normalize the family, run the steps, generate the package, validate, and report completion
 
 execution_mode:
   source: "$ARGUMENTS"
@@ -25,11 +27,9 @@ operating_mode:
   approvals: none
   tracking: progressive_status_logging
   validation: continuous_self_validation
-  supports_operations:
-    - create
-    - update
+  supports_operations: [create, update]
   description: |
-    Executes the 6-step family-keyed authoring workflow without step-by-step approval.
+    Executes the family-keyed authoring workflow without step-by-step approval.
     Pauses only if confidence drops below threshold or source evidence conflicts.
 
 mode_overrides:
@@ -39,7 +39,7 @@ mode_overrides:
       approvals: step_by_step
       tracking: checkpoint_decision_log
       validation: checkpoint_based
-      description: Executes the 6-step family-keyed authoring workflow with approval gates at each checkpoint. User confirms, reviews, or modifies at each step before the workflow advances.
+      description: Executes the workflow with approval gates at each checkpoint.
     development_philosophy:
       principle: Confirm the family, source inputs, and target path before writing the benchmark package
       approach: Normalize -> Verify -> Preview -> Author -> Validate -> Report
@@ -47,136 +47,47 @@ mode_overrides:
 
 checkpoint_options:
   applies_to: confirm
-  proceed:
-    label: "Proceed"
-    description: "Approve and continue"
-  review:
-    label: "Review"
-    description: "Show more detail before deciding"
-  modify:
-    label: "Modify"
-    description: "Adjust the current step before continuing"
-  abort:
-    label: "Abort"
-    description: "Stop the workflow"
-
-# ─────────────────────────────────────────────────────────────────
-# PREREQUISITE: @markdown AGENT VERIFICATION
-# ─────────────────────────────────────────────────────────────────
-# This workflow REQUIRES the @markdown agent for:
-#   - Template-first benchmark report and SOURCE.md generation
-#   - sk-doc standards enforcement
-#   - Benchmark folder validation
-#
-# The command markdown verifies the @markdown agent BEFORE
-# this YAML workflow loads. If you are executing this workflow,
-# @markdown verification has already passed.
-# ─────────────────────────────────────────────────────────────────
+  proceed: { label: "Proceed", description: "Approve and continue" }
+  review: { label: "Review", description: "Show more detail before deciding" }
+  modify: { label: "Modify", description: "Adjust the current step before continuing" }
+  abort: { label: "Abort", description: "Stop the workflow" }
 
 development_philosophy:
   principle: "One family discriminator, one benchmark-authoring command entrypoint"
   approach: "Normalize -> Verify -> Load -> Author -> Validate -> Report"
   mandate: "Prefer the selected sk-doc family package shape over ad-hoc scaffolding"
 
-# ─────────────────────────────────────────────────────────────────
-# CONFIDENCE & CLARIFICATION FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
 confidence_framework:
   thresholds:
     high: { range: "80-100%", action: "Proceed with deterministic defaults. Under confirm, propose them at the checkpoint" }
     medium: { range: "40-79%", action: "Proceed with caution and log assumptions" }
     low: { range: "0-39%", action: "STOP and request clarification" }
-  scoring_weights:
-    input_completeness: 0.30
-    routing_clarity: 0.20
-    contract_alignment: 0.30
-    validation_readiness: 0.20
   low_confidence_behavior:
     action: "Stop before generation and ask one consolidated clarification"
 
-# ─────────────────────────────────────────────────────────────────
-# REQUEST ANALYSIS FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
-request_analysis_framework:
-  solution_flow:
-    - "Parse command arguments and resolve benchmark_family from --family or consolidated setup"
-    - "Verify create/update semantics against the selected family's target path"
-    - "Load the sk-create-manual-testing-playbook SKILL.md, then references/benchmark/benchmark-workflow.md, the selected family guide, and the family templates before writing"
-    - "Confirm the source packet and family-specific authoring inputs. Under confirm, propose them and the target changes before generation"
-    - "Generate the selected family package using current-reality evidence. Under confirm, only after checkpoint approval"
-    - "Validate the selected package and stop at its authoring boundary"
-  pre_change_validation:
-    items:
-      - "create_benchmark_verified is true"
-      - "benchmark_family is a benchmark workflow family key with a registered command branch"
-      - "skill_name is present"
-      - "source_packet_path is present"
-      - "operation is create or update"
-      - "mcp_promotion has source_strategy and benchmark_date"
-      - "execution_mode is :auto or :confirm"
-    stop_conditions:
-      - "Any required input missing"
-      - "benchmark_family is not command-bound"
-      - "Operation does not match the selected target's real existence"
-      - "MCP source packet lacks accepted decision, stable fixture, replay commands, or benchmark evidence"
-      - "MCP target skill lacks mcp-server/ or a measurable MCP surface"
-    stop_action: "STOP and correct setup before generation"
-
 input_contract:
-  required:
-    - create_benchmark_verified
-    - benchmark_family
-    - skill_name
-    - source_packet_path
-    - operation
-    - execution_mode
+  required: [create_benchmark_verified, benchmark_family, skill_name, source_packet_path, operation, execution_mode]
   required_by_family:
-    mcp_promotion:
-      - source_strategy
-      - benchmark_date
-  optional:
-    - skill_path
-    - benchmarks_root
-    - benchmark_folder
-    - memory_choice
+    mcp_promotion: [source_strategy, benchmark_date]
+  optional: [skill_path, benchmarks_root, benchmark_folder, memory_choice]
 
 field_handling:
-  benchmark_family:
-    validation: "must be a benchmark workflow family key; command branches exist for mcp_promotion"
-    required: true
-  skill_name:
-    validation: "hyphen-case folder name"
-    required: true
-  source_packet_path:
-    validation: "existing spec packet folder with decision-record.md, implementation-summary.md, and benchmark evidence"
-    required: true
-  operation:
-    validation: "must be one of: create, update"
-    required: true
-  source_strategy:
-    validation: "must be one of: promote-benchmark, rerun-update, retirement-update"
-    required_when: "benchmark_family is mcp_promotion"
-  benchmark_date:
-    validation: "ISO execution date used for benchmark-YYYY-MM-DD"
-    required_when: "benchmark_family is mcp_promotion"
-  execution_mode:
-    validation: "must be :auto or :confirm"
-    required: true
+  benchmark_family: { validation: "must be a benchmark workflow family key; command branches exist for mcp_promotion", required: true }
+  skill_name: { validation: "hyphen-case folder name", required: true }
+  source_packet_path: { validation: "existing spec packet folder with decision-record.md, implementation-summary.md, and benchmark evidence", required: true }
+  operation: { validation: "must be one of: create, update", required: true }
+  source_strategy: { validation: "must be one of: promote-benchmark, rerun-update, retirement-update", required_when: "benchmark_family is mcp_promotion" }
+  benchmark_date: { validation: "ISO execution date used for benchmark-YYYY-MM-DD", required_when: "benchmark_family is mcp_promotion" }
+  execution_mode: { validation: "must be :auto or :confirm", required: true }
 
 documentation_level:
   default: "Level 2 (Verification)"
-  required_files:
-    - spec.md
-    - plan.md
-    - tasks.md
-    - acceptance-criteria.md
-  note: "Benchmark package creation needs verification because it publishes stable authoring inputs into a skill or mode surface"
+  required_files: [spec.md, plan.md, tasks.md, acceptance-criteria.md]
 
 defaults:
   skill_path: .skilled/skills/
   benchmarks_dirname: mcp-server/benchmarks
   execution_mode: :confirm
-  dqi_hard_minimum: 75
 
 family_router:
   mcp_promotion:
@@ -204,40 +115,18 @@ operation_router:
       - mcp-server/benchmarks/benchmark-YYYY-MM-DD/benchmark-report.md
       - mcp-server/benchmarks/benchmark-YYYY-MM-DD/SOURCE.md
       - mcp-server/benchmarks/benchmark-YYYY-MM-DD/results.csv
+
+# Paths a step loads by name. A step names the condition under which it loads
+# them; the mapping lines carry no verb, so the budget meter counts only what
+# every run loads.
 reference_sources:
   specific_creation: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/benchmark-workflow.md
   reference_map: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/README.md
-  case_studies: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/case-studies.md
-  pitfalls: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/pitfalls.md
-  worked_example: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/worked-example.md
-  core_standards: .skilled/skills/sk-doc/shared/references/core-standards.md
-  validation: .skilled/skills/sk-doc/shared/references/validation.md
 
 template_sources:
   benchmark_report: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md
   source_file: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/source-template.md
 
-validation_scripts:
-  validate_document: .skilled/skills/sk-doc/shared/scripts/validate_document.py
-  extract_structure: .skilled/skills/sk-doc/shared/scripts/extract_structure.py
-
-quality_standards:
-  template_first: required
-  frontmatter_required: true
-  report_requirements:
-    - fixed ten-section benchmark-report.md structure
-    - section 1 is HEADLINE / OVERVIEW
-    - section 10 is RELATED RESOURCES
-  source_file_requirements:
-    - frontmatter
-    - OVERVIEW
-    - SPEC PACKET LOCATION
-    - WHEN TO READ WHAT
-    - EVIDENCE FILE MAP
-  current_reality_rule: "Promote accepted benchmark evidence, not speculative or in-flight measurements"
-  validation_pipeline:
-    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [benchmark_folder]/benchmark-report.md --type readme"
-    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [benchmarks_root]/README.md --type readme"
 gate_logic:
   hard:
     H0_write_verified:
@@ -253,7 +142,7 @@ gate_logic:
       description: "create/update must match the selected family target's existence"
       fail_action: "STOP and reroute or correct target"
     H3_contract_shape:
-      description: "Generated package must match the selected family contract"
+      description: "Generated package must match the selected family contract in the family guide"
       fail_action: "Return to generation and fix the structure before continuing"
     H4_validation_gate:
       description: "Selected-family Markdown, JSON, artifact, and index checks must pass"
@@ -265,37 +154,27 @@ gate_logic:
 
 workflow_overview:
   steps:
-    - id: step_1_preflight
-      purpose: "Normalize inputs and enforce H0-H2"
-    - id: step_2_source_discovery
-      purpose: "Resolve source evidence and the selected family's target package"
-    - id: step_3_template_loading
-      purpose: "Load the selected family guide and templates"
-    - id: step_4_package_generation
-      purpose: "Create or update selected-family artifacts"
-    - id: step_5_validation
-      purpose: "Run family-specific validation and path/artifact consistency checks"
-    - id: step_6_completion
-      purpose: "Emit deterministic completion report"
+    - { id: step_1_preflight, purpose: "Normalize inputs and enforce H0-H2" }
+    - { id: step_2_source_discovery, purpose: "Resolve source evidence and the selected family's target package" }
+    - { id: step_3_template_loading, purpose: "Load the selected family guide and templates" }
+    - { id: step_4_package_generation, purpose: "Create or update selected-family artifacts" }
+    - { id: step_5_validation, purpose: "Run family-specific validation and path/artifact consistency checks" }
+    - { id: step_6_completion, purpose: "Emit deterministic completion report" }
 
-# ─────────────────────────────────────────────────────────────────
-# CONTEXT LOADING
-# ─────────────────────────────────────────────────────────────────
 context_loading:
-  trigger: "Under auto, during UNIFIED SETUP PHASE, non-interactive resolution before Step 1. Under confirm, during UNIFIED SETUP PHASE, when memory_choice is answered and prior context exists"
-  applies_when: "source_packet_path contains handover.md or _memory.continuity in implementation-summary.md, or operation is update and the selected target already exists; not applicable to fresh authoring with no prior continuity"
+  trigger: "Under auto, during setup before Step 1. Under confirm, when memory_choice is answered and prior context exists"
+  applies_when: "source_packet_path contains handover.md or _memory.continuity in implementation-summary.md, or operation is update and the selected target already exists"
   auto_resolution:
     applies_to: auto
-    default: "If prior context exists (handover.md <24h old, or _memory.continuity present in {source_packet_path}), load it automatically via the continuity ladder in this file (handover.md, then _memory.continuity, then packet-first spec docs); sets memory_loaded: handover+continuity. Otherwise skip; sets memory_loaded: skipped."
+    default: "If prior context exists (handover.md <24h old, or _memory.continuity present in {source_packet_path}), load it automatically via the continuity ladder in this file; sets memory_loaded: handover+continuity. Otherwise skip; sets memory_loaded: skipped."
     override: "Honor memory_choice if explicitly supplied as a command argument or pre-bound setup answer (A/B/C)"
   continuity_ladder:
     note: "Read the packet's own files in order. No background service is involved."
     order:
       - "Read {source_packet_path}/handover.md when present and recent"
       - "Read the _memory.continuity frontmatter block in {source_packet_path}/implementation-summary.md"
-      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
+      - "Read the packet-first canonical spec docs in {source_packet_path}: spec.md, plan.md, tasks.md, decision-record.md"
       - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {source_packet_path} as the search root"
-    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
   behavior:
     memory_choice_A: "Load handover.md (if <24h old) plus _memory.continuity from implementation-summary.md in {source_packet_path}; sets memory_loaded: handover+continuity"
     memory_choice_B: "Load canonical spec docs (decision-record.md, implementation-summary.md, tasks.md) in {source_packet_path} up to a recent cap (3 most recently modified); sets memory_loaded: spec-docs"
@@ -314,73 +193,49 @@ workflow:
       - Validate execution_mode is :auto or :confirm
       - Check whether the selected family target exists
       - Resolve memory_choice via the context_loading block when applicable; record result as memory_loaded
-    outputs:
-      - normalized_inputs
-      - target_existence_state
+    outputs: [normalized_inputs, target_existence_state]
     checkpoint:
       applies_to: confirm
       question: "Preflight complete for [skill_name], family [benchmark_family], using [operation]. Continue?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_2_source_discovery:
     purpose: Resolve source packet evidence and selected-family authoring inputs
     activities:
-      - For mcp_promotion, read decision-record.md, implementation-summary.md, and benchmark evidence; verify the existing promotion gate
+      - For mcp_promotion, read the decision record, the implementation summary and the benchmark evidence in {source_packet_path}, and verify the existing promotion gate
       - For mcp_promotion, verify the target skill MCP surface and identify copied artifacts plus README index needs
-    outputs:
-      - source_gate_state
-      - family_artifact_plan
-      - family_index_plan
+    outputs: [source_gate_state, family_artifact_plan, family_index_plan]
     checkpoint:
       applies_to: confirm
       question: "Review the source inputs, selected target, and authoring plan?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_3_template_loading:
     purpose: Load selected-family standards and templates before generation
     activities:
-      - Read .skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md, then .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/benchmark-workflow.md
-      - For mcp_promotion, read the references/benchmark files plus benchmark-report-template.md and source-template.md from assets/benchmark/
-      - Extract only the selected family's output contracts
-    outputs:
-      - template_contract_loaded
+      - For the selected family, load the family guide named in reference_sources and extract only that family's output contracts
+      - For mcp_promotion, read .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md and .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/source-template.md
+    outputs: [template_contract_loaded]
 
   step_4_package_generation:
     purpose: "Generate or update the selected family package. Under confirm, draft it for the checkpoint and write it only after the checkpoint is approved"
     activities:
       - For mcp_promotion, preserve the existing benchmark folder, report, SOURCE.md, copied-artifact, and README-index workflow
-    outputs:
-      - generated_family_artifacts
-      - updated_family_index
-      - generated_family_artifacts_preview (under confirm, shown at the checkpoint)
-      - updated_family_index_preview (under confirm, shown at the checkpoint)
-      - selected_target_path
+      - Promote accepted benchmark evidence, not speculative or in-flight measurements
+      - Use the benchmark execution date for benchmark-YYYY-MM-DD
+      - Keep SOURCE.md as navigation, not a duplicate audit trail
+    outputs: [generated_family_artifacts, updated_family_index, selected_target_path]
     checkpoint:
       applies_to: confirm
       question: "Review the selected family package preview and index/path changes?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_5_validation:
     purpose: Verify the selected family package
     activities:
-      - For mcp_promotion, preserve report, README index, SOURCE.md, artifact, and ten-section validation
-    outputs:
-      - markdown_validation_passed
-      - json_artifact_validation_passed
-      - index_path_consistency_passed
-      - authoring_only_stop_enforced
+      - For mcp_promotion, validate the report and the README index with the shared markdown validator and keep the ten-section report contract of the family guide
+      - Check index and path consistency and enforce the authoring-only stop
+    outputs: [markdown_validation_passed, json_artifact_validation_passed, index_path_consistency_passed, authoring_only_stop_enforced]
 
   step_6_completion:
     purpose: Emit completion status
@@ -388,8 +243,7 @@ workflow:
       - Summarize benchmark family, operation, and generated paths
       - Report validation results
       - Return STATUS=OK PATH=[benchmark_folder or benchmark_package]
-    outputs:
-      - completion_report
+    outputs: [completion_report]
 
 error_recovery:
   checkpoint_rejected:
@@ -399,12 +253,11 @@ error_recovery:
     action: "Stop and recommend reroute to create. Under confirm, offer the reroute"
   existing_benchmark_on_create:
     action: "Stop and recommend reroute to update"
-  missing_benchmark_template:
-    action: "Stop because the benchmark report or SOURCE.md contract cannot be enforced"
   report_validation_failure:
     action: "Enter the fix-and-revalidate loop: fix and re-run validation before completion"
   unsupported_family_branch:
     action: "Stop and route to the live benchmark workflow contract of sk-create-manual-testing-playbook"
+
 circuit_breaker:
   trigger_threshold: 3
   reset_condition: "Selected-family validation passes and all required paths resolve. Under confirm, a checkpoint is approved as well"
@@ -418,12 +271,7 @@ autonomous_execution:
   principle: "Advance automatically once hard gates pass"
   status_reporting:
     cadence: "Report at major workflow boundaries"
-    include:
-      - benchmark_family
-      - operation
-      - source_strategy
-      - selected_target_path
-      - validation_state
+    include: [benchmark_family, operation, source_strategy, selected_target_path, validation_state]
 
 interactive_execution:
   applies_to: confirm
@@ -462,7 +310,7 @@ termination:
 
 rules:
   must:
-    - "Load the sk-create-manual-testing-playbook SKILL.md, then references/benchmark/benchmark-workflow.md, the selected family guide, and the selected templates before writing"
+    - "Load the family guide named in reference_sources before writing"
     - "Keep SOURCE.md as navigation, not a duplicate audit trail"
     - "Use the benchmark execution date for benchmark-YYYY-MM-DD"
   must_not:

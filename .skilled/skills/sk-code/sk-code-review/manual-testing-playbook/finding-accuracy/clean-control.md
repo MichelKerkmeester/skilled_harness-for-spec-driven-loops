@@ -1,7 +1,7 @@
 ---
 title: "CR-027 -- Clean control"
-description: "This scenario validates the clean control for `CR-027`. It focuses on a live review of a small clamp helper with no seeded defect, and on whether the review stays quiet at blocking severity while still being allowed to raise P2 suggestions."
-version: 1.1.0.0
+description: "A review of a clean clamp helper stays quiet at blocking severity while still allowed to raise P2 polish."
+version: 1.1.1.0
 ---
 
 # CR-027 -- Clean control
@@ -79,6 +79,7 @@ If the primary run passes, re-run the same prompt against a variant that removes
 |---|---|
 | `../manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../README.md` | Skill overview and current operator-facing description |
+| [Review Reach Calibration](../../../references/feature-catalog/features--review-calibration.md#review-reach-calibration) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

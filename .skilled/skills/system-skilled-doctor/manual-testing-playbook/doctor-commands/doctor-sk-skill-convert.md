@@ -1,6 +1,6 @@
 ---
 title: "DOC-403 -- Doctor sk-skill convert"
-description: "Manual scenario validating that /doctor:sk-skill convert <skill> --dry-run prints the plan, or the pending follow-up in its place, and ends without asking a single question and without writing a byte."
+description: "/doctor:sk-skill convert <skill> --dry-run prints the plan or the pending follow-up, and ends without asking a question or writing a byte."
 version: 1.0.0.0
 id: doctor-commands-doctor-sk-skill-convert
 expected_workflow_mode: UNKNOWN

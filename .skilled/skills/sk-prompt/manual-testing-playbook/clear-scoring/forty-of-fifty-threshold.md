@@ -1,7 +1,7 @@
 ---
 title: "SP-017 -- Total below 40/50 triggers targeted repair"
 description: "This scenario validates targeted CLEAR repair for `SP-017`. It focuses on a total below 40 of 50 sending the prompt to its weakest dimension, capped at 3 repair cycles, with an honest best-version note when the target is not reached."
-version: 3.0.1.0
+version: 3.0.2.0
 ---
 
 # SP-017 -- Total below 40/50 triggers targeted repair
@@ -11,6 +11,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Desired outcome: repair aimed at the weakest dimension only.
+
 
 This scenario validates that a CLEAR total below 40 of 50 sends the prompt into targeted repair instead of straight delivery. The operator asks for an ML hyperparameter tuning prompt and states that nothing ships until CLEAR reaches 40, so the run has to show the starting total, the dimension repaired each cycle, and where the progression stopped.
 

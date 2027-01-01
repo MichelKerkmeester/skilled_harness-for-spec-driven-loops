@@ -10,7 +10,7 @@ trigger_phrases:
   - "feature catalog validation"
 importance_tier: normal
 contextType: implementation
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # Feature Catalog Creation Workflow
@@ -137,16 +137,13 @@ rg -n '^## Filter today' references/feature-catalog/features--tasks.md
 
 ### Converting an older catalog
 
-Convert only when that is the task. An update of a catalog keeps the layout it has.
+Convert only when that is the task. An update of a catalog keeps the layout it has. One entry point `catalog.py` runs the conversion:
 
 ```bash
-# One file per feature becomes flat detail files
-python3 .skilled/skills/sk-doc/sk-create-skill/scripts/consolidate_catalog.py <package-dir> --write
-# Flat detail files get tables, feature lists and one Source table
-python3 .skilled/skills/sk-doc/sk-create-skill/scripts/catalog_layout.py <package-dir> --write
+python3 .skilled/skills/sk-doc/sk-create-skill/scripts/catalog.py convert <package-dir>
 ```
 
-Add `--keep-folder` to the first command for an app. Both scripts only report without `--write`. The second one moves and reshapes text and loses no fact. Short sentences, good openings, bullets and the exact test need a reader, and the package validator names each place that still needs one.
+The older script names stay and work as thin calls: `consolidate_catalog.py` makes flat detail files and `catalog_layout.py` gives them the reading layout. Both only report without `--write`. Short sentences, good openings, bullets and the exact test need a reader, and the package validator names each place that still needs one. Before a rewrite by a model, read [`assets/catalog/second-reader-order.md`](../../assets/catalog/second-reader-order.md) and run `catalog.py facts <skill> --against <rev>` to prove no fact was lost.
 
 ---
 
@@ -176,7 +173,10 @@ Run these from the repository root.
 
 ```bash
 # The whole package: links, tables, section shape, source paths, types and size
-python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py --package <package-id>
+python3 .skilled/skills/sk-doc/sk-create-skill/scripts/catalog.py check <package-id>
+
+# Write the computed parts: category table, counts, feature rows, links
+python3 .skilled/skills/sk-doc/sk-create-skill/scripts/catalog.py sync <package-id> --write
 
 # Each file on its own
 python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py <target-skill>/references/feature-catalog/feature-catalog.md

@@ -2,7 +2,7 @@
 id: CQ-022
 category: quality_gate
 title: 'A manifest implies a check the runner suggests and never runs'
-description: "This scenario validates the suggestion lane for `CQ-022`. It commits a `package.json` with three scripts and a workflow file, runs the gate over a change, and reads the `suggested_checks` rows, the entry each one would need and the proof that nothing started."
+description: "A `package.json` script and a workflow file each produce one suggestion with its enabling entry, and nothing suggested was started."
 expected_intent: QUALITY
 expected_resources:
   - references/quality-config.md

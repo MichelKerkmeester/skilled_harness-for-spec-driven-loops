@@ -2,14 +2,14 @@
 id: CQ-018
 category: quality_gate
 title: 'Every runner flag changes the run the way the CLI table says'
-description: "This scenario validates the quality-gate CLI surface for `CQ-018`. It runs the runner through each documented flag group and reads the field each one owns: the `--base` scope, `--lines file`, `--only` and `--skip` rows, the `--no-run` listing, a `--config` source, `--help` and a two-path `--explain`."
+description: "Each documented runner flag changes the field the CLI table names, from `--base` scope to a multi-path `--explain`."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md
   - scripts/quality-gate.cjs
   - scripts/tests/fixtures.cjs
 catalog_applicable: true
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CQ-018: Every Runner Flag Changes The Run The Way The CLI Table Says
@@ -33,6 +33,8 @@ A flag that silently did nothing would still exit 0, and every scenario that onl
 ## 2. SCENARIO CONTRACT
 
 Operators confirm that each flag group changes the field it owns, that the two safe-listing flags start nothing, and that an `--explain` run resolves several paths in one call.
+
+Verify that each documented flag owns the field the CLI table names: the `--base` scope, `--lines file`, `--only` and `--skip`, `--no-run`, `--config`, `--help` and a multi-path `--explain`.
 
 - Objective: confirm the scope mode and file list, the origin and severity of a label under both `--lines` values, the `SKIPPED_BY_FLAG` set, the `LISTED` set, the `config.source`, the `--help` exit and the `--explain` file count.
 - Real user request: `I want to gate a branch against its base, count a whole file's lines, run one check, list the checks without running them and see which config the runner would read. Walk the flags with me.`

@@ -1,6 +1,6 @@
 ---
 title: "SKD-003 -- Overlay status on a tree with no overlays names the missing manifest"
-description: "This scenario validates that the overlay engine's status target, run on a tree that keeps no overlays, names the manifest it looked for and writes nothing."
+description: "The overlay engine's status target, run on a tree that keeps no overlays, names the manifest it looked for and writes nothing."
 catalog_applicable: false
 version: 1.0.1.0
 ---

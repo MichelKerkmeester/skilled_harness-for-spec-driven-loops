@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Runner commands, runner items"
 description: "Feature catalog for the runner commands category of the deep-loop skill."
-version: 1.0.10.0
+version: 1.0.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -94,6 +94,7 @@ Use this to ask the runner what work is ready now. `next` is the dispatch query.
 | `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Document | Documents the next output and selection rules. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Test | Covers area order, dependencies, the first-writer rule, empty ready lists after a stop, the final verify run with its failure cap and the in-flight list. |
 | `.skilled/skills/system-deep-loop/manual-testing-playbook/loop-mode/single-writer-next.md` | Playbook | Checks that two ready writers produce one ready item. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/final-verify-gate.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -296,6 +297,8 @@ Use this to close a dispatched item. `record` is the only command that appends w
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Test | Covers baseline capture and refusal, verify swaps, empty and always-true commands, failure-cap stops, observed exits, run provenance and scope staleness, failure signatures, stopping a verify after a timeout or a killed loop, writer guards and unchanged state after refusals. |
 | `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md` | Playbook | Checks the verified guard and the unchanged state after a refusal. |
 | `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/stopped-verify-leaves-nothing.md` | Playbook | Checks that a timeout and a killed loop both stop what the verify started. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/stale-scoped-item.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/repeat-failure-stall.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -371,6 +374,10 @@ Use this to read where a loop stands. `status` is the read side of the runner. I
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Config | Defines the close status call and the reporting rule. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Test | Covers every stop value, the default and configured failure caps, per-area counting, record refusal at the cap, round math, open items and finding rollups. Also covers the final-verify gate and the stalls, in-flight and stale lists. |
 | `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md` | Playbook | Checks the done and no_progress stops for completed rotations. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/stale-scoped-item.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/repeat-failure-stall.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/final-verify-gate.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rollback-superseded-line.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -476,6 +483,7 @@ Each stop reports as follows.
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Config | Defines the close report and the no-progress exit rule. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Test | Covers default and configured failure caps, list, graph and rotation stops, the final-verify gate and its cap, the empty ready list after a stop and record refusals at terminal stops. |
 | `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md` | Playbook | Checks the done and no_progress stops for completed rotations. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/failure-cap-no-progress.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

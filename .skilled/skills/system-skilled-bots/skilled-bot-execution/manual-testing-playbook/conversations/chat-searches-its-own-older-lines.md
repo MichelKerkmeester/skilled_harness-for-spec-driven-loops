@@ -1,7 +1,7 @@
 ---
 title: "BOT-360 -- A chat searches its own older lines with --conversation"
-description: "This scenario proves that `bots chat --search <text> --conversation <name>` searches one conversation only, so two chats of one bot that hold the same word give one line naming the first, and the cut note of a long chat is present in the prompt the run received."
-version: 1.0.3.0
+description: "A chat searches its own older lines with --conversation and notes how many are left out."
+version: 1.0.4.0
 ---
 
 # BOT-360 -- A chat searches its own older lines with --conversation
@@ -13,6 +13,8 @@ This document is the execution contract for `BOT-360`. It names the verb, the re
 ## 1. OVERVIEW
 
 The operator builds a world with one bot that holds two conversations. Both conversations store a message with the same word. `bots chat <bot> --search <word> --conversation <name>` prints one line naming only the named conversation. The operator then stores 45 messages in one conversation, sends one more, and reads the prompt the run received from the stub executor's receipt. The cut note says how many older lines fall off. A bot that runs cli-pi or cli-opencode at sandbox workspace-write with no delegate gets a note that names the limited search command with its bot id and this chat's id filled in. Every other bot keeps the sentence that says it can no longer see the lines.
+
+Verify a search with `--conversation` reads one chat only and a cut chat says how many older lines are left out.
 
 ### Why This Matters
 

@@ -1,7 +1,7 @@
 ---
 title: "mcp-click-up: Official ClickUp MCP: Low priority (30 tools), MCP docs and files"
 description: "Feature catalog for the official ClickUp MCP: low priority (30 tools) category of the mcp-click-up skill."
-version: 1.1.7.0
+version: 1.1.8.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -146,6 +146,8 @@ Use this to add a new page to a document or a sub-page under a parent page. The 
 |---|---|---|
 | `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
 | `manual-testing-playbook/mcp-documents/document-pages.md` | Playbook | Adds a markdown page to the test document and lists it back |
+| `.skilled/skills/mcp-tooling/mcp-click-up/manual-testing-playbook/mcp-documents/readiness-check.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/mcp-tooling/mcp-click-up/manual-testing-playbook/mcp-documents/divider-gap-pass.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

@@ -1,7 +1,7 @@
 ---
 title: "GIT-013 -- Finish create PR with template"
 description: "This scenario validates Finish create PR with template for `GIT-013`. It focuses on verify PR creation uses the documented title/body template and remote-operation path."
-version: 1.1.0.3
+version: 1.1.1.0
 ---
 
 # GIT-013 -- Finish create PR with template
@@ -62,6 +62,8 @@ Re-run the scenario in a disposable scratch repository when the operator needs p
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../integration-and-pr/finish-create-pr-with-template.md` | Canonical per-feature execution contract |
+| [GitHub MCP integration](../../references/feature-catalog/features--workflows-and-remotes.md#github-mcp-integration) | Matching feature catalog entry |
+| [Finish and integration workflows](../../references/feature-catalog/features--workflows-and-remotes.md#finish-and-integration-workflows) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

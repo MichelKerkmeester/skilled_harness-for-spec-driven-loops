@@ -1,6 +1,6 @@
 ---
 title: "FLOWS-001 -- Flow Intent With Labeled Reconstruction"
-description: "This scenario validates flow-intent research for `FLOWS-001`. Since the 2026-07-16 discovery, a live search_flows tool exists: journey research uses its returned ordering as fact and labels anything beyond it as inference; screens-level fallback keeps the old reconstruction discipline."
+description: "Journey research uses search_flows returned ordering as fact and labels anything beyond it as inference."
 version: 1.0.3.0
 ---
 

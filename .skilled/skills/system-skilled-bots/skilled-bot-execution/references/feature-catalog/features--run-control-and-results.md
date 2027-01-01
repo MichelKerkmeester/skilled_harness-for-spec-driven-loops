@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Runs, run control and results"
 description: "Feature catalog for the runs category of the skilled-bot-execution skill."
-version: 1.0.7.0
+version: 1.0.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -203,6 +203,20 @@ A run that went wrong used to be found by its process id and ended by hand, a pr
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit-abort.vitest.ts` | Test | An aborted dispatch ends its process group. A throwing spawn callback leaves the run waiting for its child |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/stop-ends-a-live-run.md` | Playbook | BOT-145, one of the run control scenarios BOT-140 to BOT-153 |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/leftover-child-shown-and-stopped.md` | Playbook | BOT-155, a dead run's child shown in `bots activity` and ended by `bots stop` |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/until-continues-to-its-count.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/stall-watchdog-and-progress.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/provider-outage-waits.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/postcheck-decides-the-run.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/orphaned-claim-triage.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/opt-in-orphan-recovery.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/no-update-run-sends-nothing.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/drain-lanes-run-bots-side-by-side.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/chat-to-busy-bot-waits.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/answered-run-reopens-its-session.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/status-counts-items-elsewhere.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/runs-show-one-run.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/activity-explains-each-row.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/ui-bell-failed-passthrough.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -278,6 +292,7 @@ Use this to start a bot run only when a reading crosses a threshold for long eno
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-watch.vitest.ts` | Test | The exit codes 0, 2 and 4 proved in own processes. The runner precheck with exactly the two pins, a quiet refusal and a firing dispatch |
 | `.skilled/skills/system-skilled-bots/backend/tests/state-root.vitest.ts` | Test | The `watches` folder in the identity layout |
 | `.skilled/skills/system-skilled-bots/backend/tests/recipe-smoke.vitest.ts` | Test | The record-only recipe refuses its run as `precheck-silent` |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/watch-check-gates-a-run.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

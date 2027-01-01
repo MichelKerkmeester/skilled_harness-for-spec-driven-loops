@@ -1,6 +1,6 @@
 ---
 title: "BOT-153 -- A chat message to a busy bot says it waits instead of ending with no reply"
-description: "This scenario validates run control and recovery for `BOT-153`. It focuses on `bots chat` saving a message for a bot that is in another run, telling its sender that the message waits, and exiting 6, then the message running once the bot is free."
+description: "A chat message to a busy bot says it waits instead of ending with no reply."
 version: 1.0.10.0
 ---
 

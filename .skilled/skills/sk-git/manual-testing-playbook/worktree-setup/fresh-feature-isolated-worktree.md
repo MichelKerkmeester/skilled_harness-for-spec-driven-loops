@@ -1,7 +1,7 @@
 ---
 title: "GIT-001 -- Fresh feature isolated worktree"
 description: "This scenario validates Fresh feature isolated worktree for `GIT-001`. It focuses on prove a new feature starts in an isolated worktree created with a branch through `git worktree add -b`."
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # GIT-001 -- Fresh feature isolated worktree
@@ -62,6 +62,7 @@ Re-run the scenario in a disposable scratch repository when the operator needs p
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../worktree-setup/fresh-feature-isolated-worktree.md` | Canonical per-feature execution contract |
+| [Numbered worktree workflows](../../references/feature-catalog/features--workflows-and-remotes.md#numbered-worktree-workflows) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

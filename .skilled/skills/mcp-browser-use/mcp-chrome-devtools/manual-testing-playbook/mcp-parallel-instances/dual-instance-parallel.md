@@ -1,7 +1,7 @@
 ---
 title: "BDG-015 -- Dual-instance parallel"
 description: "This scenario validates driving both isolated instances, `chrome_devtools_1` and `chrome_devtools_2`, from one `call_tool_chain` for `BDG-015`. It confirms each instance navigates and writes its own valid PNG."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BDG-015 -- Dual-instance parallel
@@ -84,6 +84,7 @@ Capture the Code Mode script, the returned object with its logs, and the `ls -la
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `.skilled/skills/mcp-code-mode/manual-testing-playbook/manual-testing-playbook.md` | CM playbook (CM-014..CM-016 Chrome via CM) |
+| [Dual-instance parallel](../../references/feature-catalog/features--mcp-parallel-instances.md#dual-instance-parallel) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

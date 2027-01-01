@@ -156,7 +156,7 @@ else
   git_bounded() { git -c core.fsmonitor=false "$@"; }
   git_bound_finish() { exit "$1"; }
 fi
-# EXIT trap: drop the staged-content hygiene mirror, then hand the real status to git_bound_finish.
+# EXIT trap: drop the staged-content mirrors, then hand the real status to git_bound_finish.
 _pre_commit_exit() {
   local rc=$?
   rm -rf "${HYGIENE_DIR:-}"
@@ -378,6 +378,58 @@ if [[ "${SPECKIT_SKIP_CHANGELOG_LAYOUT:-0}" != "1" ]] && _in_toolchain_repo \
     echo "Fix the lines above, git add the entry and commit again. The layout is in" >&2
     echo ".skilled/skills/sk-doc/sk-create-changelog/assets/changelog-template.md" >&2
     echo "Bypass: SPECKIT_SKIP_CHANGELOG_LAYOUT=1 git commit ..." >&2
+    exit 1
+  fi
+fi
+
+# --- Feature catalog gate (blocking on faults the staged change adds) ---
+# A staged path under a feature-catalog or manual-testing-playbook directory runs the
+# catalog checker over the staged content and over HEAD, and the commit is refused only
+# for the faults the staged version adds. A playbook path counts because a new scenario
+# that names a feature adds a catalog fault, and a deletion counts because it can break
+# a link. The checker selects its packages itself, so this gate stays a cheap path test
+# plus one call. CI judges the committed tree with check --all.
+# Bypass: SPECKIT_SKIP_CATALOG_CHECK=1 git commit ...
+CATALOG_CHECK_TOOL="$SOURCE_ROOT/skills/sk-doc/sk-create-skill/scripts/catalog.py"
+if [[ "${SPECKIT_SKIP_CATALOG_CHECK:-0}" != "1" ]] && _in_toolchain_repo \
+   && git rev-parse --verify -q HEAD >/dev/null 2>&1 \
+   && [[ -n "$(git_bounded diff --cached --name-only --diff-filter=ACMRD -- ':(glob)**/feature-catalog/**' ':(glob)**/manual-testing-playbook/**' 2>/dev/null)" ]]; then
+  if [[ ! -f "$CATALOG_CHECK_TOOL" ]]; then
+    echo "BLOCKED [gate:catalog]: the catalog checker is missing: $(_shown_path "$CATALOG_CHECK_TOOL")" >&2
+    echo "Bypass: SPECKIT_SKIP_CATALOG_CHECK=1 git commit ..." >&2
+    exit 1
+  elif ! command -v python3 >/dev/null 2>&1; then
+    echo "WARNING [gate:catalog]: python3 is not on PATH, so CI checks the packages instead" >&2
+  elif ! CATALOG_CHECK_OUT="$(PYTHONDONTWRITEBYTECODE=1 python3 "$CATALOG_CHECK_TOOL" check --staged --new 2>&1)"; then
+    echo "" >&2
+    echo "BLOCKED [gate:catalog]: the staged change adds faults to a feature-catalog package:" >&2
+    printf '%s\n' "$CATALOG_CHECK_OUT" | sed 's/^/  /' >&2
+    echo "Next: $(_from_root) python3 $(_shell_words "$CATALOG_CHECK_TOOL") check --staged" >&2
+    echo "Bypass: SPECKIT_SKIP_CATALOG_CHECK=1 git commit ..." >&2
+    exit 1
+  fi
+fi
+
+# --- Playbook gate (blocking on faults the staged change adds) ---
+# Same shape as the catalog gate above, over the manual-testing-playbook packages.
+# A deletion counts here too, because removing a scenario can break a link.
+# Bypass: SPECKIT_SKIP_PLAYBOOK_CHECK=1 git commit ...
+PLAYBOOK_CHECK_TOOL="$SOURCE_ROOT/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs"
+if [[ "${SPECKIT_SKIP_PLAYBOOK_CHECK:-0}" != "1" ]] && _in_toolchain_repo \
+   && git rev-parse --verify -q HEAD >/dev/null 2>&1 \
+   && [[ -n "$(git_bounded diff --cached --name-only --diff-filter=ACMRD -- ':(glob)**/manual-testing-playbook/**' 2>/dev/null)" ]]; then
+  if [[ ! -f "$PLAYBOOK_CHECK_TOOL" ]]; then
+    echo "BLOCKED [gate:playbook]: the playbook checker is missing: $(_shown_path "$PLAYBOOK_CHECK_TOOL")" >&2
+    echo "Bypass: SPECKIT_SKIP_PLAYBOOK_CHECK=1 git commit ..." >&2
+    exit 1
+  elif ! command -v node >/dev/null 2>&1; then
+    echo "WARNING [gate:playbook]: node is not on PATH, so CI checks the packages instead" >&2
+  elif ! PLAYBOOK_CHECK_OUT="$(node "$PLAYBOOK_CHECK_TOOL" check --staged --new 2>&1)"; then
+    echo "" >&2
+    echo "BLOCKED [gate:playbook]: the staged change adds faults to a manual-testing-playbook package:" >&2
+    printf '%s\n' "$PLAYBOOK_CHECK_OUT" | sed 's/^/  /' >&2
+    echo "Next: $(_from_root) node $(_shell_words "$PLAYBOOK_CHECK_TOOL") check --staged" >&2
+    echo "Bypass: SPECKIT_SKIP_PLAYBOOK_CHECK=1 git commit ..." >&2
     exit 1
   fi
 fi

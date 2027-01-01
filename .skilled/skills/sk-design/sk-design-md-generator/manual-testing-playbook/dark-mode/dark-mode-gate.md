@@ -1,7 +1,7 @@
 ---
 title: "DARKMODE-001 -- Dark-Mode Values Appear Only When Detected"
 description: "This scenario validates the dark-mode gate for DARKMODE-001. It focuses on confirming the v3 Style Reference carries dark-mode values only when tokens.json contains a detected dark-mode palette and never fabricates them from light tokens."
-version: 1.0.0.7
+version: 1.0.1.0
 expected_intent: EXTRACT_WRITE
 expected_resources:
   - references/design-md-format.md
@@ -88,6 +88,7 @@ Run a second extraction of the same site with `--no-dark-mode` and confirm no da
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Feature extractors](../../references/feature-catalog/features--extraction.md#feature-extractors) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

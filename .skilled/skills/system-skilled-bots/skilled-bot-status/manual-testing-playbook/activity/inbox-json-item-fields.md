@@ -1,6 +1,6 @@
 ---
 title: "BOT-041 -- The JSON inbox carries 27 fields and hides an answered item until all is asked"
-description: "This scenario proves that `bots inbox --json` prints each open and expired item with its 27 fields, that an answered item is absent until `--all` is passed, and that an item whose expiry has passed reads `expired`."
+description: "`bots inbox --json` prints each item with 27 fields, hides answered items until `--all` and reads expired items as `expired`."
 version: 1.0.12.0
 ---
 

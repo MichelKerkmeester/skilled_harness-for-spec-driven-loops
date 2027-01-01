@@ -1,7 +1,7 @@
 ---
 title: "MCP-H006 -- Get Workspace Hierarchy (CRITICAL PATH)"
-description: "This scenario validates Get Workspace Hierarchy (CRITICAL PATH) for `MCP-H006`. Objective: Verify `clickup_get_workspace_hierarchy` answers, proving the MCP route and the OAuth sign-in work."
-version: 1.1.4.0
+description: "This scenario validates Get Workspace Hierarchy for `MCP-H006`. Objective: Verify `clickup_get_workspace_hierarchy` answers, proving the MCP route and OAuth sign-in work."
+version: 1.1.5.0
 ---
 
 # MCP-H006 -- Get Workspace Hierarchy (CRITICAL PATH)
@@ -28,6 +28,8 @@ Verify `clickup_get_workspace_hierarchy` answers, proving the MCP route and the 
 - **Pass/fail:** PASS if at least one space is listed; FAIL if the call errors, the tool is missing OR the response has an `error` field
 
 ---
+
+Root page prompt: `"Show the spaces in my ClickUp workspace via MCP."`
 
 ## 3. TEST EXECUTION
 
@@ -67,5 +69,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Task CRUD
 - Playbook ID: MCP-H006
+- Catalog reference: `../references/feature-catalog/features--mcp-high-priority.md#clickup_get_workspace_hierarchy` (MCP-H006)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-task-crud/get-workspace-hierarchy.md`

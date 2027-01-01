@@ -1,7 +1,7 @@
 ---
 title: "ASD-001 -- Install + version check"
 description: "This scenario validates aside CLI presence for `ASD-001`. It focuses on confirming `command -v aside` resolves and `aside --version` returns a 2.x version string."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ASD-001 -- Install + version check
@@ -82,6 +82,7 @@ Capture both command outputs verbatim. Save the version string as the fixture ke
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/aside-cli-reference.md` | Command surface, options and the build the surface was captured from |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/troubleshooting.md` | CLI_MISSING, CLI_OUTDATED and UNSUPPORTED_PLATFORM recovery |
+| [Install](../../references/feature-catalog/features--install-and-mcp.md#install) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

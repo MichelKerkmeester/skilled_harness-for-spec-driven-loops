@@ -10,7 +10,7 @@ expected_workflow_mode: skilled-bot-execution
 expected_leaf_resources:
   - workflow_mode: skilled-bot-execution
     leaf_resource_id: references/run-queue-and-answer.md
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-006 -- Answer to an open bot question routes to run
@@ -88,6 +88,7 @@ The exact command, its exit status and the full JSON.
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `hub-routing/run-answer-question.md` | Canonical per-feature execution contract |
 | [Five-mode hub routing](../../references/feature-catalog/features--foundations.md#five-mode-hub-routing) | Feature-catalog source describing the implementation contract |
+| [Needs-you answer](../../skilled-bot-execution/references/feature-catalog/features--needs-you-and-vault.md#needs-you-answer) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

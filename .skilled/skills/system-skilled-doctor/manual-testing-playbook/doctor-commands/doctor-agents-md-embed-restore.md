@@ -1,6 +1,6 @@
 ---
 title: "DOC-405 -- Doctor agents md embed and restore"
-description: "Manual scenario validating that /doctor:agents-md embed shows a plan and a digest on a scratch copy, writes only against that digest after one yes, carries the repository's own lines into the block, and that the undo the apply printed puts the copy back byte-identical."
+description: "/doctor:agents-md embed shows a plan and digest, writes only against that digest after one yes, and its undo restores the scratch copy byte-identical."
 version: 1.0.4.0
 id: doctor-commands-doctor-agents-md-embed-restore
 expected_workflow_mode: UNKNOWN

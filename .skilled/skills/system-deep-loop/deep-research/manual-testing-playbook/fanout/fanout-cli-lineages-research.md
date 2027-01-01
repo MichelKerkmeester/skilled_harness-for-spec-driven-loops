@@ -1,6 +1,6 @@
 ---
 title: "Fan-out research with two CLI lineages"
-description: "Validate that a two-CLI-lineage fan-out research config triggers step_fanout_spawn → fanout-run.cjs pool → two isolated lineages sub-packets → step_fanout_merge → canonical research.md."
+description: "A two-CLI-lineage fan-out config spawns two isolated lineage sub-packets through fanout-run.cjs and merges them into canonical research.md."
 version: 1.14.1.0
 ---
 

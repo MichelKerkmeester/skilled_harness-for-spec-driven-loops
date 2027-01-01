@@ -2,7 +2,7 @@
 name: sk-create-skill
 description: Scaffold OpenCode skills and two-axis sk-doc parent hubs, including standalone, nested workflow, and surface packets.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.16.10.0
+version: 1.16.11.0
 ---
 
 # Create Skill
@@ -241,7 +241,7 @@ standalone shape apply identically here.
 
 ### Feature Catalog Workflow
 
-Use the catalog path when the request is a canonical feature inventory for a shipped system. The full workflow, package contract, content rules and validation live in [`references/catalog/catalog-workflow.md`](references/catalog/catalog-workflow.md). The short version: the index at `references/feature-catalog/feature-catalog.md` lists every feature in tables, one sentence each. Detail files beside it hold the rest, `features.md` when there is one and `features--<subject>.md` when there are more. `scripts/validate_catalog_package.py` checks the package.
+Use the catalog path when the request is a canonical feature inventory for a shipped system. The full workflow, package contract, content rules and validation live in [`references/catalog/catalog-workflow.md`](references/catalog/catalog-workflow.md). The short version: one entry point `scripts/catalog.py` owns every computed part. `check` validates the package, `sync` writes the category table, counts, feature rows and links, `add` writes a skeleton for a new feature, `drift` reports what moved after its section, `facts` proves a rewrite lost nothing, and `convert` runs the older converters. The index at `references/feature-catalog/feature-catalog.md` lists every feature in tables, one sentence each. Detail files beside it hold the rest, `features.md` when there is one and `features--<subject>.md` when there are more.
 
 ### Validation And Packaging Gate
 
@@ -352,9 +352,10 @@ Use these only for overflow detail, exhaustive examples, or schema checks beyond
 - `assets/catalog/feature-catalog-snippet-template.md` - feature catalog detail file scaffold.
 - `scripts/init_skill.py` - standalone skill scaffold helper.
 - `scripts/package_skill.py` - validation and packaging helper.
-- `scripts/validate_catalog_package.py` - feature catalog package validator.
-- `scripts/consolidate_catalog.py` - first step for an old catalog: one file per feature becomes flat detail files.
-- `scripts/catalog_layout.py` - second step: flat files get the tables, feature lists and Source tables.
+- `scripts/catalog.py` - one entry point for a feature catalog: check, sync, add, drift, facts, convert.
+- `scripts/validate_catalog_package.py` - older name of the same work: the package validator.
+- `scripts/consolidate_catalog.py` - older name of the same work: first converter for an old catalog.
+- `scripts/catalog_layout.py` - older name of the same work: second converter, the reading layout.
 - `scripts/leaf-route-replay.cjs` - zero-call stage-two keyword replay and read recount. It scores the `ROUTER.md` keyword block against the committed gold scenarios. `--transcripts` recounts reads and `--prose` compares the prose arm.
 - `.skilled/commands/doctor/sk-skill.md` - the `/doctor:sk-skill` router outside this packet. Its `check` target reports how far one skill, or the whole fleet, is from this format row by row, or `--into-hub <hub>` reports the eleven surfaces a skill or mode still needs under that hub, and its `convert` target converts an older Skilled skill in place or a plain agent skill into a class S standalone root after a plan and a yes. Both are read-only until `convert` receives `--apply`.
 - `../shared/references/core-standards.md` - shared markdown standards.

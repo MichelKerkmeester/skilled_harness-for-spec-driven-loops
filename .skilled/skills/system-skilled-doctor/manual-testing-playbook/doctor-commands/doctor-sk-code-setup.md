@@ -1,6 +1,6 @@
 ---
 title: "DOC-382 -- Doctor sk-code setup"
-description: "Manual scenario validating that /doctor:sk-code setup runs the nine-leg read-only setup battery, maps its exit codes to STATUS=OK, STATUS=FAIL and STATUS=ERROR and writes nothing."
+description: "/doctor:sk-code setup runs the nine-leg read-only battery, maps exit codes to STATUS=OK, STATUS=FAIL and STATUS=ERROR, and writes nothing."
 version: 1.1.6.0
 id: doctor-commands-doctor-sk-code-setup
 expected_workflow_mode: UNKNOWN

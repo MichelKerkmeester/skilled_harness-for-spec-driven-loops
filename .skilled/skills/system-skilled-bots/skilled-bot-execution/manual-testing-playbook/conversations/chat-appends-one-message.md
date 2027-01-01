@@ -1,6 +1,6 @@
 ---
 title: "BOT-026 -- A chat message appends one human and one bot message"
-description: "This scenario proves that `bots chat --message` appends one human message, dispatches exactly one run and appends one bot message, so the conversation file holds two lines and the run record holds one."
+description: "A chat message appends one human and one bot message and dispatches exactly one run."
 version: 1.0.12.0
 ---
 

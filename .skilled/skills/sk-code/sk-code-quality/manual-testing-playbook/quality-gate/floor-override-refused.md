@@ -2,14 +2,14 @@
 id: CQ-013
 category: quality_gate
 title: 'A hard-floor rule cannot be overridden or disabled'
-description: "This scenario validates the gate run for `CQ-013`. It builds a repository whose style document tries to drop input validation and whose config tries to disable a secret rule, then reads the linter, the resolver and the gate. The linter exits 1, the resolver marks the checklist refused with no rows, and the gate stops with CONFIG_INVALID, exit 3, for the style document and again for the config."
+description: "A `## Rule overrides` row naming a hard-floor rule is refused with exit 1, and a fixed hygiene id stops the gate with `CONFIG_INVALID` and exit 3."
 expected_intent: QUALITY
 expected_resources:
   - references/quality-config.md
   - references/runner-contract.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # CQ-013: A Hard-Floor Rule Cannot Be Overridden Or Disabled
@@ -200,6 +200,7 @@ Command transcript from steps 1 to 5, the frontmatter block with `expected_inten
 | --- | --- |
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/features--quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | The feature catalog entry for the hard floor and the refused section |
+| [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/features--quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

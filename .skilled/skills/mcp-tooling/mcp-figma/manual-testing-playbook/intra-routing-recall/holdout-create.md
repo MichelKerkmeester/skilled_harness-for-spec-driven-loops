@@ -3,7 +3,7 @@ id: FG-H01
 category: intra_routing_recall
 stage: holdout
 title: 'Blind holdout: build a screen'
-description: "This scenario is the natural-phrasing holdout for `FG-R01`. It focuses on confirming a prompt written in plain user language, avoiding most of INTENT_MODEL's CREATE_RENDER vocabulary, still routes to CREATE_RENDER and resolves the same RESOURCE_MAP set."
+description: "This scenario is the natural-phrasing holdout for `FG-R01`. It focuses on confirming a plain-language prompt still routes to CREATE_RENDER with the same RESOURCE_MAP set."
 expected_intent: CREATE_RENDER
 expected_resources:
   - references/figma-cli-reference.md

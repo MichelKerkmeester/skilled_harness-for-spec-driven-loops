@@ -1,6 +1,6 @@
 ---
 title: "DOC-402 -- Doctor sk-skill check"
-description: "Manual scenario validating that /doctor:sk-skill check reports one skill as rows C1 to C13, quotes every row that finds something with the repair it needs, and writes nothing, on a scratch copy whose two findings belong to the copy alone."
+description: "/doctor:sk-skill check reports one skill as rows C1 to C13, quotes every finding row with the repair it needs and writes nothing on a scratch copy."
 version: 1.0.0.0
 id: doctor-commands-doctor-sk-skill-check
 expected_workflow_mode: UNKNOWN

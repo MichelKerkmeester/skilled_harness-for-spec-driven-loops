@@ -6,7 +6,7 @@ trigger_phrases:
   - "daemon absent fallback"
   - "daemon absent"
   - "daemon"
-version: 0.8.3.0
+version: 0.8.4.0
 id: CP-004
 category: compat_and_disable
 stage: routing
@@ -137,6 +137,12 @@ fi
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Python CLI Shim (skill_advisor.py)](../../references/feature-catalog/features--hooks-lifecycle-and-python.md#python-cli-shim-skill_advisorpy) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-recommend.ts`

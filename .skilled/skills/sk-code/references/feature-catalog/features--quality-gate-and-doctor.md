@@ -1,7 +1,7 @@
 ---
 title: "sk-code: Quality gate and doctor"
 description: "Feature catalog for quality gate and doctor commands."
-version: 1.0.9.0
+version: 1.0.10.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -114,6 +114,19 @@ Run this gate to get one machine verdict for a change in any repository. It comb
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/parallel-node-check.test.cjs` | Test | The parse-floor pool |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/check-comment-hygiene.test.sh` | Test | The comment-hygiene checker, including the Swift comment, string and interpolation fixtures |
 | `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/swift-comment-hygiene.md` | Playbook | CQ-024, the Swift comment-hygiene scenario |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/unknown-language-change.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/restraint-prompt.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/refused-requests.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/quality-checklist.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/private-surface-change.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/parallel-syntax-pool.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/no-evidence-states.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/foreign-polyglot-change.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/envelope-round-trip.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/dist-staleness-adapter.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/cli-flag-surface.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/ci-target-change.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/ceiling-marker-report.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -186,6 +199,11 @@ The runner picks exactly one source, the most explicit first:
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/configured-checks-outcomes.test.cjs` | Test | The outcomes a configured run reaches: absent tool, failing check and a mutated workspace |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/configured-checks-trust.test.cjs` | Test | The trust states a committed check resolves to |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/configured-checks-execution.test.cjs` | Test | Argv execution, the workspace guard and the timeout kill |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/untrusted-config.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/refused-requests.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/no-evidence-states.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/manifest-suggestions.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/absent-required-tool.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -271,6 +289,11 @@ The quality and review modes ship defaults, and this feature is how a repository
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/quality-gate-explain-and-overrides.test.cjs` | Test | The explain output and the run's refusal, recording and conflict cases |
 | `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/disabled-hygiene-rules.md` | Playbook | CQ-012, a repository that switches a hygiene rule off |
 | `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/floor-override-refused.md` | Playbook | CQ-013, a floor row and a fixed hygiene id refused |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/scoped-checklist-faults.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/rule-override-conflict.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/legacy-write-time-hook.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/hygiene-layers-and-debt.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/manual-testing-playbook/tooling-and-hooks/comment-hygiene-hook.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -337,6 +360,10 @@ The command is a thin router over two workflows.
 | `.skilled/commands/doctor/assets/doctor-sk-code-quality.yaml` | Config | The quality workflow and its approval step |
 | `.skilled/commands/doctor/scripts/tests/sk-code-setup-check.test.cjs` | Test | The battery legs, their verdicts and repairs |
 | `.skilled/commands/doctor/scripts/tests/sk-code-quality-config.test.cjs` | Test | The quality modes and the one-time init write |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-sk-code-setup.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-sk-code-quality.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-sk-code-pre-v4-checkout.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/quality-doctor.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -421,6 +448,11 @@ The command is a thin router over three targets. `report` is the default and wri
 | `.skilled/commands/doctor/scripts/tests/ci-toggle.test.cjs` | Test | The toggle refusals, with a foreign repository |
 | `.skilled/commands/doctor/scripts/tests/ci-scaffold.test.cjs` | Test | The render, with a foreign repository |
 | `.skilled/skills/sk-code/sk-code-ci/manual-testing-playbook/foreign-repository/foreign-repository-profile.md` | Playbook | A repository with `ACME_CI` switches reads clean, and the toggle refuses the required-check variable |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-ci-toggle.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-ci-scaffold.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-ci-report.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-ci/manual-testing-playbook/foreign-repository/route-options.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-code/sk-code-ci/manual-testing-playbook/ci-surface/protected-set-checks.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

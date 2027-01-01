@@ -1,6 +1,6 @@
 ---
 title: "NC-012 A Command the Prompt Does Not Ask For Is Not Offered"
-description: "Manual validation that advisor_recommend withholds a hub's slash command when the prompt refuses it, asks about it, rules out a change or asks for a small correction, and still names a command row's own command with its policy."
+description: "advisor_recommend withholds a hub's slash command when the prompt refuses it."
 version: 1.0.6.0
 id: NC-012
 category: native_cli_tools

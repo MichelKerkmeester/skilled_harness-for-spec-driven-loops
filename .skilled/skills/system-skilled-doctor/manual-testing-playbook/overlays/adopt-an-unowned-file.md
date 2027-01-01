@@ -1,6 +1,6 @@
 ---
 title: "SKD-006 -- Overlay adopt takes an unowned upstream file into the overlay folder"
-description: "This scenario validates that apply --adopt on an upstream file no overlay owns appends the manifest entry, copies the edited live file into the overlay folder, pins the upstream bytes and leaves a tree whose status passes."
+description: "apply --adopt on a file no overlay owns appends the manifest entry, copies the live file into the overlay, pins upstream bytes, and status passes."
 catalog_applicable: false
 version: 1.0.2.0
 ---

@@ -1,7 +1,7 @@
 ---
 title: BOT-354 -- The cursor of a bot moves on only when a completed run prints one
-description: "This scenario validates run control for `BOT-354`. It focuses on the `cursor: true` key handing `SKILLED_BOT_CURSOR` to the next run, only a completed run moving the stored cursor, a failed run leaving it, and an unreadable cursor file refusing the run."
-version: 1.0.3.0
+description: "The cursor of a bot moves on only when a completed run prints one."
+version: 1.0.4.0
 ---
 
 # BOT-354 -- The cursor of a bot moves on only when a completed run prints one
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 A bot that declares `cursor: true` on a cron start is handed the cursor its last completed run stored, in the `SKILLED_BOT_CURSOR` variable. The runner stores the value of the last `[CURSOR] <value>` line of a completed run's answer. A failed run moves nothing, a bot without the key is handed nothing, and a cursor file that does not read refuses the run with `cursor-unreadable` before dispatch.
+
+Verify a cron bot with `cursor: true` is handed `SKILLED_BOT_CURSOR`, only a completed run moves the cursor file, and an unreadable cursor file refuses the run before dispatch.
 
 ### Why This Matters
 

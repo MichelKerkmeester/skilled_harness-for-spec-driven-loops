@@ -1,7 +1,7 @@
 ---
 title: "runtime/: Graph council and checks"
 description: "Feature catalog for coverage graph, council, scoring, validation and testing."
-version: 1.4.3.0
+version: 1.4.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -105,6 +105,7 @@ Use this when a run needs to store or read back its coverage graph. It owns the 
 | `tests/lifecycle/db-open-close.vitest.ts` | Test | Opens and closes the SQLite DB across sequential script runs and returns a DB error when overlapping writers contend for the graph lock. |
 | `tests/integration/upsert-script.vitest.ts` | Test | Storage behavior through the public upsert script. |
 | `tests/integration/review-depth-graph.vitest.ts` | Test | Upserts review graph vocabulary nodes and candidate relation edges. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/coverage-graph/coverage-graph-db.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -128,6 +129,7 @@ Use this to ask the coverage graph what is still open. It builds the coverage-ga
 |---|---|---|
 | `lib/coverage-graph/coverage-graph-query.ts` | Code | Session-scoped query helpers for research and review coverage graph reads. |
 | `tests/integration/query-script.vitest.ts` | Test | Runs the public query script: coverage gaps on a populated graph, well-formed JSON on an empty graph and input validation exits. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/coverage-graph/coverage-graph-query.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -155,6 +157,8 @@ Use this to see whether a research or review graph is converging.
 | `tests/integration/convergence-script.vitest.ts` | Test | Exercises the signals through the public convergence script and its graph decisions. |
 | `tests/integration/status-script.vitest.ts` | Test | Reports graph metrics and current signals through the public status script. |
 | `tests/integration/review-depth-convergence.vitest.ts` | Test | Review-depth convergence fixtures: STOP blocking, the minimum-iteration floor and the custom dimension stop path. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/coverage-graph/source-quality-class-derivation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/coverage-graph/coverage-graph-signals.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -183,6 +187,7 @@ Use this to keep a run from stopping or promoting on thin evidence. It is a mini
 | `tests/integration/convergence-script.vitest.ts` | Test | Blocks research STOP under an explicit observation threshold until the leading finding is confirmed enough times. |
 | `tests/unit/convergence-score-delta.vitest.ts` | Test | Normalizes min-observation config without enabling the guard implicitly and blocks STOP only below the observation threshold. |
 | `tests/unit/coverage-graph-signals.vitest.ts` | Test | Marks findings below the observation threshold in the observation signals. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/coverage-graph/observation-threshold-guard.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -207,6 +212,7 @@ Use this when old coverage should count less than fresh coverage in signal ranki
 |---|---|---|
 | `lib/coverage-graph/coverage-graph-signals.ts` | Code | Applies half-life decay in `timeDecayWeight()` when `decayDays` is enabled. |
 | `tests/unit/coverage-graph-signals.vitest.ts` | Test | `timeDecayWeight()` applies half-life decay and keeps the no-decay path at full weight. Decay touches ranking weight only, not structural counts. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/coverage-graph/coverage-graph-time-decay.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -232,6 +238,7 @@ Use this to find coverage nodes that say the same thing twice.
 |---|---|---|
 | `lib/coverage-graph/coverage-graph-query.ts` | Code | Deterministic fuzzy-merge helpers `findSimilarNodes()` and `findConsolidationCandidates()`. |
 | `tests/unit/coverage-graph-query.vitest.ts` | Test | `findSimilarNodes()` skips identical names from other kinds and `findConsolidationCandidates()` clusters near duplicates without mutating graph rows. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/coverage-graph/coverage-graph-fuzzy-merge.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -302,6 +309,7 @@ Use this when a council round needs its seats to run at the same time. It runs t
 |---|---|---|
 | `lib/council/multi-seat-dispatch.cjs` | Code | Parallel seat dispatcher with order-preserving result aggregation. |
 | `tests/council/multi-seat-dispatch.vitest.ts` | Test | Dispatches seats in parallel, preserves result order, captures per-seat failures and caps concurrency. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/council/multi-seat-dispatch.md` | Playbook | Scenario that names this feature |
 
 ---
 
@@ -358,6 +366,7 @@ Use this to score how reliable an executor has been and to decide when the evide
 |---|---|---|
 | `lib/deep-loop/bayesian-scorer.ts` | Code | Smoothed success scoring and demotion threshold checks. |
 | `tests/unit/bayesian-scorer.vitest.ts` | Test | Smoothed scores for zero and single calls, the demotion threshold and the minimum call count. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/scoring/bayesian-scorer.md` | Playbook | Scenario that names this feature |
 
 ---
 
@@ -380,6 +389,7 @@ Use this to see whether the graph score moved since the last snapshot.
 | `scripts/convergence.cjs` | Code | Reads the prior snapshot and emits `scoreDelta` and `scoreDeltaNote`. |
 | `tests/integration/convergence-script.vitest.ts` | Test | Emits a null score delta before a prior snapshot exists and the delta from the latest prior snapshot. |
 | `tests/unit/convergence-score-delta.vitest.ts` | Test | Rounded delta from prior snapshot metrics, null without a prior score and the opt-in improvement effect trace. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/scoring/convergence-score-delta.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -407,6 +417,7 @@ Use this to check the artifacts an iteration produced after its dispatch.
 | `tests/unit/post-dispatch-validate.vitest.ts` | Test | Checks required JSONL fields, route proofs and byte log region metadata. |
 | `tests/integration/review-depth-validator.vitest.ts` | Test | Review-depth v2 enforcement: missing search ledger, uncited ledger rows and broken finding links. |
 | `tests/unit/dispatch-failure.vitest.ts` | Test | Dispatch-failure records when a crash happens before the iteration record is written. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/validation/post-dispatch-validate.md` | Playbook | Scenario that names this feature |
 
 ---
 
@@ -429,6 +440,7 @@ Use this when an LLM judge validates iteration artifacts. It keeps transient jud
 |---|---|---|
 | `lib/deep-loop/post-dispatch-validate.ts` | Code | Retries, dual timeouts, fence stripping, neutral fallback cards and quarantine gating. |
 | `tests/unit/post-dispatch-validate.vitest.ts` | Test | Recovers transient judge failures inside the retry window, strips markdown fences and issues a quarantined neutral fallback card after exhausted parse retries. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/validation/llm-judge-hardening.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -502,6 +514,7 @@ Use this to catch a misrouted or loop-like deep-loop dispatch before it runs. It
 |---|---|---|
 | `.opencode/plugins/system-deep-loop-guard.js` | Code | OpenCode plugin entrypoint. Registers the `tool.execute.before` hook and implements identity resolution and both checks. |
 | `.opencode/plugins/tests/system-deep-loop-guard.test.cjs` | Test | Hermetic regression coverage for export shape, identity resolution, both warn/reject toggles, command-driven and non-loop-executor exemptions, cross-session isolation and both fail-open paths, run against a fixture registry (no live OpenCode session required). |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/validation/mk-deep-loop-guard.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -526,6 +539,7 @@ Use this when runtime tests must run in parallel without touching the real HOME,
 |---|---|---|
 | `tests/helpers/spawn-cjs.ts` | Test | Provides the hermetic environment and the script spawn helpers the runtime tests inject. |
 | `tests/unit/fanout-run.vitest.ts` | Test | Fanout-run tests inject the hermetic environment per test and clean it after execution. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/testing/hermetic-test-isolation.md` | Playbook | Scenario that names this feature |
 
 ---
 
@@ -549,6 +563,7 @@ Use this to pin a script's behavior against a recorded cassette.
 | `tests/helpers/spawn-cjs.ts` | Test | Exports `recordScriptRun()` and `replayScriptRun()` with redaction and hermetic environment integration. |
 | `tests/integration/convergence-script.vitest.ts` | Test | Replays a recorded research convergence cassette against the pinned envelope. |
 | `tests/unit/fanout-run.vitest.ts` | Test | Replays a fanout cassette with a stable normalized run envelope. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/testing/record-replay-cassette-harness.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

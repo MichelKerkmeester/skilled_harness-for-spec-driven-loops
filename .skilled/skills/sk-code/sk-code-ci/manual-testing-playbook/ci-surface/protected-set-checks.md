@@ -2,7 +2,7 @@
 id: ci-surface-protected-set
 category: ci_surface
 title: 'The CI profile resolves from four sources and the protected set refuses a switch-off'
-description: "This scenario validates the repository CI profile and the protected set for `ci-surface-protected-set`. It focuses on the four profile sources and their three refusals, and on the toggle refusing a variable from the ruleset, from neverOff, from the workflows README or from an ignored profile, and asking a second confirmation for a protected workflow."
+description: "The CI profile resolves from four sources and the protected set refuses a switch-off."
 version: 1.0.3.0
 ---
 

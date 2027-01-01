@@ -2,7 +2,7 @@
 id: OC-005
 category: config_hooks
 title: 'Hooks wiring routing'
-description: "This scenario validates HOOKS routing for `OC-005`. It confirms a session-prime/pre-tool-use wiring prompt loads `references/shared/hooks.md`, the single maintained hook-entrypoint reference, instead of a broader implementation or config resource set."
+description: "A session-prime/pre-tool-use wiring prompt loads references/shared/hooks.md, the single maintained hook-entrypoint reference."
 expected_surface: SKILLED
 expected_intent: HOOKS
 expected_resources:

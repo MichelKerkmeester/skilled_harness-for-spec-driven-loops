@@ -10,7 +10,7 @@ expected_workflow_mode: skilled-bot-creation
 expected_leaf_resources:
   - workflow_mode: skilled-bot-creation
     leaf_resource_id: references/bot-definition.md
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-001 -- New bot request routes to create
@@ -88,6 +88,7 @@ The exact command, its exit status and the full JSON.
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `hub-routing/author-new-bot.md` | Canonical per-feature execution contract |
 | [Five-mode hub routing](../../references/feature-catalog/features--foundations.md#five-mode-hub-routing) | Feature-catalog source describing the implementation contract |
+| [BOT.md definition contract](../../skilled-bot-creation/references/feature-catalog/features.md#botmd-definition-contract) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

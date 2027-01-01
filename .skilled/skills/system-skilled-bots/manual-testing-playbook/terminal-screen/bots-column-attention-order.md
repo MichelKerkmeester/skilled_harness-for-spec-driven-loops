@@ -1,6 +1,6 @@
 ---
 title: "BOT-101 -- The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
-description: "This scenario proves that the bots list draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through that order, wrapping, and that a click picks a bot line in the open list and a click on the picked line switches the conversation to that bot and closes the list."
+description: "This scenario proves that the bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch the shown bot."
 version: 1.0.18.0
 ---
 

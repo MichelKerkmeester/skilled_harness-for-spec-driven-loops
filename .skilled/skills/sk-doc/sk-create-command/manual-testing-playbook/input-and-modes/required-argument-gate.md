@@ -1,7 +1,7 @@
 ---
 title: "CMI-001 -- Required argument gate"
 description: "This scenario validates the mandatory input gate for a required command argument and its ban on inferred context."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CMI-001 -- Required argument gate
@@ -12,7 +12,7 @@ This document captures the input-gate contract for a command with a required tar
 
 ## 1. OVERVIEW
 
-This scenario validates `CMI-001`. It focuses on a required `argument-hint`, an immediate gate and explicit user input.
+This scenario validates `CMI-001`. It focuses on a required `argument-hint`, an immediate gate and explicit user input. It checks empty or whitespace-only input and ignores a mode suffix while deciding whether the target exists.
 
 ### Why This Matters
 

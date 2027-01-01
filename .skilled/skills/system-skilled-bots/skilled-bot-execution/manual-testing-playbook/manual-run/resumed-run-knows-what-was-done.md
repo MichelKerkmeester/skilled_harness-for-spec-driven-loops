@@ -1,6 +1,6 @@
 ---
 title: "BOT-361 -- A cold resume carries what the parked run said"
-description: "This scenario parks a stub run that said step 1 done, answers it, drains the resume and checks that the resumed prompt holds a block with those words before the question."
+description: "A cold resume carries the last words of the parked run before the question."
 version: 1.0.3.0
 ---
 

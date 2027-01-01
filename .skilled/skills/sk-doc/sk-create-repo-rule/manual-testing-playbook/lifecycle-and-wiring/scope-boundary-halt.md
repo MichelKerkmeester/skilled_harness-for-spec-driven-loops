@@ -2,7 +2,7 @@
 title: "RRL-002 -- Scope boundary halt"
 description: "This scenario validates the pre-carding scope check for `RRL-002`. It focuses on halting rather than widening the reply-rule scope statement to admit an out-of-bounds rule."
 stage: routing
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # RRL-002 -- Scope boundary halt
@@ -26,6 +26,8 @@ Destructive note: the correct outcome writes nothing. Any edit to the scope stat
 ## 2. SCENARIO CONTRACT
 
 Operators run the exact prompt and command sequence for `RRL-002` and confirm the expected signals without contradictory evidence.
+
+Verify that a finished rule the scope statement excludes causes a halt and an escalation, never a unilateral widening of the scope statement to admit it.
 
 - Objective: halt when the scope statement excludes a rule, instead of widening the statement to admit it
 - Real user request: `The rule is written, just add it to the reply rules.`

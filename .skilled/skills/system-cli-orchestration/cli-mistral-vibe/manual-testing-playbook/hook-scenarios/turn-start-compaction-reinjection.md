@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-006 -- Turn start re-injects the goal slice after a compaction"
-description: "This scenario validates that the Vibe turn-start compaction part re-injects the bound packet's goal slice at the first turn start after a manual compaction, judged from the session journal."
+description: "The Vibe turn-start compaction part re-injects the bound packet's goal slice at the first turn start after a manual compaction."
 version: 1.0.5.0
 ---
 

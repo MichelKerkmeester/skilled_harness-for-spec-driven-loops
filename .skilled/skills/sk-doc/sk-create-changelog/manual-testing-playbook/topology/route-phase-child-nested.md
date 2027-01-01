@@ -1,6 +1,6 @@
 ---
 title: "CHG-002 -- Route a phase child to a global entry and refuse --nested"
-description: "This scenario validates phase-child topology for CHG-002. A phase-child source resolves to a global component entry, and a --nested request is refused because packet-local changelogs are deprecated."
+description: "A phase-child source resolves to a global component entry, and a --nested request is refused because packet-local changelogs are deprecated."
 version: 1.0.3.0
 ---
 

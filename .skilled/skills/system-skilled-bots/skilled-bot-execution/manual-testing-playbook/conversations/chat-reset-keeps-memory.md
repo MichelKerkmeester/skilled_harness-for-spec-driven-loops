@@ -1,7 +1,7 @@
 ---
 title: "BOT-114 -- A chat reset clears its conversation and keeps the bot's memory"
-description: "This scenario validates the conversations for `BOT-114`. It holds one Telegram exchange through the local stand-in, writes one memory fact, sends `/reset` from the chat and `bots chat --reset` from the shell, and proves each removes only the conversation file while the memory file keeps its bytes, on the stub executor and on pi DeepSeek V4.1 Flash."
-version: 1.0.12.0
+description: "A chat reset clears its conversation and keeps the bot memory file unchanged."
+version: 1.0.13.0
 ---
 
 # BOT-114 -- A chat reset clears its conversation and keeps the bot's memory
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 A linked Telegram chat holds one exchange, and the operator stores one fact in the bot's memory. The person sends `/reset` from the chat: the transport removes that chat's conversation file, answers `History cleared. Memory kept.` and starts no run. The next line starts a fresh conversation under the same id, so its run is handed nothing from before. The operator then resets a shell conversation with `bots chat pb-chat --reset`, which a bot run may not do. The memory file keeps the same bytes throughout.
+
+Verify `/reset` from a chat and `bots chat --reset` remove only the conversation file, the next message starts fresh, a bot run cannot reset, and the memory file keeps its bytes.
 
 ### Why This Matters
 

@@ -1,7 +1,7 @@
 ---
 title: "DLM-003 -- Next returns at most one mutating item"
 description: "This scenario validates the runner's ready-work selection for two mutating items, for two read-only items and for the records that readiness refuses."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # DLM-003 -- Next returns at most one mutating item
@@ -12,7 +12,7 @@ This document captures the realistic operator contract, current behavior, execut
 
 ## 1. OVERVIEW
 
-This scenario validates `loop.cjs next` for `DLM-003`. It focuses on the single-writer rule, the read-only batch rule and the record guard that reads the same readiness.
+This scenario validates `loop.cjs next` for `DLM-003`. It focuses on the single-writer rule, the read-only batch rule and the record guard that reads the same readiness. In the root summary form: Verify that `next` returns only the first ready mutating item in table order while it returns every ready read-only item together, that readiness keeps an item back until its dependency is verified and that `record` refuses both the second writer and the waiting item.
 
 ### Why This Matters
 
@@ -176,6 +176,7 @@ Capture the full command transcript, the three `next` JSON lines, both refusal l
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
 | [Loop Mode (/deep:loop)](../../../references/feature-catalog/features.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Single-writer rule](../../references/feature-catalog/features--safety-guards.md#single-writer-rule) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

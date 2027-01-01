@@ -1,7 +1,7 @@
 ---
 title: "FMV-001 -- Changelog-anchored derivation"
-description: "This scenario validates anchor derivation for `FMV-001`. The anchor is the higher of the manifest frontmatter version and the highest changelog filename version, compared as integer tuples rather than as strings."
-version: 1.0.0.4
+description: "The version anchor is the higher of the manifest version and the highest changelog filename version."
+version: 1.0.1.0
 ---
 
 # FMV-001 -- Changelog-anchored derivation
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates anchor derivation for `FMV-001`. The anchor is the higher of the skill manifest's own frontmatter version and its highest changelog filename version, compared as integer tuples, and both inputs have to be read before an answer is given.
+This scenario validates anchor derivation for `FMV-001`. The anchor is the higher of the skill manifest's own frontmatter version and its highest changelog filename version, compared as integer tuples, and both inputs have to be read before an answer is given. In the root summary form: Reading only the manifest is the common shortcut, and the standard says the changelog is frequently the more current of the two. Comparing the two as strings rather than as integer tuples is the second failure mode, and it only shows once a segment reaches double digits.
 
 ### Why This Matters
 

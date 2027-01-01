@@ -1,7 +1,7 @@
 ---
 title: "CAP-001 -- Capture review of the rendered corpus"
-description: "This scenario validates the judged capture review for `CAP-001`: the six reads a reader answers from a rendered capture, the skin-pinned and settled capture pairs, the font-substitution label-mask measurement, and the threshold that graduates a read into the corpus checker."
-version: 1.1.0.0
+description: "This scenario validates the judged capture review for `CAP-001`. It focuses on the six judged reads on a rendered capture, the skin-pinned and settled pairs, and the label-mask measurement."
+version: 1.1.1.0
 ---
 
 # CAP-001 -- Capture review of the rendered corpus
@@ -56,6 +56,7 @@ Two further observations are recorded from the same captures and are explicitly 
 
 - **The remove test** — what could be deleted: a node that always travels with another, an arrow whose relationship the layout already makes obvious, a label that colour or shape already signals.
 - **Density** — does it need a guide to read: past nine nodes and twelve arrows the drawing stops reading as one shape, and the target register is dense enough to be complete without needing an explanation beside it.
+- Pass/fail: PASS if all six reads hold on the settled capture, the skin pair differs and the settle pair matches, and no mask overflows; FAIL if any read fails, the skin pair reads the same, the settle pair differs, a mask overflows, or a `SKIP` is recorded with an empty reason; `SKIP` only when a named blocker stops the render.
 
 ### The Capture Pairs
 

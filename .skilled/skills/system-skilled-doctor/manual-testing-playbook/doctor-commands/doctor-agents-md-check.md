@@ -1,6 +1,6 @@
 ---
 title: "DOC-404 -- Doctor agents md check"
-description: "Manual scenario validating that /doctor:agents-md check reports one repository's root instruction files as twelve rows, names the repair for every finding, and writes nothing on either the repository or a composed fixture."
+description: "/doctor:agents-md check reports one repository's root instruction files as twelve rows, names the repair for every finding, and writes nothing."
 version: 1.0.4.0
 id: doctor-commands-doctor-agents-md-check
 expected_workflow_mode: UNKNOWN

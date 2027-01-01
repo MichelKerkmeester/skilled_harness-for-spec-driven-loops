@@ -1,7 +1,7 @@
 ---
 title: "CR-004 -- Security-sensitive auth"
 description: "This scenario validates Security-sensitive auth for `CR-004`. It focuses on Confirm auth and authorization gaps are treated as mandatory baseline risks."
-version: 1.5.1.0
+version: 1.5.2.0
 ---
 
 # CR-004 -- Security-sensitive auth
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates Security-sensitive auth for `CR-004`. It focuses on Confirm auth and authorization gaps are treated as mandatory baseline risks.
+Auth/authz review that enforces mandatory baseline security minimums.
+
 
 ### Why This Matters
 

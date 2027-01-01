@@ -1,6 +1,6 @@
 ---
 title: "BOT-053 -- Secret set reads stdin, list prints no value and forget is idempotent"
-description: "This scenario proves that `bots secret set` reads the value from stdin and never from an argument, that `bots secret list` prints names and metadata only, that an empty value is refused `secret-empty` with exit 2, that a closed stdin is refused `secret-no-input`, and that `bots secret forget` is idempotent."
+description: "Secret set reads stdin, list prints no value and forget is idempotent."
 version: 1.0.10.0
 ---
 

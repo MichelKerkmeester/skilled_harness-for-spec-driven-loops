@@ -1,7 +1,7 @@
 ---
 title: "BOT-037 -- An until check sets completed only when it exits zero"
-description: "This scenario proves that a completed run runs `until_check`, that a non-zero check records `met: false` and leaves the bot enabled, that a zero check records `untilMetAt` and sets the `completed` switch, that a later run is refused `routine-completed`. It also proves that two malformed until blocks are refused by name and that an until with no check runs and never completes."
-version: 1.0.12.0
+description: "This scenario proves that `until_check` sets `untilMetAt` and `completed` on zero, records `met: false` on non-zero, and refuses later runs."
+version: 1.0.13.0
 ---
 
 # BOT-037 -- An until check sets completed only when it exits zero
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-037`. It names the verbs, the r
 
 ## 1. OVERVIEW
 
-The operator writes a bot whose routine names an outcome and a shell check for it. A short loop runs the bot three times, creating the file the check looks for before the second run. The first run records `met: false` and leaves the bot enabled. The second records `met: true`, stamps `untilMetAt` and sets the `completed` switch. The third is refused `routine-completed`. Two more bots each break one until rule and are refused by name, and a third carries prose with no check, which runs and never completes.
+Verify an until check sets completed only when it exits zero. The operator writes a bot whose routine names an outcome and a shell check for it. A short loop runs the bot three times, creating the file the check looks for before the second run. The first run records `met: false` and leaves the bot enabled. The second records `met: true`, stamps `untilMetAt` and sets the `completed` switch. The third is refused `routine-completed`. Two more bots each break one until rule and are refused by name, and a third carries prose with no check, which runs and never completes.
 
 ### Why This Matters
 
@@ -26,7 +26,7 @@ An outcome that never completes is a routine that runs forever, and an outcome t
 - Real user request: `My bot should stop once its summary exists. Run it until that happens, then show me it refuses to run again.`
 - Prompt: `My bot should stop once its summary exists. Run it until that happens, then show me it refuses to run again.`
 - Expected execution process: build the world with a bot carrying an until and a check, run a short loop that creates the file before the second run, read the records and the routine row, run once more, then add the prose-only bot and the two malformed bots and run each.
-- Expected signals: the first record carries `until.met` false, the second carries true with `untilMetAt` stamped, the routine row reads `completed`, the next run exits 4 with `routine-completed`, the prose-only bot exits 0 and stays enabled and the two malformed bots exit 4 with `definition-malformed` naming their own reason.
+- Expected signals: the first record carries `until.met` false, the second carries true with `untilMetAt` stamped, the routine row reads `completed`, the next run exits 4 with `routine-completed` and the prose-only bot exits 0 and stays enabled and the two malformed bots exit 4 with `definition-malformed` naming their own reason.
 - Desired user-visible outcome: the operator sees the bot stop exactly when its outcome is met, sees the prose-only bot stay enabled and sees each malformed block rejected with a name.
 - Pass/fail: PASS if the check decides the switch, the completed refusal follows, the prose-only bot stays enabled and both malformed blocks are refused. FAIL if the switch is set on a failed check, the refusal is missing, a malformed block runs or a prose-only routine completes.
 

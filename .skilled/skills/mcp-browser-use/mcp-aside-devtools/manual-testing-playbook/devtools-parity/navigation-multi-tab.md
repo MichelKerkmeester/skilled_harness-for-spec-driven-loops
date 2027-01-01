@@ -1,6 +1,6 @@
 ---
 title: "ASD-021 -- Navigation + multi-tab management"
-description: "This scenario validates Chrome-DevTools page-lifecycle parity for `ASD-021`: browser-profile binding, then listBrowserTabs/openTab/attachActiveBrowserTab, page.goto with waitForLoadState and the session tabs count through the aside REPL, with the isolation gap noted and a SKIP-valid path when no bound session exists."
+description: "This scenario validates that tabs are listed, opened, navigated and counted on a bound profile, with the no-parallel-isolation gap noted."
 version: 1.0.5.0
 ---
 

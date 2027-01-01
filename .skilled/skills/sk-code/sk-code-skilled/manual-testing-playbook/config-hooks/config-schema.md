@@ -2,7 +2,7 @@
 id: OC-004
 category: config_hooks
 title: 'Config schema routing'
-description: "This scenario validates CONFIG routing for `OC-004`. It confirms a JSONC descriptor/config-schema review prompt loads the config style guide, quality standards, quick reference, and the config-checklist asset instead of a generic implementation checklist."
+description: "A JSONC descriptor/config-schema review prompt loads the config style guide, quality standards, quick reference, and config-checklist asset."
 expected_surface: SKILLED
 expected_intent: CONFIG
 expected_resources:

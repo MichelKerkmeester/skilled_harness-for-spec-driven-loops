@@ -2,7 +2,7 @@
 id: new-loop
 title: "new-loop -- a new loop asks the board question once"
 description: "This scenario validates that a plain request for a progress board of a loop asks the one agreed question exactly once, stores the local answer and leaves the built page on disk."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # new-loop -- a new loop asks the board question once
@@ -120,6 +120,9 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [Show and the four views](../../references/feature-catalog/features.md#show-and-the-four-views) | Matching feature catalog entry |
+| [States from a loop](../../references/feature-catalog/features.md#states-from-a-loop) | Matching feature catalog entry |
+| [Ask and store the answer](../../references/feature-catalog/features.md#ask-and-store-the-answer) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

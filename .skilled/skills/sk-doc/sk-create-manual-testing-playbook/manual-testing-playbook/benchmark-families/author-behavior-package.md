@@ -1,6 +1,6 @@
 ---
 title: "BMR-003 -- Author a behavior benchmark package"
-description: "This scenario validates behavior-benchmark authoring for BMR-003. The package contains an index, scenario contracts and a Claude baseline while run fixtures and evidence stay with the executing packet."
+description: "The package contains an index, scenario contracts and a Claude baseline while run fixtures and evidence stay with the runner."
 version: 1.5.2.0
 ---
 

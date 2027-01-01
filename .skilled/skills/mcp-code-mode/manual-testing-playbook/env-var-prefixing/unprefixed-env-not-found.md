@@ -1,7 +1,7 @@
 ---
 title: "CM-009 -- Unprefixed env not found"
 description: "This scenario validates the negative path for env-var prefixing in `CM-009`. It focuses on confirming an unprefixed `CLICKUP_API_KEY` (without `clickup_` prefix) is NOT visible to the wrapped server, producing a deterministic auth error."
-version: 1.0.1.0
+version: 1.0.2.0
 id: CM-009
 category: env_var_prefixing
 stage: routing
@@ -34,6 +34,7 @@ Operators run the exact prompt and command sequence for `CM-009` and confirm the
 - Objective: Verify setting only `CLICKUP_API_KEY` (no prefix) in `.env` causes a ClickUp tool call to fail with a missing-credential error.
 - Real user request: `"My env var is set but ClickUp says it's not authenticated — why?"` (debugging session)
 - Prompt: `Check why CLICKUP_API_KEY alone is not picked up and confirm Code Mode reports the missing prefixed credential.`
+- Prompt summary: As a manual-testing orchestrator, set only `CLICKUP_API_KEY` (no prefix) in `.env`, restart Code Mode, and call a ClickUp tool against the live ClickUp API.
 - Expected execution process: temporarily replace prefixed env var with unprefixed; restart; call ClickUp tool; observe auth failure; restore prefixed env.
 - Expected signals: `.env` has unprefixed `CLICKUP_API_KEY` only; ClickUp call returns auth error; error message references missing/invalid API key.
 - Desired user-visible outcome: A short report demonstrating the failure mode and confirming that adding the prefix fixes it, with a PASS verdict.

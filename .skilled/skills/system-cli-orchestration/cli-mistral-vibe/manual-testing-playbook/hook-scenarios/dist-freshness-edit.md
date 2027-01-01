@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-017 -- Dist freshness warns when an edit leaves a watched package's build behind"
-description: "This scenario validates that the Vibe dist-freshness-edit post_tool hook appends a STALE DIST WARNING to the tool result when an edit lands in a watched package's source while its build entry is older, judged from the session journal."
+description: "The dist-freshness-edit post_tool hook appends a STALE DIST WARNING when an edit lands in a watched package source with an older build entry."
 version: 1.0.3.0
 ---
 

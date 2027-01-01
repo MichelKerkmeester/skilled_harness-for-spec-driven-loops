@@ -1,7 +1,7 @@
 ---
 title: "DR-070 -- Frontier admission prunes each proposal with its reason"
 description: "This scenario validates that each failing admission check prunes a leaf proposal with that check's own reason and that only an admitted proposal reaches the research inbox, for `DR-070`."
-version: 1.16.7.0
+version: 1.16.8.0
 ---
 
 # DR-070 -- Frontier admission prunes each proposal with its reason
@@ -24,9 +24,10 @@ Leaves over-propose. Admission is the gate that keeps the question set bounded, 
 
 Operators run the exact commands below and confirm the seven reasons, the prune cases, the node-cap case and the admit case.
 
-- Objective: Confirm that each failing check prunes with its own reason, that the first failing check wins and that a pruned proposal never reaches the inbox.
+- Objective: Confirm that each failing check prunes with its own reason, that the first failing check wins and that a pruned proposal never reaches the inbox. Verify that each failing admission check prunes a leaf proposal with that check's own reason, and that only an admitted proposal reaches the research inbox.
 - Real user request: Show me why a proposed sub-question was rejected, and show me that a valid one was added.
 - Prompt: `Check that every frontier proposal that fails an admission check is pruned with that check's reason, and that only the admitted proposal reaches the research inbox with origin frontier. Return a PASS or FAIL verdict with the reason.`
+- Prompt summary: Check that every frontier proposal that fails an admission check is pruned with that check's reason, and that only the admitted proposal reaches the research inbox with origin frontier. Return a PASS or FAIL verdict with the reason.
 - Expected execution process: Read the reason returns in the admission helper, then run the prune rows, the node-cap case, the admit case and the pruned-record case by file stem.
 - Expected signals: The helper returns the seven reasons, `relevance`, `dedupe`, `depth`, `fanout`, `node-cap`, `budget` and `cycle`. The seven prune rows pass, and the node-cap case prunes the proposal past the run-wide cap as `node-cap`, not `fanout`. The admitted proposal writes exactly one inbox row with `origin: "frontier"`. The pruned proposal writes a store row and no inbox row.
 - Desired user-visible outcome: The operator can name the bound each rejected proposal hit, and can see the one proposal that entered the question set.
@@ -82,6 +83,7 @@ Command 1 prints one line per guarded return. Every one of the seven reason stri
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Depth mode flag (--depth-mode)](../../../references/feature-catalog/features.md#depth-mode-flag---depth-mode) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

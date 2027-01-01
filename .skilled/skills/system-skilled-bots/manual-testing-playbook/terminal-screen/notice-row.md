@@ -1,6 +1,6 @@
 ---
 title: "BOT-063 -- The notice row above the composer names a failed send and a failed read"
-description: "This scenario proves that a chat send which appends a failed turn draws its exit line and `Enter sends it again` on the notice row above the composer, that the failed send keeps its line in the draft and the question it leaves is closed before `Enter` sends the line again, that a send whose only stderr line is the executor's audit note clears the row instead of drawing it, and that a failed conversation read draws the row with `Ctrl+P refresh`, at rest and while typing, until the file is readable again."
+description: "This scenario proves that the notice row above the composer names a failed send and a failed read, each with the key that acts on it."
 version: 1.0.23.0
 ---
 

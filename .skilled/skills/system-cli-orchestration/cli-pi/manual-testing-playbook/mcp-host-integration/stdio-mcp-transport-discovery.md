@@ -1,6 +1,6 @@
 ---
 title: "PI-011 -- Stdio MCP transport discovery"
-description: "This scenario verifies whether a pinned raw transcript exists for the native stdio MCP connection; without that artifact it records a documented SKIP rather than claiming a live handshake."
+description: "This scenario verifies that a pinned raw transcript exists for the native stdio MCP connection, else a documented SKIP."
 version: 1.5.0.2
 ---
 

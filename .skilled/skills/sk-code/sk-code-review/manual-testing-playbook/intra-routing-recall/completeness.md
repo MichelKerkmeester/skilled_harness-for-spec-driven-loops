@@ -3,7 +3,7 @@ id: CR-R09
 category: intra-routing-recall
 stage: routing
 title: 'COMPLETENESS routing'
-description: "This scenario validates COMPLETENESS routing for `CR-R09`. It confirms a fix-completeness prompt selects the `COMPLETENESS` intent at its own score and resolves the declared expected_resources set under sk-code-review's smart router."
+description: "A fix-completeness prompt selects COMPLETENESS at its own score and resolves the declared expected_resources set."
 expected_intent: COMPLETENESS
 expected_resources:
   - references/review-core.md

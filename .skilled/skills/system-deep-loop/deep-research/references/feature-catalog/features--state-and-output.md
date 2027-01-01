@@ -1,7 +1,7 @@
 ---
 title: "deep-research: State and output"
 description: "Feature catalog for state management and research output."
-version: 1.14.6.0
+version: 1.14.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -100,6 +100,9 @@ Read this log to see everything the loop has done for a packet so far. The reduc
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/novelty-justification-in-jsonl.md` | Playbook | Verifies `noveltyJustification` is present and aligned with the iteration record. |
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/pause-resume-and-fault-tolerance/malformed-jsonl-lines-are-skipped-with-defaults.md` | Playbook | Verifies tolerant parsing of malformed JSONL lines. |
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/pause-resume-and-fault-tolerance/jsonl-reconstruction-from-iteration-files.md` | Playbook | Verifies state reconstruction when JSONL is damaged. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/resume-checks-the-state-log-digest-index.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/graph-events-emission.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/focus-track-labels-in-dashboard.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

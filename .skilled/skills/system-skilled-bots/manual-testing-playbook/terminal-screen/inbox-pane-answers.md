@@ -1,6 +1,6 @@
 ---
 title: "BOT-044 -- The inbox pane answers by number and Enter and a closed input writes nothing"
-description: "This scenario proves that on the question card `1` and `Enter` write `bots answer --scope once` for a permission, that `3` and `Enter` write `bots answer --scope deny`, that a number alone sends nothing, and that a closed input while an item is selected writes no answer and leaves the item open."
+description: "This scenario proves that the inbox pane answers a question by number and Enter, and a closed input writes nothing."
 version: 1.0.17.0
 ---
 

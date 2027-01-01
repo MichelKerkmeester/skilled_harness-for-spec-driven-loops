@@ -1,6 +1,6 @@
 ---
 title: BOT-359 -- A person runs a bot, answers its question and sees the end
-description: This scenario validates the manual run loop for `BOT-359`. It follows one conversation in which a person asks an agent to run a bot, answers the question the run parks on, and sees the resumed run finish, with one bash block that proves the end state.
+description: A person runs a bot, answers its parked question and sees the resumed run finish.
 version: 1.0.3.0
 ---
 

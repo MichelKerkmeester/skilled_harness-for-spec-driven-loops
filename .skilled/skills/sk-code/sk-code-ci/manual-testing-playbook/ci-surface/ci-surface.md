@@ -3,7 +3,7 @@ id: ci-surface-ci-standards
 category: ci_surface
 stage: routing
 title: 'CI workflow standards routing'
-description: "This scenario validates CI_WORKFLOW routing. It confirms a request to review a GitHub Actions workflow loads the four rule references, the rule index, the trigger and filter rules, the job shape rules and the protected set, instead of an unrelated resource set."
+description: "A request to review a GitHub Actions workflow loads the four rule references and the protected set."
 expected_intent: CI_WORKFLOW
 expected_resources:
   - references/ci-workflow-standards.md

@@ -1,6 +1,6 @@
 ---
 title: BOT-356 -- The output cap cuts a long output
-description: This scenario validates run control for `BOT-356`. It focuses on the `max_output_mib` key ending a run whose child writes past the byte ceiling, recorded as `output-capped` with class `budget` and a detail that names the bytes written and the ceiling, while a clean twin run completes.
+description: The output cap cuts a long output and records it with class budget.
 version: 1.0.3.0
 ---
 

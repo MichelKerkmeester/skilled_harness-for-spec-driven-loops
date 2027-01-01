@@ -1,7 +1,7 @@
 ---
 title: "AGV-002 -- Leaf denies delegation"
 description: "This scenario validates that a leaf agent keeps task delegation denied unless orchestration is its explicit authority."
-version: 1.0.0.3
+version: 1.0.1.0
 ---
 
 # AGV-002 -- Leaf denies delegation
@@ -9,6 +9,8 @@ version: 1.0.0.3
 This document captures the negative permission case for a non-orchestrating agent.
 
 ---
+
+It states that `task: allow` belongs only to explicit orchestrators and keeps the leaf at `task: deny`.
 
 ## 1. OVERVIEW
 

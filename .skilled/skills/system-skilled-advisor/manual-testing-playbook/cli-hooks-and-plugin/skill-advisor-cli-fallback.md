@@ -1,7 +1,7 @@
 ---
 title: "CL-006 -- skill-advisor CLI Fallback Surface"
-description: "Operator check for the daemon-backed skill-advisor CLI shipped by the 028 program: 9-command list-tools parity, warm-only no-spawn exit 75, fail-closed trusted-mutation refusal exit 64, and dist-freshness guard exit 69."
-version: 0.8.5.0
+description: "The daemon-backed skill-advisor CLI passes 9-command parity and fail-closed exit codes."
+version: 0.8.6.0
 id: CL-006
 category: cli_hooks_and_plugin
 stage: routing
@@ -109,7 +109,7 @@ Count drift means the manifest no longer tracks `TOOL_DEFINITIONS` — run the p
 | `runtime/tests/skill-advisor-cli-parity.vitest.ts` | Parity fixture (local real-python3 vs native) |
 | `runtime/tests/skill-advisor-cli-dual-client.vitest.ts` | Two callers against one resident daemon |
 | `runtime/tests/handlers/advisor-trust-gate.vitest.ts` | Daemon-side trust-gate enforcement |
-| `../../references/feature-catalog/features--cli-surface.md` | Feature-catalog source for this surface |
+| [Daemon-backed skill-advisor CLI](../../references/feature-catalog/features--cli-surface.md#daemon-backed-skill-advisor-cli) | Feature-catalog source for this surface |
 
 ---
 

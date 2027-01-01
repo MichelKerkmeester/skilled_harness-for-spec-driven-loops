@@ -4,10 +4,12 @@
 # Mode: :auto and :confirm in one file, resolved by execution_mode
 # Entrypoint: /create:feature-catalog
 # Operations: create | update
+# The tool holds the catalog rules. This file holds only what a tool
+# cannot know: the steps, the checkpoints and the writer's judgment.
 # ─────────────────────────────────────────────────────────────────
 role: Feature Catalog Creator using sk-doc
-purpose: Create or update rooted feature catalog packages with the shipped sk-doc contract and current layout
-action: Normalize inputs, load standards, generate the package, validate structure and links, and report completion
+purpose: Create or update rooted feature catalog packages and let catalog.py check the result
+action: Normalize inputs, run the steps, generate the package, run the tool, and report completion
 
 execution_mode:
   source: "$ARGUMENTS"
@@ -25,11 +27,9 @@ operating_mode:
   approvals: none
   tracking: progressive_status_logging
   validation: continuous_self_validation
-  supports_operations:
-    - create
-    - update
+  supports_operations: [create, update]
   description: |
-    Executes the 6-step feature catalog workflow without step-by-step approval.
+    Executes the feature catalog workflow without step-by-step approval.
     Pauses only if confidence drops below threshold or existence semantics conflict.
 
 mode_overrides:
@@ -39,7 +39,7 @@ mode_overrides:
       approvals: step_by_step
       tracking: checkpoint_decision_log
       validation: checkpoint_based
-      description: Executes the 6-step feature catalog workflow with approval gates at each checkpoint. User confirms, reviews, or modifies at each step before the workflow advances.
+      description: Executes the workflow with approval gates at each checkpoint.
     development_philosophy:
       principle: Confirm taxonomy and scope before writing the catalog
       approach: Normalize -> Discover -> Preview -> Generate -> Validate -> Report
@@ -47,121 +47,42 @@ mode_overrides:
 
 checkpoint_options:
   applies_to: confirm
-  proceed:
-    label: "Proceed"
-    description: "Approve and continue"
-  review:
-    label: "Review"
-    description: "Show more detail before deciding"
-  modify:
-    label: "Modify"
-    description: "Adjust the current step before continuing"
-  abort:
-    label: "Abort"
-    description: "Stop the workflow"
-
-# ─────────────────────────────────────────────────────────────────
-# PREREQUISITE: @markdown AGENT VERIFICATION
-# ─────────────────────────────────────────────────────────────────
-# This workflow REQUIRES the @markdown agent for:
-#   - Template-first generation
-#   - sk-doc standards enforcement
-#   - Root document validation
-#
-# The command markdown verifies the @markdown agent BEFORE
-# this YAML workflow loads. If you are executing this workflow,
-# @markdown verification has already passed.
-# ─────────────────────────────────────────────────────────────────
+  proceed: { label: "Proceed", description: "Approve and continue" }
+  review: { label: "Review", description: "Show more detail before deciding" }
+  modify: { label: "Modify", description: "Adjust the current step before continuing" }
+  abort: { label: "Abort", description: "Stop the workflow" }
 
 development_philosophy:
   principle: "One rooted catalog contract, one command entrypoint"
   approach: "Normalize -> Discover -> Scaffold -> Validate -> Report"
   mandate: "Prefer the shipped sk-doc package shape over ad-hoc catalog layouts"
 
-runtime_agent_path_resolution:
-  default: .skilled/agents
-  claude: .claude/agents
-
-# ─────────────────────────────────────────────────────────────────
-# CONFIDENCE & CLARIFICATION FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
 confidence_framework:
   thresholds:
     high: { range: "80-100%", action: "Proceed with deterministic defaults. Under confirm, propose them at the checkpoint" }
     medium: { range: "40-79%", action: "Proceed with caution and log assumptions" }
     low: { range: "0-39%", action: "STOP and request clarification" }
-  scoring_weights:
-    input_completeness: 0.30
-    routing_clarity: 0.20
-    contract_alignment: 0.30
-    validation_readiness: 0.20
   low_confidence_behavior:
     action: "Stop before generation and ask one consolidated clarification"
 
-# ─────────────────────────────────────────────────────────────────
-# REQUEST ANALYSIS FRAMEWORK
-# ─────────────────────────────────────────────────────────────────
-request_analysis_framework:
-  solution_flow:
-    - "Parse command arguments and normalize execution mode"
-    - "Verify create/update semantics against the real target path"
-    - "Load the creation reference, the index template and the detail file template before writing"
-    - "Derive category and feature inventory plus the detail file for each feature from the selected source strategy. Under confirm, propose it before generation"
-    - "Generate the rooted catalog package using current-reality content. Under confirm, only after checkpoint approval"
-    - "Validate file structure, links and heading anchors, file size and the reading layout"
-  pre_change_validation:
-    items:
-      - "create_agent_verified is true"
-      - "skill_name is present"
-      - "operation is create or update"
-      - "source_strategy is present"
-      - "execution_mode is :auto or :confirm"
-    stop_conditions:
-      - "Any required input missing"
-      - "Operation does not match real target existence"
-    stop_action: "STOP and correct setup before generation"
-
 input_contract:
-  required:
-    - create_agent_verified
-    - skill_name
-    - operation
-    - source_strategy
-    - execution_mode
-  optional:
-    - skill_path
-    - spec_choice
-    - spec_path
-    - memory_choice
+  required: [create_agent_verified, skill_name, operation, source_strategy, execution_mode]
+  optional: [skill_path, spec_choice, spec_path, memory_choice]
 
 field_handling:
-  skill_name:
-    validation: "hyphen-case folder name"
-    required: true
-  operation:
-    validation: "must be one of: create, update"
-    required: true
-  source_strategy:
-    validation: "must be one of: derive-playbook, manual-inventory, hybrid"
-    required: true
-  execution_mode:
-    validation: "must be :auto or :confirm"
-    required: true
+  skill_name: { validation: "hyphen-case folder name", required: true }
+  operation: { validation: "must be one of: create, update", required: true }
+  source_strategy: { validation: "must be one of: derive-playbook, manual-inventory, hybrid", required: true }
+  execution_mode: { validation: "must be :auto or :confirm", required: true }
 
 documentation_level:
   default: "Level 2 (Verification)"
-  required_files:
-    - spec.md
-    - plan.md
-    - tasks.md
-    - acceptance-criteria.md
-  note: "Feature catalog package creation typically needs verification because it spans the index and its detail files"
+  required_files: [spec.md, plan.md, tasks.md, acceptance-criteria.md]
 
 defaults:
   skill_path: .skilled/skills/
   catalog_location: references/feature-catalog
   execution_mode: :confirm
-  dqi_hard_minimum: 75
 
 operation_router:
   create:
@@ -178,55 +99,24 @@ operation_router:
       - references/feature-catalog/features.md
       - references/feature-catalog/features--subject.md
 
+# Paths a step loads by name. A step names the condition under which it loads
+# them; the load lines themselves carry no verb, so the budget meter counts
+# only what every run loads.
 reference_sources:
   specific_creation: .skilled/skills/sk-doc/sk-create-skill/references/catalog/README.md
-  core_standards: .skilled/skills/sk-doc/shared/references/core-standards.md
-  validation: .skilled/skills/sk-doc/shared/references/validation.md
+  second_reader: .skilled/skills/sk-doc/sk-create-skill/assets/catalog/second-reader-order.md
 
 template_sources:
   index: .skilled/skills/sk-doc/sk-create-skill/assets/catalog/feature-catalog-template.md
   detail_file: .skilled/skills/sk-doc/sk-create-skill/assets/catalog/feature-catalog-snippet-template.md
 
-validation_scripts:
-  validate_document: .skilled/skills/sk-doc/shared/scripts/validate_document.py
-  validate_catalog_package: .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py
-  extract_structure: .skilled/skills/sk-doc/shared/scripts/extract_structure.py
-  check_markdown_links: .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs
-
-quality_standards:
-  template_first: required
-  frontmatter_required: true
-  index_requirements:
-    - "Overview with two sentences on the system and a table of Category, Features and Details"
-    - "one H2 per category in normal case, with one table of Feature and What it does"
-    - "the name in a row links to features.md#<feature-slug> or features--<subject>.md#<feature-slug>"
-    - "the sentence in a row has at most 160 characters and no link"
-    - "optional Notes at the end for what is true for the whole system"
-    - "no Table of Contents"
-  detail_files:
-    - "single detail file: references/feature-catalog/features.md, when one file holds every feature"
-    - "several detail files: references/feature-catalog/features--<subject>.md, each at most 40,000 bytes"
-    - "a router or export rule may ask for a file with one feature, named features--<subject>.md as well"
-    - "an app that is not a skill keeps the same files in feature-catalog/ at its root"
-  feature_section_requirements:
-    - "a line under the H1 links to the index and to every feature in the file"
-    - "one H2 per feature with the text of its index row, and a horizontal rule before it"
-    - "an opening that says what someone uses the feature for, with one real command under Example when there is one"
-    - "How it works: short bullets with one fact each, no paragraph over 90 words"
-    - "Limits, optional: exceptions, refusals and gaps"
-    - "Source: one table | File | Type | Role | with the types Code, Config, Document, Test, Playbook, Fixture and Benchmark, and the line No test. when none covers the feature"
-    - "Related, optional: links that name their subject"
-    - "no numbered sections, no SOURCE METADATA section and no frontmatter for a single feature"
-  one_home_per_fact:
-    - "the one sentence on a feature stands in the index only"
-    - "everything else on a feature stands in its detail file only"
-    - "trigger phrases for every feature stand in the frontmatter of its detail file"
-  current_reality_rule: "Describe shipped behavior, not speculative roadmap content"
-  validation_pipeline:
-    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/feature-catalog.md"
-    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/<detail-file>.md"
-    - "python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py --package <package-id> for a catalog below .skilled/skills/"
-    - "node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs"
+# The shape rules live in the tool, not here. catalog.py check runs the package
+# validator over tables, names, parts, source paths, types, tests, file names,
+# file size, links and the reading layout, and prints one line per fault.
+tool_contract:
+  check: "python3 .skilled/skills/sk-doc/sk-create-skill/scripts/catalog.py check <skill>"
+  sync: "python3 .skilled/skills/sk-doc/sk-create-skill/scripts/catalog.py sync <skill> --write"
+  rule: "Run check after generation and repair every fault it prints. Run sync --write to repair the computed parts. A writer rule no tool checks stays in this file, short."
 
 gate_logic:
   hard:
@@ -240,10 +130,10 @@ gate_logic:
       description: "create/update must match real catalog existence"
       fail_action: "STOP and reroute or correct target"
     H3_contract_shape:
-      description: "Generated package must match the current feature catalog layout contract"
+      description: "Generated package must match the current feature catalog layout contract; catalog.py check decides"
       fail_action: "Return to generation and fix the structure before continuing"
     H4_validation_gate:
-      description: "Index, detail file, link, heading and layout checks must pass"
+      description: "catalog.py check must print no fault"
       fail_action: "Run fix-and-revalidate loop"
   soft:
     S1_source_strategy:
@@ -252,29 +142,18 @@ gate_logic:
 
 workflow_overview:
   steps:
-    - id: step_1_preflight
-      purpose: "Normalize inputs and enforce H0-H2"
-    - id: step_1b_spec_folder_setup
-      purpose: "Resolve spec_choice into spec_path and create/confirm the documentation folder for tracking this work"
-    - id: step_2_source_discovery
-      purpose: "Resolve inventory sources, category taxonomy, and the detail file of each feature"
-    - id: step_3_template_loading
-      purpose: "Load references, the index template and the detail file template"
-    - id: step_4_package_generation
-      purpose: "Create or update the index and its detail files"
-    - id: step_5_validation
-      purpose: "Run file validation, link and heading checks, and layout checks"
-    - id: step_5b_save_context
-      purpose: "Persist spec-folder documentation and index the implementation summary for this catalog work"
-    - id: step_6_completion
-      purpose: "Emit deterministic completion report"
+    - { id: step_1_preflight, purpose: "Normalize inputs and enforce H0-H2" }
+    - { id: step_1b_spec_folder_setup, purpose: "Resolve spec_choice into spec_path and create/confirm the documentation folder" }
+    - { id: step_2_source_discovery, purpose: "Resolve inventory sources, category taxonomy, and the detail file of each feature" }
+    - { id: step_3_template_loading, purpose: "Load the references and templates the operation needs" }
+    - { id: step_4_package_generation, purpose: "Create or update the index and its detail files" }
+    - { id: step_5_validation, purpose: "Run catalog.py check and the writer's own comparison" }
+    - { id: step_5b_save_context, purpose: "Persist spec-folder documentation and index the implementation summary" }
+    - { id: step_6_completion, purpose: "Emit deterministic completion report" }
 
-# ─────────────────────────────────────────────────────────────────
-# CONTEXT LOADING
-# ─────────────────────────────────────────────────────────────────
 context_loading:
-  trigger: "Under auto, during UNIFIED SETUP PHASE, non-interactive resolution before Step 1. Under confirm, during UNIFIED SETUP PHASE, when memory_choice is answered (Q4 if applicable) and prior context exists"
-  applies_when: "spec_path resolves to an existing spec folder (spec_choice A - Existing, or C - Related) that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder (spec_choice B - New) or when spec_choice is D (Skip)"
+  trigger: "Under auto, during setup before Step 1. Under confirm, when memory_choice is answered (Q4 if applicable) and prior context exists"
+  applies_when: "spec_path resolves to an existing spec folder that contains handover.md or _memory.continuity in implementation-summary.md; not applicable to a freshly created spec folder or when spec_choice is D (Skip)"
   auto_resolution:
     applies_to: auto
     default: "If prior context exists (handover.md <24h old or _memory.continuity present) in {spec_path}, load it automatically; sets memory_loaded: handover+continuity. Otherwise skip; sets memory_loaded: skipped."
@@ -284,14 +163,13 @@ context_loading:
     order:
       - "Read {spec_path}/handover.md when present and recent"
       - "Read the _memory.continuity frontmatter block in {spec_path}/implementation-summary.md"
-      - "Read the packet-first canonical spec docs: spec.md, plan.md, tasks.md, decision-record.md"
+      - "Read the packet-first canonical spec docs in {spec_path}: spec.md, plan.md, tasks.md, decision-record.md"
       - "Only for a still-missing named gap, run the packet-scoped context recipe from .skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md section 2.4 with {spec_path} as the search root"
-    unsupported: "Semantic paraphrase, vector and BM25 fusion, decay, access tracking and session dedup are not available. The ladder is lexical and file-local; a miss is a clean no-hit reported as such, never a guess."
   behavior:
     memory_choice_A: "Load handover.md (if <24h old) plus _memory.continuity from implementation-summary.md in {spec_path}; sets memory_loaded: handover+continuity"
     memory_choice_B: "Load canonical spec docs (tasks.md, plan.md, decision-record.md) in {spec_path} up to a recent cap (3 most recently modified); sets memory_loaded: spec-docs"
     memory_choice_C: "Skip context loading; sets memory_loaded: skipped"
-  when_to_skip: ["New spec folder (spec_choice == B, Create new) with no prior context", "spec_choice == D (Skip documentation)", "User says 'skip context' or 'fresh start'"]
+  when_to_skip: ["New spec folder (spec_choice == B) with no prior context", "spec_choice == D (Skip documentation)", "User says 'skip context' or 'fresh start'"]
   output: memory_loaded
 
 workflow:
@@ -299,156 +177,95 @@ workflow:
     purpose: Normalize and verify required fields
     activities:
       - Normalize skill_path to default when omitted
-      - Derive catalog_root as "[skill_path]/[skill_name]/references/feature-catalog" for a new catalog. In update mode, use the location the existing catalog already has: references/feature-catalog/ when it is converted, the old feature-catalog/ folder when it is not
+      - Derive catalog_root as "[skill_path]/[skill_name]/references/feature-catalog" for a new catalog. In update mode, use the location the existing catalog already has
       - Validate operation token to supported value
       - Validate execution_mode is :auto or :confirm
       - Check whether target root exists
-      - Resolve memory_choice via the context_loading block (Q4 if applicable); record result as memory_loaded
-    outputs:
-      - normalized_inputs
-      - target_existence_state
+      - Resolve memory_choice via the context_loading block; record result as memory_loaded
+    outputs: [normalized_inputs, target_existence_state]
     checkpoint:
       applies_to: confirm
       question: "Preflight complete for [skill_name] using [operation]. Continue?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_1b_spec_folder_setup:
     purpose: Resolve spec_choice into spec_path and create/confirm the documentation folder for tracking this work
     condition: "spec_choice != D (Skip)"
     activities:
-    - IF spec_choice == B (Create new):
-      - Find next available spec number
-      - Command: "ls -d specs/[0-9]*/ | sed 's/.*\\/\\([0-9]*\\)-.*/\\1/' | sort -n | tail -1"
-      - Create folder: specs/[NNN]-[skill_name]-feature-catalog/
-    - IF spec_choice == A or C (Existing or Related):
-      - Use selected spec_path
-    - "Route spec.md, plan.md, tasks.md, and acceptance-criteria.md creation through the distributed governance rule in the system-spec-kit SKILL.md, matching this family's Level 2 documentation_level"
-    templates:
-    # Use Level 2 templates as default for feature catalog package creation
-    - .skilled/skills/system-spec-kit/templates/examples/level-2/spec.md
-    - .skilled/skills/system-spec-kit/templates/examples/level-2/plan.md
-    - .skilled/skills/system-spec-kit/templates/examples/level-2/tasks.md
-    - .skilled/skills/system-spec-kit/templates/examples/level-2/acceptance-criteria.md
-    outputs:
-    - spec_path_resolved
-    - spec.md: created_or_updated
-    - plan.md: created_or_updated
-    - tasks.md: created_or_updated
-    - acceptance-criteria.md: created_or_updated
+      - IF spec_choice == B (Create new), find the next available spec number and create specs/[NNN]-[skill_name]-feature-catalog/
+      - IF spec_choice == A or C (Existing or Related), use the selected spec_path
+      - Route spec.md, plan.md, tasks.md, and acceptance-criteria.md creation through the distributed governance rule in the system-spec-kit SKILL.md, matching this family's Level 2 documentation_level
+    outputs: [spec_path_resolved]
     checkpoint:
       applies_to: confirm
       question: "Spec folder resolved at [spec_path]. Continue to source discovery?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_2_source_discovery:
     purpose: Resolve source strategy, inventory inputs and the detail file for each feature
     activities:
       - If source_strategy prefers playbook, inspect "[skill_path]/[skill_name]/manual-testing-playbook/"
       - Otherwise inspect current README/docs and operator-provided inventory
-      - Build provisional category list and feature entry list
-      - Choose the detail file for each feature. Use features.md when one file holds them all. Use features--<subject>.md when there are more, merge small categories until a file holds about 20,000 to 40,000 bytes, and give a feature a file of its own only when a router or export rule names its path
-      - In update mode, inspect the existing catalog layout and keep it. If the catalog still uses one file per feature, follow that layout and do not convert it
-      - Preserve stable names, heading text, and slugs if update mode
-    outputs:
-      - category_plan
-      - feature_entry_plan
-      - detail_file_plan
-      - existing_layout_state
+      - Build the provisional category list and feature entry list
+      - Choose the detail file for each feature. Use features.md when one file holds them all. Use features--<subject>.md when there are more, and give a feature a file of its own only when a router or export rule names its path
+      - In update mode, inspect the existing catalog layout and keep it, including one file per feature when that is what the catalog uses
+      - Preserve stable names, heading text, and slugs in update mode
+    outputs: [category_plan, feature_entry_plan, detail_file_plan, existing_layout_state]
     checkpoint:
       applies_to: confirm
       question: "Review the proposed category and feature inventory?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_3_template_loading:
-    purpose: Load standards and templates before generation
+    purpose: Load the references and templates the operation needs
     activities:
-      - Read references/README.md
-      - Read feature-catalog-template.md for the index
-      - Read feature-catalog-snippet-template.md for a detail file
-      - Extract the contracts for the index, the detail file and the feature section
-    outputs:
-      - template_contract_loaded
+      - Under create, load the creation reference and the index and detail file templates named in reference_sources and template_sources
+      - Under update, load neither: the existing index and detail files are the contract. Run the check command named in tool_contract instead
+      - When the run rewrites existing catalog prose, load the second-reader order named in reference_sources and follow it after writing
+    outputs: [template_contract_loaded]
 
   step_4_package_generation:
     purpose: "Generate or update the rooted catalog package. Under confirm, draft it for the checkpoint and write it only after the checkpoint is approved"
     activities:
       - Ensure catalog_root exists
-      - Create or update the detail files from feature-catalog-snippet-template.md, with the link line under the H1, one H2 per feature and the parts Opening, How it works, Limits, Source and Related
-      - Write the frontmatter of each detail file with title, description, trigger_phrases for all its features, importance_tier, contextType and version
-      - Create or update feature-catalog.md from feature-catalog-template.md, with the category table and one feature table per category
+      - Create or update the index and the detail files from the templates loaded in step 3
       - Write the sentence in each index row last. Keep it at or below 160 characters and do not repeat it in the detail file
       - In update mode, keep a catalog that has one file per feature in that layout
-    outputs:
-      - generated_index
-      - generated_detail_files
-      - generated_index_preview (under confirm, shown at the checkpoint)
-      - generated_detail_file_plan (under confirm, shown at the checkpoint)
+      - Describe shipped behavior, not speculative roadmap content
+    outputs: [generated_index, generated_detail_files]
     checkpoint:
       applies_to: confirm
       question: "Review the index preview and the detail files?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
+      options: [proceed, review, modify, abort]
 
   step_5_validation:
     purpose: Verify the generated package
     activities:
-      - Run validate_document.py on feature-catalog.md and on each detail file
-      - Run validate_catalog_package.py for a catalog below .skilled/skills/. It checks tables, names, parts, source paths, types, tests, file names and file size
-      - Run check-markdown-links.cjs to verify markdown links and catalog headings
+      - Run catalog.py check on the skill and repair every fault it prints. The tool checks tables, names, parts, source paths, types, tests, file names, file size, links, heading anchors and the reading layout
+      - Run catalog.py sync --write to repair the computed parts, then check again
       - Compare each feature with its source file and its test by hand, because no check knows if a sentence is true
-    outputs:
-      - index_validation_passed
-      - detail_file_validation_passed
-      - link_and_heading_checks_passed
-      - layout_checks_passed
-      - consistency_checks_passed
+      - When the run rewrote existing prose, follow the second-reader order loaded in step 3
+    outputs: [index_validation_passed, detail_file_validation_passed, link_and_heading_checks_passed, layout_checks_passed, consistency_checks_passed]
 
   step_5b_save_context:
     purpose: Preserve spec-folder documentation and index the implementation summary for this catalog work
     condition: "spec_path is not null"
     activities:
-    - Invoke system-spec-kit skill
-    - Document catalog decisions (source_strategy, category/feature plan, validation results)
-    - Record any logged assumptions from source discovery or generation
-    - Create or update implementation-summary.md with timestamp
-    - Index implementation-summary.md for immediate search availability
-    tool_invocation:
-      command: 'Read(".skilled/skills/system-spec-kit/SKILL.md")'
-      note: "Activate context saving via memory skill"
+      - Invoke the system-spec-kit save workflow through its /speckit:save command
+      - Document catalog decisions (source_strategy, category/feature plan, validation results)
+      - Record any logged assumptions from source discovery or generation
+      - Create or update implementation-summary.md with timestamp and index it for immediate search availability
     outputs:
-    - implementation_summary: "[spec_path]/implementation-summary.md"
+      - implementation_summary: "[spec_path]/implementation-summary.md"
     validation: context_saved
     checkpoint:
       applies_to: confirm
       question: "Context saved at [spec_path]. Continue to completion?"
-      options:
-        - proceed
-        - review
-        - modify
-        - abort
-
+      options: [proceed, review, modify, abort]
     write_continuity:
       purpose: "Refresh the packet continuity frontmatter and generated metadata"
       writer: "node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js"
-      invocation: |
-        node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js \
-          /tmp/save-context-data-<session-id>.json [spec_path]
-      critical_note: "The writer is the whole write: it keeps atomic same-directory update and lock semantics, needs no background service, and has no indexing step after it. The target is the canonical spec packet; standalone memory/*.md files are retired and the runtime rejects them."
+      arguments: "/tmp/save-context-data-<session-id>.json [spec_path]"
       when: "Immediately after implementation-summary.md is written to disk"
 
   step_6_completion:
@@ -458,9 +275,7 @@ workflow:
       - Report validation results
       - "Report spec-folder tracking status: [spec_path] ([created|existing|skipped])"
       - Return STATUS=OK PATH=[catalog_root]
-    outputs:
-      - completion_report
-      - spec_folder_status
+    outputs: [completion_report, spec_folder_status]
 
 error_recovery:
   checkpoint_rejected:
@@ -470,14 +285,12 @@ error_recovery:
     action: "Stop and recommend reroute to create. Under confirm, offer the reroute"
   existing_catalog_on_create:
     action: "Stop and recommend reroute to update"
-  missing_detail_file_template:
-    action: "Stop because the detail file contract cannot be enforced"
   root_validation_failure:
-    action: "Enter the fix-and-revalidate loop: fix and re-run validation and the link and heading check before completion"
+    action: "Enter the fix-and-revalidate loop: fix and re-run catalog.py check before completion"
 
 circuit_breaker:
   trigger_threshold: 3
-  reset_condition: "Index and detail file validation passes, links and catalog headings resolve, and layout checks pass. Under confirm, a checkpoint is approved as well"
+  reset_condition: "catalog.py check prints no fault. Under confirm, a checkpoint is approved as well"
   actions:
     - "Stop generation"
     - "Report the failing gate and affected path"
@@ -488,11 +301,7 @@ autonomous_execution:
   principle: "Advance automatically once hard gates pass"
   status_reporting:
     cadence: "Report at major workflow boundaries"
-    include:
-      - operation
-      - source_strategy
-      - target_path
-      - validation_state
+    include: [operation, source_strategy, target_path, validation_state]
 
 interactive_execution:
   applies_to: confirm
@@ -533,18 +342,11 @@ termination:
 
 rules:
   must:
-    - "Load the creation reference, the index template and the detail file template before writing"
-    - "Give every feature one index row and one section with the same name in a detail file"
-    - "Name the detail file features.md when it is the only one, and features--<subject>.md when there are more"
-    - "Keep each detail file at or below 40,000 bytes and split by subject"
+    - "Run catalog.py check after generation and repair every fault it prints"
     - "Open the source file and the test of a feature before describing it"
-    - "Name one existing file in each Test or Playbook row, or write No test."
-    - "Keep one home per fact"
+    - "Describe shipped behavior, not speculative roadmap content"
     - "Follow the existing layout in update mode, including one file per feature when that is what the catalog uses"
   must_not:
     - "Invent features, source files or tests"
-    - "Put feature detail in the index"
     - "Convert an existing one-file-per-feature catalog during update"
-    - "Add numbered sections, SOURCE METADATA, or frontmatter for a single feature"
-    - "Repeat the index sentence in a detail file"
     - "Start a new catalog in the old folder layout with one file per feature"

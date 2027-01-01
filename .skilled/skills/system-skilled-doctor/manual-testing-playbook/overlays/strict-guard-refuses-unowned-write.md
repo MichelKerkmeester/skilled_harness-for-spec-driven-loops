@@ -1,6 +1,6 @@
 ---
 title: "SKD-005 -- Overlay guard refuses a write under a vendored root that no overlay owns"
-description: "This scenario validates that the overlay guard, with strictWrites set, refuses a new file and an unowned upstream file under a vendored root, and allows a path a generated glob covers and a path under repin.exclude."
+description: "Overlay guard with strictWrites set refuses new and unowned upstream files under a vendored root, and allows generated-glob and repin.exclude paths."
 catalog_applicable: false
 version: 1.0.1.0
 ---

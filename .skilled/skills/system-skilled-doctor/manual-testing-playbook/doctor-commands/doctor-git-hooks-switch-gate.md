@@ -1,7 +1,7 @@
 ---
 title: "DOC-370 -- Doctor git hooks switch gate"
 description: "Manual scenario validating that /doctor:git hooks switches one gate only after showing the exact git config command and getting an approval."
-version: 1.1.0.0
+version: 1.1.1.0
 id: doctor-commands-doctor-git-hooks-switch-gate
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -80,6 +80,12 @@ If a write happens before the approval, inspect the approval step in Phase 3 of 
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Repository settings and setup check](../../../sk-git/references/feature-catalog/features--workflows-and-remotes.md#repository-settings-and-setup-check) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Command entrypoint: [.skilled/commands/doctor/git.md](../../../../commands/doctor/git.md)

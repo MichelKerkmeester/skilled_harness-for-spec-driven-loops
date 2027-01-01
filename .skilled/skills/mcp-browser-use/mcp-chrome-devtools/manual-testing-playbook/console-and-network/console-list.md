@@ -1,7 +1,7 @@
 ---
 title: "BDG-011 -- Console list"
 description: "This scenario validates console message retrieval for `BDG-011`. It focuses on confirming `bdg console --list --json` returns JSON containing a message logged from the active page."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BDG-011 -- Console list
@@ -76,6 +76,7 @@ Capture all command outputs, the parsed JSON structure, and the grep match.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Console logs](../../references/feature-catalog/features--cli.md#console-logs) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

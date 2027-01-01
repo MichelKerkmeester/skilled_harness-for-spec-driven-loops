@@ -1,7 +1,7 @@
 ---
 title: "BB-013 -- Lane off, clone wiped and daemon stopped"
 description: "This scenario validates the real-browser rollback for `BB-013`. It focuses on the lane off, the clone wiped, the overrides reset and the daemon stopped."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BB-013 -- Lane off, clone wiped and daemon stopped
@@ -82,6 +82,7 @@ Every output. Leave out any line that names the host user profile.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `teardown/lane-off-and-stop.md` | Canonical per-feature execution contract |
+| [Pause, resume and switch back](../../references/feature-catalog/features--browsers-and-transport.md#pause-resume-and-switch-back) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

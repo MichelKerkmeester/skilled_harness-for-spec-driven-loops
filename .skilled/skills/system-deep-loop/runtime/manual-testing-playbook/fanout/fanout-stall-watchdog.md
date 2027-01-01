@@ -1,7 +1,7 @@
 ---
 title: "DLR-046 -- Fan-out stall watchdog"
 description: "Manual validation scenario for Fan-out stall watchdog in the runtime/ skill."
-version: 1.4.4.0
+version: 1.4.5.0
 ---
 
 # DLR-046 -- Fan-out stall watchdog
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog/features--fanout-results-and-recovery.md#fan-out-stall-watchdog`.
+- Feature catalog entry exists at `references/feature-catalog/features--fanout-pool.md#fan-out-stall-watchdog`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Fan-out stall watchdog matches the documented current reality, the source anchor
 
 - Group: Fan-out
 - Playbook ID: DLR-046
-- Feature catalog entry: `references/feature-catalog/features--fanout-results-and-recovery.md#fan-out-stall-watchdog`
+- Feature catalog entry: `references/feature-catalog/features--fanout-pool.md#fan-out-stall-watchdog`
 - Scenario file path: `manual-testing-playbook/fanout/fanout-stall-watchdog.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/017-fanout-stall-watchdog`

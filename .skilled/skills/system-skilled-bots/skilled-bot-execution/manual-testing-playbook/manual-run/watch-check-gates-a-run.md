@@ -1,7 +1,7 @@
 ---
 title: "BOT-363 -- A watch check gates a run on a reading"
-description: "This scenario runs a record-only watch check, refuses a run on a quiet precheck, lets a firing precheck start the run and refuses the next run while the rule cools."
-version: 1.0.3.0
+description: "A watch check gates a run on a reading, silent while quiet or cooling."
+version: 1.0.4.0
 ---
 
 # BOT-363 -- A watch check gates a run on a reading
@@ -13,6 +13,8 @@ This document records the command, expected output and pass rule for `BOT-363`.
 ## 1. OVERVIEW
 
 One bot declares `bots watch check <rule file>` as its precheck. The rule reads a number from a file in the checkout. The scenario first runs the check on its own with `record` still set, so it stays silent and armed and stores the reading. It then runs the bot, and the quiet precheck refuses the run. It raises the reading past the threshold, starts the lasting period with one check and lets the next run fire, so the run starts and the stub executor answers. The check after that enters cooling and stays quiet, so one more run is refused.
+
+Verify a watch check stays silent while it only records, refuses a run while quiet or cooling and lets a firing reading start one.
 
 ### Why This Matters
 
@@ -27,6 +29,7 @@ A watch rule is the gate between a reading and a paid run. If the quiet, firing 
 - Prompt: `Run my bot only when the reading crosses the threshold.`
 - Expected execution process: build a throwaway world with the stub executor first on PATH, run a record-only check, run the bot and see the quiet precheck refuse it, raise the reading, start the lasting period, sleep two seconds, run the bot and see it complete, then check once more and see cooling refuse the next run.
 - Expected signals: the record-only check prints `[SILENT]` and exit 0 with an armed state that holds the reading. The first run prints a `precheck-silent` refusal and exit 4 with no stub receipt. The firing run prints a `completed` line and exit 0 with one stub receipt and a fired state. The cooling check prints `[SILENT]` with a cooling state, and the next run is refused with still one stub receipt.
+Expected signals: the record-only check prints `[SILENT]` with exit 0 and an armed state, the quiet run is refused `precheck-silent` with exit 4 and no receipt, the firing run completes with exit 0 and one receipt, the run in cooling is refused with still one receipt, and the last line is `BOT-363 PASS`.
 - Desired user-visible outcome: the bot runs exactly when the reading has crossed the threshold for long enough, and not before and not during cooling.
 - Pass/fail: PASS if every signal appears. FAIL if a quiet check starts a run, a firing check refuses one, the cooling check starts one, or the state file misses a state.
 

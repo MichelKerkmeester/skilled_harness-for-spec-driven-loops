@@ -1,6 +1,6 @@
 ---
 title: "VIB-CLI-001 -- First-turn print-mode run"
-description: "This scenario validates that a keyed Vibe print-mode turn on the deepseek-flash alias finishes and writes an export.json outcome record with exit_code 0 and outcome finished."
+description: "A keyed Vibe print-mode turn on the deepseek-flash alias finishes and writes an export.json outcome record with exit_code 0 and outcome finished."
 version: 1.0.8.0
 ---
 

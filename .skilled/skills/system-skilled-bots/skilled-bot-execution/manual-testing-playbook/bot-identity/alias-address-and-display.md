@@ -1,6 +1,6 @@
 ---
 title: "BOT-163 -- An alias addresses a bot like its id and is shown in its replies"
-description: "This scenario proves that `@<alias>` in a chat message routes to the bot that carries the alias, that `bots chat <alias>` takes the alias as the positional bot, that the reply and the working notice show the alias, and that the run record keeps the bot id."
+description: "An alias addresses a bot like its id and is shown in its replies."
 version: 1.0.10.0
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "DRV-070 -- Completed-run extension with --extend"
 description: "This scenario validates `--extend=N` on a completed deep-review run for `DRV-070`. It focuses on same-session continuation, the `run_extended` ledger event and the review report snapshot taken before re-synthesis."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # DRV-070 -- Completed-run extension with --extend
@@ -87,8 +87,9 @@ Check the state log first, then the config. A missing event with a correct confi
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/features--run-flow.md#completed-run-extension---extend` covers the `deep-review` completed-run extension; the implementation anchors below are the contract |
+| [Completed-run extension (--extend)](../../references/feature-catalog/features--run-flow.md#completed-run-extension---extend) | Matching feature catalog entry |
 | `../../../deep-research/manual-testing-playbook/entry-points-and-modes/extend-completed-research-run.md` | Research counterpart of this extension, for the same flag on the research loop |
+| [Completed-run extension flags (--extend, --extend-minutes)](../../../references/feature-catalog/features.md#completed-run-extension-flags---extend---extend-minutes) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

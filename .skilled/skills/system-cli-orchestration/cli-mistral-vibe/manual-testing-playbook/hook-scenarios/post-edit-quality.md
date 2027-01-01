@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-016 -- Post-edit quality returns a comment-hygiene finding in the tool result"
-description: "This scenario validates that the Vibe post-edit-quality post_tool hook appends the comment-hygiene finding for an edited source file to the tool result the model reads, judged from the session journal."
+description: "The Vibe post-edit-quality post_tool hook appends the comment-hygiene finding for an edited source file to the tool result the model reads."
 version: 1.0.3.0
 ---
 

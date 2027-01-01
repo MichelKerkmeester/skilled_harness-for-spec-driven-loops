@@ -3,7 +3,7 @@ id: MB-H01
 category: intra-routing-recall
 stage: holdout
 title: 'Blind holdout: real-app pattern evidence'
-description: "This scenario is the natural-phrasing holdout for `MB-R02`. It focuses on confirming a prompt written in plain user language, blind to most of INTENT_MODEL's SCREENS vocabulary except the recorded 'first open' exception, still routes to SCREENS and resolves the same RESOURCE_MAP set."
+description: "A plain-language prompt blind to most SCREENS vocabulary still routes to SCREENS and resolves the same RESOURCE_MAP set."
 expected_intent: SCREENS
 expected_resources:
   - references/tool-surface.md

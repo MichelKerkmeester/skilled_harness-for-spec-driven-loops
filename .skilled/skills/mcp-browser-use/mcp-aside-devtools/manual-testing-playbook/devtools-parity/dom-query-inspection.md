@@ -1,6 +1,6 @@
 ---
 title: "ASD-016 -- DOM query + inspection"
-description: "This scenario validates Chrome-DevTools DOM-panel parity for `ASD-016` through the aside REPL: page.$eval / page.evaluate / snapshot against a bound tab, with the exact repl code, the recorded snapshot result shape and a SKIP-valid path when no bound session exists."
+description: "This scenario validates that `page.$eval`, `page.evaluate` and `snapshot` read a bound tab through the aside REPL."
 version: 1.0.6.0
 ---
 

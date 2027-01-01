@@ -67,3 +67,18 @@ The bound workflow YAML (`create-feature-catalog.yaml`, with `execution_mode` au
 `:confirm` runs the same steps as an interactive checkpointed workflow.
 All user-facing prompts, setup/status dashboards, and result display come from the presentation contract, not this router.
 
+---
+
+## 7. TOOLS THIS COMMAND CALLS
+
+Run `python3 .skilled/skills/sk-doc/sk-create-skill/scripts/catalog.py <command>` from the repository root. The tool holds the catalog rules; this text holds only what a tool cannot know. Every command takes `--repo-root` and `--skills-root`, and `--path <dir>` is a second name of `--skills-root`.
+
+- `check [skills...] | --all | --staged [--new] [--json]`: report every fault, one line each. `--staged` selects the packages with a staged file. `--new` works only together with `--staged` and reports only the faults the staged change adds.
+- `sync <skill> [--write]`: repair the computed parts. Without `--write` the run only reports.
+- `add <skill> --category <name> --feature <name> [--file <path>] [--source <path>]`: write a skeleton for a new feature, then sync.
+- `drift [skill] | --all [--strict]`: report what moved after its section. `--strict` exits 1 when the list is not empty.
+- `facts <skill> --against <rev> [--accepted <file>]`: list the facts a rewrite lost.
+- `convert <skill>`: run the existing converters.
+
+The workflow YAML names the step that runs each command.
+

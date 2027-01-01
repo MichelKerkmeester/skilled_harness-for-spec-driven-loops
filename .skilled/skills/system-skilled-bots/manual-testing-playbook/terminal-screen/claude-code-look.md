@@ -1,6 +1,6 @@
 ---
 title: "BOT-185 -- The chat draws as an open transcript with a ruled input and two quiet footer lines"
-description: "This scenario proves that the bot page draws in Claude Code's dark look with no box, your line on a grey band opening on the prompt sign `❯` and a reply opening on the round mark `●`, the composer between two accent rules with a bare `❯` and two quiet footer lines under them, no header line, tab row or key row anywhere, a ten-line draft held to nine rows with a count of the rest, the same frame under --nerd-font and the ASCII stand-ins under --ascii."
+description: "This scenario proves that the chat draws as an open transcript with a ruled input and two quiet footer lines, and no tab row."
 version: 1.0.19.0
 ---
 

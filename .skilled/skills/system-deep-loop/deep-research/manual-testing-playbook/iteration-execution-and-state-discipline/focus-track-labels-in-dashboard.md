@@ -1,7 +1,7 @@
 ---
 title: "DR-028 -- Focus track labels in dashboard"
 description: "Verify optional focusTrack labels appear in JSONL and dashboard iteration table."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-028 -- Focus track labels in dashboard
@@ -65,7 +65,7 @@ Privilege state-format.md as the canonical schema; use the dashboard asset and R
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [JSONL state log](../../references/feature-catalog/features--state-and-output.md#jsonl-state-log) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -83,4 +83,3 @@ Privilege state-format.md as the canonical schema; use the dashboard asset and R
 - Playbook ID: DR-028
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/focus-track-labels-in-dashboard.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

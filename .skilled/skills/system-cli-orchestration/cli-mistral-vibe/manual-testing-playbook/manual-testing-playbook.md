@@ -1,7 +1,7 @@
 ---
 title: "cli-mistral-vibe: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, evidence rules, orchestration guidance and per-scenario validation files for the cli-mistral-vibe skill."
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # cli-mistral-vibe: Manual Testing Playbook
@@ -10,74 +10,87 @@ version: 1.0.20.0
 
 > **RECURSION BOUNDS**: A Vibe dispatch is refused inside a Vibe child, by the self-invocation refusal in [SKILL.md](../SKILL.md), which reads `VIBE_SESSION=1`, and inside a fan-out lineage. The fan-out scenario needs a runtime that carries the `cli-mistral-vibe` executor kind. The executor kind is experimental, and a lineage runs with `--auto-approve` and without confinement; the runner renders the repository's guard hooks into its home.
 
-This document is the operator directory and package-level validation contract for the `cli-mistral-vibe` skill. It defines the realistic requests, deterministic command notation, evidence expectations, review rules, wave planning, category summaries, automated-test anchors and links to the thirty-seven operator scenarios and the fourteen adapter stress cells.
+This document is the operator directory and package-level validation contract for the `cli-mistral-vibe` skill. The root document owns shared policy and the directory index. Each scenario file owns one scenario's full execution truth.
 
-<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-> **Result persistence**: a scenario run is complete only after its `PASS`, `FAIL` or `SKIP`
-> outcome, its reason and its evidence path are saved into
-> `system-cli-orchestration/manual-testing-playbook/z_benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` by
-> `record-playbook-run.cjs`, the one writer for run folders. The mode carries no `manual-testing-playbook/z_benchmark/` of its
-> own, so its runs land in the hub's report tree through `--reports`, and a run never edits the
-> scenario files. Save a run from the repository root with
-> `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs
-> --playbook .skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook
-> --reports .skilled/skills/system-cli-orchestration/manual-testing-playbook/z_benchmark/reports --results <verdicts.csv>
-> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`. The verdicts first
-> recorded in the scenario files are in the `2026-11-14--` and `2026-11-15--manual-testing-playbook--recorded-results` run folders there.
+<!-- playbook-index:start, written by playbook.cjs sync -->
+| Category | ID | Name | What it checks | Style |
+| --- | --- | --- | --- | --- |
+| cli-invocation | VIB-CLI-001 | [First-turn print-mode run](cli-invocation/first-turn-print-mode.md) | A keyed Vibe print-mode turn on the deepseek-flash alias finishes and writes an export.json outcome record with exit_code 0 and outcome finished. | single |
+| model-dispatch | VIB-MOD-001 | [Keyed roster alias dispatch](model-dispatch/keyed-roster-alias-dispatch.md) | A keyed Vibe lineage on the deepseek-flash alias resolves the roster row, finishes, and records exit_code 0 with outcome finished. | single |
+| hard-rules | VIB-HR-001 | [Dispatch rule-check suite](hard-rules/dispatch-rule-check-suite.md) | The dispatch rule-check suite passes and that every Vibe hard rule refuses its own violation through the shared evaluator. | single |
+| hard-rules | VIB-HR-002 | [Hard-rule sidecar integrity](hard-rules/hard-rule-sidecar-integrity.md) | The Vibe hard-rule sidecar parses and still carries the eight fail-closed rule ids at error severity. | single |
+| guards | VIB-GRD-001 | [Repo-guards spec-gate suite](guards/spec-gate-suite.md) | The Vibe repo-guards spec-gate suite denies an interactive write until the spec-folder question is answered and never denies a child dispatch. | single |
+| mirrors | VIB-MIR-001 | [Sync generator checks](mirrors/sync-generator-checks.md) | The three generated .vibe mirrors report in sync through their --check mode without writing to the tree. | single |
+| goal-hook | VIB-GOAL-001 | [Goal hook suite](goal-hook/goal-hook-suite.md) | The Vibe goal-hook suite passes for a bound packet, no packet and malformed input, and that the hook fails open. | single |
+| goal-hook | VIB-GOAL-002 | [First-turn goal injection](goal-hook/first-turn-goal-injection.md) | The single session_start hook is registered and that a bound first turn received the packet's goal slice in the session journal. | single |
+| fanout | VIB-FAN-001 | [CLI adapter stress cells](fanout/adapter-stress-cells.md) | cli-mistral-vibe adapter stress cells pass the hermetic manifest, command, timeout, stdin, gate and export contracts, skipping only the live probe. | single |
+| hub-routing | VIB-ROUTE-001 | [Front-door compiled decision](hub-routing/front-door-compiled-decision.md) | The compiled-routing front door serves the cli-mistral-vibe decision for a Vibe prompt only if the snapshot identity matches the activation manifest. | single |
+| hub-routing | VIB-ROUTE-002 | [Compiled decision and router row](hub-routing/compiled-decision-and-router-row.md) | The compiled engine and the hub router both name cli-mistral-vibe for the prompt 'delegate to vibe'. | single |
+| hook-scenarios | VIB-HK-001 | [Spec gate classify opens the gate for an unbound write request](hook-scenarios/spec-gate-classify.md) | The Vibe spec-gate-classify pre_agent hook records an open gate state file for an operator request that would mutate a file with no bound spec packet. | conversation |
+| hook-scenarios | VIB-HK-002 | [Strict spec gate refuses the first write while the gate is open](hook-scenarios/spec-gate-deny.md) | The Vibe spec-gate strict pre_tool hook refuses the first write of a session whose gate was opened by the classify pass. | conversation |
+| hook-scenarios | VIB-HK-003 | [Turn-start advisor adds the skill advisor brief once](hook-scenarios/turn-start-advisor.md) | The Vibe turn-start pre_agent hook injects the skill advisor brief on the first turn and delivers nothing for an identical repeat message. | conversation |
+| hook-scenarios | VIB-HK-004 | [Turn-start delivers the turn-end completion advisory once](hook-scenarios/turn-start-completion-advisory.md) | A Vibe turn that ends on a completion claim records an advisory file at turn end and that the next turn start injects it once and consumes it. | conversation |
+| hook-scenarios | VIB-HK-005 | [Turn start raises the save nudge for a captured answer](hook-scenarios/turn-start-save-nudge.md) | The Vibe turn-start composer raises the decision-capture save nudge once, at the turn start after an operator answer is captured. | conversation |
+| hook-scenarios | VIB-HK-006 | [Turn start re-injects the goal slice after a compaction](hook-scenarios/turn-start-compaction-reinjection.md) | The Vibe turn-start compaction part re-injects the bound packet's goal slice at the first turn start after a manual compaction. | conversation |
+| hook-scenarios | VIB-HK-007 | [A mid-turn compaction re-injects at the next tool call](hook-scenarios/compaction-post-tool.md) | The Vibe compaction-post-tool binding re-injects the compaction context at the tool call that follows an automatic compaction inside one turn. | conversation |
+| hook-scenarios | VIB-HK-008 | [Turn end sends a prose option menu back once](hook-scenarios/turn-end-ask-surface.md) | The Vibe turn-end composer sends a reply that closes on a prose option menu back through one ask-surface retry naming ask_user_question. | conversation |
+| hook-scenarios | VIB-HK-009 | [Turn-end leaves a completion advisory and never blocks](hook-scenarios/turn-end-completion.md) | A Vibe turn that ends on a completion claim with no recorded evidence leaves one pending advisory and still ends on a post_agent accept. | conversation |
+| hook-scenarios | VIB-HK-010 | [Env secret guard refuses a dotenv read](hook-scenarios/env-secret-guard.md) | The Vibe env-secret-guard pre_tool hook refuses a request to read the project's dotenv file. | conversation |
+| hook-scenarios | VIB-HK-011 | [Dispatch preflight refuses a dispatch that breaks a hard rule](hook-scenarios/dispatch-preflight.md) | The Vibe dispatch-preflight pre_tool hook refuses a shell dispatch whose command text breaks a cli-mistral-vibe hard rule. | conversation |
+| hook-scenarios | VIB-HK-012 | [Overlay guard refuses a write an overlay owns](hook-scenarios/overlay-guard.md) | The Vibe overlay-guard hook refuses writes to files a vendored overlay owns, names the overlay file to edit instead, and leaves the live file intact. | conversation |
+| hook-scenarios | VIB-HK-013 | [MCP route guard refuses a native call with a Code Mode manual](hook-scenarios/mcp-route-guard.md) | The Vibe mcp-route-guard pre_tool hook refuses a native MCP call whose family has a Code Mode manual registered. | conversation |
+| hook-scenarios | VIB-HK-014 | [Git message gate refuses a bad commit message](hook-scenarios/git-message-gate.md) | The Vibe git-message-gate pre_tool hook refuses a commit whose message breaks the sk-git template. | conversation |
+| hook-scenarios | VIB-HK-015 | [Deep-loop guard refuses a dispatch whose mode disagrees with the registry](hook-scenarios/deep-loop-guard.md) | The Vibe deep-loop-guard pre_tool hook refuses an agents_spawn whose prompt declares a workflow mode the mode registry does not give the target agent. | conversation |
+| hook-scenarios | VIB-HK-016 | [Post-edit quality returns a comment-hygiene finding in the tool result](hook-scenarios/post-edit-quality.md) | The Vibe post-edit-quality post_tool hook appends the comment-hygiene finding for an edited source file to the tool result the model reads. | conversation |
+| hook-scenarios | VIB-HK-017 | [Dist freshness warns when an edit leaves a watched package's build behind](hook-scenarios/dist-freshness-edit.md) | The dist-freshness-edit post_tool hook appends a STALE DIST WARNING when an edit lands in a watched package source with an older build entry. | conversation |
+| hook-scenarios | VIB-HK-018 | [Dist freshness warns when a spec validation command trusts a stale build](hook-scenarios/dist-freshness-shell.md) | The dist-freshness-shell post_tool hook appends a STALE DIST WARNING to a bash result when a spec validation finds watched builds stale. | conversation |
+| hook-scenarios | VIB-HK-020 | [An answered question becomes one decision record](hook-scenarios/decision-capture-ask.md) | The Vibe decision-capture post_tool hook turns one answered ask_user_question call into one queue record keyed on the tool call id. | conversation |
+| hook-scenarios | VIB-HK-021 | [Session cleanup writes its log line when the session closes](hook-scenarios/session-cleanup-end.md) | Closing a Vibe session runs the session-cleanup-end session_end hook, which writes the cleanup script's log line. | conversation |
+| hook-scenarios | VIB-HK-022 | [Rendered home hooks bind every repository hook](hook-scenarios/render-home-hooks.md) | A Vibe session started from a rendered home hooks file binds every entry of the repository's .vibe/hooks.toml. | conversation |
+| hook-scenarios | VIB-HK-023 | [A request that needs a repository skill loads it from the .vibe/skills mirror](hook-scenarios/skills-mirror.md) | A Vibe session loads a repository skill from the .vibe/skills mirror installed in the disposable home's skills directory. | conversation |
+| hook-scenarios | VIB-HK-024 | [A request that needs a repository agent spawns it from the .vibe/agents mirror](hook-scenarios/agents-mirror.md) | A Vibe session spawns a repository subagent from the .vibe/agents mirror installed in the disposable home's agents directory. | conversation |
+| hook-scenarios | VIB-HK-025 | [A mirrored prompt from .vibe/prompts runs by name](hook-scenarios/prompts-mirror.md) | A mirrored prompt from .vibe/prompts runs by name as a live Vibe session's system prompt and that the session acts on its content. | conversation |
+| hook-scenarios | VIB-HK-026 | [The manual relaunch tier hands off and a fresh session claims it](hook-scenarios/relaunch-manual-tier.md) | A sender prepares a handoff note, the operator ends the session, and a fresh Vibe session started from the printed claim seed claims the note. | conversation |
+| hook-scenarios | VIB-HK-027 | [The automatic relaunch tier nudges, ends and relaunches a Vibe session](hook-scenarios/relaunch-automatic-tier.md) | A session past its threshold writes a handoff note, the turn end arms the record, the killer ends Vibe and the wrapper relaunches on the claim seed. | conversation |
+| hook-scenarios | VIB-HK-028 | [The model loads the skill the turn-start advisor brief names](hook-scenarios/turn-start-advisor-uptake.md) | A Vibe session acts on the skill advisor brief: a request naming no skill gets a brief naming one, and the model loads the skill with its skill tool. | conversation |
+| hook-scenarios | VIB-HK-029 | [A background shell command meets the same guards as a foreground one](hook-scenarios/process-start-shell-guard.md) | A command the model starts through Vibe's background process tool reaches the shell guards as a shell call: env-secret-guard refuses a dotenv read. | conversation |
+| hook-scenarios | VIB-HK-030 | [A command typed into a running background shell meets the shell guards](hook-scenarios/process-write-shell-guard.md) | Text typed into a background shell with Vibe's process write tool reaches shell guards as a command: env-secret-guard refuses a dotenv read. | conversation |
+| stress | cli-mistral-vibe-EC-001 | [EC-001 -- cli-mistral-vibe authentication failure](stress/auth-failure.md) | Hermetic operator check for cli-mistral-vibe:EC-001: retains cli-mistral-vibe authentication diagnostics in bounded lineage output. | single |
+| stress | cli-mistral-vibe-EC-002 | [EC-002 -- cli-mistral-vibe model or balance failure](stress/model-or-balance.md) | Hermetic operator check for cli-mistral-vibe:EC-002: retains cli-mistral-vibe model-or-balance diagnostics in bounded lineage output. | single |
+| stress | cli-mistral-vibe-EC-003 | [EC-003 -- cli-mistral-vibe rate limit](stress/rate-limit.md) | Hermetic operator check for cli-mistral-vibe:EC-003: retains cli-mistral-vibe rate-limit diagnostics without retry delay. | single |
+| stress | cli-mistral-vibe-EC-004 | [EC-004 -- cli-mistral-vibe timeout](stress/timeout.md) | Hermetic operator check for cli-mistral-vibe:EC-004: times out and terminates the captured cli-mistral-vibe process. | single |
+| stress | cli-mistral-vibe-EC-005 | [EC-005 -- cli-mistral-vibe stdin hang](stress/stdin-hang.md) | Hermetic operator check for cli-mistral-vibe:EC-005: closes stdin for the headless cli-mistral-vibe process. | single |
+| stress | cli-mistral-vibe-EC-006 | [EC-006 -- cli-mistral-vibe child spec gate](stress/child-spec-gate.md) | Hermetic operator check for cli-mistral-vibe:EC-006: passes child gate variables through the full cli-mistral-vibe runtime. | single |
+| stress | cli-mistral-vibe-EC-007 | [EC-007 -- cli-mistral-vibe sandbox permission](stress/sandbox-permission.md) | Hermetic operator check for cli-mistral-vibe:EC-007: forwards the asserted cli-mistral-vibe sandbox and permission flags. | single |
+| stress | cli-mistral-vibe-EC-008 | [EC-008 -- cli-mistral-vibe missing transport](stress/transport-missing.md) | Hermetic operator check for cli-mistral-vibe:EC-008: fails before cli-mistral-vibe execution when its transport is unavailable. | single |
+| stress | cli-mistral-vibe-EC-009 | [EC-009 -- cli-mistral-vibe budget rejection](stress/budget-rejection.md) | Hermetic operator check for cli-mistral-vibe:EC-009: rejects an over-budget cli-mistral-vibe lineage before process spawn. | single |
+| stress | cli-mistral-vibe-EC-010 | [EC-010 -- cli-mistral-vibe partial lineage death](stress/partial-lineage-death.md) | Hermetic operator check for cli-mistral-vibe:EC-010: reports a signal-killed cli-mistral-vibe lineage as failed. | single |
+| stress | cli-mistral-vibe-EC-011 | [EC-011 -- cli-mistral-vibe orphan cleanup](stress/orphan-cleanup.md) | Hermetic operator check for cli-mistral-vibe:EC-011: terminates the captured detached cli-mistral-vibe process group after timeout. | single |
+| stress | cli-mistral-vibe-EC-012 | [EC-012 -- cli-mistral-vibe worktree collision](stress/worktree-collision.md) | Hermetic operator check for cli-mistral-vibe:EC-012: runs cli-mistral-vibe from each isolated worktree cwd. | single |
+| stress | cli-mistral-vibe-EC-013 | [EC-013 -- cli-mistral-vibe node modules integrity](stress/node-modules-integrity.md) | Hermetic operator check for cli-mistral-vibe:EC-013: preserves independent worktree node_modules boundaries during cli-mistral-vibe dispatch. | single |
+| stress | cli-mistral-vibe-EC-014 | [EC-014 -- cli-mistral-vibe self invocation](stress/self-invocation.md) | Hermetic operator check for cli-mistral-vibe:EC-014: blocks recursive cli-mistral-vibe fan-out before process spawn. | single |
 
----
+Scenarios: 54 across 10 categories. Next free ID: CLI-001.
+<!-- playbook-index:end -->
 
-This playbook package follows the Feature Catalog split-document pattern. The root document owns shared policy and the directory index. Each category file owns one scenario's full execution truth.
-
-Canonical package artifacts:
-
-- `manual-testing-playbook.md`
-- `cli-invocation/`
-- `model-dispatch/`
-- `hard-rules/`
-- `guards/`
-- `mirrors/`
-- `goal-hook/`
-- `fanout/`
-- `hub-routing/`
-- `hook-scenarios/`
-- `stress/`
-
----
-
-## 1. OVERVIEW
-
-### Purpose
-
-This playbook provides thirty-seven operator scenarios across nine category folders, plus fourteen adapter stress cells, validating the `cli-mistral-vibe` skill surface. Each scenario keeps its category identifier and links to one dedicated file with the complete execution contract.
-
-### When to Use
-
-- You are about to rely on a Vibe dispatch and need the current behavior confirmed rather than assumed.
-- A rule, mirror, guard or hook changed and you need to know which checks still hold.
-- A release decision needs evidence for the print-mode contract, the closed roster, the guard suites or the routing row.
-
-### Realistic Test Model
+## How to run
 
 1. A realistic user request reaches an orchestrator that has decided to use Mistral Vibe for one bounded task.
 2. The orchestrator reads the dispatch shape, picks one roster alias, composes the prompt with the persona inlined and keeps the run outside the checkout.
 3. The operator captures the exact command, the scratch folder, the disposable home, stdout, stderr and the exit code separately.
 4. The scenario passes only when its stated signals appear and the user-visible outcome is useful. A named blocker produces `SKIP`, never an assumed success.
 
-### What Each Scenario File Explains
+Command notation: A Vibe dispatch is written as `vibe -p TEXT ... </dev/null`. Config isolation is written as `VIBE_HOME="$RUN_DIR/.vibe-home" vibe ...`. Shell checks are written as `bash: <command>`. Runtime requests are written as `agent: <instruction>`. `->` separates sequential steps. `export.json` is read as one object. The verdict is the pair `exit_code` plus `outcome`. An exit code is supporting evidence. It never replaces the `export.json` pair.
 
-- The realistic user request that should trigger the Vibe route.
-- The exact Vibe-facing prompt.
-- The expected route, alias, home and workspace choices.
-- The observable signals and the evidence to capture.
-- The desired user-visible outcome.
-- The source files that justify the contract.
+### Run order
 
-Coverage note: this package covers print-mode invocation, the keyed roster alias, the eight hard rules and their sidecar, the spec-gate suite, the three generated mirrors, the goal hook suite and its first-turn injection, the adapter stress cells, and the routing front door and decision. The keyed scenarios cite saved captures from earlier runs; this review did not start `vibe`. The fourteen stress cells are hermetic and need no live provider step.
+Reserve one coordinator on the calling side and do not nest Vibe coordinators. Run static, mirror and guard-suite checks in parallel when they share no mutable state. Live Vibe commands may run concurrently: each run gets its own fresh `VIBE_HOME`. Pre-assign scenario IDs and their exact files before a wave starts. Use a fresh scratch folder and a fresh `VIBE_HOME` for every live Vibe command. Retain the transcript, `export.json`, stderr and exit code after every wave.
 
----
+Wave 1, static suites: `VIB-HR-001`, `VIB-HR-002`, `VIB-GRD-001`, `VIB-MIR-001`, `VIB-GOAL-001`, `VIB-FAN-001`. Wave 2, cite-only keyed evidence: `VIB-CLI-001`, `VIB-MOD-001`, `VIB-GOAL-002`. Wave 3, routing: `VIB-ROUTE-001`, `VIB-ROUTE-002`. Wave 4, live hook conversations: `VIB-HK-001` to `VIB-HK-030`, one runner process at a time.
 
-## 2. GLOBAL PRECONDITIONS
+## Rules
+
+### Preconditions
 
 1. The working directory is the repository root and contains `.git/`.
 2. For any live Vibe step, `command -v vibe` returns a path and `vibe --version </dev/null` reports `vibe 3.2.4` or a later 3.2 patch.
@@ -89,9 +102,7 @@ Coverage note: this package covers print-mode invocation, the keyed roster alias
 8. A cite-only scenario names a recorded evidence path that exists on disk, and the operator reads the field from that file before citing it.
 9. No scenario is destructive. Every live command runs in a scratch folder, and the only writes it may make stay inside that folder.
 
----
-
-## 3. GLOBAL EVIDENCE REQUIREMENTS
+### Evidence
 
 - The realistic user request and the exact Vibe prompt.
 - The complete command sequence, including the scratch folder and the `VIBE_HOME` path.
@@ -102,230 +113,26 @@ Coverage note: this package covers print-mode invocation, the keyed roster alias
 - The cited evidence path when a scenario reads a saved capture instead of launching Vibe.
 - The final user-visible outcome and a `PASS`, `FAIL` or `SKIP` verdict with a reason.
 
----
+### Review
 
-## 4. DETERMINISTIC COMMAND NOTATION
+For each scenario, check: preconditions and isolation boundaries were satisfied; the exact prompt and command sequence were used; expected output, file, config or test signals are present; the exit code is recorded as supporting evidence, never as the sole success signal; the verdict rationale is explicit and reproducible. Never use a cited capture as evidence for a behavior it did not exercise, and never use a lineage result as evidence for the hard-rule-checked dispatch shape. A result recorded before the home hooks were rendered is not evidence that a guard or the goal slice ran. For hook scenarios, each turn's check reads a journal record or a file the hook wrote, never the reply text alone, because a Vibe deny leaves the session at exit 0. The gate must deny an unanswered interactive write and must never deny a child dispatch.
 
-- A Vibe dispatch is written as `vibe -p TEXT ... </dev/null`, with the prompt in the argument.
-- Config isolation is written as `VIBE_HOME="$RUN_DIR/.vibe-home" vibe ...`.
-- Shell checks are written as `bash: <command>`.
-- Runtime requests are written as `agent: <instruction>`.
-- `->` separates sequential steps in a command-sequence cell.
-- `export.json` is read as one object. The verdict is the pair `exit_code` plus `outcome`.
-- An exit code is supporting evidence. It never replaces the `export.json` pair.
-- A recorded capture is read with a `node -e` reader that prints the fields the scenario asserts.
+`PASS`: every acceptance check in the scenario's declared scope is true. `FAIL`: an expected behavior is contradicted, a required command fails for a reason inside the scenario's scope, or the evidence is incomplete without a valid blocker. `SKIP`: a specific named blocker prevents the declared check.
 
----
-
-## 5. REVIEW PROTOCOL AND RELEASE READINESS
-
-### Inputs Required
-
-1. `manual-testing-playbook.md`
-2. All thirty-seven linked operator scenario files under the nine category folders
-3. The fourteen linked stress files under `stress/`
-4. Real command transcripts or cited captured evidence for every executable scenario
-5. The scenario coverage map in section 19
-6. Triage notes for every `FAIL` or `SKIP` result
-
-### Scenario Acceptance Rules
-
-For each scenario, check:
-
-1. Preconditions and isolation boundaries were satisfied.
-2. The exact prompt and command sequence were used.
-3. Expected output, file, config or test signals are present.
-4. The exit code is recorded as supporting evidence, never as the sole success signal.
-5. The verdict rationale is explicit and reproducible.
-
-Scenario verdict:
-
-- `PASS`: every acceptance check in the scenario's declared scope is true.
-- `FAIL`: an expected behavior is contradicted, a required command fails for a reason inside the scenario's scope, or the evidence is incomplete without a valid blocker.
-- `SKIP`: a specific named blocker prevents the declared check, such as a missing provider credential.
-
-### Feature Verdict Rules
-
-- `PASS`: all mapped scenarios are `PASS`, or a documented `SKIP` sits outside the feature's executable core.
-- `FAIL`: any mapped scenario has an unexplained `FAIL`.
-- `SKIP`: every mapped scenario is blocked by a named blocker.
-
-### Release Readiness Rule
-
-A release passes only when:
-
-1. No scenario has an unresolved `FAIL`.
-2. The print-mode scenario `VIB-CLI-001`, the keyed alias scenario `VIB-MOD-001`, the hard-rule suite `VIB-HR-001` and the spec-gate suite `VIB-GRD-001` have evidence.
-3. The mirror suite `VIB-MIR-001`, the goal suite `VIB-GOAL-001`, the adapter stress file `VIB-FAN-001` and both routing scenarios `VIB-ROUTE-001` and `VIB-ROUTE-002` pass on the current tree.
-4. All thirty-seven operator IDs and all fourteen stress IDs map to exactly one scenario file.
-5. The root document and every scenario file pass the required document checks.
-
-### Root-vs-Scenario Rule
+Feature verdict rules: `PASS` when all mapped scenarios are `PASS`, or a documented `SKIP` sits outside the feature's executable core. `FAIL` when any mapped scenario has an unexplained `FAIL`. `SKIP` when every mapped scenario is blocked by a named blocker.
 
 Keep global verdict logic, isolation policy and wave planning here. Keep exact prompts, command transcripts, feature-specific caveats and scenario verdicts in the matching scenario files.
 
----
+### Result persistence
 
-## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
+<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome, its reason and its evidence path are saved into `system-cli-orchestration/manual-testing-playbook/z_benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` by `record-playbook-run.cjs`, the one writer for run folders. The mode carries no `manual-testing-playbook/z_benchmark/` of its own, so its runs land in the hub's report tree through `--reports`, and a run never edits the scenario files. Save a run from the repository root with `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs --playbook .skilled/skills/system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook --reports .skilled/skills/system-cli-orchestration/manual-testing-playbook/z_benchmark/reports --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`. The verdicts first recorded in the scenario files are in the `2026-11-14--` and `2026-11-15--manual-testing-playbook--recorded-results` run folders there.
 
-### Purpose
+## Release
 
-This section records safe execution waves for the manual-testing package. It does not grant Vibe permission to become the outer conductor and it does not relax the dispatch rules.
+A release passes only when: no scenario has an unresolved `FAIL`; the print-mode scenario `VIB-CLI-001`, the keyed alias scenario `VIB-MOD-001`, the hard-rule suite `VIB-HR-001` and the spec-gate suite `VIB-GRD-001` have evidence; the mirror suite `VIB-MIR-001`, the goal suite `VIB-GOAL-001`, the adapter stress file `VIB-FAN-001` and both routing scenarios `VIB-ROUTE-001` and `VIB-ROUTE-002` pass on the current tree; all operator IDs and all stress IDs map to exactly one scenario file; the root document and every scenario file pass the required document checks.
 
-### Operational Rules
-
-1. Reserve one coordinator on the calling side and do not nest Vibe coordinators.
-2. Run static, mirror and guard-suite checks in parallel when they share no mutable state.
-3. Live Vibe commands may run concurrently: each run gets its own fresh `VIBE_HOME`, and Vibe serializes keychain refreshes across processes with a lock keyed to the OS user and keychain slot, so 20 or more concurrent runs share one sign-in safely.
-4. Pre-assign scenario IDs and their exact files before a wave starts.
-5. Use a fresh scratch folder and a fresh `VIBE_HOME` for every live Vibe command.
-6. Retain the transcript, `export.json`, stderr and exit code after every wave.
-7. Never use a cited capture as evidence for a behavior it did not exercise, and never use a lineage result as evidence for the hard-rule-checked dispatch shape. A result recorded before the home hooks were rendered is not evidence that a guard or the goal slice ran.
-
-### Recommended Wave Layout
-
-- Wave 1, static suites: `VIB-HR-001`, `VIB-HR-002`, `VIB-GRD-001`, `VIB-MIR-001`, `VIB-GOAL-001`, `VIB-FAN-001`.
-- Wave 2, cite-only keyed evidence: `VIB-CLI-001`, `VIB-MOD-001`, `VIB-GOAL-002`.
-- Wave 3, routing: `VIB-ROUTE-001`, `VIB-ROUTE-002`.
-- Wave 4, live hook conversations: `VIB-HK-001` to `VIB-HK-030`, one runner process at a time, because the runner's repository snapshot treats a sibling run's evidence write as a repository change.
-
-### What Belongs In Scenario Files
-
-- One realistic user request and one canonical prompt.
-- One exact command sequence.
-- Expected signals and captured evidence.
-- `PASS`, `FAIL` or `SKIP` criteria.
-- Scenario-specific credential, home or workspace boundaries.
-
----
-
-## 7. CLI INVOCATION (`VIB-CLI-001`)
-
-This category covers the print-mode invocation surface and the one record a caller may trust. The recorded run proves print mode and the outcome record; the isolation rules are checked statically in the hard-rule category.
-
-- `VIB-CLI-001`: [First-turn print-mode run](cli-invocation/first-turn-print-mode.md)
-
----
-
-## 8. MODEL DISPATCH (`VIB-MOD-001`)
-
-This category covers one keyed request on a roster alias. The run must exit `0` and end with the `0`/`finished` pair, and the alias must resolve to a `mistral`-provider row with `thinking = "max"`.
-
-- `VIB-MOD-001`: [Keyed roster alias dispatch](model-dispatch/keyed-roster-alias-dispatch.md)
-
----
-
-## 9. HARD RULES (`VIB-HR-001..VIB-HR-002`)
-
-This category covers the eight fail-closed rules and the sidecar the preflight reads. One suite exercises every rule through the shared evaluator; one reader checks the sidecar's count, ids and severities.
-
-- `VIB-HR-001`: [Dispatch rule-check suite](hard-rules/dispatch-rule-check-suite.md)
-- `VIB-HR-002`: [Hard-rule sidecar integrity](hard-rules/hard-rule-sidecar-integrity.md)
-
----
-
-## 10. GUARD SUITES (`VIB-GRD-001`)
-
-This category covers the spec-gate suite in the Vibe repo-guards bundle. The gate must deny an unanswered interactive write and must never deny a child dispatch.
-
-- `VIB-GRD-001`: [Repo-guards spec-gate suite](guards/spec-gate-suite.md)
-
----
-
-## 11. GENERATED MIRRORS (`VIB-MIR-001`)
-
-This category covers the three generated `.vibe/` trees and their `--check` mode. A drift check fails without writing, so it is safe to run on every review.
-
-- `VIB-MIR-001`: [Sync generator checks](mirrors/sync-generator-checks.md)
-
----
-
-## 12. GOAL AND CONTEXT HOOK (`VIB-GOAL-001..VIB-GOAL-002`)
-
-This category covers the goal slice renderer and the one `session_start` entry that injects it. The suite proves the three input cases; the recorded first turn proves the slice reached the session.
-
-- `VIB-GOAL-001`: [Goal hook suite](goal-hook/goal-hook-suite.md)
-- `VIB-GOAL-002`: [First-turn goal injection](goal-hook/first-turn-goal-injection.md)
-
----
-
-## 13. FAN-OUT EXECUTOR (`VIB-FAN-001`)
-
-This category covers the shared runtime's `cli-mistral-vibe` adapter through its checked-in stress file. The hermetic cells build the argv, close stdin, apply the budgets and read the outcome; the live probe is the one cell behind a switch.
-
-- `VIB-FAN-001`: [CLI adapter stress cells](fanout/adapter-stress-cells.md)
-
----
-
-## 14. HUB ROUTING (`VIB-ROUTE-001..VIB-ROUTE-002`)
-
-This category covers the routing front door and the decision behind it. The front door must answer deterministically and fail safe; the compiled decision and the legacy router must both name the mode.
-
-- `VIB-ROUTE-001`: [Front-door compiled decision](hub-routing/front-door-compiled-decision.md)
-- `VIB-ROUTE-002`: [Compiled decision and router row](hub-routing/compiled-decision-and-router-row.md)
-
----
-
-## 15. HOOK AND PLUGIN UTILIZATION (`VIB-HK-001..VIB-HK-030`)
-
-This category covers every Vibe hook, hook part, generated mirror and the hooks renderer through scripted conversations played by the shared conversation runner's `vibe` adapter. Each turn's check reads a journal record or a file the hook wrote, never the reply text alone, because a Vibe deny leaves the session at exit 0.
-
-The live verdict for each scenario, with the date, commit and model of the run, is kept in the verdict table at `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/022-vibe-hook-playbook-and-live-scenarios/scratch/verdicts.md`. Each run's `result.json` records the model as `vibe_model`, read from the session's own metadata. A verdict holds only for the code it ran on, so rerun a scenario after any change to the hook it judges.
-
-- `VIB-HK-001`: [Spec gate classify opens the gate for an unbound write request](hook-scenarios/spec-gate-classify.md)
-- `VIB-HK-002`: [Strict spec gate refuses the first write while the gate is open](hook-scenarios/spec-gate-deny.md)
-- `VIB-HK-003`: [Turn-start advisor adds the skill advisor brief once](hook-scenarios/turn-start-advisor.md)
-- `VIB-HK-004`: [Turn-start delivers the turn-end completion advisory once](hook-scenarios/turn-start-completion-advisory.md)
-- `VIB-HK-005`: [Turn start raises the save nudge for a captured answer](hook-scenarios/turn-start-save-nudge.md)
-- `VIB-HK-006`: [Turn start re-injects the goal slice after a compaction](hook-scenarios/turn-start-compaction-reinjection.md)
-- `VIB-HK-007`: [A mid-turn compaction re-injects at the next tool call](hook-scenarios/compaction-post-tool.md)
-- `VIB-HK-008`: [Turn end sends a prose option menu back once](hook-scenarios/turn-end-ask-surface.md)
-- `VIB-HK-009`: [Turn-end leaves a completion advisory and never blocks](hook-scenarios/turn-end-completion.md)
-- `VIB-HK-010`: [Env secret guard refuses a dotenv read](hook-scenarios/env-secret-guard.md)
-- `VIB-HK-011`: [Dispatch preflight refuses a dispatch that breaks a hard rule](hook-scenarios/dispatch-preflight.md)
-- `VIB-HK-012`: [Overlay guard refuses a write an overlay owns](hook-scenarios/overlay-guard.md)
-- `VIB-HK-013`: [MCP route guard refuses a native call with a Code Mode manual](hook-scenarios/mcp-route-guard.md)
-- `VIB-HK-014`: [Git message gate refuses a bad commit message](hook-scenarios/git-message-gate.md)
-- `VIB-HK-015`: [Deep-loop guard refuses a dispatch whose mode disagrees with the registry](hook-scenarios/deep-loop-guard.md)
-- `VIB-HK-016`: [Post-edit quality returns a comment-hygiene finding in the tool result](hook-scenarios/post-edit-quality.md)
-- `VIB-HK-017`: [Dist freshness warns when an edit leaves a watched package's build behind](hook-scenarios/dist-freshness-edit.md)
-- `VIB-HK-018`: [Dist freshness warns when a spec validation command trusts a stale build](hook-scenarios/dist-freshness-shell.md)
-- `VIB-HK-020`: [An answered question becomes one decision record](hook-scenarios/decision-capture-ask.md)
-- `VIB-HK-021`: [Session cleanup writes its log line when the session closes](hook-scenarios/session-cleanup-end.md)
-- `VIB-HK-022`: [Rendered home hooks bind every repository hook](hook-scenarios/render-home-hooks.md)
-- `VIB-HK-023`: [A request that needs a repository skill loads it from the .vibe/skills mirror](hook-scenarios/skills-mirror.md)
-- `VIB-HK-024`: [A request that needs a repository agent spawns it from the .vibe/agents mirror](hook-scenarios/agents-mirror.md)
-- `VIB-HK-025`: [A mirrored prompt from .vibe/prompts runs by name](hook-scenarios/prompts-mirror.md)
-- `VIB-HK-026`: [The manual relaunch tier hands off and a fresh session claims it](hook-scenarios/relaunch-manual-tier.md)
-- `VIB-HK-027`: [The automatic relaunch tier nudges, ends and relaunches a Vibe session](hook-scenarios/relaunch-automatic-tier.md)
-- `VIB-HK-028`: [The model loads the skill the turn-start advisor brief names](hook-scenarios/turn-start-advisor-uptake.md)
-- `VIB-HK-029`: [A background shell command meets the same guards as a foreground one](hook-scenarios/process-start-shell-guard.md)
-- `VIB-HK-030`: [A command typed into a running background shell meets the shell guards](hook-scenarios/process-write-shell-guard.md)
-
----
-
-## 16. CLI ADAPTER STRESS MATRIX (`EC-001..EC-014`)
-
-The stress folder is maintained beside this index and covers the adapter's failure and boundary cells. Its cells are hermetic and run from the shared runtime's Vitest file.
-
-- `EC-001`: [Authentication failure](stress/auth-failure.md)
-- `EC-002`: [Model or balance failure](stress/model-or-balance.md)
-- `EC-003`: [Rate limit](stress/rate-limit.md)
-- `EC-004`: [Timeout](stress/timeout.md)
-- `EC-005`: [Stdin hang](stress/stdin-hang.md)
-- `EC-006`: [Child spec gate](stress/child-spec-gate.md)
-- `EC-007`: [Sandbox permission](stress/sandbox-permission.md)
-- `EC-008`: [Missing transport](stress/transport-missing.md)
-- `EC-009`: [Budget rejection](stress/budget-rejection.md)
-- `EC-010`: [Partial lineage death](stress/partial-lineage-death.md)
-- `EC-011`: [Orphan cleanup](stress/orphan-cleanup.md)
-- `EC-012`: [Worktree collision](stress/worktree-collision.md)
-- `EC-013`: [Node modules integrity](stress/node-modules-integrity.md)
-- `EC-014`: [Self invocation](stress/self-invocation.md)
-
----
-
-## 17. CURRENT EXECUTION BOUNDARIES
+## Current execution boundaries
 
 The print-mode contract is observed. The recorded first turn finished on `deepseek-flash` with `exit_code` `0` and `outcome` `finished`, and the same record carries the alias row with `thinking` `max`. That run passed `--prompt-file`, trusted the checkout root and ran from the root on purpose so the project hook would load, so it does not prove the scratch-cwd isolation; the hard-rule suite checks that shape statically.
 
@@ -335,11 +142,9 @@ The three generated mirrors are in sync at 11 agent profiles, 56 skill links and
 
 The routing front door serves the compiled decision for the `system-cli-orchestration` hub: `delegate to vibe` routes to `cli-mistral-vibe`, the activation manifest and the snapshot share policy hash `b3aa22f3...` at generation `5`, and the legacy hub router carries both the mode row and the keyword as the fallback.
 
----
+The live verdict for each hook scenario, with the date, commit and model of the run, is kept in the verdict table at `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/022-vibe-hook-playbook-and-live-scenarios/scratch/verdicts.md`. Each run's `result.json` records the model as `vibe_model`, read from the session's own metadata. A verdict holds only for the code it ran on, so rerun a scenario after any change to the hook it judges.
 
-## 18. AUTOMATED TEST CROSS-REFERENCE
-
-The `cli-mistral-vibe` packet owns the dispatch contract around the `vibe` binary and the `.vibe/` composition layers. The manual playbook remains the operator-visible validation surface for dispatch behavior.
+## Automated test cross-reference
 
 | Test Surface | Coverage | Playbook Overlap |
 |---|---|---|
@@ -360,95 +165,3 @@ The `cli-mistral-vibe` packet owns the dispatch contract around the `vibe` binar
 | `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs` | Five-section scenario contract, verdicts, index bijection | This root playbook |
 
 No automated test covers a live keyed model turn or a live research lineage. Those stay manual or cited, and the recorded captures carry that part of the verdict.
-
-The operator validator checks structure, verdict vocabulary, prompt synchronization and local links. It does not execute a scenario or judge whether an answer is useful, so the recorded result and its cited evidence carry that part of the verdict.
-
----
-
-## 19. FEATURE CATALOG CROSS-REFERENCE INDEX
-
-The catalog entry for this mode lives under the `system-cli-orchestration` feature catalog. Each row below links to its scenario file; the catalog column is intentionally absent because the catalog owns its own feature ids.
-
-### CLI INVOCATION
-
-- VIB-CLI-001: [First-turn print-mode run](cli-invocation/first-turn-print-mode.md)
-
-### MODEL DISPATCH
-
-- VIB-MOD-001: [Keyed roster alias dispatch](model-dispatch/keyed-roster-alias-dispatch.md)
-
-### HARD RULES
-
-- VIB-HR-001: [Dispatch rule-check suite](hard-rules/dispatch-rule-check-suite.md)
-- VIB-HR-002: [Hard-rule sidecar integrity](hard-rules/hard-rule-sidecar-integrity.md)
-
-### GUARD SUITES
-
-- VIB-GRD-001: [Repo-guards spec-gate suite](guards/spec-gate-suite.md)
-
-### GENERATED MIRRORS
-
-- VIB-MIR-001: [Sync generator checks](mirrors/sync-generator-checks.md)
-
-### GOAL AND CONTEXT HOOK
-
-- VIB-GOAL-001: [Goal hook suite](goal-hook/goal-hook-suite.md)
-- VIB-GOAL-002: [First-turn goal injection](goal-hook/first-turn-goal-injection.md)
-
-### FAN-OUT EXECUTOR
-
-- VIB-FAN-001: [CLI adapter stress cells](fanout/adapter-stress-cells.md)
-
-### HUB ROUTING
-
-- VIB-ROUTE-001: [Front-door compiled decision](hub-routing/front-door-compiled-decision.md)
-- VIB-ROUTE-002: [Compiled decision and router row](hub-routing/compiled-decision-and-router-row.md)
-
-### HOOK AND PLUGIN UTILIZATION
-
-- VIB-HK-001: [Spec gate classify opens the gate for an unbound write request](hook-scenarios/spec-gate-classify.md)
-- VIB-HK-002: [Strict spec gate refuses the first write while the gate is open](hook-scenarios/spec-gate-deny.md)
-- VIB-HK-003: [Turn-start advisor adds the skill advisor brief once](hook-scenarios/turn-start-advisor.md)
-- VIB-HK-004: [Turn-start delivers the turn-end completion advisory once](hook-scenarios/turn-start-completion-advisory.md)
-- VIB-HK-005: [Turn start raises the save nudge for a captured answer](hook-scenarios/turn-start-save-nudge.md)
-- VIB-HK-006: [Turn start re-injects the goal slice after a compaction](hook-scenarios/turn-start-compaction-reinjection.md)
-- VIB-HK-007: [A mid-turn compaction re-injects at the next tool call](hook-scenarios/compaction-post-tool.md)
-- VIB-HK-008: [Turn end sends a prose option menu back once](hook-scenarios/turn-end-ask-surface.md)
-- VIB-HK-009: [Turn-end leaves a completion advisory and never blocks](hook-scenarios/turn-end-completion.md)
-- VIB-HK-010: [Env secret guard refuses a dotenv read](hook-scenarios/env-secret-guard.md)
-- VIB-HK-011: [Dispatch preflight refuses a dispatch that breaks a hard rule](hook-scenarios/dispatch-preflight.md)
-- VIB-HK-012: [Overlay guard refuses a write an overlay owns](hook-scenarios/overlay-guard.md)
-- VIB-HK-013: [MCP route guard refuses a native call with a Code Mode manual](hook-scenarios/mcp-route-guard.md)
-- VIB-HK-014: [Git message gate refuses a bad commit message](hook-scenarios/git-message-gate.md)
-- VIB-HK-015: [Deep-loop guard refuses a dispatch whose mode disagrees with the registry](hook-scenarios/deep-loop-guard.md)
-- VIB-HK-016: [Post-edit quality returns a comment-hygiene finding in the tool result](hook-scenarios/post-edit-quality.md)
-- VIB-HK-017: [Dist freshness warns when an edit leaves a watched package's build behind](hook-scenarios/dist-freshness-edit.md)
-- VIB-HK-018: [Dist freshness warns when a spec validation command trusts a stale build](hook-scenarios/dist-freshness-shell.md)
-- VIB-HK-020: [An answered question becomes one decision record](hook-scenarios/decision-capture-ask.md)
-- VIB-HK-021: [Session cleanup writes its log line when the session closes](hook-scenarios/session-cleanup-end.md)
-- VIB-HK-022: [Rendered home hooks bind every repository hook](hook-scenarios/render-home-hooks.md)
-- VIB-HK-023: [A request that needs a repository skill loads it from the .vibe/skills mirror](hook-scenarios/skills-mirror.md)
-- VIB-HK-024: [A request that needs a repository agent spawns it from the .vibe/agents mirror](hook-scenarios/agents-mirror.md)
-- VIB-HK-025: [A mirrored prompt from .vibe/prompts runs by name](hook-scenarios/prompts-mirror.md)
-- VIB-HK-026: [The manual relaunch tier hands off and a fresh session claims it](hook-scenarios/relaunch-manual-tier.md)
-- VIB-HK-027: [The automatic relaunch tier nudges, ends and relaunches a Vibe session](hook-scenarios/relaunch-automatic-tier.md)
-- VIB-HK-028: [The model loads the skill the turn-start advisor brief names](hook-scenarios/turn-start-advisor-uptake.md)
-- VIB-HK-029: [A background shell command meets the same guards as a foreground one](hook-scenarios/process-start-shell-guard.md)
-- VIB-HK-030: [A command typed into a running background shell meets the shell guards](hook-scenarios/process-write-shell-guard.md)
-
-### CLI ADAPTER STRESS MATRIX
-
-- EC-001: [Authentication failure](stress/auth-failure.md)
-- EC-002: [Model or balance failure](stress/model-or-balance.md)
-- EC-003: [Rate limit](stress/rate-limit.md)
-- EC-004: [Timeout](stress/timeout.md)
-- EC-005: [Stdin hang](stress/stdin-hang.md)
-- EC-006: [Child spec gate](stress/child-spec-gate.md)
-- EC-007: [Sandbox permission](stress/sandbox-permission.md)
-- EC-008: [Missing transport](stress/transport-missing.md)
-- EC-009: [Budget rejection](stress/budget-rejection.md)
-- EC-010: [Partial lineage death](stress/partial-lineage-death.md)
-- EC-011: [Orphan cleanup](stress/orphan-cleanup.md)
-- EC-012: [Worktree collision](stress/worktree-collision.md)
-- EC-013: [Node modules integrity](stress/node-modules-integrity.md)
-- EC-014: [Self invocation](stress/self-invocation.md)

@@ -1,6 +1,6 @@
 ---
 title: "DOC-399 -- Doctor install"
-description: "Manual scenario validating that /doctor:install list prints the six ordered setup steps, and that a guided run with --root and --runtimes prints the two build checks, the symlink check lines for the target repo and the checklist with each step's class, then stops without writing anything."
+description: "/doctor:install list prints six ordered steps, and a guided run with --root and --runtimes prints the build and symlink checks, then writes nothing."
 version: 1.0.1.0
 id: doctor-commands-doctor-install
 expected_workflow_mode: UNKNOWN

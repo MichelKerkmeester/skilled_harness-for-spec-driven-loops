@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, repair and upgrade"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 1.6.5.0
+version: 1.6.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -226,6 +226,8 @@ Use this to fix anchor structure in a packet's `spec.md`. It handles two defects
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/heal-spec-docs.cjs` | Code | Detects duplicate pairs and the nested questions opener, renames or moves them and writes the result atomically |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/heal-anchor-repair.vitest.ts` | Test | Covers the glued duplicate removal, the nested questions move, the suffix collision and the ambiguous overlap refusal |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/anchor-repair-sample.vitest.ts` | Test | Runs the dry run and apply over a frozen sample of nested questions layouts |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/heal-spec-docs-anchor-repair-dry-run.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/heal-spec-docs-anchor-repair-apply.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -280,6 +282,7 @@ Use this to restore the scaffold values that a packet's documents lost. Each mod
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/heal-spec-docs.cjs` | Code | Runs the five lane modes in order, applies or previews their edits and reports each refusal |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/heal-lane-modes.vitest.ts` | Test | Covers each lane mode's positive case, its refusals and its idempotence |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/heal-provenance.vitest.ts` | Test | Covers the header-add stamp and the cases where a plan must be left alone |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/heal-spec-docs-lane-modes.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -324,6 +327,7 @@ Use this before a migration to learn which spec layout a checkout uses and how f
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/repo-era.mjs` | Code | Classifies the layout, walks the packets, tallies the signals and prints the JSON report |
 | `.skilled/skills/system-spec-kit/runtime/cli/retrieval/lib/corpus.mjs` | Code | Supplies the shared corpus walk and the git-ignored path list the classifier starts from |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/repo-era.vitest.ts` | Test | Covers packet counting, the v3 and v4 root distinction, the alias case and the level mismatch tally |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/repo-era-report.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -355,6 +359,7 @@ Run this to repair packet metadata coverage for research iteration trees. It is 
 | `runtime/cli/continuity/backfill-research-metadata.ts` | Code | Creates missing metadata files for research iteration folders |
 | `runtime/cli/core/workflow.ts` | Code | Invokes the research backfill step from the canonical save workflow when research children are present |
 | `runtime/cli/tests/backfill-research-metadata.vitest.ts` | Test | Backfill behavior for missing-vs-complete research iteration folders |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/research-metadata-backfill.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -404,6 +409,8 @@ Use this when an upgrade-legacy apply needs a way back. The command writes a rev
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-legacy.mjs` | Code | Writes and completes the reversibility manifest and its before-image sidecars, reads the manifest back for interruption and refuses the git, interrupted and v3 layout cases |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/upgrade-legacy-core-a.vitest.ts` | Test | Covers the dry run and apply paths, including the unwritable manifest case |
 | `.skilled/skills/system-spec-kit/runtime/tests/upgrade-baseline.vitest.ts` | Test | Covers how the baseline the run records is read back on a later dry run |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/upgrade-legacy-refusal-without-git.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/upgrade-legacy-apply-manifest.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -456,6 +463,7 @@ Read this report before you approve an upgrade-legacy apply. The dry run predict
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/repo-era.mjs` | Code | Supplies the layout block the dry run prints near its end |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/upgrade-legacy-core-a.vitest.ts` | Test | Checks that the dry run Downgrades match the baseline the apply run records |
 | `.skilled/skills/system-spec-kit/runtime/tests/upgrade-baseline.vitest.ts` | Test | Checks which recorded entries are downgraded and which stay errors |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/upgrade-legacy-dry-run.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

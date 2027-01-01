@@ -1,7 +1,7 @@
 ---
 title: "DRV-034 -- Review reducer fails closed on corruption and missing anchors"
 description: "Verify that malformed JSONL exits 2 unless --lenient is passed, and missing machine-owned anchors block reducer writes unless --create-missing-anchors is used."
-version: 1.11.2.0
+version: 1.11.3.0
 ---
 
 # DRV-034 -- Review reducer fails closed on corruption and missing anchors
@@ -79,6 +79,7 @@ Privilege `reduce-state.cjs` for exit semantics and `review-reducer-fail-closed.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
+| [Findings registry](../../references/feature-catalog/features--state-management.md#findings-registry) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -96,4 +97,3 @@ Privilege `reduce-state.cjs` for exit semantics and `review-reducer-fail-closed.
 - Playbook ID: DRV-034
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/fail-closed-reducer.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

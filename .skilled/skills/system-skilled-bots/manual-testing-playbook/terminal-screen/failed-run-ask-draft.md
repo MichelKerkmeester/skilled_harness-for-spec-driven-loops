@@ -1,6 +1,6 @@
 ---
 title: "BOT-194 -- A failed run offers `ask why` in the command menu and opens Chat with an unsent question, setting a typed draft aside"
-description: "This scenario proves that on a failed run of a chat bot the command menu's `ask why` entry asks why, that it opens Chat on that bot with the line `Run <run id> failed: crash (environment). What went wrong?` in typing mode, and that a typed draft is set aside by the same rule `Ctrl+S` uses rather than overwritten, with a second press leaving the composer as it stands."
+description: "This scenario proves that the menu's `ask why` entry opens Chat on a failed run with an unsent question and sets a typed draft aside."
 version: 1.0.14.0
 ---
 

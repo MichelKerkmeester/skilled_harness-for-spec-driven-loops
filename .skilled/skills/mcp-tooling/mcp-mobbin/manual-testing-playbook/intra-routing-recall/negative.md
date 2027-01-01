@@ -3,7 +3,7 @@ id: MB-N01
 category: intra-routing-recall
 stage: negative
 title: 'Negative: out of domain'
-description: "This scenario validates the negative/out-of-domain control for `MB-N01`. It focuses on confirming a generic SQL-optimization prompt, which shares zero INTENT_MODEL keywords with any mcp-mobbin intent, produces a zero-score UNKNOWN_FALLBACK route rather than a false-positive match."
+description: "A generic SQL-optimization prompt sharing zero INTENT_MODEL keywords produces a zero-score UNKNOWN_FALLBACK route."
 expected_intent: none
 expected_resources: []
 blindToRouterKeywords: false

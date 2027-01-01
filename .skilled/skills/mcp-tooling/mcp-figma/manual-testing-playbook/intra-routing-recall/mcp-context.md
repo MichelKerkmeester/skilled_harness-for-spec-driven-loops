@@ -3,7 +3,7 @@ id: FG-R05
 category: intra_routing_recall
 stage: routing
 title: 'MCP context routing'
-description: "This scenario validates MCP_CONTEXT routing for `FG-R05`. It focuses on confirming the mcp-figma smart router's INTENT_MODEL classifier and RESOURCE_MAP load the Figma MCP routes reference, the paste-ready manual and .env snippets, and the CLI baseline for an optional MCP-context-pull prompt."
+description: "This scenario validates MCP_CONTEXT routing for `FG-R05`. It focuses on confirming the router loads the MCP routes reference and CLI baseline for an MCP-context prompt."
 expected_intent: MCP_CONTEXT
 expected_resources:
   - references/mcp-wiring.md

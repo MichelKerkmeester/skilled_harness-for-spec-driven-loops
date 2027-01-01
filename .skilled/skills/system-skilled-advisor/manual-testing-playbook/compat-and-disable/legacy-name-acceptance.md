@@ -6,7 +6,7 @@ trigger_phrases:
   - "legacy name acceptance"
   - "legacy advisor names"
   - "old advisor names"
-version: 0.8.8.0
+version: 0.8.9.0
 id: CP-005
 category: compat_and_disable
 stage: routing
@@ -89,6 +89,12 @@ node --test .opencode/plugins/tests/system-skilled-advisor.test.cjs
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Legacy Name Compatibility](../../references/feature-catalog/features--cli-surface.md#legacy-name-compatibility) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - `.skilled/bin/lib/legacy-advisor-env.cjs`

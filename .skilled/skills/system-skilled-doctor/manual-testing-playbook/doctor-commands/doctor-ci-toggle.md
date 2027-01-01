@@ -1,6 +1,6 @@
 ---
 title: "DOC-394 -- Doctor CI toggle"
-description: "Manual scenario validating that /doctor:ci toggle prints the SKILLED_CI switch plan and approval prompt, changes nothing on a no answer, sets and clears the variable on a yes, and refuses an undocumented variable name."
+description: "/doctor:ci toggle prints the SKILLED_CI plan and prompt, changes nothing on a no, sets and clears SKILLED_CI on a yes, and refuses undocumented names."
 version: 1.0.5.0
 id: doctor-commands-doctor-ci-toggle
 expected_workflow_mode: UNKNOWN

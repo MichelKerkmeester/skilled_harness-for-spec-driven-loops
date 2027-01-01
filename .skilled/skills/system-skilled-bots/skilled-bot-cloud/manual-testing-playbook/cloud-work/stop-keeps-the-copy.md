@@ -1,6 +1,6 @@
 ---
 title: "BOT-214 -- Stop keeps the copy"
-description: "This scenario validates `bots cloud stop` for `BOT-214`. It focuses on `stopped pb-stop-job.` with the job then reading stopped. It also focuses on `show` still reading the job after the stop."
+description: "This scenario validates `bots cloud stop` for `BOT-214`. It focuses on `stopped pb-stop-job.` with `list` reading stopped and `show` still reading the job after the stop."
 version: 1.0.4.0
 ---
 

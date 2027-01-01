@@ -1,7 +1,7 @@
 ---
 title: "DR-010 -- Progressive synthesis behavior for research/research.md"
 description: "Verify that `research/research.md` remains workflow-owned while progressive updates are allowed when `progressiveSynthesis` is enabled."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-010 -- Progressive synthesis behavior for research/research.md
@@ -65,7 +65,7 @@ Use the runtime agent’s Step 7 and the README configuration table to resolve t
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Progressive synthesis](../../references/feature-catalog/features--state-and-output.md#progressive-synthesis) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +85,3 @@ Use the runtime agent’s Step 7 and the README configuration table to resolve t
 - Playbook ID: DR-010
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/progressive-synthesis-behavior-for-research-md.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

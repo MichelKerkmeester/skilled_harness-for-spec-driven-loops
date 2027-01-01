@@ -1,7 +1,7 @@
 ---
 title: "FAIL-002 -- Empty Queue Is Valid"
-description: "This scenario validates Empty Queue Is Valid for `FAIL-002`. Objective: Verify `cupt list --tag nonexistent_xyz --json` returns `[]` with exit 0 — not a."
-version: 1.0.3.0
+description: "`cupt list --tag nonexistent_xyz --json` returns `[]` with exit 0, proving an empty queue is valid and not an error."
+version: 1.0.4.0
 ---
 
 # FAIL-002 -- Empty Queue Is Valid
@@ -29,6 +29,8 @@ Verify `cupt list --tag nonexistent_xyz --json` returns `[]` with exit 0 — not
 
 ---
 
+This file also covers CU-034 (empty queue handling: prompt `"Fetch tasks with a tag that doesn't exist."`). Root page command for FAIL-002: `cupt list --tag nonexistent --json` returns `[]` with exit 0.
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -51,6 +53,7 @@ Verify `cupt list --tag nonexistent_xyz --json` returns `[]` with exit 0 — not
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [List assigned](../../references/feature-catalog/features--cupt-tasks.md#list-assigned) | Feature catalog source |
+| [JSON output flag](../../references/feature-catalog/features--cupt-setup-and-time.md#json-output-flag) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -65,5 +68,6 @@ Verify `cupt list --tag nonexistent_xyz --json` returns `[]` with exit 0 — not
 
 - Group: Recovery
 - Playbook ID: FAIL-002
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#list-assigned` (CU-034)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `recovery-and-failure/empty-queue.md`

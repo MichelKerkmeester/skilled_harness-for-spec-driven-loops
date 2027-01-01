@@ -3,11 +3,11 @@ id: RB-005
 category: runtime_and_backend
 stage: runtime
 title: "RB-005: Widened Sandbox Refusal and Conformance Probe"
-description: "Verify the strict sandbox-widening policy refuses a cli-pi write lineage before any lineage directory exists, and that the conformance probe reports one measured row per confining mode."
+description: "Verify the sandbox-widening policy refuses a cli-pi write lineage before any directory exists, and the probe reports one row per confining mode."
 expected_intent: research
 expected_workflow_mode: research
 expected_leaf_resources: []
-version: "1.0.1.0"
+version: "1.0.2.0"
 ---
 
 # RB-005: Widened Sandbox Refusal and Conformance Probe
@@ -192,3 +192,4 @@ Automated coverage lives in `runtime/tests/unit/fanout-run.vitest.ts`,
 and `runtime/tests/unit/sandbox-conformance-judge.vitest.ts`. This scenario exists because the
 verdict that matters comes from a live executor: only a real CLI can contradict the mode its
 capability row claims, and the judge is pinned without one.
+- Feature file path: `runtime-and-backend/sandbox-widening-refusal-and-probe.md`

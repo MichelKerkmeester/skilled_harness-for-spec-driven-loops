@@ -1,7 +1,7 @@
 ---
 title: "DRV-011 -- Cross-reference verification detects misalignment"
 description: "Verify that cross-reference checks (spec_code, checklist_evidence, skill_agent protocols) detect misalignment between documentation and implementation."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-011 -- Cross-reference verification detects misalignment
@@ -65,7 +65,8 @@ Check the review-mode-contract.yaml for the full cross-reference protocol defini
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [Traceability](../../references/feature-catalog/features--review-dimensions.md#traceability) | Matching feature catalog entry |
+| [Iteration dispatch](../../references/feature-catalog/features--run-flow.md#iteration-dispatch) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +85,3 @@ Check the review-mode-contract.yaml for the full cross-reference protocol defini
 - Playbook ID: DRV-011
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/cross-reference-verification-detects-misalignment.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

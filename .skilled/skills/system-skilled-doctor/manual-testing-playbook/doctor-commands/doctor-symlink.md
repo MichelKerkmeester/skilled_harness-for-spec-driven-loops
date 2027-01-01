@@ -1,6 +1,6 @@
 ---
 title: "DOC-398 -- Doctor symlink"
-description: "Manual scenario validating that /doctor:symlink check reports every framework entry in a scratch repo, that link prints a plan and a digest and writes nothing on a dry run, that the digest-carrying link merges a real .claude folder while keeping the repo's own file and adding the ignore lines, and that the printed unlink command returns the scratch repo to its starting state."
+description: "/doctor:symlink check reports every framework entry in a scratch repo, a dry-run link writes nothing, and the printed unlink restores the start state."
 version: 1.0.0.0
 id: doctor-commands-doctor-symlink
 expected_workflow_mode: UNKNOWN

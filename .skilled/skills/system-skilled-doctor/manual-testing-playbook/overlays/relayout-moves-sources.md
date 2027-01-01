@@ -1,6 +1,6 @@
 ---
 title: "SKD-009 -- Overlay relayout moves an off-layout source onto its layout path"
-description: "This scenario validates that status names an off-layout source on a LAYOUT line and still passes, that apply --relayout moves the copy, rewrites the manifest and points the layout link that reached the copy at its new path, and that the plain apply and status that follow both pass."
+description: "status names an off-layout source on a LAYOUT line yet passes, apply --relayout moves the copy and repoints its link, and plain apply and status pass."
 catalog_applicable: false
 version: 1.0.3.0
 ---

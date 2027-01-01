@@ -1,6 +1,6 @@
 ---
 title: "Fan-out single-executor parity for review loop"
-description: "Validate that all three fan-out YAML steps are fully bypassed in single-executor review mode, and that the if_absent branch is byte-identical to the original resolver."
+description: "Validate that fan-out YAML steps are bypassed in single-executor mode with byte-identical output."
 version: 1.11.1.0
 ---
 

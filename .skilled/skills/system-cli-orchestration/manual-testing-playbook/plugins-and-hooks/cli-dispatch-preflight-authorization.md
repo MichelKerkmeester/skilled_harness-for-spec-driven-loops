@@ -1,6 +1,6 @@
 ---
 title: "CLI Dispatch Preflight Authorization"
-description: "Manual scenario validating the shared dispatch inspector's classification (including quote-safe executor normalization) and the Pi preflight authorization/deny gate."
+description: "The shared dispatch inspector classifies quoted executor names and the Pi preflight gate allows or denies."
 trigger_phrases:
   - "dispatch preflight authorization"
   - "quoted executor bypass"
@@ -12,7 +12,7 @@ stage: routing
 expected_intent: UNKNOWN
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
-version: 1.4.5.0
+version: 1.4.6.0
 ---
 
 # CLI Dispatch Preflight Authorization
@@ -134,6 +134,12 @@ Reading of the evidence:
 ---
 
 ## 5. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Shared Dispatch Inspector And Pi Authorization Gate](../../references/feature-catalog/features.md#shared-dispatch-inspector-and-pi-authorization-gate) | Matching feature catalog entry |
 
 - Shared inspector core: `.skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs` (`inspectDispatch`, `matchDispatchShape`, `directExecutor`)
 - Shared inspector unit suite: `.skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs`

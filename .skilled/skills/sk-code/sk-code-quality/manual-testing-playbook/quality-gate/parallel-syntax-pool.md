@@ -2,7 +2,7 @@
 id: CQ-011
 category: quality_gate
 title: 'A multi-file change gets one syntax finding per bad file from the parallel pool'
-description: "This scenario validates the gate run for `CQ-011`. It builds a temporary repository with twenty changed `.mjs` files, two of them with a syntax error, and confirms the `syntax-node` check reports exactly one finding per bad file, reads every other file clean and ends inside its deadline. It then drives the pool helper directly to confirm input-order records and the usage error for a payload that is not JSON."
+description: "The `syntax-node` pool reports one finding per bad file on a twenty-file change inside its deadline and refuses non-JSON input."
 expected_intent: QUALITY
 expected_resources:
   - scripts/lib/parallel-node-check.cjs

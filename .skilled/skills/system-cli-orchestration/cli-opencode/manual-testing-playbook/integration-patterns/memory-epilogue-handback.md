@@ -1,6 +1,6 @@
 ---
 title: "CO-022 -- Memory Epilogue handback to generate-context.js"
-description: "This scenario validates the Memory Epilogue handback for `CO-022`. It focuses on confirming the dispatched OpenCode session emits a properly-delimited MEMORY_HANDBACK_START / END block with a structured JSON payload that the calling AI can extract and feed to generate-context.js."
+description: "The dispatched session emits a delimited memory handback block with JSON payload."
 version: 1.4.13.0
 ---
 

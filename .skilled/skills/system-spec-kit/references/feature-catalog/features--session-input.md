@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, session input"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 2.7.4.0
+version: 2.7.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -161,6 +161,7 @@ cd .skilled/skills/system-spec-kit/runtime/cli && npx vitest run --config ../../
 | `runtime/cli/tests/task-enrichment.vitest.ts` | Test | Summary enrichment and count preservation behavior |
 | `runtime/cli/tests/trigger-phrase-filter.vitest.ts` | Test | Trigger-phrase filter coverage for path fragments, short tokens and shingle subsets |
 | `runtime/cli/tests/validation-v13-v14-v12.vitest.ts` | Test | V12/V13/V14 validation behavior |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/json-mode-hybrid-enrichment.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -224,6 +225,7 @@ cd .skilled/skills/system-spec-kit/runtime/cli && npm test -- --run tests/genera
 | `.skilled/commands/speckit/save.md` | Document | Save command alignment with the JSON-primary contract |
 | `runtime/cli/tests/generate-context-cli-authority.vitest.ts` | Test | `--stdin` / `--json` structured-input precedence, explicit CLI target authority and positional JSON file support |
 | `runtime/cli/tests/generate-context-cli-authority.vitest.ts` | Test | Invalid inline JSON and missing-target failures for structured-input modes |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/json-primary-deprecation-posture.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -306,3 +308,4 @@ Cut the token count before the system consolidates a spec folder. Large files st
 | `runtime/cli/core/tree-thinning.ts` | Code | Tree thinning model and implementation (`applyTreeThinning()`, thresholds, parent merges) |
 | `runtime/cli/core/workflow.ts` | Code | Step 7.6 integration (`applyTreeThinning()` and `applyThinningToFileChanges()`) |
 | `runtime/cli/tests/tree-thinning.vitest.ts` | Test | Tree-thinning thresholds, merge behavior, boundary handling and invariants |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/tree-thinning-for-spec-folder-consolidation-pi-b1.md` | Playbook | Scenario that names this feature |

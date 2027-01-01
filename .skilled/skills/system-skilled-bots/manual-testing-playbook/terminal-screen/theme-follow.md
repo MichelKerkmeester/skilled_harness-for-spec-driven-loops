@@ -1,7 +1,7 @@
 ---
 title: "BOT-129 -- A colour-scheme report the screen never asked for costs no key"
-description: "This scenario proves the screen reads its keys through a pseudo-terminal interposer that takes a stray mode-2031 colour-scheme report out, a report split across writes included, keeps every key and paste typed around it whole, leaves the frame as it was, still reaches the frame with a resize, and never asks the terminal for its background or its scheme."
-version: 2.0.9.0
+description: "This scenario proves that a colour-scheme report the screen never asked for costs no key, and the frame stays as it was."
+version: 2.0.10.0
 ---
 
 # BOT-129 -- A colour-scheme report the screen never asked for costs no key
@@ -28,7 +28,7 @@ The screen draws one dark sheet and asks the terminal nothing about its page. A 
 - Real user request: `Make sure the bots screen keeps every key when my terminal switches its colour scheme.`
 - Prompt: `Make sure the bots screen keeps every key when my terminal switches its colour scheme.`
 - Expected execution process: build the binary, make the world, run the screen in tmux with its output logged, record its stdin and controlling terminal, type, send a report with keys, paste, read the pane with its colours, send a report split in two with keys, read again, resize the pane and read it, quit and read the log; repeat with no report sent.
-- Expected signals: turn 1: `stdin.txt` names a terminal other than `ctty.txt`, `after.txt` holds the colour sequences of `before.txt`, the composer reads `abcdefghi` after the first report and `abcdefghijkl` after the split one, no row holds `997` or `[?`, the widest row of `wide.txt` is 120 cells after the resize, one of the composer's two full-width rules, and the log holds no `ESC[?2031h` and no `ESC]11;?`; turn 2 with no report sent: two reads taken five seconds apart are identical apart from a run's age in the welcome block.
+- Expected signals: turn 1: `stdin.txt` names a terminal other than `ctty.txt`, `after.txt` holds the colour sequences of `before.txt`, the composer reads `abcdefghi` after the first report and `abcdefghijkl` after the split one, no row holds `997` or `[?`, the widest row of `wide.txt` is 120 cells after the resize, one of the composer's two full-width rules, and the log holds no `ESC[?2031h` and no `ESC]11;?`; turn 2 with no report sent: two reads taken five seconds apart are identical apart from a run's age in the welcome block. Verify a colour-scheme report the screen never asked for costs no key.
 - Desired user-visible outcome: the screen keeps every key the operator typed and its colours whatever the terminal reports.
 - Pass/fail: PASS if every expected signal holds. FAIL if descriptor 0 is the pane itself, the frame keeps 100 columns after the resize, the frame's colours change after a report, a key or the paste is lost or doubled, a report's bytes land anywhere on the screen, or the log holds the mode-2031 switch or a background query.
 

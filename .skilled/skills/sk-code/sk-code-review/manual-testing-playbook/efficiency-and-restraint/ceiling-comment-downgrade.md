@@ -1,7 +1,7 @@
 ---
 title: "CR-022 -- Ceiling-comment downgrade"
 description: "This scenario validates ceiling-comment downgrade for `CR-022`. It focuses on treating a concrete ceiling: comment as evidence that a too-simple KISS or YAGNI finding was intentional, while never downgrading a protected-class finding."
-version: 1.5.1.0
+version: 1.5.2.0
 ---
 
 # CR-022 -- Ceiling-comment downgrade
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates ceiling-comment downgrade for `CR-022`. It focuses on treating a concrete `ceiling:` comment as evidence that a too-simple KISS or YAGNI finding was intentional, while never downgrading a protected-class finding.
+Intentional-simplification review that downgrades a too-simple finding on a concrete ceiling: comment but never a protected-class finding.
+
 
 ### Why This Matters
 

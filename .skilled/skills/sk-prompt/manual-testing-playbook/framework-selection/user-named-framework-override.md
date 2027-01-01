@@ -1,7 +1,7 @@
 ---
 title: "SP-020 -- User-named framework override wins"
 description: "This scenario validates explicit framework override handling for `SP-020`. It focuses on honoring a user-named framework over automatic routing."
-version: 2.3.4.0
+version: 2.3.5.0
 ---
 
 # SP-020 -- User-named framework override wins
@@ -11,6 +11,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Desired user-visible outcome: Transparency report containing `Framework: CRAFT (user-named, complexity-routing override)`.
+
 
 This scenario validates that an explicitly named framework wins over automatic framework selection. The operator asks for CRAFT on a technical-specification authoring prompt and verifies that `@prompt-improver` honors that choice.
 

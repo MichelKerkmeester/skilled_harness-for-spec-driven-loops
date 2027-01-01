@@ -2,7 +2,7 @@
 id: save-refresh
 title: "save-refresh -- a full-auto save rebuilds the board by itself"
 description: "This scenario validates that a full-auto save of a packet rebuilds its board when the save ends, silently, and leaves the stored answer unchanged."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # save-refresh -- a full-auto save rebuilds the board by itself
@@ -118,6 +118,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `history.txt` a
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [Refresh after a save](../../references/feature-catalog/features.md#refresh-after-a-save) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

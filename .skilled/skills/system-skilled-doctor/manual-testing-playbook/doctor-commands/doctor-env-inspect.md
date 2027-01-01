@@ -1,6 +1,6 @@
 ---
 title: "DOC-354 -- Doctor env inspect"
-description: "Manual scenario validating that /doctor:env list prints the parsed switch inventory and the read-only source state by name only, and that one variable selector shows the documented default and every source where the switch is set."
+description: "/doctor:env list prints the parsed switch inventory and read-only source state by name, and one selector shows the default and every source."
 version: 1.1.2.0
 id: doctor-commands-doctor-env-inspect
 expected_workflow_mode: UNKNOWN

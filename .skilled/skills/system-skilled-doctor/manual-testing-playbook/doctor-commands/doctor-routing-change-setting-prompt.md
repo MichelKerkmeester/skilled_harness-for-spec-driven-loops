@@ -1,6 +1,6 @@
 ---
 title: "DOC-411 -- Doctor routing change-setting prompt"
-description: "Manual scenario validating that a plain-language change-setting prompt surfaces the runnable /doctor:env list line as the advisor's top recommendation."
+description: "A plain-language change-setting prompt surfaces the runnable /doctor:env list line as the advisor's top recommendation."
 version: 1.0.3.0
 id: doctor-commands-doctor-routing-change-setting-prompt
 expected_workflow_mode: UNKNOWN

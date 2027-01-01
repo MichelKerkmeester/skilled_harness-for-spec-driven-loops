@@ -1,6 +1,6 @@
 ---
 title: "BOT-124 -- A failed row names its reason, and a new run renews the done row"
-description: "This scenario proves that a failed row draws the reason its run recorded behind its status word on the main row, and that a new run of a finished bot shows its age anew at the right edge of the done row."
+description: "This scenario proves that a failed row names its reason behind its status word, and a new run renews the done row's age."
 version: 1.0.16.0
 ---
 

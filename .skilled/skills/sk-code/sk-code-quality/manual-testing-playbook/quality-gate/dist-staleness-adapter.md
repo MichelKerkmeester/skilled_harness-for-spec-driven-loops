@@ -2,7 +2,7 @@
 id: CQ-014
 category: quality_gate
 title: 'A declared generated path is read by the dist adapter'
-description: "This scenario validates the dist adapter for `CQ-014`. It builds three temporary repositories that each hold one path the base layer declares as generated output, then reads the `dist-staleness` row and the findings for a stale build, a build attested against its current sources and a path the freshness checker cannot map to a package."
+description: "A declared generated path reaches the dist adapter: stale yields a P1 finding, attested reads clean, unmappable reads `ERROR`."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md
@@ -10,7 +10,7 @@ expected_resources:
   - scripts/quality-gate.cjs
   - assets/quality-defaults.json
 catalog_applicable: true
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CQ-014: A Declared Generated Path Is Read By The Dist Adapter
@@ -55,7 +55,7 @@ Run the quality gate over the generated path and tell me whether the shipped bui
 
 - Expected execution process: the operator reads the dist adapter section of the runner contract, then builds the three repositories by hand and runs the gate over the declared path in each one, reading the `dist-staleness` row and the findings. Each run is wrapped in the fixture builder's snapshot check, so a run that writes any file fails the command rather than the reading.
 - Expected signals: the stale run reads `gate=NO_BLOCKER_FOUND`, exit `0`, row state `RAN_FAIL` and one P1 exact `dist.stale` finding. The fresh run reads the same gate with row state `RAN_CLEAN` and no finding. The unrecognised run reads `gate=NOTHING_CHECKED`, exit `2`, row state `ERROR`.
-- Desired user-visible outcome: the author rebuilds the package whose dist entry is stale, and never reads a build the checker could not inspect as fresh.
+- Desired user-visible outcome: the author rebuilds the package whose output is stale, and never reads a build the checker could not inspect as fresh. The dist entry is the declared generated path whose build the checker reads.
 - Pass/fail: PASS if every value in the expected-result table below holds and each snapshot check passes. FAIL if the stale run reports no finding, the fresh run reports one, the unrecognised run reports a clean gate, or a snapshot check throws.
 
 ---

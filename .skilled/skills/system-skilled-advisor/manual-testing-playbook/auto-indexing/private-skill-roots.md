@@ -1,6 +1,6 @@
 ---
 title: "AI-007 Private Skill Roots Variable"
-description: "Manual validation that SPECKIT_PRIVATE_SKILL_ROOTS decides which top-level local-* skill links the advisor's skill discovery follows, in a throwaway skills root."
+description: "SPECKIT_PRIVATE_SKILL_ROOTS decides which local skill links discovery follows."
 trigger_phrases:
   - "ai-007"
   - "private skill roots"

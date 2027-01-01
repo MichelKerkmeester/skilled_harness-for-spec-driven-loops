@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-001 -- Spec gate classify opens the gate for an unbound write request"
-description: "This scenario validates that the Vibe spec-gate-classify pre_agent hook records an open gate state file for an operator request that would mutate a file with no bound spec packet, judged from the session journal and the hook-written state."
+description: "The Vibe spec-gate-classify pre_agent hook records an open gate state file for an operator request that would mutate a file with no bound spec packet."
 version: 1.0.4.0
 ---
 

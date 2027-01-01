@@ -1,7 +1,7 @@
 ---
 title: "DR-073 -- Fan-out deals seeded frontier nodes round-robin"
-description: "This scenario validates that a fan-out run under the expansive mode deals the seeded depth-one nodes round-robin across its lineages, writes each lineage store before spawn and fails the merge guard when a partitioned node is missing, for `DR-073`."
-version: 1.16.7.0
+description: "An expansive fan-out deals seeded nodes round-robin, writes each lineage store before spawn, and fails the merge guard on a missing node."
+version: 1.16.8.0
 ---
 
 # DR-073 -- Fan-out deals seeded frontier nodes round-robin
@@ -28,7 +28,7 @@ Operators run the exact commands below and confirm the partition, the store writ
 - Real user request: Split this research across three lineages, and tell me whether every seeded sub-question reached one of them.
 - Prompt: `Check that a fan-out research run under expansive depth mode deals the seeded depth-one nodes round-robin across its lineages, writes each lineage store before spawn, and fails the merge guard when a partitioned node is missing. Return a PASS or FAIL verdict with the reason.`
 - Expected execution process: Run the partition, store-before-spawn, default-path and merge-guard cases by file stem, then read the partition helpers in the fan-out runner.
-- Expected signals: The round-robin case passes. The store-before-spawn case passes. The default-path case passes and shows no lineage store. The merge guard passes when every partitioned node is reported, and fails when one is missing from every lineage or when a partition was recorded with dealt nodes and no lineage reports a frontier. The runner writes `frontier_scope:` only under the expansive flag.
+- Expected signals: The round-robin, store-before-spawn and default-path cases pass, the merge guard passes when every partitioned node is reported and fails when one is missing from every lineage, and the runner writes `frontier_scope:` only under the expansive flag. The default-path case shows no lineage store, and the merge guard also fails when a partition was recorded with dealt nodes and no lineage reports a frontier.
 - Desired user-visible outcome: The operator can say each seeded sub-question went to one lineage before spawn, and a missing one would be named at merge.
 - Pass/fail: PASS if all four named cases pass and the runner shows the partition and store helpers; FAIL if a seeded node is dealt to no lineage, a store is written after spawn or a default run writes a store.
 
@@ -82,6 +82,7 @@ Command 1 prints `Tests  2 passed` (the rest of the file skipped), with the case
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Depth mode flag (--depth-mode)](../../../references/feature-catalog/features.md#depth-mode-flag---depth-mode) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

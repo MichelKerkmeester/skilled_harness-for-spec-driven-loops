@@ -3,7 +3,7 @@ id: MB-R05
 category: intra-routing-recall
 stage: routing
 title: 'Wiring routing'
-description: "This scenario validates WIRING_AUTH routing for `MB-R05`. It focuses on confirming the mcp-mobbin smart router's INTENT_MODEL classifier and RESOURCE_MAP load the MCP wiring reference and the paste-ready UTCP manual asset for a setup/auth prompt."
+description: "The router loads the MCP wiring reference and paste-ready UTCP manual asset for a setup/auth prompt."
 expected_intent: WIRING_AUTH
 expected_resources:
   - references/mcp-wiring.md

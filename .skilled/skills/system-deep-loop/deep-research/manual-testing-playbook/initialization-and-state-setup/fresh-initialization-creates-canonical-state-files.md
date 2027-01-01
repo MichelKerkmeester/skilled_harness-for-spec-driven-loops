@@ -1,7 +1,7 @@
 ---
 title: "DR-004 -- Fresh initialization creates canonical state files"
 description: "Verify that a fresh session creates the canonical config, JSONL, and strategy files from the shipped assets."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-004 -- Fresh initialization creates canonical state files
@@ -65,7 +65,7 @@ Check the workflow in both execution modes, verify the JSONL init step writes a 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Initialization](../../references/feature-catalog/features--loop-lifecycle.md#initialization) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,3 @@ Check the workflow in both execution modes, verify the JSONL init step writes a 
 - Playbook ID: DR-004
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `initialization-and-state-setup/fresh-initialization-creates-canonical-state-files.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

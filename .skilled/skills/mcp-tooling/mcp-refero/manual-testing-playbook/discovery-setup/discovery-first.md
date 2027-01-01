@@ -1,7 +1,7 @@
 ---
 title: "DISCOVER-001 -- Discovery-First Callable Confirmation"
 description: "This scenario validates discovery for `DISCOVER-001`. It focuses on confirming the doubled-prefix callables are confirmed through Code Mode list_tools and tool_info before any call, with fail-closed handling of catalog drift."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DISCOVER-001 -- Discovery-First Callable Confirmation
@@ -68,7 +68,6 @@ If the single-prefix form (`refero.refero_search_styles`) appears anywhere in th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/feature-catalog.md` | The eight-tool inventory the discovery is compared against |
 
 ### Implementation And Test Anchors
 
@@ -85,3 +84,10 @@ If the single-prefix form (`refero.refero_search_styles`) appears anywhere in th
 - Playbook ID: DISCOVER-001
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `discovery-setup/discovery-first.md`
+
+
+---
+
+## Preserved from the old root index
+
+- Root index prompt: `"What Refero tools are available through Code Mode?"`

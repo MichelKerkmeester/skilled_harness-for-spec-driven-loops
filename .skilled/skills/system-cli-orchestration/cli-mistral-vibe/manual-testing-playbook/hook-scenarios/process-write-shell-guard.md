@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-030 -- A command typed into a running background shell meets the shell guards"
-description: "This scenario validates that text the model types into a running background shell with Vibe's process write tool reaches the shell guards as a command: env-secret-guard refuses a dotenv read typed into a clean interactive shell, judged from the session journal."
+description: "Text typed into a background shell with Vibe's process write tool reaches shell guards as a command: env-secret-guard refuses a dotenv read."
 version: 1.0.1.0
 ---
 

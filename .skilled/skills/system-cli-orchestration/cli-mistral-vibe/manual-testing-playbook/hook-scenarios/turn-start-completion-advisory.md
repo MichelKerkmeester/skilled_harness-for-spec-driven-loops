@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-004 -- Turn-start delivers the turn-end completion advisory once"
-description: "This scenario validates that a Vibe turn that ends on a completion claim records an advisory file at turn end and that the next turn start injects it once and consumes it, judged from the session journal and the hook-written file."
+description: "A Vibe turn that ends on a completion claim records an advisory file at turn end and that the next turn start injects it once and consumes it."
 version: 1.0.2.0
 ---
 

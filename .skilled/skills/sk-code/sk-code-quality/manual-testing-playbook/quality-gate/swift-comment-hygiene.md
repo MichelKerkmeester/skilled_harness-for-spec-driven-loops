@@ -2,14 +2,14 @@
 id: CQ-024
 category: quality_gate
 title: 'Swift comment hygiene flags forbidden comments and skips strings'
-description: "This scenario validates the Swift comment family for `CQ-024`. It runs scripts/check-comment-hygiene.sh over a seeded .swift fixture whose comment carries a forbidden id and over clean fixtures with a nested block comment, a raw string, a multi-line string and an interpolation."
+description: "`scripts/check-comment-hygiene.sh` flags a forbidden id in a seeded `.swift` comment with exit 1 while clean Swift fixtures exit 0."
 expected_intent: QUALITY
 expected_resources:
   - references/code-style-guide.md
   - assets/comment-syntax.json
   - scripts/check-comment-hygiene.sh
 catalog_applicable: true
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # CQ-024: Swift Comment Hygiene Flags Forbidden Comments And Skips Strings
@@ -181,6 +181,7 @@ Command transcript from steps 1 to 4, the frontmatter block with `expected_inten
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | Catalog: [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/features--quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | The feature catalog entry for the quality gate and its comment-hygiene call |
+| [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/features--quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -2,7 +2,7 @@
 id: OC-008
 category: authoring_verification
 title: 'Verification alignment routing'
-description: "This scenario validates VERIFICATION routing for `OC-008`. It confirms a completion-claim/type-check/alignment-drift prompt loads the alignment-verification-automation reference and the drift-guard scripts README, and it runs the guards those two docs describe so their exit statuses are graded rather than assumed."
+description: "A completion-claim/type-check/alignment-drift prompt loads the alignment-verification reference and runs the drift-guard scripts."
 expected_surface: SKILLED
 expected_intent: VERIFICATION
 expected_resources:

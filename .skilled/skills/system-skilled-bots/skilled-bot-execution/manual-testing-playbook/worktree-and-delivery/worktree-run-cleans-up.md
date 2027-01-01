@@ -1,7 +1,7 @@
 ---
 title: "BOT-016 -- A worktree bot runs in its own tree and the clean tree is removed"
 description: "This scenario validates worktree isolation for `BOT-016`. It focuses on a run happening in a numbered tree outside the checkout and that tree being removed after a clean run."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-016 -- A worktree bot runs in its own tree and the clean tree is removed
@@ -29,6 +29,7 @@ Operators run the exact prompt and command sequence for `BOT-016` and confirm th
 - Prompt: `Run my bot in its own worktree so it cannot touch my checkout, and clean up after.`
 - Expected execution process: build the world with a worktree bot and an empty shared-path list, point the worktree base into the world, run the bot, read the record, list the base and the checkout's worktrees, then remove the world.
 - Expected signals: the run exits 0 with `bots: pb-tree run <run id> completed`. The record's worktree path sits under `$W/wt`, its `disposition` is `removed` and its `postureSource` is `definition`.
+Expected signals: `completed`, a recorded worktree path under the base, disposition `removed` and only the checkout in `git worktree list`.
 - Desired user-visible outcome: the operator's checkout is untouched and no tree is left behind.
 - Pass/fail: PASS if exit 0, the record shows a path under the base with disposition `removed`, `git worktree list` shows only the checkout and `git status` in the checkout is clean. FAIL if the run happens in the checkout, the tree is kept without a reason or a tree remains.
 

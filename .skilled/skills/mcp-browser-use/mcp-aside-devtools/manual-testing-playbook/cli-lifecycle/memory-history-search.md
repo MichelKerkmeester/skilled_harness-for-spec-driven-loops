@@ -1,6 +1,6 @@
 ---
 title: "ASD-030 -- Memory and history search from the CLI"
-description: "This scenario validates the read-only CLI memory and history lanes for `ASD-030`: `aside memory search` and `aside history search` each return a result whose count is recorded while every returned value stays out of the report."
+description: "This scenario validates that `aside memory search` and `aside history search` answer read-only while only the result counts reach the evidence."
 version: 1.0.4.0
 ---
 

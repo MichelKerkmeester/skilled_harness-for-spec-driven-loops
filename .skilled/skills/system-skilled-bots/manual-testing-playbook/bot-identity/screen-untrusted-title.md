@@ -1,6 +1,6 @@
 ---
 title: "BOT-174 -- A hostile, long or wide conversation title draws safely on the page"
-description: "This scenario proves that a conversation title holding a terminal escape and a direction override draws as plain text with neither taking effect, and that a long title of wide characters is cut inside the page's text columns without breaking the frame."
+description: "This scenario proves that a hostile or wide conversation title draws as plain text, cut with an ellipsis inside the page's columns."
 version: 1.0.16.0
 ---
 

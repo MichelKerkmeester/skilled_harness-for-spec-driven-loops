@@ -2,7 +2,7 @@
 name: mcp-agent-browser
 description: "Drives agent-browser without a window: snapshot and ref loop by CLI and eye-and-hand clicks for canvas pages."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.1.4.0
+version: 1.1.5.0
 ---
 
 # Agent Browser Driver - Headless CLI and MCP

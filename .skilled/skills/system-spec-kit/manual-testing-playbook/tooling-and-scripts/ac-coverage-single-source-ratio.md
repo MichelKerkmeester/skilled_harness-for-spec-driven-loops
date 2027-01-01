@@ -1,6 +1,6 @@
 ---
 title: "M-013 -- AC_COVERAGE single-source ratio"
-description: "Verify the acceptance-coverage advisory takes its total and its evidence from one document, so a packet that recorded its criteria is never scored as if it had not."
+description: "The AC_COVERAGE advisory takes its total and evidence from one document, so a packet with recorded criteria is never scored as uncovered."
 version: 2.0.2.0
 id: tooling-and-scripts-ac-coverage-single-source-ratio
 expected_workflow_mode: UNKNOWN

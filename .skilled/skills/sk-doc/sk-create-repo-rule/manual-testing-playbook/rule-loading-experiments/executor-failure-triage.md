@@ -1,6 +1,6 @@
 ---
 title: "RRX-005 -- Executor failure triage"
-description: "This scenario validates executor failure triage for `RRX-005`. It focuses on recognizing fast-failing runs by their recorded exit and error tail, fixing the cause before resuming because a resume repeats every failed job, and knowing how the scorer treats them."
+description: "Fast-failing runs are recognized by their recorded exit and error tail, and the cause is fixed before resuming, which repeats every failed job."
 stage: routing
 version: 1.0.4.0
 ---

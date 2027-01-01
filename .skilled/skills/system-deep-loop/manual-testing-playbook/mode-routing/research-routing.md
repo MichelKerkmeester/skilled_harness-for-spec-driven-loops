@@ -17,7 +17,7 @@ expected_leaf_resources:
     leaf_resource_id: references/state/state-jsonl.md
   - workflow_mode: research
     leaf_resource_id: references/convergence/convergence.md
-version: "1.2.2.0"
+version: "1.2.3.0"
 ---
 
 # MO-001: Research Mode Routing
@@ -110,3 +110,4 @@ Use deep research to investigate why our advisor sometimes routes iterative inve
 - **Sandbox**: `/tmp/dlw-MO-001/`
 - **Concurrent-safe**: Yes
 - **Last validated**: pending first manual run
+- Feature file path: `mode-routing/research-routing.md`

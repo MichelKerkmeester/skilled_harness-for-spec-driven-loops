@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Terminal screen"
 description: "Feature catalog for the terminal screen category of the system-skilled-bots skill."
-version: 1.1.23.0
+version: 1.1.24.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -268,6 +268,52 @@ Use this to see what every bot is doing and to answer a question a bot parked, a
 | `.skilled/skills/system-skilled-bots/app/tests/common/` | Fixture | The fixture folder, the call log and the frame loader the targets share |
 | `.skilled/skills/system-skilled-bots/app/tests/fixtures/bots` | Fixture | The fake bots CLI every test runs instead of the real one |
 | `.skilled/skills/system-skilled-bots/app/tests/fixtures/payloads/` | Fixture | The sample payloads the fake CLI prints |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/working-run-age-and-quiet-reason.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/unseen-run-mark.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/ui-own-window.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/theme-follow.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/tabs-and-navigation.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/status-signals-and-bell.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/startup-welcome-and-last-bot.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/startup-chat-first.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/short-and-narrow-terminals.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/setup-font-row.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/selection-and-copy-paths.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/screen-refuses-without-binary.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/run-progress-elsewhere-and-stop.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/real-window-look.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/real-window-captures.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/phone-grid.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/notices-by-item.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/notice-row.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/no-motion.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/next-waiting-and-advance.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/mouse-click-targets.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/mouse-capture-and-wheel.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/more-below-marker.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/mono-and-ascii-sources.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/menu-answer-entries-and-initials.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/markdown-structure.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/markdown-and-code-rendering.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/link-cmd-click.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/link-bytes-per-row.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/inbox-pane-answers.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/help-and-command-menu.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/footer-row-action.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/failed-run-ask-draft.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/failed-reason-and-fresh-done.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/every-defined-bot.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/detail-view.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/crisp-panes.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/composer-held-and-sending.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/composer-editing-and-stash.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/claude-code-look.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/chat-stop-send.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/chat-send-progress.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/bots-column-attention-order.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/banner-and-overlay.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/activity-fold.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/chat-markdown-links.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

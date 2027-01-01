@@ -1,7 +1,7 @@
 ---
 title: "CU-033 -- List Attachments"
 description: "This scenario validates List Attachments for `CU-033`. Objective: Verify `cupt attach list TASK_ID` returns attachment metadata or 'no attachments."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-033 -- List Attachments
@@ -28,6 +28,8 @@ Verify `cupt attach list TASK_ID` returns attachment metadata or 'no attachments
 - **Pass/fail:** PASS if exit 0 regardless of attachment count; FAIL if exit non-zero even when task exists
 
 ---
+
+Root page prompt: `"List all attachments on task TASK_ID."`
 
 ## 3. TEST EXECUTION
 

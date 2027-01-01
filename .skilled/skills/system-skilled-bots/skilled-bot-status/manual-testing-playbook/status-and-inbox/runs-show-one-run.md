@@ -1,6 +1,6 @@
 ---
 title: "BOT-150 -- bots runs show prints what one run did, its answer included"
-description: "This scenario validates run control and recovery for `BOT-150`. It focuses on `bots runs show <run-id> [--json] [--all]` printing a run's exit, delivery, kept worktree and redacted answer, staying within the checkout's repository, and being refused inside a bot run."
+description: "`bots runs show` prints a run's exit, delivery, worktree and redacted answer, stays in the checkout and is refused inside a bot run."
 version: 1.0.11.0
 ---
 

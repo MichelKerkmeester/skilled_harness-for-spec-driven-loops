@@ -7,7 +7,7 @@ description: "Verify loop.cjs accepts a valid rotation contract and refuses a li
 expected_intent: loop
 expected_workflow_mode: loop
 expected_leaf_resources: []
-version: "1.0.3.0"
+version: "1.0.4.0"
 ---
 
 # LM-001: Check Contract Shape
@@ -124,6 +124,24 @@ test "$invalid_status" -eq 1
 
 ## 4. SOURCE FILES
 
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Loop shapes](../../deep-loop/references/feature-catalog/features--commands-contract-and-routing.md#loop-shapes) | Matching feature catalog entry |
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Loop table](../../deep-loop/references/feature-catalog/features--commands-contract-and-routing.md#loop-table) | Matching feature catalog entry |
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Goal Loop decision](../../deep-loop/references/feature-catalog/features--commands-contract-and-routing.md#goal-loop-decision) | Matching feature catalog entry |
+
 - `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md`
 - `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs`
 - `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs`
@@ -139,3 +157,4 @@ test "$invalid_status" -eq 1
 - **Sandbox**: A temporary directory created by `mktemp -d`.
 - **Concurrent-safe**: Yes
 - **Last validated**: See captured run evidence.
+- Feature file path: `loop-mode/check-contract-shape.md`

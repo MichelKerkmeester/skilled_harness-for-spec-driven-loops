@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-020 -- An answered question becomes one decision record"
-description: "This scenario validates that the Vibe decision-capture post_tool hook turns one answered ask_user_question call into one queue record keyed on the tool call id, judged from the queue file and the session journal."
+description: "The Vibe decision-capture post_tool hook turns one answered ask_user_question call into one queue record keyed on the tool call id."
 version: 1.0.4.0
 ---
 

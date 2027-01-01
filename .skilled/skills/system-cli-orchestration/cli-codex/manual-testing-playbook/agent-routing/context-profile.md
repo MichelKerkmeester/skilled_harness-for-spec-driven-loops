@@ -1,7 +1,7 @@
 ---
 title: "CX-013 -- @context profile (architecture mapping)"
 description: "This scenario validates the codex exec -p context profile for `CX-013`. It focuses on confirming the context profile produces a structural map without modifying files."
-version: 1.9.3.0
+version: 1.9.4.0
 ---
 
 # CX-013 -- @context profile (architecture mapping)
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates the `codex exec -p context` profile for `CX-013`. It focuses on confirming the `context` profile routes to the read-only context-exploration profile and produces a structural map of a small subtree.
+This scenario validates the `codex exec -p context` profile for `CX-013`. It focuses on confirming the `context` profile routes to the read-only context-exploration profile and produces a structural map of a small subtree. Verify `codex exec -p context` routes to the read-only context-exploration profile and produces an architecture map of a small subtree.
 
 ### Why This Matters
 

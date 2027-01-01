@@ -1,6 +1,6 @@
 ---
 title: "CR-035 -- Repository rule naming no review rule is ignored"
-description: "This scenario validates the Ignored outcome of the rule-override contract for `CR-035`. It focuses on a repository checklist whose override row names a rule id that parses but matches no review lens, floor or hygiene rule, and on the review recording it under Ignored rather than applying or refusing it."
+description: "A repo checklist naming an unknown rule id is recorded under Ignored and the review applies the default lens."
 version: 1.0.1.0
 ---
 

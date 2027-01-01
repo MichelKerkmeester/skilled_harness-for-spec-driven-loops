@@ -1,7 +1,7 @@
 ---
 title: "SKL-009 -- Check a skill against the Skilled format"
 description: "This scenario validates the read-only skill check for `SKL-009`. It focuses on the deep report rows C1 to C13, the fleet table, the JSON passthrough and the written-nothing boundary."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # SKL-009 -- Check a skill against the Skilled format
@@ -83,6 +83,7 @@ Capture the prompt, every command with its exit status, the row lines with their
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root package policy and scenario index |
 | [Skill Format Check And Convert](../../../references/feature-catalog/features--skill-format.md#skill-format-check-and-convert) | Catalog entry for the check and convert command |
+| [Skill Format Check And Convert](../../../references/feature-catalog/features--skill-format.md#skill-format-check-and-convert) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

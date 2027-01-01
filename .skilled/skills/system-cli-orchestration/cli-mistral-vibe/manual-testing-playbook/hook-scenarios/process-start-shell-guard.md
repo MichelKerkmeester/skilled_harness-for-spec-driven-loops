@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-029 -- A background shell command meets the same guards as a foreground one"
-description: "This scenario validates that a command the model starts through Vibe's background process tool reaches the shell guards as a shell call: env-secret-guard refuses a dotenv read started in the background, judged from the session journal."
+description: "A command the model starts through Vibe's background process tool reaches the shell guards as a shell call: env-secret-guard refuses a dotenv read."
 version: 1.0.1.0
 ---
 

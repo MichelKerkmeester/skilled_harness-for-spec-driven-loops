@@ -1,7 +1,7 @@
 ---
 title: "DR-030 -- Thought status handling in convergence"
 description: "Verify that thought iterations are handled correctly in convergence and do not count as stuck or toward rolling average."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-030 -- Thought status handling in convergence
@@ -27,6 +27,7 @@ Operators should run this as a real orchestrator-led check rather than a synthet
 - Objective: Verify that "thought" iterations are handled correctly in convergence.
 - Real user request: If the agent spends an iteration just thinking and synthesizing without searching, how does convergence count it?
 - Prompt: `Validate thought-status iterations are excluded from stuck counting and rolling convergence averages.`
+- Prompt summary: As a manual-testing orchestrator, validate the thought-status convergence contract for deep-research against the current deep-research docs, command entrypoint, YAML workflow, and runtime anchors. Verify state-format.md defines "thought" as a valid iteration status marking analytical-only iterations, that convergence.md documents how thought iterations are excluded from stuck counting and the rolling average, and that SKILL.md lists it in the status taxonomy. Return a concise operator-facing verdict.
 - Expected execution process: Inspect the state format reference for the thought status definition, then the convergence reference for its handling in the shouldContinue algorithm, then the SKILL.md for the iteration status summary.
 - Desired user-visible outcome: The user understands that a thought iteration is recognized as deliberate meta-reasoning and is excluded from both stuck counting and the rolling newInfoRatio average.
 - Expected signals: Iteration with status="thought", convergence treats it appropriately (does not count as stuck, does not count toward rolling average).
@@ -66,7 +67,8 @@ Privilege state-format.md for the status taxonomy and convergence.md for the alg
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Three-signal model](../../references/feature-catalog/features--convergence.md#three-signal-model) | Matching feature catalog entry |
+| [Stuck detection](../../references/feature-catalog/features--convergence.md#stuck-detection) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -86,4 +88,3 @@ Privilege state-format.md for the status taxonomy and convergence.md for the alg
 - Playbook ID: DR-030
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/thought-status-convergence-handling.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

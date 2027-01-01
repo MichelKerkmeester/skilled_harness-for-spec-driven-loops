@@ -1,6 +1,6 @@
 ---
 title: "BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking"
-description: "This scenario proves that the screen asks its terminal for focus reports, that a run of the shown bot ending while the screen's pane has lost focus stands in the bots list with the status word `Done` and the word `new` before its age until the list closes and the focused page has the keys, that a question parked while the pane is focused posts no notice, and that one parked while it is not posts one, by reading the screen inside tmux with `focus-events on` and counting the bytes the pane wrote."
+description: "This scenario proves that the screen keeps a run new while its pane is out of focus and rings only when the operator is not looking."
 version: 1.0.12.0
 ---
 

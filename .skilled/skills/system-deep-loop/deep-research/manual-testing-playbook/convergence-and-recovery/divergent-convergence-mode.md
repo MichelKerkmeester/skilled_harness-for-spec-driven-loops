@@ -1,7 +1,7 @@
 ---
 title: "DR-064 -- Divergent convergence mode"
 description: "Verify eligible research STOP pivots, hard terminal boundaries, and unchanged non-divergent mode routing."
-version: 1.14.4.0
+version: 1.14.5.0
 ---
 
 # DR-064 -- Divergent convergence mode
@@ -29,7 +29,7 @@ Operators should run this as a deterministic shipped-control-flow inspection. Th
 - Prompt: `Validate the shipped deep-research divergent convergence branch, hard terminal boundary, and existing-mode isolation.`
 - Expected execution process: Inspect the four-value runtime enum, then the research convergence decision order and divergent branch, then the adapter continuation and artifact contract.
 - Desired user-visible outcome: The user gets a PASS only when an eligible STOP selects a new focus and returns to the loop, while max iterations still synthesizes and no non-divergent mode can enter the pivot branch.
-- Expected signals: Exact eligible reasons `composite_converged` and `all_questions_answered`; excluded `maxIterationsReached`; branch predicate requires `convergence_mode == 'divergent'`; successful result binds `next_focus` and proceeds to the loop; adapter requires three native seats and writes pivot-local Council artifacts.
+- Expected signals: Only `composite_converged` and `all_questions_answered` are eligible; `maxIterationsReached` is excluded; successful pivots restore `next_focus` and continue; `off`, `default`, and `sliding-window` cannot enter the divergent branch. The branch predicate requires `convergence_mode == 'divergent'`, a successful result binds `next_focus` and proceeds to the loop, and the adapter requires three native seats and writes pivot-local Council artifacts.
 - Pass/fail posture: PASS if every signal is present and the existing modes have no route into divergent preparation. FAIL if max iterations can dispatch a pivot, an eligible pivot routes directly to synthesis after success, or any non-divergent mode enters the pivot branch.
 
 ---

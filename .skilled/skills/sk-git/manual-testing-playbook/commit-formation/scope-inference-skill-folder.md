@@ -1,7 +1,7 @@
 ---
 title: "GIT-005 -- Scope inference skill folder"
 description: "This scenario validates Scope inference skill folder for `GIT-005`. It focuses on verify a change inside `.skilled/skills/sk-git/` yields a deterministic `sk-git` scope."
-version: 1.1.0.4
+version: 1.1.1.0
 ---
 
 # GIT-005 -- Scope inference skill folder
@@ -62,6 +62,7 @@ Re-run the scenario in a disposable scratch repository when the operator needs p
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../commit-formation/scope-inference-skill-folder.md` | Canonical per-feature execution contract |
+| [Conventional commit workflows](../../references/feature-catalog/features--workflows-and-remotes.md#conventional-commit-workflows) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

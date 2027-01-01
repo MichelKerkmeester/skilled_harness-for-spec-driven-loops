@@ -1,7 +1,7 @@
 ---
 title: "FLOWS-001 -- Numeric-ID Flow Detail"
-description: "This scenario validates flow research for `FLOWS-001`: platform-scoped flow search, numeric-ID detail retrieval, ordered steps, and sparse-flow reconstruction honestly reported as inference."
-version: 1.0.3.0
+description: "Flow research checks platform-scoped flow search, numeric-ID detail retrieval, ordered steps, and sparse-flow reconstruction reported as inference."
+version: 1.0.4.0
 ---
 
 # FLOWS-001 -- Numeric-ID Flow Detail
@@ -68,6 +68,8 @@ If a multi-flow batch is used, note the local batch-of-10 observation is a heuri
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../references/feature-catalog/features.md#flows` | Feature-catalog source for the flows layer |
+| [refero_get_flow](../../references/feature-catalog/features.md#refero_get_flow) | Matching feature catalog entry |
+| [refero_search_flows](../../references/feature-catalog/features.md#refero_search_flows) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -84,3 +86,18 @@ If a multi-flow batch is used, note the local batch-of-10 observation is a heuri
 - Playbook ID: FLOWS-001
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `read-only/flow-detail.md`
+
+
+---
+
+## Preserved from the old root index
+
+- Root index prompt: `"Show me how real products run a subscription-cancellation journey on the web."`
+
+- Command example: `refero.refero_refero_search_flows({ query, platform: "web" })`
+
+Verify a flow search plus detail retrieval respects the numeric ID typing (never UUIDs), the required platform argument, and the sparse-flow rule (broaden or reconstruct from screens, reported as inference).
+
+> **Feature File:** [read-only/flow-detail.md](flow-detail.md)
+
+goal/action/system

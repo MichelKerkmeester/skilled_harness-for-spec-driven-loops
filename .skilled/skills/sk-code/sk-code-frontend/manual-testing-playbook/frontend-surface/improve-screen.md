@@ -3,7 +3,7 @@ id: frontend-surface-improve-screen
 category: frontend_surface
 stage: routing
 title: 'Improve screen routing'
-description: "This scenario validates IMPROVE_SCREEN routing. It confirms a request to improve an existing screen and make it look less generic loads the cross-stack core, the improve-existing-screen guide, the generic design sign list, the visual-hierarchy reference and the visual-values reference, rather than a markup or Figma resource set."
+description: "This scenario validates IMPROVE_SCREEN routing. It confirms a request to improve an existing screen loads the improve-existing-screen guide, the generic design sign list and the visual references."
 expected_intent: IMPROVE_SCREEN
 expected_resources:
   - references/frontend-practice.md

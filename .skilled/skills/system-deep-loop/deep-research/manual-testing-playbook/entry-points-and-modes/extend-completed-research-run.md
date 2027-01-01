@@ -1,7 +1,7 @@
 ---
 title: "DR-065 -- Completed-run extension with --extend"
 description: "This scenario validates `--extend=N` on a completed deep-research run for `DR-065`. It focuses on same-session continuation, the `run_extended` ledger event and the synthesis snapshot taken before the first new dispatch."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # DR-065 -- Completed-run extension with --extend
@@ -86,6 +86,7 @@ Check the state log first, then the config. A missing event with a correct confi
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../references/feature-catalog/features--loop-lifecycle.md#completed-run-extension---extend` | Feature-catalog entry for completed-run extension |
 | `../../references/feature-catalog/features--loop-lifecycle.md#initialization` | Feature-catalog source describing the lineage modes the config accepts |
+| [Completed-run extension flags (--extend, --extend-minutes)](../../../references/feature-catalog/features.md#completed-run-extension-flags---extend---extend-minutes) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

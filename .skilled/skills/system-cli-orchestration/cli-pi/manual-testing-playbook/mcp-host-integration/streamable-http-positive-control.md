@@ -1,6 +1,6 @@
 ---
 title: "PI-012 -- Streamable HTTP positive control"
-description: "This scenario records the documented remote `streamable-http` shape separately from stdio lifecycle evidence and SKIPs until a pinned live HTTP handshake is available."
+description: "This scenario checks the documented remote `streamable-http` shape separately from stdio evidence, SKIP until a pinned live HTTP handshake exists."
 version: 1.5.1.0
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BDG-009 -- Eval JavaScript"
 description: "This scenario validates JavaScript evaluation in the active page for `BDG-009`. It focuses on confirming `bdg dom eval \"document.title\"` returns the page title string."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BDG-009 -- Eval JavaScript
@@ -79,6 +79,7 @@ Capture session status, raw eval output, and the grep match output.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Eval JavaScript](../../references/feature-catalog/features--cli.md#eval-javascript) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

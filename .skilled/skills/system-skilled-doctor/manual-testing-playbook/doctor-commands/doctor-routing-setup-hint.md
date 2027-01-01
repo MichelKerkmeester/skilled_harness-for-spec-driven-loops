@@ -1,6 +1,6 @@
 ---
 title: "DOC-389 -- Doctor routing setup hint on a no-match"
-description: "Manual scenario validating that a no-match advisor brief for a prompt with setup wording adds the /doctor:setup hint line and leaves the directive block unchanged."
+description: "A no-match advisor brief for a prompt with setup wording adds the /doctor:setup hint line and leaves the directive block unchanged."
 version: 1.0.6.0
 id: doctor-commands-doctor-routing-setup-hint
 expected_workflow_mode: UNKNOWN

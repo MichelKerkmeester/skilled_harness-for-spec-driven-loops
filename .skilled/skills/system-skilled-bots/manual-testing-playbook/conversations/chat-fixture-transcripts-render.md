@@ -1,6 +1,6 @@
 ---
 title: "BOT-086 -- The conversation fixtures render their transcript rows as built"
-description: "This scenario proves that each conversation transcript the crate ships as a fixture, seeded one JSON message per line into the world's own state root, draws the rows the built screen draws: markdown as structure with no marker reaching a cell, fenced code coloured per tag with Alt+H putting the colour away, long paragraphs wrapped between words, CJK and emoji holding two cells with no drift in the rows below, the failed and parked turns on their own marks, the redacted reply drawn as text with its token, and a reply with nothing to say drawing `(empty reply)` over the blank rows its own text keeps."
+description: "This scenario proves that each shipped conversation fixture draws the transcript rows the built screen draws, seeded into the world."
 version: 1.0.19.0
 ---
 

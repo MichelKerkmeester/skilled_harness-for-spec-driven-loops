@@ -2,7 +2,7 @@
 id: no-artifact-tool
 title: "no-artifact-tool -- a runtime without an artifact tool keeps the local pages"
 description: "This scenario validates that when the user picks the live page but the runtime has no artifact tool, the session keeps the local pages, stores no address and says so in one sentence."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # no-artifact-tool -- a runtime without an artifact tool keeps the local pages
@@ -115,6 +115,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [The live page and its address](../../references/feature-catalog/features.md#the-live-page-and-its-address) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

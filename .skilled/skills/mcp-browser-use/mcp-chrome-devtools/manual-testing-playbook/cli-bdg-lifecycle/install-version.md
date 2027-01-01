@@ -1,7 +1,7 @@
 ---
 title: "BDG-001 -- Install + version"
-description: "This scenario validates the bdg CLI install + version surface for `BDG-001`. It focuses on confirming bdg is on PATH and reports a version string."
-version: 1.0.3.0
+description: "This scenario validates the bdg CLI install + version surface for `BDG-001`. It focuses on confirming `bdg` is on PATH and reports a version string."
+version: 1.0.4.0
 ---
 
 # BDG-001 -- Install + version
@@ -73,6 +73,7 @@ Capture both command outputs and exit codes.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Install + version](../../references/feature-catalog/features--cli.md#install--version) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

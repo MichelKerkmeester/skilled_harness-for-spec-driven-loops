@@ -1,7 +1,7 @@
 ---
 title: "DRV-001 -- Auto mode deep-review kickoff"
 description: "Verify that autonomous mode is exposed consistently across the README, quick reference, command entrypoint, and the workflow in auto mode."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-001 -- Auto mode deep-review kickoff
@@ -65,7 +65,7 @@ Start with the README examples, confirm the Markdown command routes `:auto` to t
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [Initialization](../../references/feature-catalog/features--run-flow.md#initialization) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,3 @@ Start with the README examples, confirm the Markdown command routes `:auto` to t
 - Playbook ID: DRV-001
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `entry-points-and-modes/auto-mode-deep-review-kickoff.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

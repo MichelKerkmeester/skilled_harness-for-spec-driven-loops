@@ -1,6 +1,6 @@
 ---
 title: "ASD-029 -- Host list and status"
-description: "This scenario validates the read-only half of the `aside host` group for `ASD-029`: `aside host status` shows the default session host and `aside host list` lists the available hosts as JSON."
+description: "This scenario validates that `aside host status` names the default session host and `aside host list --json` lists the hosts, both read-only."
 version: 1.0.3.0
 ---
 

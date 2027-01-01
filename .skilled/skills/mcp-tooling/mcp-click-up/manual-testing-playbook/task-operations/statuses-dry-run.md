@@ -1,7 +1,7 @@
 ---
 title: "CU-023 -- Status Schema + Dry-Run — CRITICAL PATH"
 description: "This scenario validates Status Schema + Dry-Run — CRITICAL PATH for `CU-023`. Objective: Verify `cupt statuses TASK_ID` lists statuses and `cupt done TASK_ID --dry-run` ."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-023 -- Status Schema + Dry-Run — CRITICAL PATH
@@ -29,6 +29,8 @@ Verify `cupt statuses TASK_ID` lists statuses and `cupt done TASK_ID --dry-run` 
 
 ---
 
+This file also covers CU-021 (status schema, CRITICAL PATH: prompt `"Show the status schema for task TASK_ID's list."`) and CU-022 (status by list ID: Verify `cupt statuses --list LIST_ID` returns status schema using only a list ID. Prompt `"Show the status schema for list LIST_ID."`).
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -51,6 +53,7 @@ Verify `cupt statuses TASK_ID` lists statuses and `cupt done TASK_ID --dry-run` 
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Dry-run preview](../../references/feature-catalog/features--cupt-tasks.md#dry-run-preview) | Feature catalog source |
+| [Status schema by task](../../references/feature-catalog/features--cupt-tasks.md#status-schema-by-task) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -65,5 +68,8 @@ Verify `cupt statuses TASK_ID` lists statuses and `cupt done TASK_ID --dry-run` 
 
 - Group: cupt Task Completion
 - Playbook ID: CU-023
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#status-schema-by-task` (CU-021)
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#status-schema-by-list` (CU-022)
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#dry-run-preview` (CU-023)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `task-operations/statuses-dry-run.md`

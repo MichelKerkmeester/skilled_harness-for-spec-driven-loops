@@ -1,7 +1,7 @@
 ---
 title: "CMD-001 -- create-diagram command"
 description: "This scenario validates the /design:diagram command router for `CMD-001`. It focuses on mode resolution, workflow YAML binding, and the presentation boundary between the router and the presentation contract."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # CMD-001 -- create-diagram command
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates the `/design:diagram` command router for `CMD-001`. It focuses on mode resolution, workflow YAML binding, and the presentation boundary between the router and the presentation contract.
+Workflow behavior lives in the YAML; user-facing wording lives only in the presentation contract.
+
 
 ### Why This Matters
 

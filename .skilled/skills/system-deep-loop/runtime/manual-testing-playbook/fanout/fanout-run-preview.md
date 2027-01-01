@@ -1,6 +1,6 @@
 ---
 title: "DLR-067 -- Fan-out preview builds every lineage command without writing"
-description: "This scenario validates that fanout-run.cjs --preview prints each lineage's command with its prompt replaced by a digest, its effective config and the aggregate budget, and exits before any directory, ledger, store or root-config write, for `DLR-067`."
+description: "fanout-run.cjs --preview prints each lineage command with prompt digest, effective config and aggregate budget, and exits before any write."
 version: 1.0.3.0
 ---
 

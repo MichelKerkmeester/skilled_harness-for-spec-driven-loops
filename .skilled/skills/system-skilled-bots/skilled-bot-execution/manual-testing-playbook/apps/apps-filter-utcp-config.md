@@ -1,6 +1,6 @@
 ---
 title: "BOT-051 -- A bot's apps filter the run's utcp config and reach the child"
-description: "This scenario proves that `apps:` parses into `Posture.apps`, that every run writes `<runFolder>/utcp.json` holding the repository config with `manual_call_templates` filtered to the honored names, that the run record carries `posture.apps`, and that the child environment carries `UTCP_CONFIG_FILE` naming that file."
+description: "A bot apps filter the run utcp config to the named servers and pass the file to the child."
 version: 1.0.9.0
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "SP-019 -- Default skeleton unless a preset clearly fits"
-description: "This scenario validates that an ordinary prompt request is improved from the default component skeleton with no preset applied, and that one of the seven optional presets is named only when its fit is clear."
-version: 3.0.0.0
+description: "This scenario validates that an ordinary prompt request is improved from the default component skeleton with no preset applied, and that a preset is named only when its fit is clear."
+version: 3.0.1.0
 ---
 
 # SP-019 -- Default skeleton unless a preset clearly fits
@@ -11,6 +11,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Confirm that an ordinary request is built from the default skeleton with no preset, and that a preset is applied only when its fit is clear.
+
 
 An operator asks for a quick project status update prompt to be improved. The improved prompt should come from the default component skeleton: task and outcome, context, constraints, output format, and the other rows of the ten-row checklist. No preset should be scored, ordered or named, because a preset is a named shape a caller opts into when a request clearly matches it, not a shape to be chosen for every request.
 

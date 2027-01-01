@@ -1,7 +1,7 @@
 ---
 title: "DR-017 -- Malformed JSONL lines are skipped with defaults"
 description: "Verify that malformed JSONL lines are skipped and missing fields are defaulted instead of crashing the loop."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-017 -- Malformed JSONL lines are skipped with defaults
@@ -65,7 +65,7 @@ Use the state-format reference as the primary source and the convergence referen
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [JSONL state log](../../references/feature-catalog/features--state-and-output.md#jsonl-state-log) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -83,4 +83,3 @@ Use the state-format reference as the primary source and the convergence referen
 - Playbook ID: DR-017
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `pause-resume-and-fault-tolerance/malformed-jsonl-lines-are-skipped-with-defaults.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

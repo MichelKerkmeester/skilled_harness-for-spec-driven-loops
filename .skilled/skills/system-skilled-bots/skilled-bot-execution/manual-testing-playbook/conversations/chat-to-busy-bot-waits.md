@@ -1,6 +1,6 @@
 ---
 title: "BOT-096 -- A chat message to a busy bot waits and is answered once the bot is free"
-description: "This scenario validates the conversations for `BOT-096`. It sends a two-line fixture conversation to a bot that is inside another run: the first line is saved and waits with no reply, no quarantine and exit 6, is answered once by the drain after the run ends, and the second line is answered at once."
+description: "A chat message to a busy bot waits and is answered once the bot is free."
 version: 1.0.10.0
 ---
 

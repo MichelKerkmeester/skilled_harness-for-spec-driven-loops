@@ -1,7 +1,7 @@
 ---
 title: "BDG-016 -- Close + select page"
 description: "This scenario validates page-level lifecycle operations for `BDG-016`. It focuses on confirming `close_page` and `select_page` correctly manage multiple pages within a single MCP instance."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BDG-016 -- Close + select page
@@ -98,6 +98,8 @@ Capture the Code Mode script, both page IDs, and the `ls -la` / `xxd` output for
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `.skilled/skills/mcp-code-mode/manual-testing-playbook/manual-testing-playbook.md` | CM playbook (CM-014..CM-016 Chrome via CM) |
+| [Session cleanup](../../references/feature-catalog/features--mcp-parallel-instances.md#session-cleanup) | Matching feature catalog entry |
+| [Page management](../../references/feature-catalog/features--mcp-parallel-instances.md#page-management) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -16,7 +16,7 @@ expected_leaf_resources:
   - workflow_mode: sk-create-skill
     leaf_resource_id: assets/skill/skill-reference-template.md
 stage: holdout
-version: 2.1.1.0
+version: 2.1.2.0
 ---
 
 # SD-H01: SKILL_CREATION Held-Out (decontaminated phrasing)
@@ -31,7 +31,7 @@ Generalization probe. The correct answer is identical to the fitted SKILL_CREATI
 scenario, but the request is phrased the way a real user would ask WITHOUT the
 router's keyword vocabulary (no "sk-skill", no "SKILL.md scaffold", no "create
 sk-"). It measures whether intent detection survives unseen phrasing instead of
-memorized triggers.
+memorized triggers. All 10 carry `stage: holdout`: excluded from the fitted routing aggregate, scored only for the fitted-vs-held-out generalization gap.
 
 ### Why This Matters
 

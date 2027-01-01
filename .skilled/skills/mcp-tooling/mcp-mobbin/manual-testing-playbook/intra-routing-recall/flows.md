@@ -3,7 +3,7 @@ id: MB-R03
 category: intra-routing-recall
 stage: routing
 title: 'Flows routing'
-description: "This scenario validates FLOWS routing for `MB-R03`. It focuses on confirming the mcp-mobbin smart router's INTENT_MODEL classifier and RESOURCE_MAP load the tool-surface taxonomy for a multi-step UX flow prompt."
+description: "The router's INTENT_MODEL classifier and RESOURCE_MAP load the tool-surface taxonomy for a multi-step UX flow prompt."
 expected_intent: FLOWS
 expected_resources:
   - references/tool-surface.md

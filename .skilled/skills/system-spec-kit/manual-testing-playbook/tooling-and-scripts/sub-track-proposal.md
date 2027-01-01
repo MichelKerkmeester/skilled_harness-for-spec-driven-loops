@@ -1,6 +1,6 @@
 ---
 title: "493 -- Sub-track proposal"
-description: "This scenario validates the sub-track proposal for `493`. It focuses on suggest-subtracks.mjs printing a whole-track map for a flat track, withholding it below the threshold, writing nothing and printing a map the relocation preflight accepts."
+description: "suggest-subtracks.mjs prints a whole-track map for a flat track, withholds it below threshold, writes nothing."
 version: 1.0.4.0
 ---
 

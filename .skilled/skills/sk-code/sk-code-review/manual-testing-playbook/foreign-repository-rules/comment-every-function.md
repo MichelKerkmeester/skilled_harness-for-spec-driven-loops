@@ -1,7 +1,7 @@
 ---
 title: "CR-030 -- Repository with the opposite rule: comment every function"
 description: "This scenario validates a repository that replaces the documentation rule with its opposite for `CR-030`. It focuses on the review applying a `replace:` row on `floor.documentation` and raising the missing doc comments at the severity of the rule it replaces."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # CR-030 -- Repository with the opposite rule: comment every function
@@ -163,6 +163,7 @@ If the primary run passes, add a doc comment above each function in the fixture,
 |---|---|
 | `../manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../README.md` | Skill overview and current operator-facing description |
+| [Review Floor, Default Lens And Rule Overrides](../../../references/feature-catalog/features--review-calibration.md#review-floor-default-lens-and-rule-overrides) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

@@ -1,6 +1,6 @@
 ---
 title: "SKD-010 -- Audit lists the vendored drift no overlay owns"
-description: "This scenario validates that plain status passes on a tree that has drifted from its pin, and that status --audit prints one AUDIT line for an unowned vendored file whose bytes differ from upstream and one for a tracked file upstream never had, prints audit=2 and fails."
+description: "status --audit on a drifted tree prints one AUDIT line for an unowned vendored file and one for a file upstream never had, prints audit=2 and fails."
 catalog_applicable: false
 version: 1.0.2.0
 ---

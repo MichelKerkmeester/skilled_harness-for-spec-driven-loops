@@ -1,6 +1,6 @@
 ---
 title: "BOT-188 -- bots ui draws in the current terminal and opens a window only for a named terminal"
-description: "This scenario proves that plain bots ui runs the screen in the current terminal at a desktop TTY, that a named terminal runs in place inside tmux, without a TTY, over SSH and inside a window it opened, that --terminal here and --nerd-font reach the screen, that an unknown --terminal is a usage error, and that a named terminal that is not installed exits 2 naming the ones found."
+description: "This scenario proves that plain `bots ui` draws in the current terminal and opens a window only for a named terminal."
 version: 1.1.6.0
 ---
 

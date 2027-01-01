@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-003 -- Turn-start advisor adds the skill advisor brief once"
-description: "This scenario validates that the Vibe turn-start pre_agent hook injects the skill advisor brief on the first turn and delivers nothing for an identical repeat message, judged from the session journal."
+description: "The Vibe turn-start pre_agent hook injects the skill advisor brief on the first turn and delivers nothing for an identical repeat message."
 version: 1.0.5.0
 ---
 

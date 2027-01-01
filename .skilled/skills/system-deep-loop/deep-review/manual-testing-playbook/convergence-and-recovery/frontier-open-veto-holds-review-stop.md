@@ -1,7 +1,7 @@
 ---
 title: "DRV-080 -- Frontier open veto holds a review stop, hard stops included"
-description: "This scenario validates that under the expansive mode an open or active review frontier node turns a stop candidate into CONTINUE, hard stop candidates included, and that the cap, the floor, stuck recovery, convergence off and the max-iterations policy still decide first, for `DRV-080`."
-version: 1.13.6.0
+description: "This scenario validates that an open frontier node turns a stop candidate into CONTINUE under the expansive mode, for `DRV-080`."
+version: 1.13.7.0
 ---
 
 # DRV-080 -- Frontier open veto holds a review stop, hard stops included
@@ -81,7 +81,8 @@ The table covers the cap, the floor, stuck recovery, convergence off and the max
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/features--depth-and-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the `deep-review` expansive depth mode; the implementation anchors below are the contract |
+| [Expansive depth mode (--depth-mode=expansive)](../../references/feature-catalog/features--depth-and-convergence.md#expansive-depth-mode---depth-modeexpansive) | Matching feature catalog entry |
+| [Depth mode flag (--depth-mode)](../../../references/feature-catalog/features.md#depth-mode-flag---depth-mode) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

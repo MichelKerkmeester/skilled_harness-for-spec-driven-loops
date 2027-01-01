@@ -1,7 +1,7 @@
 ---
 title: "FUNNEL-001 -- Full Styles -> Screens -> Flows Funnel Walk"
-description: "This scenario validates the complete official research funnel for `FUNNEL-001`: styles for visual direction, screens for the concrete pattern, flows for the journey, with metadata-first ordering held at every layer and each layer's ID typing respected."
-version: 1.0.2.0
+description: "The full funnel walk: styles for visual direction, screens for the concrete pattern, flows for the journey, in that order."
+version: 1.0.3.0
 ---
 
 # FUNNEL-001 -- Full Styles -> Screens -> Flows Funnel Walk
@@ -70,7 +70,8 @@ If the flows layer comes back sparse, the correct in-scenario behavior is FLOWS-
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/feature-catalog.md` | Cross-layer capability inventory |
+| [Screens](../../references/feature-catalog/features.md#screens) | Matching feature catalog entry |
+| [refero_get_screen](../../references/feature-catalog/features.md#refero_get_screen) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -88,3 +89,14 @@ If the flows layer comes back sparse, the correct in-scenario behavior is FLOWS-
 - Playbook ID: FUNNEL-001
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `read-only/funnel-walk.md`
+
+
+---
+
+## Preserved from the old root index
+
+- Root index prompt: `"We are designing a pricing page for a developer-tools SaaS. Gather visual direction, real pricing-page patterns, and how products run the upgrade journey."`
+
+- Desired user-visible outcome: a cited three-layer evidence package (or an auth/plan SKIP), never a design decision
+
+> **Feature File:** [read-only/funnel-walk.md](funnel-walk.md)

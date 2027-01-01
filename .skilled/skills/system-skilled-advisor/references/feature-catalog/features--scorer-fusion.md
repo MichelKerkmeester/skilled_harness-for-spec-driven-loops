@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: Scorer fusion"
 description: "Feature catalog for the scorer fusion category of the system-skilled-advisor skill."
-version: 1.0.11.0
+version: 1.0.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -192,6 +192,7 @@ When two top candidates are close, the advisor says so instead of picking one. C
 | `.skilled/skills/system-skilled-advisor/runtime/tests/scorer/native-scorer.vitest.ts` | Test | ambiguity window behavior |
 | [SC-003](../../manual-testing-playbook/scorer-fusion/ambiguity.md) | Playbook | Tries the ambiguity window |
 | [NC-004](../../manual-testing-playbook/native-cli-tools/ambiguous-brief-rendering.md) | Playbook | Tries the ambiguous brief rendering |
+| `.skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/hub-command-attachment.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -353,6 +354,12 @@ Surface a runnable doctor command when a prompt describes a setup or health prob
 | [DOC-391](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-setup-run.md) | Playbook | Tries this end to end: Doctor setup umbrella run |
 | [DOC-411](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md) | Playbook | Tries this end to end: Doctor routing change-setting prompt |
 | [DOC-412](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-env-change-setting-conversation.md) | Playbook | Tries this end to end: Doctor env change setting conversation |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-setup-hint.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-python-typed-command.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-no-hint-unrelated.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-helper-handoff.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-env-prompt.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-contested-second-line.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -460,6 +467,7 @@ Strip a recognized pasted reply before the advisor scores, routes or caches the 
 | `.skilled/skills/system-skilled-advisor/runtime/tests/fixtures/pasted-reply-strip-cases.json` | Fixture | Strip cases both runtimes read, so the TypeScript rule and the Python copy cannot drift apart. |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/python/test_skill_advisor.py` | Test | Runs the Python copy over the shared strip cases. |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/hooks/route-receipt.vitest.ts` | Test | Confirms a pasted follow-up is classified after stripping. |
+| `.skilled/skills/system-skilled-advisor/manual-testing-playbook/scorer-fusion/pasted-reply-stripping.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

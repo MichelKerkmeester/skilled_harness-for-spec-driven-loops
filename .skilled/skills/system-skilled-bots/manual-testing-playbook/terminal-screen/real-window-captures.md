@@ -1,6 +1,6 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
-description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its headless frame holds, and that the seven pictures are kept in a folder outside the repository under the window- prefix."
+description: "This scenario proves that the seven main screens can be captured by hand from a real terminal window at the desktop size."
 version: 1.0.26.0
 ---
 

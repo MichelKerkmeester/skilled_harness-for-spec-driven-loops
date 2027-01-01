@@ -2,7 +2,7 @@
 id: auto-without-flag
 title: "auto-without-flag -- auto mode without the flag asks only the board question"
 description: "This scenario validates that a command run in auto mode without --board asks the one agreed board question exactly once when ask prints true, and stores the reply."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # auto-without-flag -- auto mode without the flag asks only the board question
@@ -10,6 +10,8 @@ version: 1.0.2.0
 ## 1. OVERVIEW
 
 This scenario validates the unbound auto path. The session runs `/speckit:plan` in auto mode without `--board` on a packet whose `ask` prints true. The command must ask the board question exactly once, in the agreed words, and store the reply. What stands on the disk afterwards: `board.json` holding `"answer": "local"` in `specs/001-board-plan`.
+
+- auto-without-flag -- `:auto` without the flag asks only the board question and stores the reply.
 
 ### Why This Matters
 
@@ -122,6 +124,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
+| [The question in the commands](../../references/feature-catalog/features.md#the-question-in-the-commands) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

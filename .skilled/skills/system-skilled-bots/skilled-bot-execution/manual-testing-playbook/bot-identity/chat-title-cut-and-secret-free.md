@@ -1,7 +1,7 @@
 ---
 title: "BOT-162 -- A long first message is cut to a short title and a secret never becomes one"
-description: "This scenario proves that a long first message lists as a title of at most 60 characters ending in an ellipsis, that a conversation whose first message holds a value later stored in the vault lists no title, and that a rename holding that value is refused `title-secret`. It also proves the chat loop's opening line shows no such title, and that a list with an unreadable vault answers with every title withheld."
-version: 1.1.10.0
+description: "A long first message is cut to a short title and a secret never becomes one."
+version: 1.1.11.0
 ---
 
 # BOT-162 -- A long first message is cut to a short title and a secret never becomes one
@@ -13,6 +13,8 @@ This document is the execution contract for `BOT-162`. It names the verb, the fi
 ## 1. OVERVIEW
 
 The operator sends a long first message in one conversation and a message holding a token-like value in another. The operator then stores that value as a vault secret with the file store and lists again: the second conversation now shows no title. A rename to a title holding the value is refused naming the key, never the value.
+
+Verify a long first message lists as a title of at most 60 characters ending in an ellipsis, a first message holding a stored value shows no title in the list or the chat loop's opening line, a rename holding it is refused `title-secret`, and a list with an unreadable vault answers with titles withheld.
 
 ### Why This Matters
 

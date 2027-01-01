@@ -17,7 +17,7 @@ expected_leaf_resources:
     leaf_resource_id: references/protocol/completion-criteria.md
   - workflow_mode: review
     leaf_resource_id: references/convergence/convergence.md
-version: "1.2.1.0"
+version: "1.2.2.0"
 ---
 
 # MO-002: Review Mode Routing
@@ -110,3 +110,4 @@ Run a deep review of the current routing changes, iterate until findings converg
 - **Sandbox**: `/tmp/dlw-MO-002/`
 - **Concurrent-safe**: Yes
 - **Last validated**: pending first manual run
+- Feature file path: `mode-routing/review-routing.md`

@@ -67,3 +67,20 @@ The bound workflow YAML (`create-manual-testing-playbook.yaml`, with `execution_
 `:confirm` runs the same steps as an interactive checkpointed workflow.
 All user-facing prompts, setup/status dashboards, and result display come from the presentation contract, not this router.
 
+---
+
+## 7. TOOLS THIS COMMAND CALLS
+
+Run `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs <command>` from the repository root. The tool holds the playbook rules; this text holds only what a tool cannot know. Every command takes `--repo-root` and `--skills-root`, and `--path <dir>` is a second name of `--skills-root`.
+
+- `check <skill>... | --all | --staged [--new] [--json]`: report every fault, one line each. `--staged` selects the packages with a staged file. `--new` works only together with `--staged` and reports only the faults the staged change adds.
+- `sync <skill> [--write] [--index]`: repair the computed parts, the generated index included with `--index`.
+- `add <skill> --category <name> --name <name> [--style single|conversation] [--feature <link>]`: write a scenario skeleton.
+- `drift <skill> | --all [--strict]`: report coverage and staleness.
+- `facts <skill> --against <rev> [--accepted <file>]`: prove no fact left the package.
+- `run [--scenario <file>] [--runtime <ids>] [--scratch <dir>] [--out <dir>] [--seed <n>] [--overwrite] [--no-sandbox] [--remove-home] [--reports <dir>]`: play a scenario into each runtime.
+- `record [--playbook <path>] [--results <file>] [--runner-out <dir>] --label <text> [--date <day>] [--executor <text>] [--grader <text>] [--evidence-class <text>] [--base <rev>] [--reports <dir>] [--dry-run]`: record a run as evidence.
+- `benchmark <skill> --family mcp-promotion|behavior [--date YYYY-MM-DD]`: write a benchmark skeleton. `--date` is an option of this entry point and names the run day.
+
+The workflow YAML names the step that runs each command. /create:benchmark calls the same entry point with `benchmark`.
+

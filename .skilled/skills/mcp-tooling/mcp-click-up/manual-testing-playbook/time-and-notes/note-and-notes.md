@@ -1,7 +1,7 @@
 ---
 title: "CU-027 -- Add Comment + List Comments"
 description: "This scenario validates Add Comment + List Comments for `CU-027`. Objective: Verify `cupt note TASK_ID text` adds a comment and `cupt notes TASK_ID` lists it."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-027 -- Add Comment + List Comments
@@ -29,6 +29,8 @@ Verify `cupt note TASK_ID text` adds a comment and `cupt notes TASK_ID` lists it
 
 ---
 
+This file also covers CU-028 (list comments). Root page prompt for CU-027: `"Add a comment to task TASK_ID."` Command: `cupt note TASK_ID "text"` appends comment with correct author.
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -50,6 +52,7 @@ Verify `cupt note TASK_ID text` adds a comment and `cupt notes TASK_ID` lists it
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Add comment](../../references/feature-catalog/features--cupt-tasks.md#add-comment) | Feature catalog source |
+| [List comments](../../references/feature-catalog/features--cupt-tasks.md#list-comments) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -64,5 +67,6 @@ Verify `cupt note TASK_ID text` adds a comment and `cupt notes TASK_ID` lists it
 
 - Group: cupt Notes
 - Playbook ID: CU-027
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#add-comment` (CU-027)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `time-and-notes/note-and-notes.md`

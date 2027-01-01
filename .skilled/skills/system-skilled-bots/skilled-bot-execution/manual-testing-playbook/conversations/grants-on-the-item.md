@@ -1,6 +1,6 @@
 ---
 title: "BOT-030 -- The grant rides on the item, on the inbox line and on the resumed run"
-description: "This scenario proves that a parked item carries a `grants` object with its action kind, its rung and a null scope, that `bots inbox` prints that grant on the item's own line, that `bots inbox --json` carries the same object, and that an item written before the grant existed reads with `grants: null`."
+description: "The grant rides on the item, on the inbox line and on the resumed run."
 version: 1.0.10.0
 ---
 

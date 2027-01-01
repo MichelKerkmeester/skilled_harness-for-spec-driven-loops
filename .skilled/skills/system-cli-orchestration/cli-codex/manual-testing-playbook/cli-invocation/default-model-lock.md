@@ -1,6 +1,6 @@
 ---
 title: "CX-002 -- gpt-6-luna default model + alternate roster"
-description: "This scenario validates the gpt-6-luna default pin for `CX-002` and confirms the documented alternate model roster is callable via --model."
+description: "This scenario validates the gpt-6-luna default model pin for `CX-002`. It focuses on confirming the default pin holds and the documented alternate model roster is callable via --model."
 version: 1.9.5.0
 ---
 

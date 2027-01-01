@@ -3,7 +3,7 @@ id: MB-H02
 category: intra-routing-recall
 stage: holdout
 title: 'Blind holdout: recovery path evidence'
-description: "This scenario is the natural-phrasing holdout for `MB-R03`. It focuses on confirming a prompt written in plain user language, blind to most of INTENT_MODEL's FLOWS vocabulary except the recorded 'start to finish' exception, still routes to FLOWS and resolves the same RESOURCE_MAP set."
+description: "A plain-language prompt blind to most FLOWS vocabulary still routes to FLOWS and resolves the same RESOURCE_MAP set."
 expected_intent: FLOWS
 expected_resources:
   - references/tool-surface.md

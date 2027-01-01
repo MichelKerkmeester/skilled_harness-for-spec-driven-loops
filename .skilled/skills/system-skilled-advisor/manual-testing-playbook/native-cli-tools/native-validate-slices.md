@@ -1,12 +1,12 @@
 ---
 title: "NC-003 Native advisor_validate Slice Bundle"
-description: "Manual validation that advisor_validate returns the full prompt-safe native contract: measured slices, threshold semantics, telemetry diagnostics and recorded outcome totals."
+description: "advisor_validate returns the full prompt-safe native contract with measured slices and threshold semantics."
 trigger_phrases:
   - "nc-003"
   - "native advisor_validate slice bundle"
   - "native advisor_validate"
   - "native"
-version: 0.8.2.0
+version: 0.8.3.0
 id: NC-003
 category: native_cli_tools
 stage: routing
@@ -85,6 +85,12 @@ node .skilled/bin/skill-advisor.cjs advisor_validate --json '{"confirmHeavyRun":
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [advisor_validate Command](../../references/feature-catalog/features--cli-surface.md#advisor_validate-command) | Matching feature catalog entry |
 
 - `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-validate.ts`
 - `.skilled/skills/system-skilled-advisor/runtime/schemas/advisor-tool-schemas.ts`

@@ -7,7 +7,7 @@ description: "Verify a plain code-edit prompt routes to sk-code and not to the s
 expected_intent: UNKNOWN
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
-version: "1.2.2.0"
+version: "1.2.3.0"
 ---
 
 # AI-004: No False Fire on Plain Code Edit
@@ -107,3 +107,4 @@ Update the TypeScript helper that formats CLI output so it trims trailing blank 
 - **Sandbox**: `/tmp/dlw-AI-004/`
 - **Concurrent-safe**: Yes
 - **Last validated**: pending first manual run
+- Feature file path: `advisor-integration/no-false-fire-code-edit.md`

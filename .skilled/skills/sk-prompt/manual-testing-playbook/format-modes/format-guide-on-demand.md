@@ -1,7 +1,7 @@
 ---
 title: "SP-028 -- Format guide on-demand loading"
 description: "This scenario validates format-guide loading for `SP-028`. It focuses on loading `assets/format-guide-yaml.md` on the `$yaml` prefix and holding the other format guides until an ON_DEMAND keyword appears."
-version: 2.3.3.0
+version: 2.3.4.0
 ---
 
 # SP-028 -- Format guide on-demand loading
@@ -11,6 +11,13 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+SP-028: Format-guide assets loaded only on demand.
+
+Conditional load: only the other guides wait for ON_DEMAND.
+
+Desired user-visible outcome: Routing trace listing `assets/format-guide-yaml.md` for the `$yaml` request, with the other format guides added only when an on-demand keyword is present.
+
 
 This scenario validates that format guides are loaded on demand rather than for every prompt. The operator asks for `$yaml` CI/CD config prompt improvement and verifies that YAML-specific guidance loads when the request asks for format-guide behavior.
 

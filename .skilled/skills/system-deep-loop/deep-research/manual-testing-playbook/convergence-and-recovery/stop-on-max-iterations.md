@@ -1,7 +1,7 @@
 ---
 title: "DR-011 -- Stop on max iterations"
 description: "Verify that max iterations is a hard stop checked before softer convergence signals."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-011 -- Stop on max iterations
@@ -65,7 +65,7 @@ Resolve any ambiguity by privileging the convergence pseudocode and convergence.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| [Convergence check](../../references/feature-catalog/features--loop-lifecycle.md#convergence-check) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +85,3 @@ Resolve any ambiguity by privileging the convergence pseudocode and convergence.
 - Playbook ID: DR-011
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/stop-on-max-iterations.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

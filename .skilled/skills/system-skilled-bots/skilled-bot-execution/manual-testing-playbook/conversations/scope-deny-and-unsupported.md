@@ -1,6 +1,6 @@
 ---
 title: "BOT-029 -- A denied scope records a denial and an unsupported scope is refused"
-description: "This scenario proves three things. The `--scope deny` answer records a denial on the item grant. The `--scope conversation` answer is refused `grant-scope-unsupported` with exit 2 and leaves the item open. A bare `no` on an approval is refused `answer-scope-required` with exit 4 and leaves the item open until the answer is sent again with `--scope deny`."
+description: "A denied scope records a denial and an unsupported scope is refused with nothing written."
 version: 1.0.13.0
 ---
 

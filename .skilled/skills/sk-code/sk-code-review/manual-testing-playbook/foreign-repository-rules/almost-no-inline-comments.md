@@ -1,7 +1,7 @@
 ---
 title: "CR-029 -- Repository that wants almost no inline comments"
-description: "This scenario validates a repository that wants almost no inline comments for `CR-029`. It focuses on the review reading the repository's own rule overrides through the quality runner's explain entry, applying a dropped documentation rule and a switched-off tracker-id hygiene rule, and raising no finding for either."
-version: 1.0.5.0
+description: "The review reads repo rule overrides through the explain entry, applying a dropped doc rule and a switched-off rule."
+version: 1.0.6.0
 ---
 
 # CR-029 -- Repository that wants almost no inline comments
@@ -166,6 +166,7 @@ If the primary run passes, remove the `commentHygiene` block and the `hygiene.is
 |---|---|
 | `../manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../README.md` | Skill overview and current operator-facing description |
+| [Review Floor, Default Lens And Rule Overrides](../../../references/feature-catalog/features--review-calibration.md#review-floor-default-lens-and-rule-overrides) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

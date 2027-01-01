@@ -1,6 +1,6 @@
 ---
 title: "Fan-out single-executor parity for research loop"
-description: "Validate that all three fan-out YAML steps (step_resolve_artifact_root if_absent, step_fanout_spawn, step_fanout_merge) are fully bypassed in single-executor mode, preserving byte-identical behavior."
+description: "All three fan-out YAML steps are bypassed in single-executor mode, preserving byte-identical behavior."
 version: 1.14.1.0
 ---
 

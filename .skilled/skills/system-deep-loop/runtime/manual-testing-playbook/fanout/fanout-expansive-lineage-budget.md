@@ -1,6 +1,6 @@
 ---
 title: "DLR-066 -- Fan-out sizes each expansive lineage from its seed share"
-description: "This scenario validates that under expansive depth a fan-out lineage with no matrix iterations is sized from its own seed share, that a lineage dealt no seed node runs at its loop default, and that the stderr notes name each budget and warn when lineages outnumber the open seeds, for `DLR-066`."
+description: "Expansive depth sizes each fan-out lineage from its own seed share or its loop default, and stderr warns when lineages outnumber open seeds."
 version: 1.0.4.0
 ---
 

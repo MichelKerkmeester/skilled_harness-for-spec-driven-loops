@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-028 -- The model loads the skill the turn-start advisor brief names"
-description: "This scenario validates that a Vibe session acts on the skill advisor brief: a request that names no skill gets a brief naming one, and the model loads that skill through its skill tool, judged from the session journal."
+description: "A Vibe session acts on the skill advisor brief: a request naming no skill gets a brief naming one, and the model loads the skill with its skill tool."
 version: 1.0.3.0
 ---
 

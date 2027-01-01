@@ -1,6 +1,6 @@
 ---
 title: "DOC-385 -- Doctor routing setup onboarding prompt"
-description: "Manual scenario validating that a plain onboarding prompt with no skill match surfaces the runnable /doctor:setup line as the advisor's top recommendation."
+description: "A plain onboarding prompt with no skill match surfaces the runnable /doctor:setup line as the advisor's top recommendation."
 version: 1.1.4.0
 id: doctor-commands-doctor-routing-setup-onboarding
 expected_workflow_mode: UNKNOWN

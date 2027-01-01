@@ -1,6 +1,6 @@
 ---
 title: "RD-004: A UI Review Bundles the Frontend Surface"
-description: "Verify a review request about a UI component returns the review mode first and the frontend surface second, so the reviewer reads the frontend standards as evidence."
+description: "A UI review request returns the review mode first and the frontend surface second, so the reviewer reads the frontend standards."
 version: 1.0.3.0
 ---
 

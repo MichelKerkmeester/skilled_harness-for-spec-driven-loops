@@ -1,7 +1,7 @@
 ---
 title: "CU-029 -- Timer Lifecycle — start, status, stop"
 description: "This scenario validates Timer Lifecycle — start, status, stop for `CU-029`. Objective: Verify timer start/status/stop lifecycle: start exits 0, status shows running ti."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-029 -- Timer Lifecycle — start, status, stop
@@ -29,6 +29,8 @@ Verify timer start/status/stop lifecycle: start exits 0, status shows running ti
 
 ---
 
+This file also covers FAIL-005 (orphaned timer detection: prompt `"Detect and stop an orphaned timer left running from a previous session."`, verify `cupt time status` shows the running timer, `cupt time stop` stops it, final status shows "no timer"). Root page prompt for CU-029: `"Start a timer on task TASK_ID, check status, then stop it."` Command: `cupt time start -> cupt time status -> cupt time stop`.
+
 ## 3. TEST EXECUTION
 
 ### Recommended Orchestration Process
@@ -53,6 +55,8 @@ PRE: `cupt time status`  # → must show 'no timer running'
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Start timer](../../references/feature-catalog/features--cupt-setup-and-time.md#start-timer) | Feature catalog source |
+| [Timer status](../../references/feature-catalog/features--cupt-setup-and-time.md#timer-status) | Matching feature catalog entry |
+| [Stop timer](../../references/feature-catalog/features--cupt-setup-and-time.md#stop-timer) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -67,5 +71,6 @@ PRE: `cupt time status`  # → must show 'no timer running'
 
 - Group: cupt Time Tracking
 - Playbook ID: CU-029
+- Catalog reference: `../references/feature-catalog/features--cupt-setup-and-time.md#start-timer` (CU-029)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `time-and-notes/time-start-stop.md`

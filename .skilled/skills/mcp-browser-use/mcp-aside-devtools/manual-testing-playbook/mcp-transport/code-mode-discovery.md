@@ -1,7 +1,7 @@
 ---
 title: "ASD-011 -- Code Mode discovery"
 description: "This scenario validates Code Mode discovery of the registered aside manual for `ASD-011` on Aside 2.26.1206.512 and confirms the exact Aside callable names."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ASD-011 -- Code Mode discovery
@@ -81,6 +81,7 @@ Record the registration object, the discovery output and each callable name with
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Mcp](../../references/feature-catalog/features--install-and-mcp.md#mcp) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

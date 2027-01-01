@@ -2,7 +2,7 @@
 id: CQ-004
 category: quality_gate
 title: 'A CI workflow change lists the CI checklist'
-description: "This scenario validates the gate run for `CQ-004`. It replays fixture F14, a changed GitHub Actions workflow, and confirms the verdict lists the CI checklist the real hub declares beside the universal floor and that the YAML check reads the changed file."
+description: "A change under `.github/workflows/` resolves the CI workflow checklist from the target path and reports the findings that checklist names."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md

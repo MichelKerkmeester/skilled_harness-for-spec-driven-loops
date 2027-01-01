@@ -1,6 +1,6 @@
 ---
 title: "BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot"
-description: "This scenario proves that a run which ends while the screen shows another bot moves its bot up the bots list with the word `new` before its age and its result, and that the page stays on the bot you read until you open the other one."
+description: "This scenario proves that a run that ends while you look elsewhere is marked new until you look at its bot."
 version: 1.0.13.0
 ---
 

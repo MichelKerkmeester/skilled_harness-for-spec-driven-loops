@@ -1,6 +1,6 @@
 ---
 title: "CHT-003 -- Nothing runs past the drawing edge"
-description: "This scenario validates text placement for `CHT-003`. It confirms no label, tick or axis name is clipped by the plot boundary, pushed outside the card or drawn on top of another."
+description: "No label, tick or axis name is clipped by the plot boundary, pushed outside the card or drawn on top of another."
 stage: rendering
 version: 0.23.0.3
 ---

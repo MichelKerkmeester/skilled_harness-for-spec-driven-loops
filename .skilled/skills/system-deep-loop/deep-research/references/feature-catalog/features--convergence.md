@@ -1,7 +1,7 @@
 ---
 title: "deep-research: Convergence"
 description: "Feature catalog for the convergence category of the deep-research skill."
-version: 1.14.11.0
+version: 1.14.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -378,6 +378,7 @@ Use this to run research that branches into a frontier of sub-questions instead 
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-graph-mirror-closes-unanswered-nodes.md` | Playbook | DR-074: the graph mirror closes unanswered nodes as claims. |
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-band-budget-rolls-down.md` | Playbook | DR-075: a spent band closes its open nodes and an unspent share rolls down, never up. |
 | `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-dashboard-section.md` | Playbook | DR-076: the `6B. FRONTIER` dashboard section appears on an expansive run only. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/live-expansive-research-two-node-frontier.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

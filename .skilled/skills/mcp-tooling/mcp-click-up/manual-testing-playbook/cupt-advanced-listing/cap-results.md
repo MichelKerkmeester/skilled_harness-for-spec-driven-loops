@@ -1,7 +1,7 @@
 ---
 title: "CU-014 -- Cap Results — -n N"
 description: "This scenario validates Cap Results — -n N for `CU-014`. Objective: Verify `cupt list -n 3 --json` returns at most 3 tasks regardless of total queue."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-014 -- Cap Results — -n N
@@ -17,6 +17,8 @@ Validates that **Cap Results — -n N** behaves as defined in the feature catalo
 Verify `cupt list -n 3 --json` returns at most 3 tasks regardless of total queue size is required for correct agent operation. Failure here means `jq length` returns > 3 or exit non-zero.
 
 ---
+
+Prompt: `Fetch at most 3 tasks in JSON format.` Verify `cupt list -n 3 --json` returns at most 3 tasks.
 
 ## 2. SCENARIO CONTRACT
 
@@ -52,6 +54,7 @@ PRE: workspace must have more than 3 tasks.
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
 | [Cap results](../../references/feature-catalog/features--cupt-tasks.md#cap-results) | Feature catalog source |
+| [JSON output](../../references/feature-catalog/features--cupt-tasks.md#json-output) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -66,5 +69,6 @@ PRE: workspace must have more than 3 tasks.
 
 - Group: cupt Task Listing
 - Playbook ID: CU-014
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#cap-results` (CU-014)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `cupt-advanced-listing/cap-results.md`

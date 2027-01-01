@@ -3,7 +3,7 @@ id: frontend-surface-web-performance
 category: frontend_surface
 stage: routing
 title: 'Web performance routing'
-description: "This scenario validates WEB_PERF routing. It confirms a request to cut the largest contentful paint and fix font loading loads the cross-stack core, the web layer and the performance reference, rather than a visual or Figma resource set."
+description: "Cutting largest contentful paint and fixing font loading loads the cross-stack core, web layer and performance reference, not a visual or Figma set."
 expected_intent: WEB_PERF
 expected_resources:
   - references/frontend-practice.md

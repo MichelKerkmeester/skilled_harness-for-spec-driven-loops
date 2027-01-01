@@ -9,7 +9,7 @@ expected_resources: []
 expected_workflow_mode: defer
 expected_leaf_resources: []
 created: 2026-07-10
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MT-004: Genuinely ambiguous tool request defers rather than silently defaulting
@@ -81,6 +81,7 @@ node .skilled/bin/compiled-route.cjs --hub mcp-tooling --prompt "Use the MCP too
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
 | `hub-routing/ambiguous-defer.md` | Canonical per-feature execution contract |
+| [Workflow-Vs-Transport Two-Axis Routing](../../references/feature-catalog/features.md#workflow-vs-transport-two-axis-routing) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

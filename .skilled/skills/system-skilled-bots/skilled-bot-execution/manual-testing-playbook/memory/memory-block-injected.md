@@ -1,6 +1,6 @@
 ---
 title: "BOT-049 -- The memory block reaches the prompt and a false flag keeps it out"
-description: "This scenario proves that `buildBotPrompt` inserts the shared file's block and then the bot's file's block at the memory position, each inside one `<memory file=\"<path>\">` block, that a bot with `memory: false` receives neither, that any other value is refused `memory-invalid`, and that a bot with no memory file of its own receives the shared block alone because a block is omitted for an empty file."
+description: "The memory block reaches the prompt and a false flag keeps it out."
 version: 1.0.11.0
 ---
 

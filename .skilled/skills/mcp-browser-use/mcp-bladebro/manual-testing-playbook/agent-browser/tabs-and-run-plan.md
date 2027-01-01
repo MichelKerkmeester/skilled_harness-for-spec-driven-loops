@@ -1,7 +1,7 @@
 ---
 title: "BB-009 -- Tab list and a step plan"
 description: "This scenario validates `state tabs` and `run` for `BB-009`. It focuses on the tab list and a two-step plan that returns status completed."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BB-009 -- Tab list and a step plan
@@ -73,6 +73,7 @@ Both outputs, including any failed attempt.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `agent-browser/tabs-and-run-plan.md` | Canonical per-feature execution contract |
+| [Tabs, cookies and sessions](../../references/feature-catalog/features--browsers-and-transport.md#tabs-cookies-and-sessions) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

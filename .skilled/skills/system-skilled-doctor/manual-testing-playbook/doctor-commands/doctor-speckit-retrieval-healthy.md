@@ -1,7 +1,7 @@
 ---
 title: "DOC-349 -- Doctor speckit retrieval healthy"
-description: "Manual scenario validating that /doctor:speckit reports a fresh trigger index, a working lookup and working ripgrep recipes as OK, lists phrase-quality advisories without changing that status, and writes nothing to the repository artifacts."
-version: 1.3.0.0
+description: "/doctor:speckit reports a fresh trigger index, working lookup and ripgrep recipes as OK, lists advisories without changing status and writes nothing."
+version: 1.3.1.0
 id: doctor-commands-doctor-speckit-retrieval-healthy
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -80,6 +80,12 @@ If the check reports not fresh, inspect which corpus document changed and regene
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Doctor commands overview](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#doctor-commands-overview) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Command entrypoint: [.skilled/commands/doctor/speckit.md](../../../../commands/doctor/speckit.md)

@@ -2,7 +2,7 @@
 title: "USR-002 -- Retrieve a user"
 description: "This scenario validates a targeted user read, sourced from list-all-users, through the confirmed notion_retrieve-a-user tool."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # USR-002 -- Retrieve a user
@@ -82,6 +82,7 @@ Capture tool discovery, both schemas, the sourced `target` row, and the `retriev
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `retrieve-a-user.md` (feature-catalog Users category) | Feature-catalog source describing the implementation contract |
+| [Retrieve a user](../../references/feature-catalog/features--users-comments-and-gap-fills.md#retrieve-a-user) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

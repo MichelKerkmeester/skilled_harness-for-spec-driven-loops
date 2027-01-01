@@ -1,7 +1,7 @@
 ---
 title: "BDG-014 -- chrome_devtools_1 navigate via Code Mode"
 description: "This scenario validates Code Mode invocation of `chrome_devtools_1` for `BDG-014`. It focuses on confirming a navigate + screenshot round-trip via the manual-namespace contract returns valid bytes."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BDG-014 -- chrome_devtools_1 navigate via Code Mode
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates Code Mode invocation of the `chrome_devtools_1` MCP instance for `BDG-014`. It focuses on confirming a `navigate_page` call to `https://example.com` succeeds and that a follow-up `take_screenshot` call, given an explicit `filePath`, writes a non-empty PNG to disk (the tool's documented contract attaches the image to the response or saves it to `filePath`; it does not document a base64 field to read directly). This is the entry-point smoke test for the MCP parallel-instances category and depends on the manual-namespace contract validated in CM-005..CM-007 plus the via-Code-Mode patterns in CM-014..CM-016.
+This scenario validates Code Mode invocation of the `chrome_devtools_1` MCP instance for `BDG-014`. It focuses on confirming a `navigate_page` call to `https://example.com` succeeds and that a follow-up `take_screenshot` call, given an explicit `filePath`, writes a non-empty PNG to disk (the tool's documented contract attaches the image to the response or saves it to `filePath`; it does not document a base64 field to read directly). This is the entry-point smoke test for the MCP parallel-instances category and depends on the manual-namespace contract validated in CM-005..CM-007 plus the via-Code-Mode patterns in CM-014..CM-016. The call is synchronous: `chrome_devtools_1.chrome_devtools_1_navigate_page({url})` succeeds with no `await`.
 
 ### Why This Matters
 
@@ -82,6 +82,7 @@ Capture the Code Mode script, the returned object (or summarized fields), and th
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `.skilled/skills/mcp-code-mode/manual-testing-playbook/manual-testing-playbook.md` | CM playbook (CM-005..CM-007 manual-namespace, CM-014..CM-016 Chrome via CM) |
+| [Code Mode invocation](../../references/feature-catalog/features--mcp-parallel-instances.md#code-mode-invocation) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -3,7 +3,7 @@ id: FG-R01
 category: intra_routing_recall
 stage: routing
 title: 'Create/render routing'
-description: "This scenario validates CREATE_RENDER routing for `FG-R01`. It focuses on confirming the mcp-figma smart router's INTENT_MODEL classifier and RESOURCE_MAP load the CLI/daemon baseline and the read-only/mutating/destructive tool-surface taxonomy for an author/modify prompt."
+description: "This scenario validates CREATE_RENDER routing for `FG-R01`. It focuses on confirming the router loads the CLI baseline and tool-surface taxonomy for an author prompt."
 expected_intent: CREATE_RENDER
 expected_resources:
   - references/figma-cli-reference.md

@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-009 -- Turn-end leaves a completion advisory and never blocks"
-description: "This scenario validates that a Vibe turn that ends on a completion claim with no recorded evidence leaves one pending advisory and still ends on a post_agent accept, judged from the session journal and the hook-written file."
+description: "A Vibe turn that ends on a completion claim with no recorded evidence leaves one pending advisory and still ends on a post_agent accept."
 version: 1.0.4.0
 ---
 

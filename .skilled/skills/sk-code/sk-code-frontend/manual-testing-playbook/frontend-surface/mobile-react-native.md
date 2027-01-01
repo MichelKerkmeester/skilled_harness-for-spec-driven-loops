@@ -3,7 +3,7 @@ id: frontend-surface-mobile-react-native
 category: frontend_surface
 stage: routing
 title: 'Mobile React Native routing'
-description: "This scenario validates MOBILE_REACT_NATIVE routing. It confirms a request about the React Native layout of an Expo screen loads the cross-stack core, the React Native and Expo screen review guide and the generic design sign list, rather than a markup or Figma resource set."
+description: "This scenario validates MOBILE_REACT_NATIVE routing. It confirms an Expo React Native request loads the cross-stack core, the React Native and Expo screen review guide and the generic design sign list."
 expected_intent: MOBILE_REACT_NATIVE
 expected_resources:
   - references/frontend-practice.md

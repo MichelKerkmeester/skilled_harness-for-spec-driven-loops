@@ -2,7 +2,7 @@
 id: ci-doctor-route-options
 category: foreign_repository
 title: 'Report, scaffold and toggle honour their flags and exit codes'
-description: "This scenario validates the doctor route options for `ci-doctor-route-options`. It focuses on the report's offline mode, its four exit codes, its drift and purpose output and its newest non-rebuild commit, on the scaffold's job render and its two refusals, and on the toggle's plan, no-op and state-to-on paths."
+description: "Report, scaffold and toggle honour their flags and exit codes in a foreign repository."
 version: 1.0.3.0
 ---
 

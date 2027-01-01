@@ -1,7 +1,7 @@
 ---
 title: "MCP-H001 -- Create Task via MCP"
 description: "This scenario validates Create Task via MCP for `MCP-H001`. Objective: Verify `clickup_create_task` creates a task in LIST_ID and returns its ID."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MCP-H001 -- Create Task via MCP
@@ -28,6 +28,8 @@ Verify `clickup_create_task` creates a task in LIST_ID and returns its ID. A fai
 - **Pass/fail:** PASS if the response carries a task ID AND cupt shows the task; FAIL if the response has an `error` field OR cupt cannot find the task
 
 ---
+
+Root page prompt: `"Create a task named 'MCP Playbook Test Task' in list LIST_ID."`
 
 ## 3. TEST EXECUTION
 
@@ -68,5 +70,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Task CRUD
 - Playbook ID: MCP-H001
+- Catalog reference: `../references/feature-catalog/features--mcp-high-priority.md#clickup_create_task` (MCP-H001)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-task-crud/create-task.md`

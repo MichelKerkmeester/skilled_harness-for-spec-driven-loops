@@ -3,7 +3,7 @@ id: CR-R02
 category: intra-routing-recall
 stage: routing
 title: 'Quality routing'
-description: "This scenario validates QUALITY routing for `CR-R02`. It confirms a correctness/regression-shaped prompt scores the `QUALITY` intent above the disambiguation fallback and resolves the declared expected_resources set under sk-code-review's smart router."
+description: "A correctness/regression prompt scores QUALITY above the disambiguation fallback and resolves expected_resources."
 expected_intent: QUALITY
 expected_resources:
   - references/review-core.md

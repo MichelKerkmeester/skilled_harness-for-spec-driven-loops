@@ -7,7 +7,7 @@ description: "Verify research and review are lexically routed modes with legacy 
 expected_intent: research
 expected_workflow_mode: research
 expected_leaf_resources: []
-version: "1.2.1.0"
+version: "1.2.2.0"
 ---
 
 # AI-002: Lexical Mode Scoring
@@ -103,3 +103,4 @@ deep-review: run an iterative review loop and produce severity weighted findings
 - **Sandbox**: `/tmp/dlw-AI-002/`
 - **Concurrent-safe**: Yes
 - **Last validated**: pending first manual run
+- Feature file path: `advisor-integration/lexical-mode-scoring.md`

@@ -5,7 +5,7 @@ trigger_phrases:
   - "op-002"
   - "quarantined daemon"
   - "quarantined"
-version: 0.8.1.0
+version: 0.8.2.0
 id: OP-002
 category: operator_h5
 stage: routing
@@ -69,6 +69,12 @@ node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /tmp/path-to
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Live / Stale / Absent / Unavailable Trust State](../../references/feature-catalog/features--indexing-and-daemon.md#live--stale--absent--unavailable-trust-state) | Matching feature catalog entry |
 
 - `.skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts`
 - `.skilled/skills/system-skilled-advisor/runtime/schemas/daemon-status.ts`

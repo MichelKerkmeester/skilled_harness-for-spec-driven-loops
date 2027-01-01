@@ -15,7 +15,7 @@ expected_leaf_resources:
   - workflow_mode: mcp-click-up
     leaf_resource_id: references/mcp-tools.md
 created: 2026-07-10
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # MT-002: ClickUp task request routes to mcp-click-up
@@ -83,6 +83,7 @@ node .skilled/bin/compiled-route.cjs --hub mcp-tooling --prompt "Mark the ClickU
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
 | `hub-routing/clickup-task-management.md` | Canonical per-feature execution contract |
+| [Workflow-Vs-Transport Two-Axis Routing](../../references/feature-catalog/features.md#workflow-vs-transport-two-axis-routing) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

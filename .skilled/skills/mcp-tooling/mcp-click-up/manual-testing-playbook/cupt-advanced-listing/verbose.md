@@ -1,7 +1,7 @@
 ---
 title: "CU-015 -- Verbose Output — --verbose"
 description: "This scenario validates Verbose Output — --verbose for `CU-015`. Objective: Verify `cupt list --verbose` adds assignee and time columns to the output."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CU-015 -- Verbose Output — --verbose
@@ -63,5 +63,6 @@ Verify `cupt list --verbose` adds assignee and time columns to the output is req
 
 - Group: cupt Task Listing
 - Playbook ID: CU-015
+- Catalog reference: `../references/feature-catalog/features--cupt-tasks.md#verbose-output` (CU-015)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `cupt-advanced-listing/verbose.md`

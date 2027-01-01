@@ -1,7 +1,7 @@
 ---
 title: "DOC-369 -- Doctor git hooks list"
-description: "Manual scenario validating that /doctor:git hooks lists every shipped hook gate with its local, global and effective setting and reports the hook install state."
-version: 1.0.1.0
+description: "/doctor:git hooks lists every shipped hook gate with its local, global and effective setting and reports the hook install state."
+version: 1.0.2.0
 id: doctor-commands-doctor-git-hooks-list
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -79,6 +79,12 @@ If a gate row is missing, inspect `readRegistry` in `git-hook-gates.cjs` and the
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Repository settings and setup check](../../../sk-git/references/feature-catalog/features--workflows-and-remotes.md#repository-settings-and-setup-check) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Command entrypoint: [.skilled/commands/doctor/git.md](../../../../commands/doctor/git.md)

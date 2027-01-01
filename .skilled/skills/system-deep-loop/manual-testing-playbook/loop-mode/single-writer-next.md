@@ -7,7 +7,7 @@ description: "Verify next returns only the first mutating item when two writers 
 expected_intent: loop
 expected_workflow_mode: loop
 expected_leaf_resources: []
-version: "1.0.3.0"
+version: "1.0.4.0"
 ---
 
 # LM-002: Single-Writer Next
@@ -94,6 +94,12 @@ node "$REPO_ROOT/.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs" ne
 
 ## 4. SOURCE FILES
 
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Next command](../../deep-loop/references/feature-catalog/features--runner-items.md#next-command) | Matching feature catalog entry |
+
 - `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md`
 - `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs`
 - `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs`
@@ -109,3 +115,4 @@ node "$REPO_ROOT/.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs" ne
 - **Sandbox**: A temporary directory created by `mktemp -d`.
 - **Concurrent-safe**: Yes
 - **Last validated**: See captured run evidence.
+- Feature file path: `loop-mode/single-writer-next.md`

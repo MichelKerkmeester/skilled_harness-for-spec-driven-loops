@@ -1,7 +1,7 @@
 ---
 title: "BDG-002 -- Session start"
 description: "This scenario validates bdg session startup for `BDG-002`. It focuses on confirming `bdg <url>` starts a CDP session against the given URL and bdg status reports active state."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BDG-002 -- Session start
@@ -24,7 +24,7 @@ Session start is the gate every other CLI scenario (BDG-003..BDG-013) depends on
 
 Operators run the exact prompt and command sequence for `BDG-002` and confirm the expected signals without contradictory evidence.
 
-- Objective: Verify `bdg https://example.com` exits 0 AND `bdg status` reports active state.
+- Objective: Verify `bdg https://example.com` exits 0 AND `bdg status` reports active state, against a real Chrome/Chromium browser.
 - Real user request: `"Open example.com in a debug session."`
 - Prompt: `Open https://example.com in bdg and confirm the session is active.`
 - Expected execution process: run two bash commands; do not delegate.
@@ -74,6 +74,7 @@ Capture both command outputs.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Session start](../../references/feature-catalog/features--cli.md#session-start) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

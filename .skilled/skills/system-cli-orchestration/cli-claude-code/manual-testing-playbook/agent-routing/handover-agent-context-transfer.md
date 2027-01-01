@@ -1,6 +1,6 @@
 ---
 title: "CC-021 -- Memory Epilogue context transfer"
-description: "This scenario validates cross-session context transfer for `CC-021`. It focuses on confirming the default agent, with the Memory Epilogue template appended, produces a structured MEMORY_HANDBACK block suitable for cross-session resume via generate-context.js."
+description: "The default agent with the Memory Epilogue template produces a structured MEMORY_HANDBACK block for cross-session resume via generate-context.js."
 version: 1.5.1.0
 ---
 

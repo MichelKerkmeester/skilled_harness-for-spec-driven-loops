@@ -1,7 +1,7 @@
 ---
 title: "BDG-012 -- Cookies retrieval"
 description: "This scenario validates cookie retrieval for `BDG-012`. It focuses on confirming `bdg network getCookies --json` returns a valid JSON array (possibly empty) for the active page."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BDG-012 -- Cookies retrieval
@@ -84,6 +84,7 @@ Capture the exit codes and the parsed type / length values. On a page that sets 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Cookie management](../../references/feature-catalog/features--cli.md#cookie-management) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

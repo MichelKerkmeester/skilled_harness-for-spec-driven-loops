@@ -1,7 +1,7 @@
 ---
 title: "CR-034 -- Report summary contract"
-description: "This scenario validates the required-summary-line contract for `CR-034`. It focuses on the six summary lines and the mandatory Not checked line of a full review, the Quality gate evidence value with and without a handed-in quality verdict, and the checker failure a missing Not checked line produces."
-version: 1.0.0.0
+description: "A full review carries all six summary lines, the Not checked line and the Quality gate evidence value."
+version: 1.0.1.0
 ---
 
 # CR-034 -- Report summary contract
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates the required-summary-line contract for `CR-034`. It focuses on a full review report that carries all six summary lines and the mandatory `Not checked:` line, two runs that differ only in the `Quality gate evidence` value, and a negative run whose report omits the `Not checked:` line.
+Report-shape check that a full review carries all six summary lines and the mandatory `Not checked:` line, and that `Quality gate evidence` reads `present` only when a sk-code quality verdict was handed in.
+
 
 ### Why This Matters
 

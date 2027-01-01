@@ -2,14 +2,14 @@
 name: sk-create-manual-testing-playbook
 description: Author manual testing playbooks and benchmark packages with deterministic scenarios and captured evidence.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.3.5.0
+version: 1.3.6.0
 ---
 
 # Manual Testing Playbook Creation
 
 `create-manual-testing-playbook` is the manual-validation package workflow for the `sk-doc` family. It authors `manual-testing-playbook/` packages for skills and systems that need reproducible operator-facing scenarios, evidence capture, release-readiness review, and realistic orchestration or multi-agent execution planning. It also authors benchmark packages across two families: MCP promotion and behavior benchmark.
 
-Core principle: keep shared rules in the root playbook, keep execution truth in per-feature files, and make every scenario deterministic enough that another operator can reproduce the verdict.
+Core principle: keep shared rules in the root playbook, keep execution truth in per-scenario files, and let `playbook.cjs` own every computed part. A writer writes only how a scenario is run. `playbook.cjs add` makes the file, `sync` keeps the links, counts and generated index table, and `check` and the commit gate judge the result.
 
 ---
 
@@ -146,17 +146,16 @@ This packet also authors benchmark packages across two families. MCP promotion w
 - Deterministic command notation rules.
 - Integrated review protocol and release-readiness rules.
 - Integrated orchestration and wave-planning guidance.
-- Category sections with short per-feature summaries.
+- One generated index table between the markers `<!-- playbook-index:start, written by playbook.cjs sync -->` and `<!-- playbook-index:end -->`. `playbook.cjs sync --index --write` fills it. No per-scenario block stands on the root page.
 - Automated test cross-reference section.
-- Feature catalog cross-reference index.
 
 Root summaries should be concise but useful:
 
 - Provide enough context to understand what each scenario covers.
 - Preview operator intent and prompt shape.
-- Do not duplicate the full execution matrix from the per-feature file.
+- Do not duplicate the full execution matrix from the per-scenario file.
 
-Root-to-feature rule: the root document explains package-level policy; per-feature files carry scenario-specific execution truth.
+Root-to-scenario rule: the root document explains package-level policy and carries the generated index table; scenario files carry scenario-specific execution truth.
 
 ### Per-Feature File Responsibilities
 
@@ -290,31 +289,25 @@ Follow this sequence:
 1. Confirm the target skill or system, package owner, feature set, and whether a feature catalog already exists.
 2. Decide whether a manual testing playbook is appropriate using the decision rule in this skill.
 3. Define category directories using a descriptive kebab-case slug such as `category-name`.
-4. Define stable feature IDs using a consistent `{PREFIX}-{NNN}` pattern.
-5. Create the root `manual-testing-playbook/` directory.
-6. Create `manual-testing-playbook/manual-testing-playbook.md` from `assets/manual-testing-playbook-template.md`.
-7. Create one per-feature file for each feature ID. Pick its style first with [Choosing the Scenario Style](#choosing-the-scenario-style). Start a single-prompt file from `assets/manual-testing-playbook-snippet-template.md` and a conversation file from `assets/manual-testing-playbook-conversation-snippet-template.md`.
-8. Write root package policy before writing scenario-specific exceptions.
-9. Write each per-feature prompt and execution truth before polishing root summary prose.
-10. Fill each scenario contract with the nine display fields:
-   - Feature ID, Feature Name, Scenario Objective, Exact Prompt, Exact Command Sequence, Expected Signals, Evidence, Pass/Fail Criteria and Failure Triage.
-   - The operator validator's eight unconditional checks cover Feature ID plus the seven execution/link fields.
-   - Realistic user request, table prompt and feature-catalog link are conditional checks.
-11. Write root category summaries and link every per-feature file.
-12. Add automated-test anchors when they exist.
-13. Add feature-catalog cross-references when a catalog exists.
-14. Explicitly note when a scenario has no dedicated catalog entry.
-15. Review destructive scenarios and isolate them in root preconditions and recovery guidance.
-16. Validate the root document with shared validators.
-17. Manually spot-check per-feature structure, prompt synchronization, feature ID counts, and local links.
-18. Report any remaining manual validation scope honestly.
+4. Create the root `manual-testing-playbook/` directory.
+5. Create `manual-testing-playbook/manual-testing-playbook.md` from `assets/manual-testing-playbook-template.md`. The scaffold carries the markers for the generated index table.
+6. Add each scenario with `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs add <skill> --category <name> --name <name>`. It writes a skeleton with the next free ID. Pick its style first with [Choosing the Scenario Style](#choosing-the-scenario-style).
+7. Fill in how the scenario is run: the exact prompt, the command sequence, the expected signals, the evidence and the pass or fail bar. The `description` is one plain sentence below 150 characters, because it becomes the table cell.
+8. Run `playbook.cjs sync <skill> --index --write` to fill the generated index table, the counts and the links.
+9. Write root package policy before writing scenario-specific exceptions.
+10. Run `playbook.cjs check <skill>` to judge the package. The commit gate runs the same check on staged files.
+11. Add automated-test anchors when they exist.
+12. Add feature-catalog cross-references when a catalog exists. `sync` keeps the links both ways.
+13. Explicitly note when a scenario has no dedicated catalog entry.
+14. Review destructive scenarios and isolate them in root preconditions and recovery guidance.
+15. Report any remaining manual validation scope honestly.
 
 Authoring sequence matters:
 
-- Decide categories and IDs before writing summaries.
+- Decide categories before adding scenarios.
 - Write root package policy before scenario exceptions.
-- Write execution truth before root prose.
-- Keep scenario-specific execution truth in per-feature files.
+- Write execution truth in the scenario file before running sync.
+- Never edit between the index markers by hand. `sync --index --write` owns that block.
 
 ---
 
@@ -369,7 +362,7 @@ Prompts should be:
 - Deterministic enough to produce stable evidence.
 - Explicit about what to capture.
 - Explicit about the user-facing verdict or outcome.
-- Compact enough for a 9-column table cell.
+- One plain sentence below 150 characters, because it becomes the table cell in the generated index.
 
 Weak prompt:
 

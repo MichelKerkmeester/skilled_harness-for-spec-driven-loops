@@ -1,7 +1,7 @@
 ---
 title: "GIT-004 -- Conventional commit from diff"
 description: "This scenario validates Conventional commit from diff for `GIT-004`. It focuses on verify sk-git derives a Conventional Commit subject from the staged diff."
-version: 1.1.0.3
+version: 1.1.1.0
 ---
 
 # GIT-004 -- Conventional commit from diff
@@ -62,6 +62,7 @@ Re-run the scenario in a disposable scratch repository when the operator needs p
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../commit-formation/conventional-commit-from-diff.md` | Canonical per-feature execution contract |
+| [Conventional commit workflows](../../references/feature-catalog/features--workflows-and-remotes.md#conventional-commit-workflows) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

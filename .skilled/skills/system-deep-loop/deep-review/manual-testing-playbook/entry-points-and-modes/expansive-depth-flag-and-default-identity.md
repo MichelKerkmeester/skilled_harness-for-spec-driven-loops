@@ -1,7 +1,7 @@
 ---
 title: "DRV-076 -- Expansive depth flag and default byte identity"
-description: "This scenario validates that `--depth-mode` defaults to `default`, that a review run without the flag matches the pre-change baseline on every compared artifact and that only the expansive-only agent paragraph differs on CLI lineage prompts, for `DRV-076`."
-version: 1.13.15.0
+description: "This scenario validates that `--depth-mode` defaults to `default` and a run without the flag matches the pre-change baseline, for `DRV-076`."
+version: 1.13.16.0
 ---
 
 # DRV-076 -- Expansive depth flag and default byte identity
@@ -83,7 +83,8 @@ Command 1 prints three lines: the argument hint, the preflight `depth_mode` bind
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/features--depth-and-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the `deep-review` expansive depth mode; the implementation anchors below are the contract |
+| [Expansive depth mode (--depth-mode=expansive)](../../references/feature-catalog/features--depth-and-convergence.md#expansive-depth-mode---depth-modeexpansive) | Matching feature catalog entry |
+| [Depth mode flag (--depth-mode)](../../../references/feature-catalog/features.md#depth-mode-flag---depth-mode) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 30,
-    "missing-frontmatter": 6522,
-    "ok": 23036,
+    "missing-frontmatter": 6525,
+    "ok": 23096,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31162,
+  "documentsScanned": 31225,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "5ba69c497281842ab36c61fc73e5d9f823f03927d880f50bb513ba2ce27e402a",
+  "manifestHash": "40704bdf7e504d1207e52c81e65fec609ba600d45e79dfe0062746458e20d765",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50719,
+      "ok": 50893,
       "prose-sentence": 24,
       "single-token": 158,
       "stop-word-only": 1,
@@ -22715,6 +22715,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/external-dispatch/from-opencode-into-opencode.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/external-dispatch/self-invocation-refusal.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -22734,6 +22740,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/goal-hook/goal-hook.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/integration-patterns/cross-ai-orchestration-handback.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -25404,14 +25416,14 @@
     {
       "category": "duplicate-phrase",
       "line": 25,
-      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--executor-and-prompts.md",
+      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--executor.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"fallback router typed reroute\""
     },
     {
       "category": "duplicate-phrase",
-      "line": 38,
-      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--fanout-results-and-recovery.md",
+      "line": 19,
+      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--fanout-pool.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"fixed rate overrun accounting\""
     },
@@ -33116,6 +33128,12 @@
       "line": 2,
       "path": "specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-deprecation/008-remediation-deep-review/review/resource-map.md",
       "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/013-automate-the-playbook/approval.md",
+      "reason": "no opening frontmatter delimiter"
     },
     {
       "category": "missing-frontmatter",

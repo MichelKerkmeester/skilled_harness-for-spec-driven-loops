@@ -1,6 +1,6 @@
 ---
 title: "BOT-367 -- A server update proves itself or puts the old version back"
-description: "This scenario runs a server update in a throwaway world with stand-in docker and systemctl commands, confirms it when the three proofs hold, and checks that a window that ends without the proofs puts the old version back in order and names the missing proof in the report."
+description: "A server update is confirmed only when its three proofs hold, and a window without them restores the old version and names the missing proof."
 version: 1.0.4.0
 ---
 

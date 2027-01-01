@@ -3,7 +3,7 @@ id: frontend-surface-visual-hierarchy
 category: frontend_surface
 stage: routing
 title: 'Visual hierarchy routing'
-description: "This scenario validates WEB_VISUAL_HIERARCHY routing. It confirms a request to say why a cluttered screen has no hierarchy loads the cross-stack core, the visual-hierarchy reference, the visual-values reference and the accessibility reference, rather than a markup or Figma resource set."
+description: "This scenario validates WEB_VISUAL_HIERARCHY routing. It confirms a request about a cluttered screen hierarchy loads the cross-stack core and the visual-hierarchy, visual-values and accessibility references."
 expected_intent: WEB_VISUAL_HIERARCHY
 expected_resources:
   - references/frontend-practice.md

@@ -1,7 +1,7 @@
 ---
 title: "DRV-006 -- Invalid or contradictory review state halts for repair"
 description: "Verify that invalid state (missing JSONL, corrupted config, contradictory artifacts) halts with a repair message instead of proceeding."
-version: 1.11.4.0
+version: 1.11.5.0
 ---
 
 # DRV-006 -- Invalid or contradictory review state halts for repair
@@ -65,7 +65,8 @@ Enumerate all possible partial-state combinations (config only, JSONL only, stra
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [Initialization](../../references/feature-catalog/features--run-flow.md#initialization) | Matching feature catalog entry |
+| [Config management](../../references/feature-catalog/features--state-management.md#config-management) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -82,4 +83,3 @@ Enumerate all possible partial-state combinations (config only, JSONL only, stra
 - Playbook ID: DRV-006
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `initialization-and-state-setup/invalid-or-contradictory-review-state-halts-for-repair.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

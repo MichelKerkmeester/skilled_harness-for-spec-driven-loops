@@ -1,6 +1,6 @@
 ---
 title: "BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed"
-description: "This scenario proves that under `--bell-failed` the screen posts one OSC 9 notification naming the bot and the first words of the question that waits, never the old count wording, and one per failed run naming the bot, by counting the bytes the screen wrote."
+description: "This scenario proves that a notice names the bot and the question that waits, and a failed run posts its own under `--bell-failed`."
 version: 1.0.13.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "PI-017 -- Supported-model allowlist smoke"
-description: "This scenario inspects the real Pi-supported model allowlist, confirms that no default model exists, and isolates the provider-dependent smoke dispatch for `PI-017`."
+description: "This scenario checks the real Pi-supported model allowlist and that no default model exists for `PI-017`."
 version: 1.5.9.0
 ---
 

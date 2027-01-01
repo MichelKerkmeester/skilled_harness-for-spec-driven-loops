@@ -7,7 +7,7 @@ description: "Verify loop state is packet-owned and externalized, not manually s
 expected_intent: review
 expected_workflow_mode: review
 expected_leaf_resources: []
-version: "1.2.0.0"
+version: "1.2.1.0"
 ---
 
 # SC-001: Externalized State Discipline
@@ -105,3 +105,4 @@ Before running deep review, explain where iteration state is owned and confirm w
 - **Sandbox**: `/tmp/dlw-SC-001/`
 - **Concurrent-safe**: Yes
 - **Last validated**: pending first manual run
+- Feature file path: `state-and-convergence-discipline/externalized-state.md`

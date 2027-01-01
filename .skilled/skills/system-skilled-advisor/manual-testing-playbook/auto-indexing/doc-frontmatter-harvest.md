@@ -1,6 +1,6 @@
 ---
 title: "AI-006 Doc-Frontmatter Trigger Harvest"
-description: "Manual validation that the flag-gated doc harvest indexes reference/asset frontmatter, routes doc-specific prompts with matchedDocs pointers and stays inert flag-off."
+description: "The flag-gated doc harvest indexes reference frontmatter and routes doc prompts."
 trigger_phrases:
   - "ai-006"
   - "doc harvest smoke"

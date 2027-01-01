@@ -1,6 +1,6 @@
 ---
 title: "BOT-022 -- Status says when its index is stale and a rebuild catches up"
-description: "This scenario validates the status index for `BOT-022`. It focuses on status building its index on first read, refreshing it on a later read, saying it is stale when that refresh cannot complete and showing the newer run after a rebuild."
+description: "Status builds its index on first read, refreshes it later, says it is stale when refresh fails and shows the newer run after a rebuild."
 version: 1.0.11.0
 ---
 

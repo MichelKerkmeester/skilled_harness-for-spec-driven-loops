@@ -6,7 +6,7 @@ trigger_phrases:
   - "global disable flag"
   - "global disable"
   - "global"
-version: 0.8.8.0
+version: 0.8.9.0
 id: CP-003
 category: compat_and_disable
 stage: routing
@@ -106,6 +106,12 @@ tail -n 1 "$DIAG"
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Python CLI Shim (skill_advisor.py)](../../references/feature-catalog/features--hooks-lifecycle-and-python.md#python-cli-shim-skill_advisorpy) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-recommend.ts`

@@ -90,6 +90,14 @@ jobs:
       - name: Run the catalog layout tests
         run: python3 .skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_catalog_layout.py
 
+      # The commit hook runs the same check on the packages a commit stages, so the hook
+      # and CI judge one command.
+      - name: Check every feature catalog package
+        run: python3 .skilled/skills/sk-doc/sk-create-skill/scripts/catalog.py check --all
+
+      - name: Run the catalog tool tests
+        run: python3 .skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_catalog_tool.py
+
   # The render ledger and its staged sets may only shrink, and every skill must
   # package under --strict. Staged findings print as advisory warnings, so the
   # sweep fails only on an enforced render finding or another contract break.

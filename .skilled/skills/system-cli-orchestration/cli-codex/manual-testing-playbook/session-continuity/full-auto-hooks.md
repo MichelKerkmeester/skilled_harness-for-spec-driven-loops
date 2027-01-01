@@ -1,6 +1,6 @@
 ---
 title: "CX-016 -- approval policy + native hook integration"
-description: "This scenario validates the current approval-policy form plus native Codex hooks for `CX-016`, confirming SessionStart and UserPromptSubmit advisor injection."
+description: "This scenario validates native Codex hooks for `CX-016`. It focuses on confirming SessionStart and UserPromptSubmit inject the advisor brief under the headless never policy."
 version: 1.9.1.0
 ---
 

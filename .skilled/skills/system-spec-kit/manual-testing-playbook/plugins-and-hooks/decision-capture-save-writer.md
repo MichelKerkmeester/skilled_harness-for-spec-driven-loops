@@ -1,6 +1,6 @@
 ---
 title: "decision-capture-save-writer -- Decision capture save writer"
-description: "This scenario validates the operatorDecisions save path for `decision-capture-save-writer`. It focuses on a plan-only save writing nothing, a full-auto save writing one decision row with its verbatim appendix item, and a repeat save leaving the record byte-identical."
+description: "Plan-only save writes nothing, full-auto save writes one decision row with its verbatim answer, and a repeat save changes no byte."
 trigger_phrases:
   - "operator decisions save"
   - "decision record writer"

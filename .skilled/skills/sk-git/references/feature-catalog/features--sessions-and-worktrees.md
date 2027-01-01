@@ -1,7 +1,7 @@
 ---
 title: "sk-git: Sessions and worktrees"
 description: "Feature catalog for session lifecycle and worktree naming."
-version: 1.1.9.0
+version: 1.1.10.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -85,6 +85,8 @@ Use this to give every top-level (human-launched) AI session its own worktree, i
 | `.skilled/skills/sk-git/manual-testing-playbook/owner-first-worktree-tooling/top-level-session-isolation.md` | Playbook | Proves a top-level launch allocates a new worktree, branch and per-session database and socket directories |
 | `.skilled/skills/sk-git/manual-testing-playbook/owner-first-worktree-tooling/orchestrated-child-execs-in-place.md` | Playbook | Proves a dispatched child or a session already inside a linked worktree execs in place instead of nesting |
 | `.skilled/skills/sk-git/manual-testing-playbook/owner-first-worktree-tooling/session-activity-marker.md` | Playbook | Proves the launch records a PID marker under the common git dir that the reaper reads to prove liveness or death |
+| `.skilled/skills/sk-git/manual-testing-playbook/owner-first-worktree-tooling/shared-artifact-symlink-containment.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/sk-git/manual-testing-playbook/owner-first-worktree-tooling/runtime-identity-validation.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -376,6 +378,7 @@ Use this to give every AI-created branch one numbered shape, so the Git-UI branc
 | `.skilled/skills/sk-git/manual-testing-playbook/owner-first-worktree-tooling/locked-unique-number-allocation.md` | Playbook | Proves concurrent allocations each get a distinct, monotonically increasing number seeded from every source in use |
 | `.skilled/skills/sk-git/manual-testing-playbook/owner-first-worktree-tooling/owner-slug-branch-pair-validation.md` | Playbook | Proves the validators accept every legal numbered form and reject every malformed one |
 | `.skilled/skills/sk-git/manual-testing-playbook/owner-first-worktree-tooling/create-owner-first-and-detached-worktrees.md` | Playbook | Proves `create` and `create-detached` allocate a number and refuse an invalid slug before touching the repository |
+| `.skilled/skills/sk-git/manual-testing-playbook/owner-first-worktree-tooling/wrapper-lane-exemption-vs-illegal-owner.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

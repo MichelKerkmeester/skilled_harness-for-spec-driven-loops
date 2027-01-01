@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Loop lifecycle, depth and convergence"
 description: "Feature catalog for the loop lifecycle category of the deep-review skill."
-version: 1.11.7.0
+version: 1.11.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -358,6 +358,7 @@ This keeps a young review run going when the convergence check wants to stop it.
 | `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/convergence-and-recovery/review-pivot-gates-on-terminal-frontier.md` | Playbook | DRV-081: the review pivot waits for a terminal frontier. |
 | `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/fanout/fanout-frontier-partition-round-robin.md` | Playbook | DRV-082: a review fan-out deals seeded nodes round-robin. |
 | `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/convergence-and-recovery/frontier-drained-stops-review.md` | Playbook | DRV-083: a drained frontier forms the `frontier_drained` stop. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/entry-points-and-modes/live-expansive-review-two-node-frontier.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

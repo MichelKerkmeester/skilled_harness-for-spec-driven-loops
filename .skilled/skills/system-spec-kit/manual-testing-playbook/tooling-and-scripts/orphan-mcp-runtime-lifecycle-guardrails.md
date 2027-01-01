@@ -1,6 +1,6 @@
 ---
 title: "419 -- Orphan MCP Runtime Lifecycle Guardrails"
-description: "Manual validation for dry-run orphan MCP cleanup, preservation rules, LaunchAgent template lint, Claude cleanup syntax, and launcher idle-timeout discoverability."
+description: "Dry-run orphan MCP cleanup, preservation rules, LaunchAgent template lint, Claude cleanup syntax, and launcher idle-timeout discoverability."
 version: 1.6.6.0
 id: tooling-and-scripts-orphan-mcp-runtime-lifecycle-guardrails
 expected_workflow_mode: UNKNOWN

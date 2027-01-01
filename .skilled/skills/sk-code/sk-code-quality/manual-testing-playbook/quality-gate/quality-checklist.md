@@ -2,7 +2,7 @@
 id: CQ-001
 category: quality_gate
 title: 'Quality gate routes to the sk-code-quality checklist'
-description: "This scenario validates QUALITY routing for `CQ-001`. It confirms a comment-hygiene and P0/P1/P2 quality-gate prompt resolves to the resource set sk-code-quality's router emits: the runner contract from `DEFAULT_RESOURCE` plus the repository config reference."
+description: "A comment-hygiene and P0/P1/P2 quality-gate prompt classifies as `QUALITY` and resolves the checklist set its `DEFAULT_RESOURCE` names."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md

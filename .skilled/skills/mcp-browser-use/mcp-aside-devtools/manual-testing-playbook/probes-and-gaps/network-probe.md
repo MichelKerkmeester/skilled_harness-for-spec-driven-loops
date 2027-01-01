@@ -1,7 +1,7 @@
 ---
 title: "ASD-013 -- Network capture probe (guarded)"
-description: "This scenario validates the network-capture contract for `ASD-013`. It is a guarded probe for the request and response listeners on a bound page. Both listeners are recorded as registering on 2.26.1206.512, and no native HAR export exists in any outcome."
-version: 1.0.5.0
+description: "This scenario validates that the request and response listeners register and deliver events on a bound page, with no native HAR export."
+version: 1.0.6.0
 ---
 
 # ASD-013 -- Network capture probe (guarded)
@@ -82,6 +82,8 @@ The full REPL transcript and, when a listener registered, the redacted event fix
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `devtools-parity/console-network-capture.md` | Console and network capture scenario, ASD-018 |
+| [Troubleshoot](../../references/feature-catalog/features--install-and-mcp.md#troubleshoot) | Matching feature catalog entry |
+| [Console and Network Capture](../../references/feature-catalog/features--devtools-parity.md#console-and-network-capture) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

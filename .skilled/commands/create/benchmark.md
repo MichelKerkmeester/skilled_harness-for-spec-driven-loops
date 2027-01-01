@@ -1,6 +1,6 @@
 ---
 description: Author or update family-keyed benchmark packages. Modes :auto, :confirm.
-argument-hint: "<skill-or-mode> <spec-packet> [create|update] --family=<family> [--benchmark-id <id>] [--date YYYY-MM-DD] [--path <dir>] [:auto|:confirm]"
+argument-hint: "<skill-or-mode> <spec-packet> [create|update] --family=<family> [--date YYYY-MM-DD] [--path <dir>] [:auto|:confirm]"
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep, TodoWrite
 ---
 
@@ -64,4 +64,10 @@ The router must not invent visible wording for those surfaces; it only resolves 
 ## 6. WORKFLOW SUMMARY
 
 The bound workflow YAML (`create-benchmark.yaml`, with `execution_mode` auto for `:auto` and confirm for `:confirm` or an omitted mode) routes `mcp_promotion` through the existing benchmark-folder workflow. `:auto` executes autonomously; `:confirm` runs the same branch with checkpoints. All user-facing prompts, setup/status dashboards, and result display come from the presentation contract.
+
+---
+
+## 7. TOOLS THIS COMMAND CALLS
+
+This command calls the same entry point as /create:manual-testing-playbook: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs`. Its authoring branch is `benchmark <skill> --family mcp-promotion|behavior [--date YYYY-MM-DD]`, and every command takes `--repo-root` and `--skills-root`, with `--path <dir>` as a second name of `--skills-root`. The full option list of the entry point stands in the TOOLS section of `manual-testing-playbook.md`. The tool holds the benchmark rules; this text holds only what a tool cannot know.
 

@@ -3,11 +3,11 @@ id: RB-006
 category: runtime_and_backend
 stage: runtime
 title: "RB-006: Behavior Benchmark Flash Legs, Effort, Key Vault and Quarantine"
-description: "Verify the shared behavior benchmark runner registers the three DeepSeek V4.1 Flash legs, applies the --effort override, stages outcome keys through a vault, quarantines out-of-fixture writes and refuses a private void directory inside the repository."
+description: "Verify the benchmark runner registers three Flash legs, applies --effort, stages keys via a vault, quarantines outside writes and refuses a void directory."
 expected_intent: UNKNOWN
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
-version: "1.0.1.0"
+version: "1.0.2.0"
 ---
 
 # RB-006: Behavior Benchmark Flash Legs, Effort, Key Vault and Quarantine
@@ -204,3 +204,4 @@ set -e
 - **Last validated**: pending first manual run
 
 Automated coverage lives in the two hermetic suites above. This scenario exists because the operator-facing contract spans the live CLI pre-spawn refusals, the module's leg and effort rendering, the visible vault path on a keyed contract, and the quarantine/private-copy paths the suites pin without a live model call.
+- Feature file path: `runtime-and-backend/behavior-benchmark-legs-effort-vault-quarantine.md`

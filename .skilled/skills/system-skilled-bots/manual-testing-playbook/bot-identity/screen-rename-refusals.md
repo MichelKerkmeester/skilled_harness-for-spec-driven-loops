@@ -1,6 +1,6 @@
 ---
 title: "BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title"
-description: "This scenario proves that a rename the CLI refuses, an empty title, a title over 80 characters, a title holding a stored secret and a conversation with no file, shows the CLI's line on the Chat notice row and changes no title."
+description: "This scenario proves that a rename the CLI refuses shows its reason on the notice row and keeps the conversation's title."
 version: 1.0.14.0
 ---
 

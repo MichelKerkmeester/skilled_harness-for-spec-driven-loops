@@ -3,7 +3,7 @@ id: frontend-surface-mobile-android
 category: frontend_surface
 stage: routing
 title: 'Mobile Android routing'
-description: "This scenario validates MOBILE_ANDROID routing. It confirms a request about the Jetpack Compose layout of an Android screen loads the cross-stack core, the Android screen review guide and the generic design sign list, rather than a markup or Figma resource set."
+description: "This scenario validates MOBILE_ANDROID routing. It confirms an Android Jetpack Compose request loads the cross-stack core, the Android screen review guide and the generic design sign list."
 expected_intent: MOBILE_ANDROID
 expected_resources:
   - references/frontend-practice.md

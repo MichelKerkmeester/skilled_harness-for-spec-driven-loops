@@ -1,7 +1,7 @@
 ---
 title: "DRV-009 -- Review iteration writes findings, JSONL, and strategy update"
 description: "Verify that each iteration writes iteration-NNN.md with P0/P1/P2 findings, appends a JSONL record, and updates the strategy."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-009 -- Review iteration writes findings, JSONL, and strategy update
@@ -65,7 +65,10 @@ Inspect the on_missing_outputs fallback to verify that error handling still appe
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [Correctness](../../references/feature-catalog/features--review-dimensions.md#correctness) | Matching feature catalog entry |
+| [Strategy tracking](../../references/feature-catalog/features--state-management.md#strategy-tracking) | Matching feature catalog entry |
+| [JSONL state log](../../references/feature-catalog/features--state-management.md#jsonl-state-log) | Matching feature catalog entry |
+| [Iteration dispatch](../../references/feature-catalog/features--run-flow.md#iteration-dispatch) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +87,3 @@ Inspect the on_missing_outputs fallback to verify that error handling still appe
 - Playbook ID: DRV-009
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/review-iteration-writes-findings-jsonl-and-strategy-update.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

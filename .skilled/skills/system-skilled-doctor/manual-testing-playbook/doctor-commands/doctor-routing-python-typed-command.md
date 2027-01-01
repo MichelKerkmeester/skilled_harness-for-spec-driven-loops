@@ -1,6 +1,6 @@
 ---
 title: "DOC-388 -- Doctor routing typed command in the Python fallback"
-description: "Manual scenario validating that the Python fallback scorer ranks a doctor bridge first only for the typed `/doctor:git setup` command and surfaces no doctor bridge for the plain git hooks wording."
+description: "The Python fallback scorer ranks a doctor bridge first only for the typed `/doctor:git setup` command and surfaces none for plain git hooks wording."
 version: 1.0.4.0
 id: doctor-commands-doctor-routing-python-typed-command
 expected_workflow_mode: UNKNOWN

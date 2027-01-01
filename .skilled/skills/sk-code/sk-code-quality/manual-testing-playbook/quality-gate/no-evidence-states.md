@@ -2,14 +2,14 @@
 id: CQ-020
 category: quality_gate
 title: 'A check that produced no evidence never reads as clean'
-description: "This scenario validates the runner's no-evidence outcomes for `CQ-020`. It drives the five ways a run can end without answering: a check killed at its deadline, a configured check outside git, a checklist the config names and does not ship, an outside-skill row whose path leaves its folder, and a configured command that writes while it runs."
+description: "The five ways a run can end without answering each read their documented state, and none of them reads as clean."
 expected_intent: QUALITY
 expected_resources:
   - references/runner-contract.md
   - references/quality-config.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CQ-020: A Check That Produced No Evidence Never Reads As Clean
@@ -56,7 +56,7 @@ Run the quality gate once for each way a check can produce no evidence, and tell
 
 - Expected execution process: the operator reads the exit-code table, the check-state table and the config error codes, then runs each case and reads the row, the code and the unverified list. Every run is wrapped in the fixture builder's snapshot check except the mutation case, which is expected to write and is read directly.
 - Expected signals: the deadline case reads `gate=UNVERIFIED`, `exit=4` and three timed-out ids; the no-snapshot case reads `gate=UNVERIFIED`, `exit=4`, row `ERROR` and code `GUARD_UNAVAILABLE`; the two config cases read `gate=ERROR`, `exit=3` and their own `config.errors` code; the mutation case reads `gate=ERROR`, `exit=3`, names `writer` and the written path, and confirms the file survives.
-- Desired user-visible outcome: the operator installs the missing tool, trusts the repository, fixes the checklist, or reverts the command's write by hand, and never records any of the five as a clean run.
+- Desired user-visible outcome: the operator fixes the evidence gap or reverts the write by hand, and never records any of the five as a clean run. The operator installs the missing tool, trusts the repository, fixes the checklist, or reverts the command's write by hand.
 - Pass/fail: PASS if every value in the expected-result table below holds. FAIL if any case reports a clean gate, a skipped state collapses into a clean one, a code is missing, or the mutation case reverts the write.
 
 ---

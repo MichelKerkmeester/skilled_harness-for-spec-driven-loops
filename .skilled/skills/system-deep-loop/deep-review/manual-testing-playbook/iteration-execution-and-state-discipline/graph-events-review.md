@@ -1,7 +1,7 @@
 ---
 title: "DRV-015 -- Review iterations emit structured graphEvents"
 description: "Verify that review iteration records carry a graphEvents array consumed by the coverage-graph reducer with loop_type=review nodes and edges."
-version: 1.11.2.0
+version: 1.11.3.0
 ---
 
 # DRV-015 -- Review iterations emit structured graphEvents
@@ -32,7 +32,7 @@ Operators should run this as a real orchestrator-led check rather than a synthet
 - Prompt: `Validate deep-review graphEvents records and confirm the coverage-graph reducer ingests them under loop_type=review.`
 - Expected execution process: Inspect the deep-review convergence reference for the graph-aware iteration-record contract first, then the coverage-graph database source for the active `loop_type` schema, then the live coverage-graph tests for ingestion coverage.
 - Desired user-facing outcome: The user understands that completed review iterations emit replayable graph events and that the coverage-graph reducer keys them by `loop_type='review'`, session, and iteration.
-- Expected signals: `graphEvents` referenced as iteration-record input for graph-aware review convergence. The active `coverage-graph-db.ts` source carries `LoopType = 'research' | 'review'` and persists nodes/edges scoped to `(spec_folder, loop_type, session_id, iteration)`. Live reducer tests exercise the review path.
+- Expected signals: `graphEvents` referenced as iteration-record input for graph-aware review convergence. Review graph nodes include `dimension_node`, `file_node`, and `finding_node`. The active `coverage-graph-db.ts` source carries `LoopType = 'research' | 'review'` and persists nodes/edges scoped to `(spec_folder, loop_type, session_id, iteration)`. Live reducer tests exercise the review path.
 - Pass/fail posture: PASS if the convergence reference, the active coverage-graph source, and the live reducer tests agree that review iterations carry `graphEvents` and the reducer keys ingestion by `loop_type='review'`. FAIL if the record contract is absent or the active source no longer supports the review loop type.
 
 ---
@@ -68,6 +68,8 @@ Privilege the convergence reference for the contract, the `coverage-graph-db.ts`
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
+| [Graph convergence event](../../references/feature-catalog/features--state-management.md#graph-convergence-event) | Matching feature catalog entry |
+| [Iteration dispatch](../../references/feature-catalog/features--run-flow.md#iteration-dispatch) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +87,3 @@ Privilege the convergence reference for the contract, the `coverage-graph-db.ts`
 - Playbook ID: DRV-015
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/graph-events-review.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

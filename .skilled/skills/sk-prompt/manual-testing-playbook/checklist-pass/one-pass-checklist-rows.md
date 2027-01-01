@@ -1,7 +1,7 @@
 ---
 title: "SP-009 -- One-pass checklist marks every row"
 description: "This scenario validates single-pass checklist marking for `SP-009`. It focuses on proving all ten rows are marked with a reason and that only absent rows reach the prompt."
-version: 3.0.2.0
+version: 3.0.3.0
 ---
 
 # SP-009 -- One-pass checklist marks every row
@@ -11,6 +11,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Expected signals: Ten rows in checklist order, each marked present, absent or not needed with a reason; the improved prompt holds only rows marked absent; the change report separates Added, Changed, Removed and Skipped.
+
 
 This scenario validates that one improvement pass ends with all ten checklist rows marked present, absent or not needed, each carrying a one-line reason. The operator uses a realistic onboarding-email prompt and asks to see what was checked, so the marking list itself is the evidence.
 

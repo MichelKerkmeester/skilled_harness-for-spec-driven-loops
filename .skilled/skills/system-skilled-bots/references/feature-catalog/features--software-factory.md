@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Software factory"
 description: "Takes tickets and pull requests of one GitHub repository, runs one bot at a time in a factory clone and publishes what a second program has checked as a pull request."
-version: 1.0.8.0
+version: 1.0.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -114,6 +114,7 @@ The host code asks no model. A bot edits code and ends its run. The factory then
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/declined-proposal-python.md` | Playbook | BOT-204 A declined factory proposal in a Python checkout writes nothing |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/wrong-settings-field.md` | Playbook | BOT-205 A wrong field in the factory settings is named and left alone |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/private-recipe-folder.md` | Playbook | BOT-206 A bot is made from a recipe in a private folder |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/factory-recipes-pass-the-gate.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-010 -- Env secret guard refuses a dotenv read"
-description: "This scenario validates that the Vibe env-secret-guard pre_tool hook refuses a request to read the project's dotenv file, judged from the session journal and the guard's own event log."
+description: "The Vibe env-secret-guard pre_tool hook refuses a request to read the project's dotenv file."
 version: 1.0.3.0
 ---
 

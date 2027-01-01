@@ -80,6 +80,14 @@ jobs:
           set -euo pipefail
           node .opencode/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict
 
+      # The commit hook runs the same check on the packages a commit stages, so the hook
+      # and CI judge one command.
+      - name: Check every manual-testing-playbook package
+        run: node .opencode/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs check --all
+
+      - name: Run the playbook tool tests
+        run: node --test .opencode/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/playbook.test.cjs
+
       # A root the scan cannot see cannot fail, so absence is indistinguishable from a
       # pass. Listing the roots turns "silently no longer scanned" into a hard failure.
       - name: Assert every fail-closed root is still discovered

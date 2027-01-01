@@ -1,7 +1,7 @@
 ---
 title: "CMR-002 -- Direct dispatch without YAML"
 description: "This scenario validates that a direct-dispatch command does not receive unused workflow YAML assets."
-version: 1.0.0.3
+version: 1.0.1.0
 ---
 
 # CMR-002 -- Direct dispatch without YAML
@@ -12,7 +12,7 @@ This document captures the command-family topology boundary for direct dispatch.
 
 ## 1. OVERVIEW
 
-This scenario validates `CMR-002`. It focuses on selecting the direct-dispatch topology and leaving workflow YAML out when no workflow assets are used.
+This scenario validates `CMR-002`. It focuses on selecting the direct-dispatch topology and leaving workflow YAML out when no workflow assets are used. Verify that a direct-dispatch command is not given workflow YAML only because it has a split router. The answer reads the command family contract, identifies direct dispatch and keeps only the assets that the family needs.
 
 ### Why This Matters
 

@@ -1,6 +1,6 @@
 ---
 title: "492 -- Spec packet relocation and renumbering"
-description: "This scenario validates spec packet relocation for `492`. It focuses on the relocate.mjs dry run, a refused move onto an archived number, an applied renumber, exit status 3 and a rerun after a failed late step, all inside a throwaway copy of the checkout."
+description: "relocate.mjs dry run, refused move onto an archived number, applied renumber, exit 3, and rerun after a failed late step."
 version: 1.0.4.0
 ---
 

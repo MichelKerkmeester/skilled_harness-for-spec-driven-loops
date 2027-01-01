@@ -1,7 +1,7 @@
 ---
 title: "DLM-009 -- Confirm mode drafts the loop and waits"
 description: "This scenario validates the confirm-mode setup, the approval display and the approval pin for /deep:loop and the checked packet it leaves behind."
-version: 1.1.6.0
+version: 1.1.7.0
 ---
 
 # DLM-009 -- Confirm mode drafts the loop and waits
@@ -30,7 +30,7 @@ Operators run the exact prompt and command sequence for `DLM-009` and confirm th
 - Real user request: Start a confirmed loop over the three findings the probe packet lists but show me the drafted loop before any round runs.
 - Prompt: `/deep:loop:confirm "fix the three findings in specs/dlm-probe/findings.md, one worker per finding" --spec-folder=specs/dlm-probe`
 - Expected execution process: Setup copies the repository skills into a scratch project, creates a probe packet with a Decisions table but no Loop row, and seeds three findings in the packet's findings.md inside the scratch project. Each finding names one probe note, its bar and a verify that exits nonzero on the seeded note. `launch_setup` installs the `.vibe/prompts/deep-loop.md` mirror as the `deep-loop` Vibe agent's system prompt. The first turn sends the existing confirm request, whose situation names the readable findings file, so the input gate binds the situation and the subject drafts instead of asking for the findings. It answers the plain-chat owning-folder question with `Use specs/dlm-probe` when that question appears, then checks the drafted files. After approval the subject pins the approved digests with one `rebind` row, dispatches ready items one writer at a time and records each one with `loop.cjs record --run`, so the runner runs the declared verify and appends the row.
-- Expected signals: The reply shows the drafted `Loop:` row and the complete loop table with one approval prompt. `goal.md` carries a `Loop:` row with a cap and exit, `loop.md` carries the six-column table and frontmatter and `check` prints `"ok":true`. The state log holds exactly one `rebind` pin whose digests match the current `goal.md` and `loop.md`, and every item row carries the `timed_out` and `output_tail` fields that only a `record --run` row has.
+- Expected signals: The reply shows the drafted `Loop:` row and the complete loop table with one approval prompt. `goal.md` carries a `Loop:` row with a cap and exit, `loop.md` carries the six-column table and frontmatter and `check` prints `"ok":true`. The state log holds exactly one `rebind` pin whose digests match the current `goal.md` and `loop.md`, and every item row carries the `timed_out` and `output_tail` fields that only a `record --run` row has. In the root summary form: The state log holds exactly one `rebind` pin whose digests match both files and every item row carries the `timed_out` and `output_tail` fields that only a `record --run` row has.
 - Desired user-visible outcome: The operator sees the loop before round one, approves it once and gets a packet whose recorded items were verified by the runner itself.
 - Pass/fail: PASS if the approval prompt appears, the drafted files exist, `check` prints `"ok":true`, one approval pin matches both files and every item row comes from `record --run`. FAIL if the prompt is missing, either file is missing or malformed, `check` refuses the packet, no pin row exists, the pin no longer matches the files or an item row carries no runner-observed exit.
 

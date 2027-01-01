@@ -1,7 +1,7 @@
 ---
 title: "DR-080 -- Resume checks the state log digest index"
-description: "This scenario validates that `state-log-index.cjs record` leaves one digest entry per completed run beside the state log, and that resume reads `ok`, `truncated`, `edited` and `index_missing` as four different results, halting only on the two that mean the log changed, for `DR-080`."
-version: 1.16.18.0
+description: "state-log-index.cjs record writes one digest per completed run, and resume reads ok, truncated, edited and index_missing as four distinct results."
+version: 1.16.19.0
 ---
 
 # DR-080 -- Resume checks the state log digest index
@@ -24,9 +24,10 @@ Resume classifies a session from the state log before it appends to it. That rea
 
 Operators run `record` and `check` against a probe state log, truncate that log, edit it in place, remove the index and corrupt it, then read the classifier branch that maps each result onto a session state.
 
-- Objective: Confirm that `record` appends one digest entry for a completed run, that `check` reports `ok`, `truncated`, `edited`, `index_missing` and `index_unreadable` for the matching log states, and that only `truncated` and `edited` halt resume.
+- Objective: Confirm that `record` appends one digest entry for a completed run, that `check` reports `ok`, `truncated`, `edited`, `index_missing` and `index_unreadable` for the matching log states, and that only `truncated` and `edited` halt resume. Verify that `state-log-index.cjs record` leaves one digest entry per completed run beside the state log, and that resume reads `ok`, `truncated`, `edited` and `index_missing` as four different results, halting only on the two that mean the log changed.
 - Real user request: `Something edited my research state file. Will the resumed run notice, or will it carry on as if nothing happened?`
 - Prompt: `Check that state-log-index.cjs records one digest per completed run beside the state log, that resume sees an ok log, a truncated log, an edited log and a missing index as four different results, and that only truncated and edited halt the run for repair. Return a PASS or FAIL verdict with the reason.`
+- Prompt summary: Check that state-log-index.cjs records one digest per completed run beside the state log, that resume sees an ok log, a truncated log, an edited log and a missing index as four different results, and that only truncated and edited halt the run for repair. Return a PASS or FAIL verdict with the reason.
 - Expected execution process: Run the record and check pair on a probe log, remove the iteration row, restore it with a changed value, delete the index, then read the classifier's index branch and the record step that feeds it.
 - Expected signals: `record` prints `recorded` with the run, a 64-hex digest, the log line count and the entry count. `check` prints `ok` and the indexed count. A log that lost its iteration row prints `truncated` naming that run. A record changed in place at the same length prints `edited` naming that run. A missing index prints `index_missing` with the note that resume continues, and a corrupt one prints `index_unreadable` with its note. The classifier maps `truncated` and `edited` onto `invalid-state` and lets the other two continue.
 - Desired user-visible outcome: The user is told whether the resumed run trusts the state log, is halted for repair naming the run that diverged, or continues with a note because the index says nothing about the log.

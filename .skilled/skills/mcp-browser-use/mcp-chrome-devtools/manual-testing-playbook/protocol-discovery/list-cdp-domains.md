@@ -1,7 +1,7 @@
 ---
 title: "BDG-005 -- List CDP domains"
 description: "This scenario validates CDP domain enumeration for `BDG-005`. It focuses on confirming `bdg cdp --list` returns a non-empty catalog containing common Chrome DevTools Protocol domains."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BDG-005 -- List CDP domains
@@ -73,6 +73,7 @@ Capture full `--list` output and the grep match output.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [List CDP domains](../../references/feature-catalog/features--cli.md#list-cdp-domains) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

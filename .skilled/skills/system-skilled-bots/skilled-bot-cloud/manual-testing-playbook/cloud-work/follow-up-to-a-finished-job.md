@@ -1,6 +1,6 @@
 ---
 title: "BOT-212 -- Follow-up to a finished job"
-description: "This scenario validates `bots cloud tell` for `BOT-212`. It focuses on a refusal while the job works. It then focuses on a follow-up to the finished job on the same session."
+description: "This scenario validates `bots cloud tell` for `BOT-212`. It focuses on a working-job refusal naming `open` and a finished job continuing on the same session after `tell`."
 version: 1.0.4.0
 ---
 

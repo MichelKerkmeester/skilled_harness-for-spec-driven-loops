@@ -1,7 +1,7 @@
 ---
 title: "BOT-183 -- The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise"
-description: "This scenario proves that scripts/capability-report.cjs joins the shipped feature catalogs to a real vitest JSON report and a cargo test log, prints pass for a feature whose listed tests all passed, fail for one with a failed test and not run for one whose tests did not run, exits 1 on a failure, and reads every feature as not run with no results."
-version: 1.0.11.0
+description: "This scenario proves that the capability report reads pass only when every listed test passed, fail on a failure, and not run otherwise."
+version: 1.0.12.0
 ---
 
 # BOT-183 -- The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise
@@ -26,7 +26,7 @@ The catalog names tests per feature and the playbook names manual scenarios, but
 - Real user request: `Which of my bot features actually have passing tests right now?`
 - Prompt: `Which of my bot features actually have passing tests right now?`
 - Expected execution process: run seven vitest files to a JSON report, write a cargo log, run the report, run it again with no results, run one bot, then remove the world.
-- Expected signals: `vitest: exit=0`, `foundations/capability-report ... pass automated 1/1`, `requests/request-queue ... pass automated 6/6`, `terminal-screen/terminal-screen ... fail`, `definition/botmd-definition-contract ... not run`, `report: exit=1`, `no results: 55 not run of 55` with `exit=0`, and a completed bot run.
+- Expected signals: `vitest: exit=0`, `foundations/capability-report ... pass automated 1/1`, `requests/request-queue ... pass automated 6/6`, `terminal-screen/terminal-screen ... fail`, `definition/botmd-definition-contract ... not run`, `report: exit=1`, `no results: 55 not run of 55` with `exit=0`, and a completed bot run. `features 55: pass 2, fail 1, not run 52`
 - Desired user-visible outcome: one table that tells a tested feature from an untested one, where a missing result never reads as a pass.
 - Pass/fail: PASS if each verdict and both exits print as named. FAIL if a feature with an absent result reads pass, a failed target does not fail its feature, or the exits differ.
 
@@ -128,8 +128,6 @@ The two exits, the four feature rows, the count line, the no-results line and th
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/scripts/capability-report.cjs` | The report |
-| `.skilled/skills/system-skilled-bots/references/feature-catalog/feature-catalog.md` | The hub tables the report reads |
-| `.skilled/skills/system-skilled-bots/skilled-bot-*/references/feature-catalog/feature-catalog.md` | The tables of the five modes the report reads |
 | `.skilled/skills/system-skilled-bots/backend/tests/capability-report.vitest.ts` | The automated twin of this scenario |
 
 ---

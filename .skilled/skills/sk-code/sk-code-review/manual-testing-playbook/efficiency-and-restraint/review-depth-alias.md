@@ -1,6 +1,6 @@
 ---
 title: "CR-023 -- Review-depth alias"
-description: "This scenario validates the review-depth alias for `CR-023`. It focuses on the reviewing agent honoring SK_CODE_REVIEW_DEPTH=lite|full|ultra as resolved env over default, with ultra resolving the ON_DEMAND deep-dive set and lite never relaxing a floor or skipping a sensitive path."
+description: "SK_CODE_REVIEW_DEPTH=lite|full|ultra resolves as env over default; ultra resolves the ON_DEMAND deep-dive set."
 version: 1.6.2.0
 ---
 

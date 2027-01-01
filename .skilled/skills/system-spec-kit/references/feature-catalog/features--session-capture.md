@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, session capture"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 1.6.8.0
+version: 1.6.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -222,6 +222,8 @@ Manual coverage lives in `M-007` and is expected to explicitly cover:
 | `runtime/cli/tests/semantic-signal-golden.vitest.ts` | Test | Trigger-phrase quality regression coverage for the canonical continuity output-quality fixes |
 | `runtime/cli/tests/test-extractors-loaders.js` | Test | Dist/export regression suite for extractors and loader |
 | `runtime/cli/tests/test-integration.vitest.ts` | Test | Script export surfaces, anchor cleanup and the compiled `generate-context.js` entrypoint. Legacy `test-integration.js` test file removed |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/session-capturing-pipeline-quality.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/session-capturing-pipeline-quality-coverage.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -279,6 +281,7 @@ Within the audited source set the work spans three behaviors: file extraction an
 | `.skilled/skills/system-spec-kit/runtime/cli/extractors/diagram-extractor.ts` | Code | Detects ASCII diagrams, summarizes conversation phases and generates auto conversation-flow data |
 | `.skilled/skills/system-spec-kit/runtime/cli/lib/session-activity-signal.ts` | Code | Builds the session-activity signal the extractors and the spec-folder detector share |
 | `.skilled/skills/system-spec-kit/runtime/cli/extractors/index.ts` | Code | Exposes the extractor-layer API surface, including file, diagram, session, implementation-guide, contamination, quality and activity-signal modules |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/session-extraction-and-enrichment.md` | Playbook | Scenario that names this feature |
 
 No test.
 

@@ -1,6 +1,6 @@
 ---
 title: "SKD-011 -- Status names a root file upstream changed since the pin"
-description: "This scenario validates that status passes while an overlay's pinned root file still matches upstream's copy at the pin, and that status prints one STALE root-file line and fails once a re-pin moves the pin onto a commit that changed that file."
+description: "Status passes while a pinned root file matches upstream, then prints one STALE line and fails once a re-pin moves to a commit that changed the file."
 catalog_applicable: false
 version: 1.0.1.0
 ---

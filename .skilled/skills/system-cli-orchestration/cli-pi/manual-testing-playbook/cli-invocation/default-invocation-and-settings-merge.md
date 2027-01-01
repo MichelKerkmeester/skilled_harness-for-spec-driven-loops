@@ -1,6 +1,6 @@
 ---
 title: "PI-001 -- Version/help + .pi/ directory creation + settings.json merge"
-description: "This scenario validates the installed Pi version and help surface, confirms the project-local .pi settings package merge, and keeps nested global precedence as an explicitly bounded check for `PI-001`."
+description: "This scenario validates the installed Pi version and help surface and the project-local .pi settings merge for `PI-001`."
 version: 1.5.1.0
 ---
 

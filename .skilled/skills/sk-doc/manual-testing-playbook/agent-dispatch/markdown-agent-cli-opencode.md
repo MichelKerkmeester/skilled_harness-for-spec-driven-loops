@@ -1,7 +1,7 @@
 ---
 id: SD-020
 title: '@markdown agent dispatch via cli-opencode (DeepSeek v4 Pro direct API)'
-description: "This scenario validates that cli-opencode, when pointed at the DeepSeek v4 Pro model through the direct DeepSeek API (NOT the opencode-go gateway), correctly routes a /create:changelog task to the @markdown agent and loads sk-doc CHANGELOG resources before scaffolding the output."
+description: "cli-opencode on the direct DeepSeek API (not the opencode-go gateway) routes a /create:changelog task to @markdown."
 stage: routing
 execution_mode: dispatch_real
 expected_intent: sk-create-changelog

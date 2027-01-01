@@ -7,7 +7,7 @@ description: "Verify a fan-out on a shared checkout leaves every out-of-scope fi
 expected_intent: research
 expected_workflow_mode: research
 expected_leaf_resources: []
-version: "1.0.1.0"
+version: "1.0.2.0"
 ---
 
 # WC-001: Shared-Checkout Run Preserves a Neighbour's Work
@@ -87,6 +87,12 @@ containment advisory rather than failed, and the orchestration summary counts it
 
 ## 4. SOURCE FILES
 
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Fan-Out Write Containment](../../references/feature-catalog/features.md#fan-out-write-containment) | Matching feature catalog entry |
+
 - `runtime/lib/deep-loop/write-containment.ts`
 - `runtime/scripts/fanout-run.cjs`
 - [manual-testing-playbook.md](../manual-testing-playbook.md) - root directory page and scenario summary.
@@ -98,3 +104,4 @@ containment advisory rather than failed, and the orchestration summary counts it
 Automated coverage lives in `runtime/tests/unit/write-containment.vitest.ts`. This scenario exists
 because the failure it guards against only appears when a second writer is genuinely concurrent,
 which a single-process test cannot stage.
+- Feature file path: `write-containment/shared-checkout-run.md`

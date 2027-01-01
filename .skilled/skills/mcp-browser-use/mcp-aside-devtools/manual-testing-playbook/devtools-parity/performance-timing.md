@@ -1,6 +1,6 @@
 ---
 title: "ASD-020 -- Performance timing + Lighthouse gap"
-description: "This scenario validates Chrome-DevTools Performance parity for `ASD-020`: page.evaluate over the Performance API through the aside REPL on Aside 2.x, and an explicit assertion of the honest Lighthouse gap, with a SKIP-valid path when no bound session exists. Not yet run on 2.26.1206.512."
+description: "This scenario validates that Performance-API timing returns navigation and paint metrics and that the verdict states the Lighthouse gap."
 version: 1.0.6.0
 ---
 

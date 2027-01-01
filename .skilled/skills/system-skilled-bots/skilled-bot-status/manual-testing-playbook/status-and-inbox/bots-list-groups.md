@@ -1,7 +1,7 @@
 ---
 title: BOT-219 -- bots list shows every bot once in its most urgent group
 description: This scenario validates status and the inbox for `BOT-219`. It focuses on `bots list` placing every bot once in its most urgent group and on its `--json` and `--state` reads.
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-219 -- bots list shows every bot once in its most urgent group
@@ -28,7 +28,7 @@ Operators run the exact prompt and command sequence for `BOT-219` and confirm th
 - Real user request: `Show me every bot once in its most urgent group.`
 - Prompt: `Show me every bot once in its most urgent group.`
 - Expected execution process: Build five bots. Park one question, fail one run, dismiss the failure notice the failed run parks, complete one run and start one long run. Read the board in text and in JSON. Filter the board by state. Stop the long run.
-- Expected signals: JSON rows in group order with each bot id once and `unique true` and `--state needs_you` with only the parked bot and `--state urgent` with exit 2.
+- Expected signals: five JSON rows with distinct ids in group order and `unique true` and `--state needs_you` with only the parked bot and `--state urgent` with exit 2.
 - Desired user-visible outcome: The operator sees every bot once in the group that needs attention first.
 - Pass/fail: PASS if the five rows land in the five expected groups with no id repeated. FAIL if a bot is missing or doubled or lands in a weaker group. SKIP only when node or git or the SQLite binding is unavailable, naming that blocker.
 

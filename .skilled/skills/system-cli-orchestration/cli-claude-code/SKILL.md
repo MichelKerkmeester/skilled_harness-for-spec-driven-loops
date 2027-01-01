@@ -2,7 +2,7 @@
 name: cli-claude-code
 description: "Claude Code CLI executor for Anthropic-backed reasoning, edits, reviews, and structured cross-AI handoff."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 1.5.11.0
+version: 1.5.12.0
 ---
 
 # Claude Code CLI Orchestrator - Cross-AI Task Delegation

@@ -1,6 +1,6 @@
 ---
 title: "BOT-155 -- A dead run's child that still works shows in bots activity and bots stop ends it"
-description: "This scenario validates run control and recovery for `BOT-155`. It focuses on a run that dies while its executor child keeps working: the child holds the bot, `bots activity` shows it as a leftover child, and `bots stop` ends its process group."
+description: "A dead run child that still works shows in bots activity and bots stop ends it."
 version: 1.0.9.0
 ---
 

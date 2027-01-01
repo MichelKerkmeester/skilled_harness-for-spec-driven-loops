@@ -1,6 +1,6 @@
 ---
 title: "DLR-065 -- frontier-admit.cjs"
-description: "This scenario validates the frontier-admit.cjs CLI: seed writes depth-1 nodes and reports the budget, admit prunes a proposal with its reason, close appends a status row, and a pruned node cannot be closed as live, for `DLR-065`."
+description: "frontier-admit.cjs: seed writes depth-1 nodes and reports budget, admit prunes with reason, close appends status, a pruned node cannot close as live."
 version: 1.0.6.0
 ---
 

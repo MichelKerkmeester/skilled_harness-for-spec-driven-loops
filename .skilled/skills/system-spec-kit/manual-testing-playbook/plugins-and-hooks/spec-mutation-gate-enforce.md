@@ -8,7 +8,7 @@ trigger_phrases:
   - "spec gate enforce"
   - "gate-3 question"
   - "SYSTEM_SPEC_GATE_ENFORCE"
-version: 1.0.4.0
+version: 1.0.5.0
 id: plugins-and-hooks-spec-mutation-gate-enforce
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -224,6 +224,12 @@ Capture, for every step in the Commands sequence above:
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Spec mutation gate](../../references/feature-catalog/features--ux-hooks.md#spec-mutation-gate) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
 - OpenCode plugin adapter: `.opencode/plugins/system-spec-gate.js`

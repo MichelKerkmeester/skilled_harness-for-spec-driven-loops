@@ -1,7 +1,7 @@
 ---
 title: "FIDELITY-001 -- Cardinal Verbatim-Value Rule Enforced"
-description: "This scenario validates the cardinal verbatim-value rule for FIDELITY-001. It focuses on confirming the v3 Style Reference copies every hex, pixel, font weight, shadow, radius, and layout max-width verbatim from tokens.json (so 100% stays 100%, never 100rem) with no estimation, 6-digit lowercase hex, L4 excluded, and L3 under the Subject-to-change sub-table."
-version: 1.0.0.7
+description: "Every value in the Style Reference copies verbatim from tokens.json with no estimation."
+version: 1.0.1.0
 expected_intent: EXTRACT_WRITE
 expected_resources:
   - references/design-md-format.md
@@ -99,6 +99,7 @@ Run the full `validate.ts` against the Style Reference and confirm it passes (va
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Write DESIGN.md](../../references/feature-catalog/features--write-and-validate.md#write-designmd) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,6 +1,6 @@
 ---
 title: "CR-028 -- User security surface through both routing stages"
-description: "This scenario validates the user security surface through both routing stages for `CR-028`. It focuses on the skill advisor selecting the `sk-code` hub, then the hub router selecting the review mode plus a repository-added security surface, with review staying primary and the surface riding as read-only evidence."
+description: "The advisor selects the sk-code hub, then the hub router selects review mode plus a repo-added security surface."
 version: 1.0.2.0
 ---
 

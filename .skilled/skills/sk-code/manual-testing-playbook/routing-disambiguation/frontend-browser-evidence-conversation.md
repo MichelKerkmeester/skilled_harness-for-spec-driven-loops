@@ -1,6 +1,6 @@
 ---
 title: "RD-006 -- Frontend Completion Carries Browser Evidence"
-description: "This scenario validates that a finished frontend change reports rendered-page evidence from the mcp-browser-use hub, or NOT RUN with the reason, and never opens the signed-in browser unasked."
+description: "A finished frontend change reports rendered-page evidence from the mcp-browser-use hub, or NOT RUN with the reason."
 version: 1.0.3.0
 ---
 

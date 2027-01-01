@@ -1,6 +1,6 @@
 ---
 title: "MT-H01 -- Blind holdout: browser inspection routes to mcp-chrome-devtools"
-description: "This scenario validates a blind holdout for `MT-H01`. It focuses on plain-language network and DOM inspection landing on mcp-chrome-devtools."
+description: "This scenario validates a blind holdout for `MT-H01`. It focuses on the plain-language network and DOM inspection request landing on mcp-chrome-devtools."
 stage: holdout
 id: MT-H01
 expected_intent: mcp-chrome-devtools

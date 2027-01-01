@@ -1,6 +1,6 @@
 ---
 title: "VIB-GOAL-002 -- First-turn goal injection"
-description: "This scenario validates that the single session_start hook is registered and that a bound first turn received the packet's goal slice in the session journal."
+description: "The single session_start hook is registered and that a bound first turn received the packet's goal slice in the session journal."
 version: 1.0.2.0
 ---
 

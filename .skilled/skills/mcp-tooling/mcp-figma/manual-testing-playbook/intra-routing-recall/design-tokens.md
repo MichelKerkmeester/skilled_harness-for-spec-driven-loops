@@ -3,7 +3,7 @@ id: FG-R02
 category: intra_routing_recall
 stage: routing
 title: 'Design system tokens routing'
-description: "This scenario validates DESIGN_SYSTEM_TOKENS routing for `FG-R02`. It focuses on confirming the mcp-figma smart router's INTENT_MODEL classifier and RESOURCE_MAP load the CLI/daemon baseline and the tool-surface gating taxonomy for a token/variable-collection prompt."
+description: "This scenario validates DESIGN_SYSTEM_TOKENS routing for `FG-R02`. It focuses on confirming the router loads the CLI baseline and gating taxonomy for a token prompt."
 expected_intent: DESIGN_SYSTEM_TOKENS
 expected_resources:
   - references/figma-cli-reference.md

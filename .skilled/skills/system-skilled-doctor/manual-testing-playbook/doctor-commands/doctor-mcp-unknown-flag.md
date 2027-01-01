@@ -1,6 +1,6 @@
 ---
 title: "DOC-380 -- Doctor mcp unknown flag"
-description: "Manual scenario validating that /doctor:mcp refuses a flag neither sub-action accepts with the unknown-flag error before any workflow loads, while a flag owned by the other sub-action keeps the cross-sub-action error."
+description: "/doctor:mcp refuses a flag neither sub-action accepts before any workflow loads, and a flag of the other sub-action keeps the cross-sub-action error."
 version: 1.0.1.0
 id: doctor-commands-doctor-mcp-unknown-flag
 expected_workflow_mode: UNKNOWN

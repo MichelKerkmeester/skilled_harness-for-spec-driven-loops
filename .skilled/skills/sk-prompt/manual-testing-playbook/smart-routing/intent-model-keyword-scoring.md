@@ -1,7 +1,7 @@
 ---
 title: "SP-005 -- INTENT_MODEL keyword scoring routes between TEXT_ENHANCE and FRAMEWORK"
 description: "This scenario validates INTENT_MODEL routing for `SP-005`. It focuses on confirming weighted keyword scoring picks TEXT_ENHANCE for improve-heavy input and FRAMEWORK for framework-named input."
-version: 2.3.3.0
+version: 2.3.4.0
 ---
 
 # SP-005 -- INTENT_MODEL keyword scoring routes between TEXT_ENHANCE and FRAMEWORK
@@ -11,6 +11,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 ---
 
 ## 1. OVERVIEW
+
+Verify that without a mode prefix, INTENT_MODEL routes a prompt with high "improve/refine/enhance" weight to TEXT_ENHANCE and a prompt with high "rcaf/costar/tidd-ec/scoring" weight to FRAMEWORK.
+
 
 This scenario validates INTENT_MODEL routing for `SP-005`. It focuses on confirming the smart router scores keywords with weights, picks TEXT_ENHANCE when "improve / enhance / refine" dominate, picks FRAMEWORK when "rcaf / costar / tidd-ec / scoring" dominate, and preserves that routing before any `@prompt-improver` handoff.
 

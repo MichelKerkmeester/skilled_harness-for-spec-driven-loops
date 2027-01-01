@@ -1,6 +1,6 @@
 ---
 title: "BOT-365 -- Meeting notes become proposed tickets only after a confirm"
-description: "This scenario sets the notes folder of a tickets bot, checks the silent scan, reads a new note as untrusted data, collects one bad and one good proposal, prints the Markdown list and proves the write subverbs refuse inside a bot run."
+description: "Meeting notes become proposed tickets only after a confirm, with write subverbs refused inside a bot run."
 version: 1.0.3.0
 ---
 

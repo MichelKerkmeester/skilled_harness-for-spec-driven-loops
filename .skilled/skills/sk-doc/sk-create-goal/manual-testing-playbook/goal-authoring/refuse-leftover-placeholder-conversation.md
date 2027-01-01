@@ -2,7 +2,7 @@
 title: "SCG-010 -- Resolve a leftover placeholder after a decision"
 description: "This scenario validates the answer-dependent placeholder recovery for `SCG-010` on Claude Code and OpenCode. It focuses on replacing an unresolved goal decision on a follow-up turn and passing the goal checks."
 stage: routing
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # SCG-010 -- Resolve a leftover placeholder after a decision
@@ -19,7 +19,7 @@ Pi was tried on 2026-11-03 and dropped: it stops at the unresolved decision with
 
 ### Why This Matters
 
-The refusal in SCG-005 is correct while the counter rule is undecided. Once the operator supplies the decision, the goal should move from a placeholder finding to a clean pass. Separate turns make the dependency visible: the final result must follow the operator's answer.
+The refusal in SCG-005 is correct while the counter rule is undecided. Once the operator supplies the decision, the goal should move from a placeholder finding to a clean pass. Separate turns make the dependency visible: the final result must follow the operator's answer. Verify that a top-level goal with an undecided counter rule fails on the placeholder check, then passes after the operator supplies the append-only decision on a later turn.
 
 ---
 

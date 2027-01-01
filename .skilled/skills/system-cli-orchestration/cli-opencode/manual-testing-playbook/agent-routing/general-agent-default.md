@@ -1,7 +1,7 @@
 ---
 title: "CO-013 -- Unflagged default-agent route"
 description: "This scenario validates the unflagged default-agent route for `CO-013`. It focuses on confirming that OMITTING `--agent` (never passing `--agent general`) produces the expected implementation-style behavior."
-version: 1.4.16.0
+version: 1.4.17.0
 ---
 
 # CO-013 -- Unflagged default-agent route
@@ -26,7 +26,7 @@ This scenario validates the unflagged default-agent route for `CO-013`. It focus
 
 Operators run the exact prompt and command sequence for `CO-013` and confirm the expected signals without contradictory evidence.
 
-- Objective: Confirm an `opencode run` dispatch with `--agent` omitted loads the default agent and the dispatched session demonstrates implementation-style behavior (file reads, multi-step reasoning) without the dispatch being rejected or silently degraded.
+- Objective: Confirm an `opencode run` dispatch with `--agent` omitted loads the default agent and the dispatched session demonstrates implementation-style behavior with full read/write/dispatch tool permissions (file reads, multi-step reasoning) without the dispatch being rejected or silently degraded.
 - Real user request: `Use opencode run with no --agent flag at all and have it perform a simple multi-step task: read a small project file and write a one-paragraph summary back to the user.`
 - RCAF Prompt: `As an external-AI conductor verifying the unflagged default-agent route, dispatch opencode run WITHOUT any --agent flag, with a prompt that requires a Read tool call against a small project file (e.g. .skilled/skills/system-cli-orchestration/cli-opencode/SKILL.md) and a multi-step reasoning summary. Verify the JSON event stream shows a `tool_use` event for Read and the response references content from the file. Return a concise pass/fail verdict naming the file read and the summary's first sentence.`
 - Expected execution process: External-AI orchestrator dispatches with no `--agent` flag at all, captures the JSON event stream, validates a `tool_use` event for the Read tool appears and validates the response references content from the read file.

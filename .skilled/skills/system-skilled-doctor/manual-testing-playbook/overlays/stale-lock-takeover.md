@@ -1,6 +1,6 @@
 ---
 title: "SKD-008 -- Overlay apply takes over a dead run's lock and repin --stage runs past it"
-description: "This scenario validates that apply takes over a lock file whose owner line names a dead process on this host, prints one note naming that lock and removes the file, takes over a lock line in the previous release's shape, which holds a dead pid and no host, and refuses a lock whose process is still alive, and that repin --stage reads that dead owner line, prints its own note and runs the stage while leaving the lock file in place."
+description: "Apply takes over a lock whose owner names a dead process, refuses a lock whose process is alive, and repin --stage leaves the lock file in place."
 catalog_applicable: false
 version: 1.0.2.0
 ---

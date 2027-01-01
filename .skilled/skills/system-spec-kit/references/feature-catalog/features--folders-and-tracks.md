@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, folders and tracks"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 2.0.14.0
+version: 2.0.15.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -306,6 +306,7 @@ Code and CI files are never rewritten. A moved path named in the compiled route 
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/relocate.vitest.ts` | Test | Covers move, renumber, re-parent, sub-track declaration, the refusals, the dry-run exit status, a repeated apply, a stopped re-parent, the close statuses and the bare-name boundary |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/relocate-real-pipeline.vitest.ts` | Test | Runs the tool and `archive.sh` with the true store writers in a temp repository, so a removed pipeline step fails a test |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/nested-subtrack.vitest.ts` | Test | Covers a move into a level-2 sub-track, a level-2 declaration and the refusals at a third level |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/spec-packet-relocation.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

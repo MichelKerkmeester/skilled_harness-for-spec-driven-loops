@@ -1,7 +1,7 @@
 ---
 title: "CM-004 -- call_tool_chain execution"
 description: "This scenario validates call_tool_chain execution for `CM-004`. It focuses on confirming that `call_tool_chain` executes a TypeScript snippet that invokes external tools and returns the result."
-version: 1.0.0.6
+version: 1.0.1.0
 id: CM-004
 category: core_tools
 stage: routing
@@ -29,7 +29,7 @@ This scenario validates `call_tool_chain` execution for `CM-004`. It focuses on 
 
 Operators run the exact prompt and command sequence for `CM-004` and confirm the expected signals without contradictory evidence.
 
-- Objective: Verify `call_tool_chain({code: "..."})` executes a TypeScript snippet that calls `list_tools()` and returns the count of registered tools.
+- Objective: Verify `call_tool_chain({code: "..."})` executes a TypeScript snippet that calls `list_tools()` and returns the count of tools registered in `.utcp_config.json`.
 - Real user request: `"How many MCP tools are registered right now?"`
 - Prompt: `Run a small call_tool_chain snippet that counts registered tools and report whether it returns a positive number.`
 - Expected execution process: call `call_tool_chain` with a small TypeScript snippet; do not delegate.

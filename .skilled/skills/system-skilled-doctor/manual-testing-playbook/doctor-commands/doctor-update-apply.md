@@ -1,7 +1,7 @@
 ---
 title: "DOC-359 -- Doctor update apply"
-description: "Manual scenario validating that /doctor:update apply on the shared update fixture shows its complete plan, asks once before writing, applies only planned and decided parts, and keeps a rollback record before its first target write."
-version: 1.1.0.0
+description: "/doctor:update apply on the shared fixture shows the full plan, asks once before writing, applies only planned parts, and keeps a rollback record."
+version: 1.1.1.0
 id: doctor-commands-doctor-update-apply
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -87,6 +87,12 @@ If the preflight stops on the lock, inspect the lock template and the unlock dry
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Lane residue gate and cleanup](../../../system-spec-kit/references/feature-catalog/features--runtime-services.md#lane-residue-gate-and-cleanup) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Command entrypoint: [.skilled/commands/doctor/update.md](../../../../commands/doctor/update.md)

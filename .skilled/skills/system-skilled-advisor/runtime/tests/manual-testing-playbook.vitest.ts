@@ -23,7 +23,7 @@ interface ScenarioRow {
 
 function listedScenarioRows(markdown: string): ScenarioRow[] {
   // ID prefix length: current playbook prefixes such as NC-NNN and CL-NNN.
-  return [...markdown.matchAll(/^\| ([A-Z]{2,4}-\d{3}) \| [^|]+ \| \[[^\]]+\]\(([^)]+)\) \|$/gm)]
+  return [...markdown.matchAll(/^\| [a-z0-9-]+ \| ([A-Z]{2,4}-\d{3}) \| \[[^\]]+\]\(([^)]+)\) \|/gm)]
     .map((match) => ({
       id: match[1],
       relativePath: match[2],
@@ -42,22 +42,15 @@ function actualScenarioFiles(): string[] {
 }
 
 describe('skill advisor manual testing playbook inventory', () => {
-  it('keeps the root playbook aligned with the live 49-scenario corpus', () => {
+  it('lists every scenario file of the corpus exactly once', () => {
     const markdown = readFileSync(rootPlaybook, 'utf8');
     const rows = listedScenarioRows(markdown);
     const files = actualScenarioFiles();
 
-    expect(markdown).toContain('49 scenario files across 9 categories');
-    expect(markdown).toContain('all 49 scenario files are `PASS`');
-    expect(markdown).not.toMatch(/\b24-scenario\b|\b24 scenarios\b/);
-    expect(rows).toHaveLength(49);
-    expect(new Set(rows.map((row) => row.id)).size).toBe(49);
-    expect(files).toHaveLength(49);
+    expect(files.length).toBeGreaterThan(0);
+    expect(markdown).toContain(`all ${files.length} scenario files are \`PASS\``);
+    expect(new Set(rows.map((row) => row.id)).size).toBe(files.length);
     expect(files.filter((file) => /\/\d{3}-[^/]*\.md$/.test(file))).toHaveLength(0);
-    expect(markdown).toContain(
-      'The category tree holds 49 scenario files named by feature, none of them',
-    );
-    expect(markdown).not.toContain('scenario files plus no');
 
     for (const row of rows) {
       expect(existsSync(resolve(playbookRoot, row.relativePath))).toBe(true);

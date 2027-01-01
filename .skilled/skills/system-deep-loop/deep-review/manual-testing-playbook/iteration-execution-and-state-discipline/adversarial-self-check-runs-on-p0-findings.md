@@ -1,7 +1,7 @@
 ---
 title: "DRV-012 -- Adversarial self-check runs on P0 findings"
-description: "Verify that the Hunter/Skeptic/Referee adversarial self-check runs on P0 candidates before recording them as confirmed findings, and that a distinct verifier, the refutation pass and an optional reproduction follow the same claim path."
-version: 1.11.5.0
+description: "Verify the adversarial self-check runs on P0 candidates before recording them as confirmed findings."
+version: 1.11.6.0
 ---
 
 # DRV-012 -- Adversarial self-check runs on P0 findings
@@ -31,7 +31,7 @@ Operators should run this as a real orchestrator-led check rather than a synthet
 - Prompt: `Validate that deep-review runs adversarial self-checks on P0 findings before accepting them, including the cross-executor verifier, the refutation pass and an optional reproduction.`
 - Expected execution process: Inspect ALWAYS rule 5 in SKILL.md, then item 4 of the quick reference iteration checklist, then the YAML self-check, claim adjudication and refutation steps, then the agent definitions for the self-check protocol, then the flag rows and the runtime scripts the workflow calls.
 - Desired user-facing outcome: The user is told that every P0 finding is re-read and challenged before being confirmed, that a configured second executor checks each active P0 and P1 claim and records whether the check confirmed, refuted or abstained, that a clean provisional verdict gets one recorded refutation iteration, and that a reproduction claim runs once in a scratch copy.
-- Expected signals: ALWAYS rule 5 in SKILL.md requires a re-read of the cited code before recording a P0. The iteration checklist runs the self-check as item 4. The YAML has a claim adjudication step that checks for P0/P1 self-check evidence. The agent definitions describe the Hunter/Skeptic/Referee roles. `--verifier-executor`, `--verifier-model` and `--no-refutation` appear in the review command's flag surface. With a distinct verifier, `step_adversarial_selfcheck` calls `adjudicate-claims.cjs` and the service returns `checkStatus`, both identities and the verdict evidence id; every `deep_review.claim_adjudication` row records `verifierRelation` of `cross-executor` or `same-model`, and a `refuted` row is written as `finalSeverity: none` while `confirmed` and `abstained` keep the severity. `step_refutation_pass` follows the self-check and precedes `step_derive_verdict`; a provisional PASS or CONDITIONAL dispatches one iteration whose row carries `kind: refutation`, a FAIL, a zero-iteration stop or `--no-refutation` dispatches nothing, a fan-out root and a dry run reach no dispatch, and every single-executor outcome records a `deep_review.refutation_pass` event with `dimension`, `outcome` (`none-found`, `finding-raised` or `skipped`) and `findingIds`. The reproduction validator accepts one optional `reproduction` object on a correctness or security P0 packet, refuses an incomplete one and refuses it on any other packet, and `run-reproduction.cjs` runs a complete one in a scratch copy under `{artifact_dir}/repro/<findingId>`.
+- Expected signals: ALWAYS rule 5 in SKILL.md requires a re-read of the cited code before recording a P0. The iteration checklist runs the self-check as item 4. The YAML has a claim adjudication step that checks for P0/P1 self-check evidence. The agent definitions describe the Hunter/Skeptic/Referee roles. `--verifier-executor`, `--verifier-model` and `--no-refutation` appear in the review command's flag surface. With a distinct verifier, `step_adversarial_selfcheck` calls `adjudicate-claims.cjs` and the service returns `checkStatus`, both identities and `adjudicationEvidenceId`; every `deep_review.claim_adjudication` row records `verifierRelation` of `cross-executor` or `same-model`, and a `refuted` row is written as `finalSeverity: none` while `confirmed` and `abstained` keep the severity. `step_refutation_pass` follows the self-check and precedes `step_derive_verdict`; a provisional PASS or CONDITIONAL dispatches one iteration whose row carries `kind: refutation`, a FAIL, a zero-iteration stop or `--no-refutation` dispatches nothing, a fan-out root and a dry run reach no dispatch, and every single-executor outcome records a `deep_review.refutation_pass` event with `dimension`, `outcome` (`none-found`, `finding-raised` or `skipped`) and `findingIds`. The reproduction validator accepts one optional `reproduction` object on a correctness or security P0 packet, refuses an incomplete one and refuses it on any other packet, and `run-reproduction.cjs` runs a complete one in a scratch copy under `{artifact_dir}/repro/<findingId>`.
 - Pass/fail posture: PASS if the adversarial self-check is documented, enforced in the iteration checklist, and checked in the YAML, and the cross-executor, refutation and reproduction behavior matches the workflow and scripts. FAIL if P0 findings can be recorded without a self-check, a distinct verifier writes no identity or check status, a clean verdict gets no recorded refutation pass, or a reproduction runs in the live tree.
 
 ---
@@ -72,7 +72,9 @@ If the agent definition lacks explicit Hunter/Skeptic/Referee roles, check wheth
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [Security](../../references/feature-catalog/features--review-dimensions.md#security) | Matching feature catalog entry |
+| [Claim adjudication](../../references/feature-catalog/features--severity-system.md#claim-adjudication) | Matching feature catalog entry |
+| [Adversarial self-check](../../references/feature-catalog/features--severity-system.md#adversarial-self-check) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -100,4 +102,3 @@ If the agent definition lacks explicit Hunter/Skeptic/Referee roles, check wheth
 - Playbook ID: DRV-012
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

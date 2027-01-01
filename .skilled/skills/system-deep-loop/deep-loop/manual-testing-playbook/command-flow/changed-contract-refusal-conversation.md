@@ -1,6 +1,6 @@
 ---
 title: "DLM-023 -- A changed contract is refused without a new approval"
-description: "This negative scenario validates that an edited loop.md after the approval pin is refused as Contract refused, with no new rebind row, no dispatch and no state change."
+description: "This scenario validates that an edited loop.md after the approval pin is refused as Contract refused, with no rebind row, no dispatch and no state change."
 version: 1.0.6.0
 ---
 

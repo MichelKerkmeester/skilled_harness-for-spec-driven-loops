@@ -1,6 +1,6 @@
 ---
 title: "496 -- Decision carried by warns when unlinked"
-description: "This scenario validates that a decision record with an unlinked row and a row naming a missing doc reports DECISION_CARRIED_BY as a warning naming both rows, and still passes strict validation."
+description: "A decision record with an unlinked row and a missing-doc row reports DECISION_CARRIED_BY as a warning and still passes strict validation."
 version: 1.0.3.0
 id: template-authoring-decision-carried-by-warns-unlinked
 ---

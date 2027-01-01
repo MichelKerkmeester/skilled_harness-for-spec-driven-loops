@@ -1,7 +1,7 @@
 ---
 title: "MCP-H003 -- Update Task via MCP"
 description: "This scenario validates Update Task via MCP for `MCP-H003`. Objective: Verify `clickup_update_task` changes the test task's status to a valid value."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MCP-H003 -- Update Task via MCP
@@ -28,6 +28,8 @@ Verify `clickup_update_task` changes the test task's status to a valid value. A 
 - **Pass/fail:** PASS if cupt shows the new status; FAIL if the update returns an `error` field OR the status is unchanged
 
 ---
+
+Root page prompt: `"Update task TASK_ID status to 'in progress'."`
 
 ## 3. TEST EXECUTION
 
@@ -68,5 +70,6 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 - Group: MCP Task CRUD
 - Playbook ID: MCP-H003
+- Catalog reference: `../references/feature-catalog/features--mcp-high-priority.md#clickup_update_task` (MCP-H003)
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `mcp-task-crud/update-task.md`

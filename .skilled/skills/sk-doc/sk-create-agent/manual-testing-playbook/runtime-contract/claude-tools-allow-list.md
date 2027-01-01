@@ -1,7 +1,7 @@
 ---
 title: "AGR-002 -- Claude tools allow-list"
 description: "This scenario validates the Claude Code tools allow-list and omission of OpenCode-only frontmatter fields."
-version: 1.0.0.3
+version: 1.0.1.0
 ---
 
 # AGR-002 -- Claude tools allow-list
@@ -9,6 +9,8 @@ version: 1.0.0.3
 This document captures the Claude Code frontmatter branch for an agent role.
 
 ---
+
+Verify that a Claude Code agent uses a least-authority `tools:` allow-list and omits OpenCode-only fields.
 
 ## 1. OVERVIEW
 

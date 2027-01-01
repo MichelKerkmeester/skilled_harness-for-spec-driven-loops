@@ -1,7 +1,7 @@
 ---
 title: "DOC-372 -- Doctor git standards change rule"
 description: "Manual scenario validating that /doctor:git standards changes or removes one rule and points out the template prose that still describes the old rule."
-version: 1.1.1.0
+version: 1.1.2.0
 id: doctor-commands-doctor-git-standards-change-rule
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -82,6 +82,12 @@ If a plan lists no prose drift, inspect `templateDriftErrors` and `lengthLiteral
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Repository settings and setup check](../../../sk-git/references/feature-catalog/features--workflows-and-remotes.md#repository-settings-and-setup-check) | Matching feature catalog entry |
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Command entrypoint: [.skilled/commands/doctor/git.md](../../../../commands/doctor/git.md)

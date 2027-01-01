@@ -1,7 +1,7 @@
 ---
 title: "INSPECT-001 -- Read-Only Inspect"
 description: "This scenario validates read-only inspect for `INSPECT-001`. It focuses on returning structure or properties from the open Figma file without changing the document."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # INSPECT-001 -- Read-Only Inspect
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates read-only inspect for `INSPECT-001`. It focuses on confirming a read-only inspect (for example `figma-ds-cli get` / `find` / `node tree` / `inspect`) returns structure or properties from the open Figma file without changing the document.
+This scenario validates read-only inspect for `INSPECT-001`. It focuses on confirming a read-only inspect (for example `figma-ds-cli get` / `find` / `node tree` / `inspect`) returns structure or properties from the open Figma file without changing the document. Verify a read-only inspect (for example `figma-ds-cli get` / `find` / `node tree` / `inspect`) returns structure or properties from the open Figma file without changing the document.
 
 ### Why This Matters
 
@@ -68,6 +68,7 @@ Verify the exact read verb and flags against `figma-ds-cli --help` before gradin
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../references/feature-catalog/features.md#inspect` | Feature-catalog source describing the read-only inspect surface |
+| [A11y and analysis](../../references/feature-catalog/features.md#a11y-and-analysis) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

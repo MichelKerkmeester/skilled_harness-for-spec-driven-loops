@@ -1,7 +1,7 @@
 ---
 title: BOT-215 -- Fetch writes only its ref
 description: This scenario validates cloud fetch for `BOT-215`. It focuses on a fetch that writes only `refs/cloud/<job>` and a job with no commits that exits 0.
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-215 -- Fetch writes only its ref
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-On the Mac, `bots cloud fetch <job>` streams one checked package from the server copy and stores its commits under `refs/cloud/<job>`. It writes no branch and no file in the Mac checkout. A job with no new commits prints `nothing to fetch for <job>.` and exits 0.
+On the Mac, `bots cloud fetch <job>` streams one checked package from the server copy and stores its commits under `refs/cloud/<job>`. It writes no branch and no file in the Mac checkout. A job with no new commits prints `nothing to fetch for <job>.` and exits 0. Fetch writes only `refs/cloud/<job>` and a job with no commits exits 0.
 
 ### Why This Matters
 

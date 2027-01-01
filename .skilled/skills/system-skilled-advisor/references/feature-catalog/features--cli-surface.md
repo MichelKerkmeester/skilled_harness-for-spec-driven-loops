@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: CLI surface"
 description: "Feature catalog for command surface."
-version: 0.8.10.0
+version: 0.8.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -292,6 +292,8 @@ The CLI front door `node .skilled/bin/skill-advisor.cjs` is the only surface ove
 | `runtime/tests/handlers/advisor-trust-gate.vitest.ts` | Test | Daemon-side trust-gate enforcement including the env grant |
 | `runtime/tests/skill-advisor-cli-stale-daemon-retry.vitest.ts` | Test | One retry without the rejected key and no retry for other errors |
 | `runtime/tests/skill-advisor-cli-json-stdin.vitest.ts` | Test | `--json -` parsing, the per-parameter refusal and stdin validation |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/cli-trusted-gate-refusal.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-advisor/manual-testing-playbook/cli-hooks-and-plugin/skill-advisor-cli-fallback.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

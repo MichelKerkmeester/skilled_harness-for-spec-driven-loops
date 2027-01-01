@@ -1,7 +1,7 @@
 ---
 title: "ASD-008 -- MCP stdio handshake"
 description: "This scenario validates the MCP transport for `ASD-008`. It focuses on completing a JSON-RPC initialize against a spawned `aside mcp` process, confirming the four default tools are listed, and closing the process cleanly."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # ASD-008 -- MCP stdio handshake
@@ -74,6 +74,7 @@ The saved fixture file (`handshake-*.jsonl`), the probe's stdout, and the leak-c
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Mcp](../../references/feature-catalog/features--install-and-mcp.md#mcp) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

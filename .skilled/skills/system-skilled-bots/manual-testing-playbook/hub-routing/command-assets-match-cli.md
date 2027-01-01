@@ -1,7 +1,7 @@
 ---
 title: "BOT-198 -- The bots command assets match the CLI"
 description: "This scenario runs the command asset suite and checks that every workflow command parses, owned options are covered and drift mutations fail."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-198 -- The bots command assets match the CLI
@@ -29,7 +29,7 @@ A command asset can describe a flag the CLI rejects or omit a required option wh
 - Real user request: `Check that the bots command assets still match what the shipped CLI accepts.`
 - Prompt: `Check that the bots command assets still match what the shipped CLI accepts.`
 - Expected execution process: run the complete command asset test file from a throwaway checkout with the state root pinned to the scenario's temporary folder.
-- Expected signals: all command asset tests pass, including the deliberate missing-option and owner drift checks.
+- Expected signals: all command asset tests pass, including the deliberate missing-option and owner drift checks. Both run modes pass `--skilled-tree` only to `run` and `drain`; both schedule modes pass it only to `schedule install`.
 - Pass-through signals: auto and confirm run assets use `--skilled-tree` only on `run` and `drain`; auto and confirm schedule assets use it only on `schedule install`, while preview, uninstall, enable, disable, pause and resume omit it.
 - Desired user-visible outcome: every command documented in a `/bots` workflow remains accepted and covered by its route.
 - Pass/fail: PASS if all tests in the file pass with exit 0. FAIL if any asset command or drift assertion fails.

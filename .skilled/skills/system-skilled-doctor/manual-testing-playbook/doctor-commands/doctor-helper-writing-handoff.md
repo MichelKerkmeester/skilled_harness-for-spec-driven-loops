@@ -1,6 +1,6 @@
 ---
 title: "DOC-401 -- Doctor helper hands a writing pick back and offers the fallback"
-description: "Manual scenario validating that /doctor:helper prints a writing command as one line for the operator to run, never runs it, never adds a flag, and falls back to the read-only setup command when nothing matches."
+description: "/doctor:helper prints a writing command as one line, never runs it or adds a flag, and falls back to the read-only setup command when nothing matches."
 version: 1.0.0.0
 id: doctor-commands-doctor-helper-writing-handoff
 expected_workflow_mode: UNKNOWN

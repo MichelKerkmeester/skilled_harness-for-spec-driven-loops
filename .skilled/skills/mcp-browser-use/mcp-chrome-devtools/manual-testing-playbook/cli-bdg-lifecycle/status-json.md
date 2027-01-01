@@ -1,7 +1,7 @@
 ---
 title: "BDG-003 -- Status JSON"
 description: "This scenario validates bdg status JSON output for `BDG-003`. It focuses on confirming `bdg status --json` returns valid JSON that reports an active session and its url."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BDG-003 -- Status JSON
@@ -77,6 +77,7 @@ Capture all three jq outputs verbatim.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Session status](../../references/feature-catalog/features--cli.md#session-status) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

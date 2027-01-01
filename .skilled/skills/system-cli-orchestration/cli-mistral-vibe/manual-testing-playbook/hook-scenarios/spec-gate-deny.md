@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-002 -- Strict spec gate refuses the first write while the gate is open"
-description: "This scenario validates that the Vibe spec-gate strict pre_tool hook refuses the first write of a session whose gate was opened by the classify pass, judged from a pre_tool_call skip in the session journal."
+description: "The Vibe spec-gate strict pre_tool hook refuses the first write of a session whose gate was opened by the classify pass."
 version: 1.0.4.0
 ---
 

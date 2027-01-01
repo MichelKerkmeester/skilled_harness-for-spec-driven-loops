@@ -3,7 +3,7 @@ id: frontend-surface-web-accessibility
 category: frontend_surface
 stage: routing
 title: 'Web accessibility routing'
-description: "This scenario validates WEB_A11Y routing. It confirms a request to name a control and repair a tab order loads the cross-stack core, the web layer and the accessibility reference, rather than a visual or Figma resource set."
+description: "A request to name a control and repair tab order loads the cross-stack core, web layer and accessibility reference, not a visual or Figma set."
 expected_intent: WEB_A11Y
 expected_resources:
   - references/frontend-practice.md

@@ -1,7 +1,7 @@
 ---
 title: "IMP-001 -- draw.io import"
 description: "This scenario validates draw.io import for `IMP-001`. It focuses on extracting a .drawio source into a digest, setting the four dials, redrawing rather than converting, and shipping a fidelity ledger."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # IMP-001 -- draw.io import
@@ -13,6 +13,8 @@ This document captures the realistic user-testing contract, current behavior, ex
 ## 1. OVERVIEW
 
 This scenario validates draw.io import for `IMP-001`. It focuses on extracting a `.drawio` source into a digest, setting the four dials, redrawing rather than converting, and shipping a fidelity ledger.
+The source is never rendered and never mutated; every merge, collapse, or drop appears in the ledger.
+
 
 ### Why This Matters
 

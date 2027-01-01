@@ -3,7 +3,7 @@ id: FG-N01
 category: intra_routing_recall
 stage: negative
 title: 'Negative: out of domain'
-description: "This scenario validates the negative/out-of-domain control for `FG-N01`. It focuses on confirming a generic Python-refactor prompt, which shares zero INTENT_MODEL keywords with any mcp-figma intent, produces a zero-score UNKNOWN_FALLBACK route rather than a false-positive match."
+description: "A generic Python-refactor prompt with zero INTENT_MODEL keywords produces a zero-score UNKNOWN_FALLBACK route, not a false-positive match."
 expected_intent: none
 expected_resources: []
 blindToRouterKeywords: false

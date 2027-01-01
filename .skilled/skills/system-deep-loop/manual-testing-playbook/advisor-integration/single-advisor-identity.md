@@ -7,7 +7,7 @@ description: "Verify positive deep-loop controls surface system-deep-loop as the
 expected_intent: research
 expected_workflow_mode: research
 expected_leaf_resources: []
-version: "1.2.1.0"
+version: "1.2.2.0"
 ---
 
 # AI-001: Single Advisor Identity
@@ -110,3 +110,4 @@ Run a deep review and report P0/P1/P2 findings with a verdict.
 - **Sandbox**: `/tmp/dlw-AI-001/`
 - **Concurrent-safe**: Yes, with advisor probe cap
 - **Last validated**: pending first manual run
+- Feature file path: `advisor-integration/single-advisor-identity.md`

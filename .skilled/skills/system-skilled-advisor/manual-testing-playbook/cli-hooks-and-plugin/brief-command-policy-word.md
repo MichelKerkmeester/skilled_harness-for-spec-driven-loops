@@ -1,6 +1,6 @@
 ---
 title: "CL-009 The Brief's Command Policy Word in a Parent and a Child Session"
-description: "Manual validation that the Claude prompt hook keeps a command's policy word in a parent session and replaces it with the parent-named-only marker in a dispatched child session, for a head command and for a companion command."
+description: "The Claude prompt hook keeps a command's policy word in a parent and marks it in a child."
 version: 1.0.3.0
 id: CL-009
 category: cli_hooks_and_plugin

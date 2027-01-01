@@ -1,7 +1,7 @@
 ---
 id: SD-018
 title: '@markdown agent dispatch via cli-claude-code'
-description: "This scenario validates that cli-claude-code correctly routes a /create:changelog task to the @markdown agent (the dedicated documentation executor introduced in 102-sk-doc-skill-readme-and-structure/003-markdown-agent-rename), and that the agent loads sk-doc CHANGELOG resources before scaffolding the output."
+description: "cli-claude-code routes a /create:changelog task to the @markdown agent, the dedicated documentation executor."
 stage: routing
 execution_mode: dispatch_real
 expected_intent: sk-create-changelog
@@ -12,7 +12,7 @@ expected_workflow_mode: sk-create-changelog
 expected_leaf_resources:
   - workflow_mode: sk-create-changelog
     leaf_resource_id: assets/changelog-template.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # Output existence + shape
@@ -94,6 +94,8 @@ Re-check `.claude/agents/markdown.md` exists; re-check `.skilled/commands/create
 **Cross-CLI Variants**
 
 This scenario is fixed to `cli-claude-code`. Equivalent dispatches for cli-opencode and cli-claude-code are SD-019 and SD-020 respectively.
+
+**SD-019 gap**: per `changelog/v1.5.0.0.md`, SD-019 covered `@markdown` via **cli-codex** (`gpt-5.5 / fast`) rewritten to `execution_mode: dispatch_inline_contract` — codex v0.130.0's `SpawnAgent` runtime allowlist doesn't propagate user-defined agents, so codex reads `.codex/agents/markdown.toml` developer_instructions directly instead of dispatching a sub-agent (`expected_skip_in_non_interactive: true`; rubric differs from SD-018/020's real dispatch). No file with `id: SD-019` exists anywhere in the tree today.
 
 **Success Criteria**
 

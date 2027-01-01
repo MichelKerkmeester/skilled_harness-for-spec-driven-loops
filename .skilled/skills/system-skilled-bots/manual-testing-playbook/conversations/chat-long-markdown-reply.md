@@ -1,6 +1,6 @@
 ---
 title: "BOT-079 -- A long markdown reply draws its blocks, scrolls and rewraps"
-description: "This scenario proves that one chat send answered with a long markdown document draws its heading, nested bullets, ordered items, task ticks and fenced code as structure rather than as markers, that the 120-column window ends its talk on the reply's newest row with spare blank rows under it, that at 80 columns by 24 rows the reply is taller than the window and the window at rest draws its newest rows under a marker on its first row that counts the lines it leaves above, that `Up` moves it one line each press and `PgUp` a page, each `Up` lowering the count above by one over a window cut by line, that one `PgUp` then reaches the transcript's top over two blank rows, with `↓ <n> lines below · PgDn` counting the other end and `End` returning it, that `Ctrl+F` opens the transcript search over that reply, counts the one row holding `runbook` and jumps the window to it from the lines the earlier marker names, the searched row and the `↓ <n> lines below · PgDn` marker standing over the reply's last rows, that `Esc` puts the window back at rest, and that a narrower terminal rewraps the reply with the bullet hangs kept."
+description: "This scenario proves that a long markdown reply draws its blocks as structure, scrolls, searches, and rewraps at a narrower width."
 version: 1.0.27.0
 ---
 

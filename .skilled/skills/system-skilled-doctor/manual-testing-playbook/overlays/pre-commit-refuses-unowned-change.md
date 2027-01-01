@@ -1,6 +1,6 @@
 ---
 title: "SKD-007 -- Overlay pre-commit refuses a staged change no overlay owns"
-description: "This scenario validates that the pre-commit check exits 1 and names a staged vendored change no overlay owns, then exits 0 once the change is adopted and staged again."
+description: "The pre-commit check exits 1 and names a staged vendored change no overlay owns, then exits 0 once the change is adopted and staged again."
 catalog_applicable: false
 version: 1.0.2.0
 ---

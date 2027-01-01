@@ -1,6 +1,6 @@
 ---
 title: "BOT-368 -- A resumed run reads the facts of now"
-description: "This scenario stores a fact, parks a stub run on a question, changes the facts while the bot waits, answers and drains the resume, then checks that the resumed prompt carries the facts of the answer moment and not the facts of the park moment, with the question and the answer word for word."
+description: "A resumed run reads the memory facts of the answer moment, not the park moment."
 version: 1.0.3.0
 ---
 

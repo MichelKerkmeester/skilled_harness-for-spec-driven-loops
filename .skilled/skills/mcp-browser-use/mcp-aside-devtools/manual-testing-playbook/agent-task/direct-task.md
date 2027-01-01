@@ -1,7 +1,7 @@
 ---
 title: "ASD-004 -- Direct natural-language task"
 description: "This scenario validates the agent-task lane for `ASD-004`. It focuses on running a read-only natural-language task and judging the user-visible outcome, with pauses treated as human gates."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ASD-004 -- Direct natural-language task
@@ -79,6 +79,7 @@ Full task transcript with stderr included, the summary text and the judgment rat
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Task](../../references/feature-catalog/features--repl-and-task.md#task) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

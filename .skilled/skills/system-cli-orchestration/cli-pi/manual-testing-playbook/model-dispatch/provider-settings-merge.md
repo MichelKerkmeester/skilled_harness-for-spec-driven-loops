@@ -1,6 +1,6 @@
 ---
 title: "PI-018 -- Provider and settings merge"
-description: "This documentation-grounded scenario checks the provider configuration surface against Pi settings merge semantics and leaves the credentialed interaction explicitly SKIP for `PI-018`."
+description: "This scenario checks the provider configuration surface against Pi settings merge semantics for `PI-018`."
 version: 1.5.0.4
 ---
 

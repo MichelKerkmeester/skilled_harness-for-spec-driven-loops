@@ -2,7 +2,7 @@
 id: CQ-009
 category: quality_gate
 title: 'Untrusted config reads skipped untrusted until the operator grants trust'
-description: "This scenario validates the gate run for `CQ-009`. It builds a temporary repository whose committed config names one required configured check, runs the gate with no trust rule, and confirms the row reads `SKIPPED_UNTRUSTED` with the repair line, nothing starts and the run is UNVERIFIED. It then sets the local trust key and confirms the same check runs and `config.trust` names the rule."
+description: "A check from an untrusted config reads `SKIPPED_UNTRUSTED` with its repair line, and the local trust key lets the same check run."
 expected_intent: QUALITY
 expected_resources:
   - references/quality-config.md

@@ -2,7 +2,7 @@
 title: "FAIL-002 -- Invalid Token"
 description: "This scenario validates that calling retrieve-bot-user with a deliberately wrong Notion token surfaces a 401 unauthorized error, never a silent empty success."
 stage: routing
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # FAIL-002 -- Invalid Token
@@ -85,7 +85,7 @@ Cleanup: restore `notion_NOTION_TOKEN` to a valid value before any other scenari
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy, wave order (last wave, token-perturbing), and result-persistence contract |
-| [`../../references/feature-catalog/feature-catalog.md`](../../references/feature-catalog/feature-catalog.md) | Root catalog, section 2 Backend selection (auth prerequisite) |
+| [Local stdio backend (registered)](../../references/feature-catalog/features--backends-and-knowledge.md#local-stdio-backend-registered) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

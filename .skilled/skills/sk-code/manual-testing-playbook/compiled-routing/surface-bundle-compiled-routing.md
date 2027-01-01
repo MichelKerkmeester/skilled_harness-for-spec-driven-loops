@@ -3,6 +3,7 @@ id: CB-CR-001
 category: compiled_routing
 stage: routing
 title: "sk-code single-surface bundle route serves compiled and matches legacy"
+description: "The compiled route serves the surface bundle of sk-code-review and sk-code-skilled and matches the legacy decision."
 route_shape: surfaceBundle
 expected_intent: sk-code-review
 expected_bundle: [sk-code-review, sk-code-skilled]

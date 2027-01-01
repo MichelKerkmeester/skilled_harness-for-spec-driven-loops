@@ -1,6 +1,6 @@
 ---
 title: "BOT-055 -- A secret printed by the child is redacted and the run is not delivered"
-description: "This scenario proves that every stored value joins the known-secret map, that a child which prints its value has the line redacted in `stdout.log`, that the run record carries `secret-in-output` and the run is not delivered, and that a body holding the value is refused `body-secret` before dispatch."
+description: "A secret printed by the child is redacted and the run is not delivered."
 version: 1.0.11.0
 ---
 

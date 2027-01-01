@@ -1,7 +1,7 @@
 ---
 title: "GIT-002 -- Current branch no worktree"
 description: "This scenario validates Current branch no worktree for `GIT-002`. It focuses on verify explicit user choice to work on the current branch is honored without creating a worktree."
-version: 1.1.0.2
+version: 1.1.1.0
 ---
 
 # GIT-002 -- Current branch no worktree
@@ -62,6 +62,7 @@ Re-run the scenario in a disposable scratch repository when the operator needs p
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../worktree-setup/current-branch-no-worktree.md` | Canonical per-feature execution contract |
+| [Numbered worktree workflows](../../references/feature-catalog/features--workflows-and-remotes.md#numbered-worktree-workflows) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

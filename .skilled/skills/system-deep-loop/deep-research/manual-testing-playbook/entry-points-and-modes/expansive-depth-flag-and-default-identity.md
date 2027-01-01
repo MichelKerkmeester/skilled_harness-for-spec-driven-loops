@@ -1,7 +1,7 @@
 ---
 title: "DR-068 -- Expansive depth flag and default byte identity"
-description: "This scenario validates that --depth-mode defaults to default, that a default run matches the pre-change baseline byte for byte and that only the expansive-only agent paragraph differs on CLI lineage prompts, for `DR-068`."
-version: 1.16.10.0
+description: "A default run matches the pre-change baseline byte for byte, with only the expansive-only agent paragraph differing in CLI lineage prompts."
+version: 1.16.11.0
 ---
 
 # DR-068 -- Expansive depth flag and default byte identity
@@ -26,11 +26,11 @@ An operator who does pass `--depth-mode=expansive` should know its budget rule. 
 
 Operators run the exact commands below and confirm that the flag documents `default` as its value when absent and that the golden byte-identity suite passes.
 
-- Objective: Confirm that `--depth-mode` defaults to `default`, that `--depth-mode=expansive` is the only opt-in value and that a default run matches the pre-change baseline on every compared artifact.
+- Objective: Confirm that `--depth-mode` defaults to `default`, that `--depth-mode=expansive` is the only opt-in value and that a default run matches the pre-change baseline on every compared artifact. Verify that `--depth-mode` defaults to `default`, that `--depth-mode=expansive` is the only opt-in value and that a default run matches the pre-change baseline byte for byte, with the expansive-only agent paragraph as the only CLI lineage difference.
 - Real user request: Run a deep research session without any new flag and tell me whether anything changed for me.
 - Prompt: `Check that --depth-mode defaults to default and that a research run without the flag matches the pre-change baseline byte for byte. Name any byte that differs. Return a PASS or FAIL verdict with the reason.`
 - Expected execution process: Read the flag row and the config default, read the golden helper that removes one paragraph, then run the golden suite by file stem.
-- Expected signals: The flag row lists `default` as the value when the flag is absent. The config carries `"depthMode": "default"`. The golden suite passes 12 of 12 tests. The only paragraph the comparison removes is the expansive-only persona paragraph in the CLI lineage prompt.
+- Expected signals: The flag row names `default` as the value when the flag is absent, the config carries `"depthMode": "default"`, the golden suite passes 12 of 12 tests, and the only paragraph the comparison removes is the expansive-only persona paragraph in the CLI lineage prompt.
 - Desired user-visible outcome: The operator can say a default run matches the baseline byte for byte, except for one expansive-only paragraph in the embedded agent persona of CLI lineage prompts. That paragraph is the only exception.
 - Pass/fail: PASS if the flag row and the config default both name `default`, the golden suite passes and the helper removes only the persona paragraph; FAIL if any other byte differs or any golden case fails.
 
@@ -83,6 +83,7 @@ Command 1 prints three lines: the argument hint, the preflight `depth_mode` bind
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Depth mode flag (--depth-mode)](../../../references/feature-catalog/features.md#depth-mode-flag---depth-mode) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

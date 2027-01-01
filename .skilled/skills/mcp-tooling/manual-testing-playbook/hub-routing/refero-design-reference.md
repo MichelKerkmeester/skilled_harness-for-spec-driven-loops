@@ -15,7 +15,7 @@ expected_leaf_resources:
   - workflow_mode: mcp-refero
     leaf_resource_id: references/mcp-wiring.md
 created: 2026-07-16
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # MT-008: Design-reference search routes to mcp-refero
@@ -83,6 +83,7 @@ node .skilled/bin/compiled-route.cjs --hub mcp-tooling --prompt "Search Refero f
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario index |
 | `hub-routing/refero-design-reference.md` | Canonical per-feature execution contract |
+| [Conditional Compiled Front Door And Legacy Fallback](../../references/feature-catalog/features.md#conditional-compiled-front-door-and-legacy-fallback) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

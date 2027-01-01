@@ -1,6 +1,6 @@
 ---
 title: "SP-012 -- Deliver first with numbered open items"
-description: "This scenario validates delivery ordering for `SP-012`. It focuses on confirming that a request with soft gaps receives the improved prompt in the same reply, with every default listed afterwards as a numbered open item and no question asked first."
+description: "This scenario validates delivery ordering for `SP-012`. It focuses on confirming that a request with soft gaps receives the improved prompt first, with every default listed afterwards as a numbered open item."
 version: 3.0.0.0
 ---
 

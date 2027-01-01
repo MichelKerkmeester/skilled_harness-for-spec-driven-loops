@@ -1,6 +1,6 @@
 ---
 title: "DLR-062 -- Divergent council quorum retry"
-description: "This scenario validates that a divergent pivot council gets three seats per attempt and one retry after a first-attempt quorum miss, for `DLR-062`. It focuses on the seat budget and the attempt identity that the retry relies on."
+description: "A divergent pivot council gets three seats per attempt and one retry after a first-attempt quorum miss, and a second miss ends the pivot."
 version: 2.1.5.0
 ---
 

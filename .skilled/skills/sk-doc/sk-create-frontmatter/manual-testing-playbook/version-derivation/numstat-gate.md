@@ -1,7 +1,7 @@
 ---
 title: "FMV-002 -- Numstat gate"
-description: "This scenario validates the numstat gate for `FMV-002`. The build segment counts only commits whose own added-plus-deleted line count for that file is above zero, and the ungated count is reported beside it."
-version: 1.0.0.4
+description: "The build segment counts only commits with a positive added-plus-deleted line count for the file."
+version: 1.0.1.0
 ---
 
 # FMV-002 -- Numstat gate
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates the numstat gate for `FMV-002`. The build segment is the file's real edit count, meaning the number of commits whose own added-plus-deleted line count for that file is above zero, and the ungated count is wrong by a large multiple rather than a small one.
+This scenario validates the numstat gate for `FMV-002`. The build segment is the file's real edit count, meaning the number of commits whose own added-plus-deleted line count for that file is above zero, and the ungated count is wrong by a large multiple rather than a small one. In the root summary form: Verify that the build segment counts only commits whose own added-plus-deleted line count for that file is above zero, and that the ungated count is shown to be wrong rather than asserted to be wrong. Critical.
 
 ### Why This Matters
 

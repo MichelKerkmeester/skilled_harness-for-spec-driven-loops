@@ -13,7 +13,7 @@ expected_leaf_resources:
     leaf_resource_id: assets/ascii-patterns/simple-workflow.md
   - workflow_mode: sk-design-diagram
     leaf_resource_id: assets/ascii-patterns/decision-tree-flow.md
-version: 2.1.3.0
+version: 2.1.4.0
 ---
 
 # SD-005: Assets-Only Resource Loading (FLOWCHART)
@@ -24,7 +24,7 @@ This document captures the routing-gold contract, current behavior, execution no
 
 ## 1. OVERVIEW
 
-This scenario validates FLOWCHART assets-only resource loading for `SD-005`. It focuses on routing an ASCII deploy-pipeline diagram request to the flowchart asset examples.
+This scenario validates FLOWCHART assets-only resource loading for `SD-005`. It focuses on routing an ASCII deploy-pipeline diagram request to the flowchart asset examples. FLOWCHART loads only `assets/ascii-patterns/*`. Router loads only the expected resource set for an assets-only FLOWCHART request.
 
 ### Why This Matters
 

@@ -1,6 +1,6 @@
 ---
 title: "457 -- Cross-runtime directive-lifecycle dedup"
-description: "Validate lifecycle-scoped directive delivery through the canonical decision, registered runtime adapters, plugin and Pi seams, and separately classified native-host receipts."
+description: "Lifecycle-scoped directive delivery through the canonical decision, runtime adapters, plugin and Pi seams, and native-host receipts."
 version: 1.7.14.0
 id: ux-hooks-directive-lifecycle-dedup
 expected_workflow_mode: system-spec-kit

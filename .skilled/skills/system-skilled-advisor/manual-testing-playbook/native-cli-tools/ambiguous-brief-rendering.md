@@ -6,7 +6,7 @@ trigger_phrases:
   - "ambiguous brief rendering"
   - "ambiguous brief"
   - "ambiguous"
-version: 0.8.2.0
+version: 0.8.3.0
 id: NC-004
 category: native_cli_tools
 stage: routing
@@ -79,6 +79,18 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "review opencode 
 ---
 
 ## 4. SOURCE FILES
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [Top-2 Ambiguity Window](../../references/feature-catalog/features--scorer-fusion.md#top-2-ambiguity-window) | Matching feature catalog entry |
+
+### Playbook Sources
+
+| File | Role |
+|---|---|
+| [advisor_recommend Command](../../references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) | Matching feature catalog entry |
 
 - `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/ambiguity.ts`
 - `.skilled/skills/system-skilled-advisor/runtime/lib/render.ts`

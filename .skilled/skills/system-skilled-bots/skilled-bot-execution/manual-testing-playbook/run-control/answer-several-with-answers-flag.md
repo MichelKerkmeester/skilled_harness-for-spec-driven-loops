@@ -1,6 +1,6 @@
 ---
 title: BOT-352 -- Answering several questions with --answers takes one entry per question
-description: This scenario validates run control for `BOT-352`. It focuses on `bots answer <item-id> --answers <json>` settling a batch item with one entry per question, and on the refusals of a text alone, a wrong count, both forms together and the list form on a single question.
+description: Answering several questions with --answers takes one entry per question.
 version: 1.0.3.0
 ---
 

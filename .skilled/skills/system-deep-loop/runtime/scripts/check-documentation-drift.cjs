@@ -42,6 +42,8 @@ const FACTS_FIXED_DOCS = [
 const FACTS_WALKED_DOC_ROOTS = ['deep-research', 'deep-review', 'runtime'];
 const FACTS_HUB_DOCS = ['SKILL.md', 'README.md', 'ARCHITECTURE.md'];
 const FACTS_BASENAME_ROOTS = [
+  // The marker above a generated scenario table names the tool that writes it.
+  `${FACTS_SKILLS_ROOT}/sk-doc/sk-create-manual-testing-playbook/scripts`,
   '.skilled/skills/system-deep-loop',
   '.skilled/commands',
   '.skilled/skills/system-spec-kit',

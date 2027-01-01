@@ -1,6 +1,6 @@
 ---
 title: "VIB-MOD-001 -- Keyed roster alias dispatch"
-description: "This scenario validates that a keyed Vibe lineage on the deepseek-flash alias resolves the roster row, finishes, and records exit_code 0 with outcome finished."
+description: "A keyed Vibe lineage on the deepseek-flash alias resolves the roster row, finishes, and records exit_code 0 with outcome finished."
 version: 1.0.8.0
 ---
 

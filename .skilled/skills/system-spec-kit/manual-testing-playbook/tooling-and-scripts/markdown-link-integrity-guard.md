@@ -1,6 +1,6 @@
 ---
 title: "Markdown link integrity guard"
-description: "This scenario validates the markdown link integrity guard. It runs check-markdown-links.cjs and its --self-test, records the current baseline, and confirms an injected broken link is named and counted before reverting."
+description: "check-markdown-links.cjs and its --self-test record the baseline, and an injected broken link is named and counted before reverting."
 version: 1.6.4.0
 id: tooling-and-scripts-markdown-link-integrity-guard
 expected_workflow_mode: UNKNOWN

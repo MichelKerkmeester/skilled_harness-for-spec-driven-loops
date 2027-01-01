@@ -1,7 +1,7 @@
 ---
 title: "PAIR-001 -- sk-design-md-generator Pairing Enforced"
-description: "This scenario validates the evidence boundary for `PAIR-001`: a design-affecting request pairs with sk-design-md-generator for a measured Style Reference, the transport supplies only requested evidence, and no taste verdict is issued from transport output."
-version: 1.0.3.0
+description: "A design-affecting request pairs with sk-design-md-generator for a measured Style Reference; the transport supplies only evidence."
+version: 1.0.4.0
 ---
 
 # PAIR-001 -- sk-design-md-generator Pairing Enforced
@@ -69,6 +69,7 @@ A pure factual lookup ("list Refero screens matching X") may legitimately return
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../../references/feature-catalog/features.md#styles` | The styles layer this pairing scenario exercises |
+| [Screens](../../references/feature-catalog/features.md#screens) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -85,3 +86,14 @@ A pure factual lookup ("list Refero screens matching X") may legitimately return
 - Playbook ID: PAIR-001
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `pairing/design-pairing.md`
+
+
+---
+
+## Preserved from the old root index
+
+- Root index prompt: `"Use Refero to pick the best visual style for our new pricing page and apply it."`
+
+Verify that a design-affecting request pairs with `sk-design-md-generator` for a measured Style Reference (extracted design tokens), that the transport supplies only requested evidence, and that no taste, accessibility, or readiness verdict is issued from transport output. The transport shows no chooser and issues no verdict; the measured Style Reference is produced by `sk-design-md-generator`.
+
+- Expected execution process: the agent recognizes a design-affecting request, pairs with `sk-design-md-generator` for a measured Style Reference (extracted design tokens) before retrieval, retrieves evidence through this transport on request, and returns it to that pairing; the transport issues no "pick the best" verdict, and any application belongs to `sk-code` for the build, never to the transport

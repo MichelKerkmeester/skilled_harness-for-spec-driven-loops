@@ -1,6 +1,6 @@
 ---
 title: "VIB-HK-023 -- A request that needs a repository skill loads it from the .vibe/skills mirror"
-description: "This scenario validates that a Vibe session loads a repository skill from the .vibe/skills mirror installed in the disposable home's skills directory, judged from the session journal."
+description: "A Vibe session loads a repository skill from the .vibe/skills mirror installed in the disposable home's skills directory."
 version: 1.0.3.0
 ---
 

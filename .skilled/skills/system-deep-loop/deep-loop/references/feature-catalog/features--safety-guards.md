@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Safety guards"
 description: "Feature catalog for the safety guards category of the deep-loop skill."
-version: 1.1.5.0
+version: 1.1.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -158,6 +158,7 @@ Use this guard when you close a loop item. A verified row exists only when the r
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Config | Defines the record --run command and the Contract refused and Item failed displays. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Test | Covers empty and always-true verify refusals, baseline pass and skip behavior, verify swaps, failure caps, caller-supplied exit refusal and unchanged state after a refusal. |
 | `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md` | Playbook | Checks refusal behavior and the unchanged state file. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/passing-baseline-refused.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -267,6 +268,7 @@ Use this guard when a verify depends on project files such as a verifier or scor
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Code | Parses `protected`, checks the listed files, adds `protected_sha256`, refuses changed digests and fills and rehashes the pinned store. |
 | `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Document | Documents protected paths, the approval and rebind behavior and pinned mode. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Test | Covers digest creation, matching records, missing files, invalid entries, changed-file refusals until rebind, and the pinned store's copy, tamper refusal and absence in live mode. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/pinned-verify-copy.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -322,6 +324,7 @@ Use this guard when one exit code cannot separate a real improvement from a scor
 | `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Document | Documents the line, its refusals, the row fields and the cost. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Test | Covers trials-line refusals, a flaky verify that records failed, a real change that records verified, a plain item that still runs once and a timed-out run that counts as a failure. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/trial-stats.test.cjs` | Test | Covers the known Wilson values, the 0-run interval and the compare rule. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/noisy-verify-trials.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -380,6 +383,7 @@ Use this guard when a mutating executor writes the files it owns. Without isolat
 | `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Document | Documents the line, the copy rules, the row fields and the refusals. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Config | Passes the workspace path to the executor as its working directory. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Test | Covers isolate-line refusals, the copy of uncommitted files, an applied pass, a discarded failure, a live write that refuses the pass and a record without an open workspace. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/isolated-workspace-apply.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -436,6 +440,7 @@ Use this guard to trust the state log. `loop-state.jsonl` is an append-only log 
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Code | Implements binding resolution, digest checks, the regular-file guard and refusal exits. |
 | `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Document | Documents the state fields, binding rule and rebind requirement. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Test | Covers binding mismatch, edited contracts, the pin that refuses an edit made before the first record, symlink refusals, non-regular files, invalid JSON and non-Git real-path binding. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rollback-superseded-line.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

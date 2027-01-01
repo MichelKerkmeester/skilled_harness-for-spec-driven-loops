@@ -1,7 +1,7 @@
 ---
 title: "ASD-006 -- REPL open tab"
 description: "This scenario validates the deterministic REPL lane for `ASD-006`. It focuses on `aside repl` round-tripping an `openTab()` call against a bound browser context."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # ASD-006 -- REPL open tab
@@ -77,6 +77,9 @@ Full transcript including the exit code. Where the Aside browser UI is observabl
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
+| [Sub-profiles](../../references/feature-catalog/features--repl-and-task.md#sub-profiles) | Matching feature catalog entry |
+| [Repl](../../references/feature-catalog/features--repl-and-task.md#repl) | Matching feature catalog entry |
+| [Chrome DevTools capability -> Aside repl pattern](../../references/feature-catalog/features--devtools-parity.md#chrome-devtools-capability---aside-repl-pattern) | Matching feature catalog entry |
 
 ### Implementation And Test Anchors
 

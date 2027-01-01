@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status: Status"
 description: "Feature catalog for the status category of the skilled-bot-status skill."
-version: 1.0.11.0
+version: 1.0.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -81,6 +81,7 @@ Use this to keep the status reads fast and current. It holds a derived SQLite in
 | `.skilled/skills/system-skilled-bots/backend/tests/status-index.vitest.ts` | Test | Index rebuilds and the bounded retention of done requests |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/done-request-retention.md` | Playbook | Rebuild keeps the newest done requests and leaves other request folders alone |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/references/status-and-inbox.md` | Document | Which status flags write and are left to the operator |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/status-stale-and-rebuild.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -186,6 +187,9 @@ Use this to see every installed bot, its last run and what needs you. The report
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/intake-failure-note.md` | Playbook | Status names the loaded intake and its last non-zero exit code |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/status-last-run.md` | Playbook | Routes a last-run question to the status mode |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/status-bot-inbox.md` | Playbook | Routes an inbox question to the status mode |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/status-json-open-item.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/runs-lists-history.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/ask-what-bots-need.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -285,6 +289,8 @@ bots show <bot>
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-follow.vitest.ts` | Test | The follow over hand made run folders and its refusals and its exit codes |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/bots-list-groups.md` | Playbook | BOT-219 five bots appear once each in their most urgent group |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/bots-show-timeline.md` | Playbook | BOT-220 one timeline with its answered items and a live follow of a sleeping run |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/follow-refused-in-bot-run.md` | Playbook | Scenario that names this feature |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/ask-what-bots-need.md` | Playbook | Scenario that names this feature |
 
 ### Related
 
@@ -450,6 +456,7 @@ Each group is fed by one source.
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-run.vitest.ts` | Test | The verb through the CLI, the two refusals and the payload keys |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/activity/activity-groups-seven-ids.md` | Playbook | The seven ids in one fixed order and the ten row fields |
 | `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/activity/actor-on-answer-and-record.md` | Playbook | The actor on the record and on the activity row |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/activity/inbox-json-item-fields.md` | Playbook | Scenario that names this feature |
 
 ### Related
 

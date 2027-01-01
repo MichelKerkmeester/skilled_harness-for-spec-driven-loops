@@ -1,7 +1,7 @@
 ---
 title: "DRV-028 -- Finding deduplication and registry"
 description: "Verify that finding deduplication uses adjudicated finalSeverity and produces a clean Active Finding Registry in the review report."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-028 -- Finding deduplication and registry
@@ -65,7 +65,9 @@ Privilege the SKILL.md rules for deduplication logic and the quick reference for
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| [Synthesis](../../references/feature-catalog/features--run-flow.md#synthesis) | Matching feature catalog entry |
+| [Findings registry](../../references/feature-catalog/features--state-management.md#findings-registry) | Matching feature catalog entry |
+| [Claim adjudication](../../references/feature-catalog/features--severity-system.md#claim-adjudication) | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -86,4 +88,3 @@ Privilege the SKILL.md rules for deduplication logic and the quick reference for
 - Playbook ID: DRV-028
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `synthesis-save-and-guardrails/finding-deduplication-and-registry.md`
-- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
