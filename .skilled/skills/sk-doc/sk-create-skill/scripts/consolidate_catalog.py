@@ -1467,6 +1467,12 @@ def first_mentioned_file(token: str, directory: Path, ctx: RewriteContext) -> Op
     return None
 
 
+def links_outside_code(line: str) -> List['re.Match[str]']:
+    """List the links of one line. A pattern like `[a-z]([0-9])` inside a code span is no link."""
+    spans = [(m.start(), m.end()) for m in BACKTICK_SPAN_RE.finditer(line)]
+    return [m for m in MD_LINK_RE.finditer(line) if not any(start < m.start() < end for start, end in spans)]
+
+
 def rewrite_line_links(line: str, old_base: Path, ctx: RewriteContext, skip_headings: bool) -> Tuple[str, int]:
     """Rewrite markdown links and plain path mentions in one line."""
     changed = 0
@@ -1481,7 +1487,7 @@ def rewrite_line_links(line: str, old_base: Path, ctx: RewriteContext, skip_head
             return f'[{m.group(1)}]({new_target})'
         return MD_LINK_RE.sub(retarget, line), changed
 
-    for m in reversed(list(MD_LINK_RE.finditer(line))):
+    for m in reversed(links_outside_code(line)):
         target = m.group(2).strip()
         new_target = remap_link_target(target, old_base, ctx)
         if new_target is None or new_target == target:
@@ -1496,7 +1502,9 @@ def rewrite_line_links(line: str, old_base: Path, ctx: RewriteContext, skip_head
 
     # Plain mentions: mask markdown links so their targets and texts are not
     # processed twice, then resolve each remaining path token.
-    masked = MD_LINK_RE.sub(lambda m: ' ' * (m.end() - m.start()), line)
+    masked = line
+    for m in links_outside_code(line):
+        masked = masked[:m.start()] + ' ' * (m.end() - m.start()) + masked[m.end():]
     mention_edits: List[Tuple[int, int, str]] = []
     for m in MD_TOKEN_RE.finditer(masked):
         hit = resolve_mention(m.group(1), old_base, ctx)
@@ -2040,7 +2048,7 @@ def git_show_file(repo_root: Path, ref: str, path: str) -> Optional[str]:
 def git_ls_files(repo_root: Path) -> List[str]:
     """List tracked files and new files, so a catalog converted a moment ago is rewritten too."""
     result = subprocess.run(
-        ['git', '-C', str(repo_root), 'ls-files', '--cached', '--others', '--exclude-standard'],
+        ['git', '-C', str(repo_root), '-c', 'core.quotePath=false', 'ls-files', '--cached', '--others', '--exclude-standard'],
         capture_output=True, text=True, check=False,
     )
     if result.returncode != 0:
@@ -2178,7 +2186,7 @@ def materialize_ref_package(repo_root: Path, package_dir: Path, git_ref: str, te
     package_id = find_package_id(package_dir, repo_root)
     catalog_rel = (package_dir / 'feature-catalog').relative_to(repo_root).as_posix()
     result = subprocess.run(
-        ['git', '-C', str(repo_root), 'ls-tree', '-r', '--name-only', git_ref, '--', catalog_rel],
+        ['git', '-C', str(repo_root), '-c', 'core.quotePath=false', 'ls-tree', '-r', '--name-only', git_ref, '--', catalog_rel],
         capture_output=True, text=True, check=False,
     )
     if result.returncode == 0:

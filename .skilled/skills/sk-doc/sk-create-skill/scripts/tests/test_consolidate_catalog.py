@@ -1044,12 +1044,8 @@ def run() -> int:
                   '[the router](../ROUTER.md)' in ext_cat_a)
 
         # Test 22: a repository path with spaces and an em dash converts
-        space_root = tmp / 'z — Loop'
-        space_root.mkdir()
-        _git(space_root, 'init')
-        _git(space_root, 'config', 'user.email', 'test@test')
-        _git(space_root, 'config', 'user.name', 'test')
-        space_pkg = space_root / 'sk-cli--demo'
+        space_root = tmp
+        space_pkg = space_root / 'z — Loop' / 'sk-cli--demo'
         space_catalog = space_pkg / 'feature-catalog'
         space_catalog.mkdir(parents=True)
         _write_feature(space_catalog, 'cat-a', 'feat-one', 'Feature One', phrases=['one'])
@@ -1060,8 +1056,14 @@ def run() -> int:
                 ('Feature Two', 'cat-a', 'feat-two', 'Summary two.'),
             ]),
         ])
+        space_feature = space_catalog / 'cat-a' / 'feat-one.md'
+        pattern = 'The name matches `^[a-z0-9]([a-z0-9_-]{0,14}/[a-z0-9])?$`.'
+        space_feature.write_text(space_feature.read_text(encoding='utf-8') + f'\n{pattern}\n', encoding='utf-8')
+        space_scene = space_pkg / 'manual-testing-playbook' / 'one' / 'scene.md'
+        space_scene.parent.mkdir(parents=True)
+        space_scene.write_text('# Scene\n\nSee [one](../../feature-catalog/cat-a/feat-one.md).\n', encoding='utf-8')
         _git(space_root, 'add', '-A')
-        _git(space_root, 'commit', '-m', 'initial')
+        _git(space_root, 'commit', '-m', 'add a package below a folder with a dash')
 
         space_write = _run(space_root, str(space_pkg), '--write', '--keep-folder')
         check('spaces and dash: write exits zero', space_write.returncode == 0)
@@ -1070,6 +1072,10 @@ def run() -> int:
                   (space_catalog / 'feature-catalog-cat-a.md').is_file())
             check('spaces and dash: no subfolder stays',
                   not (space_catalog / 'cat-a').exists())
+            check('spaces and dash: a link from the playbook is rewritten',
+                  '(../../feature-catalog/feature-catalog-cat-a.md#feature-one)' in space_scene.read_text(encoding='utf-8'))
+            check('a pattern inside a code span is no link',
+                  pattern in (space_catalog / 'feature-catalog-cat-a.md').read_text(encoding='utf-8'))
 
     print(f"\n{'ALL PASS' if not failures else f'{len(failures)} FAILED'}")
     return 1 if failures else 0
