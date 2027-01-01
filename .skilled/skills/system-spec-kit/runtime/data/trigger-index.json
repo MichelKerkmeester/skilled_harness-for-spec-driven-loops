@@ -1,5 +1,5 @@
 {
-  "manifestHash": "7cfe55f3756022c6b47a7288bc9f7e28a160239f2e79089f2fe1fd0a37cdad86",
+  "manifestHash": "50e5b4f17a52a9962ff5d3b9ff829bd8d93ab55c3c33b835fa8037cae924978f",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -15907,6 +15907,7 @@
     "b01b76b2f5": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/007-ledger-stem-producers/plan.md",
     "b028d037d2": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-001-002-search-scenario-execution.md",
     "b02c4d5201": "specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/009-existing-issue-fixes/spec.md",
+    "b02fb99d11": ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.15.0.md",
     "b031facdb3": "specs/system-skilled-bots/015-bots-open-items/005-plan-many-questions/implementation-summary.md",
     "b033921a13": "specs/system-skilled-bots/010-pi-bolt-app-design/decision-record.md",
     "b03835d9e6": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/038-goal-unification/008-hardening-research/spec.md",
@@ -157059,6 +157060,9 @@
     "sk design loop artifact 1 0 14 0": [
       "99e378e607"
     ],
+    "sk design loop artifact 1 0 15 0": [
+      "b02fb99d11"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "cb836cd0aa"
     ],
@@ -157107,6 +157111,9 @@
     "sk design loop artifact routing": [
       "3d4f14c65d"
     ],
+    "sk design loop artifact theme switch": [
+      "b02fb99d11"
+    ],
     "sk design loop artifact v1 0 0 0": [
       "f2f9dc3871"
     ],
@@ -157127,6 +157134,9 @@
     ],
     "sk design loop artifact v1 0 14 0": [
       "99e378e607"
+    ],
+    "sk design loop artifact v1 0 15 0": [
+      "b02fb99d11"
     ],
     "sk design loop artifact v1 0 2 0": [
       "cb836cd0aa"

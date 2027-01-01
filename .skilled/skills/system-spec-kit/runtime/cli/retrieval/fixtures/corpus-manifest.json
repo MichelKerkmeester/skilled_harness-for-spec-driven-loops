@@ -1,5 +1,5 @@
 {
-  "corpusHash": "b51e0895b0a1c34d9527b309bf76954757eaeb466ae7de51375622fc439826c8",
+  "corpusHash": "b68061ff74e8f269004601b2297fe37121b0e90624542e9ecf0255647fc156c5",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -21,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31152,
+  "includedPathCount": 31153,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -1666,6 +1666,7 @@
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.12.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.13.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.14.0.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.15.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.2.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.3.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.4.0.md",
@@ -31177,7 +31178,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "7cfe55f3756022c6b47a7288bc9f7e28a160239f2e79089f2fe1fd0a37cdad86",
+  "manifestHash": "50e5b4f17a52a9962ff5d3b9ff829bd8d93ab55c3c33b835fa8037cae924978f",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

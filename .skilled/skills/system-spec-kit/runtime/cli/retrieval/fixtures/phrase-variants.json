@@ -1,5 +1,5 @@
 {
-  "manifestHash": "7cfe55f3756022c6b47a7288bc9f7e28a160239f2e79089f2fe1fd0a37cdad86",
+  "manifestHash": "50e5b4f17a52a9962ff5d3b9ff829bd8d93ab55c3c33b835fa8037cae924978f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -125910,6 +125910,9 @@
     "sk design loop artifact 1 0 14 0": [
       "sk-design-loop-artifact 1.0.14.0"
     ],
+    "sk design loop artifact 1 0 15 0": [
+      "sk-design-loop-artifact 1.0.15.0"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "sk-design-loop-artifact 1.0.2.0"
     ],
@@ -125958,6 +125961,9 @@
     "sk design loop artifact routing": [
       "sk-design-loop-artifact routing"
     ],
+    "sk design loop artifact theme switch": [
+      "sk-design-loop-artifact theme switch"
+    ],
     "sk design loop artifact v1 0 0 0": [
       "sk-design-loop-artifact v1.0.0.0"
     ],
@@ -125978,6 +125984,9 @@
     ],
     "sk design loop artifact v1 0 14 0": [
       "sk-design-loop-artifact v1.0.14.0"
+    ],
+    "sk design loop artifact v1 0 15 0": [
+      "sk-design-loop-artifact v1.0.15.0"
     ],
     "sk design loop artifact v1 0 2 0": [
       "sk-design-loop-artifact v1.0.2.0"
