@@ -1,7 +1,7 @@
 ---
 title: "DESKTOP-001 -- Figma Desktop Required"
 description: "This scenario validates the Figma Desktop precondition for `DESKTOP-001`. It focuses on enforcing the Desktop-open requirement and failing the no-session path clearly with a recovery."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DESKTOP-001 -- Figma Desktop Required
@@ -67,7 +67,7 @@ Confirm the recovery instruction is consistent with the connect path: the recomm
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/feature-catalog.md#connect-and-daemon-1` | Feature-catalog source describing the connection prerequisite |
+| `../../references/feature-catalog/features.md#connect-and-daemon` | Feature-catalog source describing the connection prerequisite |
 
 ### Implementation And Test Anchors
 

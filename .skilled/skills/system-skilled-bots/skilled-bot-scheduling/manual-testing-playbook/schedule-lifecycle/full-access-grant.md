@@ -1,7 +1,7 @@
 ---
 title: "BOT-296 -- An install with and without --full-access"
 description: "This scenario validates the full-access grant for `BOT-296`. It focuses on an install without the flag recording no grant, the refusal of the flag without a tty, and an install with the flag recording the grant and marking the job file."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-296 -- An install with and without --full-access
@@ -126,7 +126,7 @@ Both install outputs with their exits, the two `record` lines, the two `marker` 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/full-access-grant.md` | Canonical per-feature execution contract |
-| [launchd installer](../../references/feature-catalog/features.md#launchd-installer) | Feature-catalog source describing the implementation contract |
+| [launchd installer](../../references/feature-catalog/features--schedules.md#launchd-installer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

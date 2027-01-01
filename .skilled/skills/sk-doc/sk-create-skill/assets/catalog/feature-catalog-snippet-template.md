@@ -1,19 +1,20 @@
 ---
-title: Feature Catalog Category File Template
-description: Template for category files that hold the details of all features in one category in the references/feature-catalog folder.
+title: Feature Catalog Detail File Template
+description: Template for the detail files of a feature catalog, features.md and features--<subject>.md, with one section shape per feature.
 trigger_phrases:
+  - "feature catalog detail file"
   - "feature catalog category file"
   - "category file template"
   - "feature catalog snippet"
   - "feature section scaffold"
 importance_tier: normal
 contextType: general
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
-# Feature Catalog Category File Template
+# Feature Catalog Detail File Template
 
-Category files are the default detail home for feature catalogs. A category file lives beside the root index at `references/feature-catalog/features--{CATEGORY}.md`.
+A detail file holds everything about its features. It stands beside the index as `references/feature-catalog/features.md` or `references/feature-catalog/features--{SUBJECT}.md`.
 
 ---
 
@@ -21,210 +22,173 @@ Category files are the default detail home for feature catalogs. A category file
 
 ### Purpose
 
-Each category file is the canonical home for the detailed current-reality reference of every feature in one category, or in several small ones. The root `feature-catalog.md` keeps the short description and one link per feature. The category file carries the fuller behavior description, implementation tables, validation anchors, and optional related links.
-
-When one file holds every detail section, its name is `features.md`. A big category may use several files named `features--<category>-<topic>.md`. Each file stays within 40,000 bytes and each root entry links to the file that holds its anchor.
+The index names each feature and says in one sentence what it does. The detail file tells a reader what to use the feature for, how it works, where it stops and which files hold it. Every feature has the same parts, so a reader knows where to look.
 
 ### Usage
 
-| Use this template when | Do NOT use this template for |
-|---|---|
-| Adding the detail for features in a category at `references/feature-catalog/features--<category>.md` | Folding a one-feature category into the root index |
-| Splitting a big category into `features--<category>-<topic>.md` files | Replacing the root catalog index |
-| A feature needs structured implementation and test references | Pinned feature files at `references/feature-catalog/features--<category>-<feature>.md` |
-| A feature maps to a named MCP tool or CLI command | Features not yet shipped (mark as not-yet-implemented in `How It Works` instead) |
+Copy the scaffold in section 3 for each detail file and repeat the feature part for each feature. The name of the file follows this table:
 
-A pinned feature file at `references/feature-catalog/features--<category>-<feature>.md` is a category file that holds one feature. Use one only when a router or export rule names its path. A catalog still in the old `feature-catalog/` folder keeps its per-feature files until it is converted, and an update preserves that layout. The root template explains the three detail homes.
+| Catalog | File name |
+|---|---|
+| One detail file | `features.md` |
+| More detail files | `features--<subject>.md` for each, named after what the file holds |
+| A router or an export rule names the path of one feature | `features--<subject>.md` with that one feature in it |
+
+Merge small categories until a file holds about 20,000 to 40,000 bytes. A file is never larger than 40,000 bytes. Split it by subject when it grows past that.
+
+An app is not a skill. Its detail files stand in `feature-catalog/` and have the same names and shape.
 
 ---
 
 ## 2. FRONTMATTER CONTRACT
 
-Each category file carries one frontmatter block for the whole file. It carries no per-feature frontmatter inside the body.
+One block for the whole file, none for a single feature.
 
 ```yaml
 ---
-title: "{CATEGORY_NAME}"                               # required - category label
-description: "{CATEGORY_SUMMARY}"                      # required - one line on the category scope
-trigger_phrases:                                        # required - phrases for every feature in this category
+title: "{SYSTEM_NAME}: {Subject}"
+description: "{One line on what this file covers}"
+trigger_phrases:
   - "{feature one heading}"
-  - "{feature one alternate phrase}"
-  - "{feature one tool or command name}"
+  - "{feature one other phrase, tool or command name}"
   - "{feature two heading}"
-  - "{feature two alternate phrase}"
 importance_tier: normal
 contextType: general
 version: 1.0.0.0
 ---
 ```
 
-**Field notes:**
-
-- `trigger_phrases` holds phrases for all features of the category. Lead with each feature's exact heading from the root index, then add natural-language alternates and tool or command names.
-- `description` describes the category scope. The short description of each individual feature lives in the root index only.
-- `version` is a four-part value. It is the last field in the block.
+- `trigger_phrases` holds phrases for every feature in the file. Start with the exact heading of each feature.
+- `description` covers the file. The sentence on a single feature stands in the index only.
+- `version` has four parts.
 
 ---
 
 ## 3. TEMPLATE SCAFFOLD
 
-Copy everything inside the code fence into `references/feature-catalog/features--{CATEGORY}.md`. The category name must be kebab-case. For a split category use `references/feature-catalog/features--{CATEGORY}-{TOPIC}.md` and keep the file at or below 40,000 bytes.
+Copy everything inside the code fence into the detail file.
 
 ```markdown
 ---
-title: "{CATEGORY_NAME}"
-description: "{CATEGORY_SUMMARY}"
+title: "{SYSTEM_NAME}: {Subject}"
+description: "{One line on what this file covers}"
 trigger_phrases:
-  - "{FEATURE_1_NAME}"
-  - "{feature 1 alternate phrase}"
-  - "{feature 1 tool or command name}"
-  - "{FEATURE_2_NAME}"
-  - "{feature 2 alternate phrase}"
+  - "{feature one heading}"
+  - "{feature two heading}"
 importance_tier: normal
 contextType: general
 version: 1.0.0.0
 ---
 
-# {CATEGORY_NAME}
+# {SYSTEM_NAME}: {Subject}
 
-{OPTIONAL_INTRO}
-
-## {FEATURE_1_NAME}
-
-{OVERVIEW_TEXT_WITHOUT_REPEATING_THE_ROOT_SHORT_DESCRIPTION}
-
-### How It Works
-
-{BEHAVIOR_DESCRIPTION_FROM_THE_CALLER_OR_OPERATOR_PERSPECTIVE}
-
-#### {BEHAVIOR_SUBHEADING}
-
-{Description of a distinct aspect: quality gates, routing logic, configuration, edge cases, or async behavior.}
-
-### Implementation
-
-| File | Layer | Role |
-|---|---|---|
-| `{IMPLEMENTATION_FILE_1}` | {Handler\|Shared\|Script} | {ROLE_1} |
-| `{IMPLEMENTATION_FILE_2}` | {Handler\|Shared\|Script} | {ROLE_2} |
-
-### Validation And Tests
-
-| File | Type | Role |
-|---|---|---|
-| `{TEST_FILE_1}` | {TEST_TYPE} | {TEST_ROLE_1} |
-| `{TEST_FILE_2}` | {TEST_TYPE} | {TEST_ROLE_2} |
-
-### Related
-
-- [{FEATURE_2_NAME}](#{feature-2-slug})
-- [{RELATED_DOC}]({relative path or ../path})
+[All features](feature-catalog.md) · [{Feature one}](#{feature-one-slug}) · [{Feature two}](#{feature-two-slug})
 
 ---
 
-## {FEATURE_2_NAME}
+## {Feature one}
 
-{OVERVIEW_TEXT}
+{What someone uses it for, in one to three short sentences.}
 
-### How It Works
+**Example:** `{one real command or call}`
 
-{BEHAVIOR_DESCRIPTION}
+### How it works
 
-### Implementation
+- {One fact.}
+- {One fact.}
 
-| File | Layer | Role |
+### Limits
+
+- {What it refuses, leaves out or does not do.}
+
+### Source
+
+| File | Type | Role |
 |---|---|---|
-| `{IMPLEMENTATION_FILE_3}` | {Handler\|Shared\|Script} | {ROLE_3} |
+| `{path/to/code}` | Code | {What this file does for the feature} |
+| `{path/to/test}` | Test | {What the test proves} |
+| `manual-testing-playbook/{category}/{scenario}.md` | Playbook | {What the scenario tries} |
 
 ### Related
 
-- [{FEATURE_1_NAME}](#{feature-1-slug})
-```
+- [{Feature two}](#{feature-two-slug})
 
-A feature section uses the heading level of its own heading as L. In a category file L is 2, so the section headings are H3 and `How It Works` sub-headings start at H4. In a folded root entry L is 3, so the section headings are H4. Omit `Validation And Tests` when the feature has no tests. `Related` is optional.
+---
+
+## {Feature two}
+
+{What someone uses it for.}
+
+### How it works
+
+- {One fact.}
+
+### Source
+
+| File | Type | Role |
+|---|---|---|
+| `{path/to/code}` | Code | {Role} |
+
+No test.
+```
 
 ---
 
 ## 4. AUTHORING NOTES
 
-**Frontmatter**
+**Top of the file**
 
-- One block for the whole category file. Do not add frontmatter before individual feature sections.
-- Put trigger phrases for every feature of the category in this block.
-- Do not copy each feature's short root description into the file. The root index owns it.
+- The line below the H1 links back to the index and to every feature in the file.
+- One H2 per feature. Its text equals the name in the index row, character for character.
+- A horizontal rule stands before each feature.
+- A slug follows the GitHub rule: lower case, only letters, digits, spaces, hyphens and underscores stay, then each space becomes a hyphen. A second heading with the same slug gets `-1`.
 
-**H1 and intro**
+**Opening**
 
-- H1 names the category. Use the same label as the category heading where practical.
-- The intro is optional and describes the category scope in one or two sentences.
+- Say what someone uses the feature for. Do not repeat the sentence from the index.
+- Put one real command or call under **Example:** when the feature has one. Use a code block when it needs more than one line. Leave it out when the feature has none.
 
-**Feature headings**
+**How it works**
 
-- One H2 per feature. The H2 text must equal the root H3 text for that feature, character for character.
-- GitHub heading slugs lower case, drop everything except letters, digits, spaces, hyphens, and underscores, then turn spaces into hyphens. A repeated slug in one file gets `-1`, `-2`, and so on. Headings inside code fences are ignored.
-- Root links point to `features--<category>.md#<slug>` or `features--<category>-<topic>.md#<slug>`.
+- Short bullets with one fact each. A numbered list for steps in order.
+- No paragraph or bullet over 90 words.
+- Use H4 headings only when a feature has more than about eight bullets.
+- Describe what the caller sees, not how the code is built.
+- Mark a feature that is not built yet in the first bullet.
 
-**Overview**
+**Limits**
 
-- Write the overview text directly under the feature heading. Do not add an `Overview` sub-heading.
-- Add detail beyond the root short description. Do not repeat the root sentence verbatim.
+- Exceptions, refusals, known gaps and what the feature leaves to something else. Leave the part out when there are none.
 
-**How It Works**
+**Source**
 
-- Describe behavior from the caller or operator perspective, not the implementation.
-- When the section needs navigation anchors, add sub-headings one level below `How It Works`. In a category file those are H4 headings such as `#### Core Behavior`, `#### Quality Gates`, `#### Configuration`, `#### Edge Cases`, and `#### Async & Safety`.
-- If the feature is not yet implemented, say so clearly here and keep the implementation table stub-only.
-
-**Implementation**
-
-- Use the file column for real, stable paths. Omit transient build output and generated files.
-- Layer values: `Handler`, `Shared`, `Script`, `Test`.
-- If no implementation files exist yet, add one row: `| - | - | Not yet implemented |`.
-
-**Validation And Tests**
-
-- Include this heading only when tests exist for the feature.
-- Type values use the canonical taxonomy: `Automated test`, `Unit`, `Integration`, `Fixture`, `Benchmark`, `Schema`, `Manual playbook`, `Reference`, `Vitest`, `Node test`, `MCP integration test`, `Test harness`.
-- Do not invent new Type values.
+- One table for code, documents and tests, with `File`, `Type` and `Role`.
+- Types are `Code`, `Config`, `Document`, `Test`, `Playbook`, `Fixture` and `Benchmark`. Do not invent others.
+- A `Test` or `Playbook` row names one file that exists, never a folder.
+- Write the line `No test.` below the table when no test or scenario covers the feature.
+- Write a path from the package root or from the repository root.
 
 **Related**
 
-- Optional. Link to neighboring features in the same file with their anchors, or to another document.
+- Only links that help the reader. Name the subject in the link text, never a file name. Leave the part out when nothing helps.
 
-**Size and reading cost**
+**What stays out**
 
-- Keep the category file at or below 40,000 bytes. Split a big category into `features--<category>-<topic>.md` files and update the root links.
-- Readers should search for the feature heading in the category file and read that section, not the whole file.
-- Do not freeze measured counts or dated census snapshots in prose. Derive structural rosters from links and tables instead.
-- Do not cite packet numbers or phase history. Cite current paths and behavior.
+- Counts and dated measurements that go stale.
+- Packet numbers and phase history.
+- Numbered headings and a `SOURCE METADATA` part.
 
 ---
 
 ## 5. CHECKLIST
 
-Before publishing a category file, verify:
+`validate_catalog_package.py` checks the shape. Check the rest by reading:
 
 ```markdown
-Structure:
-- [ ] The only detail file of the catalog is `references/feature-catalog/features.md`
-- [ ] With more detail files, the file is at `references/feature-catalog/features--<category>.md` or a split `references/feature-catalog/features--<category>-<topic>.md` file and is at most 40,000 bytes
-- [ ] Frontmatter has title, description, trigger_phrases for all its features, and version
-- [ ] One H1 and optional intro, then one H2 per feature
-- [ ] Each H2 text equals the matching root H3 text
-- [ ] No numbered sections, no SOURCE METADATA, and no per-feature frontmatter
-- [ ] Each feature has overview text directly under the heading
-- [ ] Each feature has How It Works, Implementation, Validation And Tests when tests exist, and optional Related
-
-Content:
-- [ ] Overview adds detail and does not repeat the root short description
-- [ ] How It Works describes shipped behavior from the caller or operator perspective
-- [ ] Implementation table uses File, Layer, Role with real paths
-- [ ] Validation And Tests table uses File, Type, Role with canonical Type values
-- [ ] Heading slugs match the anchors used from the root index
-- [ ] Root index links to this file with the right heading anchor
-
-Quality:
-- [ ] Trigger phrases cover every feature in the category
-- [ ] No measured counts or dated snapshots in prose
-- [ ] Source and test paths are real and stable
+- [ ] The opening says what the feature is for and does not repeat the index
+- [ ] Each bullet holds one fact that is true today
+- [ ] The example runs as written
+- [ ] The test or scenario in the Source table really covers this feature
+- [ ] Trigger phrases cover every feature in the file
+- [ ] The file is at most 40,000 bytes
 ```

@@ -9,7 +9,7 @@ trigger_phrases:
   - "progressive disclosure skills"
 importance_tier: normal
 contextType: implementation
-version: 1.2.6.0
+version: 1.2.7.0
 ---
 
 # Skill Creation Workflow - Complete Development Guide
@@ -52,7 +52,7 @@ Load the file that matches the current task:
 | **Parent hub router schema**: detailed schema companion for `mode-registry.json`, `hub-router.json`, `packetKind`, `surfaceBundle`, router signals, vocabulary classes, named extensions, and the two-state root `ROUTER.md` contract | [parent-hub-router-schema.md](parent-skill/parent-hub-router-schema.md) | Validating or authoring parent-hub router metadata and two-axis mode declarations |
 | **Compiled-routing architecture**: which eight hubs the compiled router serves and why, the shadow-child-to-cohort chain, the compiled-serving parity bar, and why a fresh `--compiled-routing ready` manifest is onboarding evidence, not a working compiled route | [compiled-routing-architecture.md](parent-skill/compiled-routing-architecture.md) | Deciding or explaining `--compiled-routing legacy\|ready`, or a parent hub's path toward the compiled router |
 | **Skill hub routing**: the two routing stages a hub mode passes, and the check against the hub you changed before calling a mode routed | [skill-hub-routing.md](parent-skill/skill-hub-routing.md) | Adding, renaming or removing a hub mode, or reporting one as registered, routed or integrated |
-| **Feature catalog workflow**: the complete catalog authoring contract, three detail homes, package shape, creation steps, content rules, validation, and ALWAYS/NEVER/ESCALATE rules | [catalog-workflow.md](catalog/catalog-workflow.md) | Building or updating a canonical feature inventory with a root index and category files |
+| **Feature catalog workflow**: the complete catalog authoring contract, package shape, creation steps, content rules, validation, and ALWAYS/NEVER/ESCALATE rules | [catalog-workflow.md](catalog/catalog-workflow.md) | Building or updating a canonical feature inventory with an index and detail files |
 
 ---
 
@@ -83,7 +83,7 @@ Load the file that matches the current task:
 - [parent-skill-hub-template.md](../assets/parent-skill/parent-skill-hub-template.md) - Parent-skill routing hub SKILL.md
 - [parent-skill-registry-template.json](../assets/parent-skill/parent-skill-registry-template.json) - Parent-skill mode-registry.json
 - [feature-catalog-template.md](../assets/catalog/feature-catalog-template.md) - Feature catalog root index scaffold
-- [feature-catalog-snippet-template.md](../assets/catalog/feature-catalog-snippet-template.md) - Feature catalog category file scaffold
+- [feature-catalog-snippet-template.md](../assets/catalog/feature-catalog-snippet-template.md) - Feature catalog detail file scaffold
 - [frontmatter-templates.md](../../sk-create-frontmatter/assets/frontmatter-templates.md) - Frontmatter by document type
 
 ### Reference Files

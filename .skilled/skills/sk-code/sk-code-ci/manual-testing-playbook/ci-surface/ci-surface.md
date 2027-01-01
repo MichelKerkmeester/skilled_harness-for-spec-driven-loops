@@ -10,7 +10,7 @@ expected_resources:
   - references/trigger-and-filter-rules.md
   - references/job-shape-rules.md
   - references/protected-set.md
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # CI workflow standards routing
@@ -143,7 +143,7 @@ Command transcript from steps 1 to 9, the resolved frontmatter block, the guard'
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface bundling and the advisor-invisible `sk-code-ci` surface this scenario routes |
+| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog/features--routing.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface bundling and the advisor-invisible `sk-code-ci` surface this scenario routes |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "md-generator: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review and orchestration guidance, execution expectations, and per-scenario validation for the md-generator skill. Covers live extraction, v3 Style Reference fidelity validation, the cardinal verbatim-value rule, Quick-Start fidelity, dark-mode gating, tool setup, anti-bot escalation, the authoring boundary between measured and non-measured values plus the source-of-truth router card."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # md-generator: Manual Testing Playbook
@@ -521,15 +521,15 @@ Each scenario maps to exactly one per-scenario file in a category folder at the 
 
 | ID | Scenario | Category | Feature File | Catalog File |
 |---|---|---|---|---|
-| EXTRACT-001 | Live extraction produces valid tokens.json | Extract | [extract/live-extraction.md](extract/live-extraction.md) | [Extract](../references/feature-catalog/feature-catalog.md#extract-1) |
+| EXTRACT-001 | Live extraction produces valid tokens.json | Extract | [extract/live-extraction.md](extract/live-extraction.md) | [Extract](../references/feature-catalog/features--extraction.md#extract) |
 | VALIDATE-001 | Validator passes on faithful DESIGN.md and flags phantom hexes | Validate | [validate/phantom-hex-detection.md](validate/phantom-hex-detection.md) | [Validate](../references/feature-catalog/features--write-and-validate.md#validate) |
 | FIDELITY-001 | Cardinal verbatim-value rule enforced | Fidelity | [fidelity/verbatim-value-fidelity.md](fidelity/verbatim-value-fidelity.md) | [Write DESIGN.md](../references/feature-catalog/features--write-and-validate.md#write-designmd) |
 | DARKMODE-001 | Dark-mode section appears only when detected | Dark Mode | [dark-mode/dark-mode-gate.md](dark-mode/dark-mode-gate.md) | [Feature extractors](../references/feature-catalog/features--extraction.md#feature-extractors) |
-| SETUP-001 | Tool readiness from a fresh checkout | Setup | [setup/tool-readiness.md](setup/tool-readiness.md) | [Extract](../references/feature-catalog/feature-catalog.md#extract-1) |
-| ESCALATE-001 | Anti-bot site causes clear escalation, never fabricates tokens | Escalation | [escalation/anti-bot-escalation.md](escalation/anti-bot-escalation.md) | [Extract](../references/feature-catalog/feature-catalog.md#extract-1) |
-| REPORT-001 | Report And Preview Generation | Report | [report/report-generation.md](report/report-generation.md) | [Report and preview](../references/feature-catalog/feature-catalog.md#report-and-preview-1) |
+| SETUP-001 | Tool readiness from a fresh checkout | Setup | [setup/tool-readiness.md](setup/tool-readiness.md) | [Extract](../references/feature-catalog/features--extraction.md#extract) |
+| ESCALATE-001 | Anti-bot site causes clear escalation, never fabricates tokens | Escalation | [escalation/anti-bot-escalation.md](escalation/anti-bot-escalation.md) | [Extract](../references/feature-catalog/features--extraction.md#extract) |
+| REPORT-001 | Report And Preview Generation | Report | [report/report-generation.md](report/report-generation.md) | [Report and preview](../references/feature-catalog/features--write-and-validate.md#report-and-preview) |
 | INTERACT-001 | Interaction Capture And State Matrix | Interaction | [interaction/interaction-state-matrix.md](interaction/interaction-state-matrix.md) | [Interaction Capture](../references/feature-catalog/features--extraction.md#interaction-capture) |
-| CLUSTER-001 | OKLCH Clustering And Stability Classification | Cluster | [cluster/oklch-clustering.md](cluster/oklch-clustering.md) | [Cluster and classify](../references/feature-catalog/feature-catalog.md#cluster-and-classify-1) |
+| CLUSTER-001 | OKLCH Clustering And Stability Classification | Cluster | [cluster/oklch-clustering.md](cluster/oklch-clustering.md) | [Cluster and classify](../references/feature-catalog/features--extraction.md#cluster-and-classify) |
 | A11Y-001 | Accessibility Section Fidelity | Accessibility | [accessibility/accessibility-section.md](accessibility/accessibility-section.md) | [Feature extractors](../references/feature-catalog/features--extraction.md#feature-extractors) |
 | DETECT-001 | Framework, Icon, And Motion Detection | Detectors | [detectors/framework-icon-motion-detection.md](detectors/framework-icon-motion-detection.md) | [Feature extractors](../references/feature-catalog/features--extraction.md#feature-extractors) |
 | BOUNDARY-001 | Authoring boundary sorts values by origin | Authoring Boundary | [authoring-boundary/authoring-boundary.md](authoring-boundary/authoring-boundary.md) | [Write DESIGN.md](../references/feature-catalog/features--write-and-validate.md#write-designmd) |

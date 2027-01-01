@@ -699,6 +699,17 @@
       },
       "description": "Per-feature playbook scenario file under manual-testing-playbook/<category>/"
     },
+    "feature_catalog_index": {
+      "description": "Feature catalog index, */references/feature-catalog/feature-catalog.md. It opens with an unnumbered Overview and holds one table per category. validate_catalog_package.py checks the tables",
+      "requiredSections": [
+        "overview"
+      ],
+      "tocRequired": false,
+      "h2DividerRequired": true,
+      "h2EmojiRequired": false,
+      "h2UppercaseRequired": false,
+      "unnumberedSectionsCount": true
+    },
     "feature_catalog": {
       "tocRequired": false,
       "tocUppercaseRequired": false,
@@ -707,20 +718,15 @@
       "h2UppercaseRequired": false,
       "requiredSections": [],
       "allowedValidationTypes": [
-        "Automated test",
-        "Unit",
-        "Integration",
+        "Code",
+        "Config",
+        "Document",
+        "Test",
+        "Playbook",
         "Fixture",
-        "Benchmark",
-        "Schema",
-        "Manual playbook",
-        "Reference",
-        "Vitest",
-        "Node test",
-        "MCP integration test",
-        "Test harness"
+        "Benchmark"
       ],
-      "description": "Feature catalog detail file. The default home is a category file at */references/feature-catalog/<category>.md with one H2 per feature. A feature may also be folded into the root index at */references/feature-catalog/feature-catalog.md or kept as a pinned feature file at */references/feature-catalog/<category>-<feature>.md. Only the Validation And Tests table Type and placeholder check applies. Catalogs do not use emoji or uppercase H2s. allowedValidationTypes is a curated canonical set. The advisory Type warning surfaces near-dupes or typos to normalize toward these, not to force 2 values on the real corpus"
+      "description": "Feature catalog detail file. It is features.md or features--<subject>.md in */references/feature-catalog/ with one H2 per feature. Only the Type and placeholder check of the Source table applies. Catalogs do not use emoji or uppercase H2s. allowedValidationTypes is a curated canonical set. The advisory Type warning surfaces near-dupes or typos to normalize toward these, not to force 2 values on the real corpus"
     },
     "rule": {
       "description": "Repository reply rule file under repo-rules/: the expansion of one AGENTS.md clause that Gate 6 applies through the rule's generated card. Every rule opens with an unnumbered Fires when and The rule, carries numbered sections, and closes with a self-check",

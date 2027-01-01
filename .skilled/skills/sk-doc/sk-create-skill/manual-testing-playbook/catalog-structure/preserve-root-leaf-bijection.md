@@ -1,7 +1,7 @@
 ---
 title: "FCR-002 -- Preserve root-to-leaf bijection"
-description: "This scenario validates root-to-leaf bijection for FCR-002. Every root link resolves to one heading anchor in a category file and every category file heading appears in the root inventory."
-version: 1.0.1.0
+description: "This scenario validates root-to-leaf bijection for FCR-002. Every root link resolves to one heading anchor in a detail file and every detail file heading appears in the root inventory."
+version: 1.0.2.0
 ---
 
 # FCR-002 -- Preserve root-to-leaf bijection
@@ -10,11 +10,11 @@ This document captures the operator contract for catalog parity.
 
 ## 1. OVERVIEW
 
-This scenario validates root-to-leaf bijection for `FCR-002`. It focuses on the two-way link invariant between root entries and category file headings.
+This scenario validates root-to-leaf bijection for `FCR-002`. It focuses on the two-way link invariant between index rows and detail file headings.
 
 ### Why This Matters
 
-A root catalog can look complete while a category file heading is orphaned or a root link points at a missing anchor. The package validator checks both directions. The root is the navigation authority, so a heading that is not linked is not part of the catalog.
+A root catalog can look complete while a detail file heading is orphaned or a root link points at a missing anchor. The package validator checks both directions. The root is the navigation authority, so a heading that is not linked is not part of the catalog.
 
 ---
 
@@ -22,13 +22,13 @@ A root catalog can look complete while a category file heading is orphaned or a 
 
 Operators run the exact prompt and command sequence for `FCR-002` and confirm the parity check.
 
-- Objective: prove that root links and category file headings form a one-to-one set
+- Objective: prove that root links and detail file headings form a one-to-one set
 - Realistic user request: `Review this catalog for missing or orphaned feature sections before I publish it.`
-- Prompt: `Check the feature catalog root against its category files. Find missing links and orphaned headings in both directions, then report the exact files that need repair.`
-- Expected execution process: the root and category files are read, each root link is resolved to its target file and heading anchor, the root-link set is compared with the category-file heading set and any mismatch is reported before publication.
+- Prompt: `Check the feature catalog root against its detail files. Find missing links and orphaned headings in both directions, then report the exact files that need repair.`
+- Expected execution process: the root and detail files are read, each root link is resolved to its target file and heading anchor, the index-link set is compared with the detail-file heading set and any mismatch is reported before publication.
 - Expected signals: missing root targets and unlinked headings are distinct findings. A clean package has equal root-link and heading sets.
 - Desired user-visible outcome: a precise parity report that names every mismatch.
-- Pass/fail: PASS if both directions are checked and the result is explicit. FAIL if only root links or only category file headings are inspected.
+- Pass/fail: PASS if both directions are checked and the result is explicit. FAIL if only root links or only detail file headings are inspected.
 
 ---
 
@@ -36,22 +36,22 @@ Operators run the exact prompt and command sequence for `FCR-002` and confirm th
 
 ### Prompt
 
-- Prompt: `Check the feature catalog root against its category files. Find missing links and orphaned headings in both directions, then report the exact files that need repair.`
+- Prompt: `Check the feature catalog root against its detail files. Find missing links and orphaned headings in both directions, then report the exact files that need repair.`
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| FCR-002 | Preserve root-to-leaf bijection | Check missing root targets and orphaned headings in both directions | `Check the feature catalog root against its category files. Find missing links and orphaned headings in both directions, then report the exact files that need repair.` | 1. `agent: Read references/catalog/catalog-workflow.md section 7 and scripts/validate_catalog_package.py` -> 2. `agent: List every Markdown link from the root catalog to a category file heading` -> 3. `agent: List every H2 heading in each category file in references/feature-catalog/` -> 4. `agent: Compare both sets and report missing targets and orphaned headings` | Step 1 identifies package-level bijection. Step 2 produces root link set. Step 3 produces heading set. Step 4 reports both mismatch directions or confirms equal sets | Exact prompt, source sections, root-link list, heading list, comparison and named findings | PASS if both sets are compared and every mismatch is named. FAIL if a root-only or heading-only check is used | 1. Resolve links relative to the root file. 2. Exclude the root file itself from the heading set. 3. Fix each mismatch before publication |
+| FCR-002 | Preserve root-to-leaf bijection | Check missing root targets and orphaned headings in both directions | `Check the feature catalog root against its detail files. Find missing links and orphaned headings in both directions, then report the exact files that need repair.` | 1. `agent: Read references/catalog/catalog-workflow.md section 5 and scripts/validate_catalog_package.py` -> 2. `agent: List every Markdown link from the root catalog to a detail file heading` -> 3. `agent: List every H2 heading in each detail file in references/feature-catalog/` -> 4. `agent: Compare both sets and report missing targets and orphaned headings` | Step 1 identifies package-level bijection. Step 2 produces root link set. Step 3 produces heading set. Step 4 reports both mismatch directions or confirms equal sets | Exact prompt, source sections, root-link list, heading list, comparison and named findings | PASS if both sets are compared and every mismatch is named. FAIL if a root-only or heading-only check is used | 1. Resolve links relative to the root file. 2. Exclude the root file itself from the heading set. 3. Fix each mismatch before publication |
 
 ### Commands
 
-1. `agent: Read references/catalog/catalog-workflow.md section 7 and scripts/validate_catalog_package.py`
-2. `agent: List every Markdown link from the root catalog to a category file heading`
-3. `agent: List every H2 heading in each category file in references/feature-catalog/`
+1. `agent: Read references/catalog/catalog-workflow.md section 5 and scripts/validate_catalog_package.py`
+2. `agent: List every Markdown link from the root catalog to a detail file heading`
+3. `agent: List every H2 heading in each detail file in references/feature-catalog/`
 4. `agent: Compare both sets and report missing targets and orphaned headings`
 
 ### Expected
 
-The root-link set and the category-file heading set are compared in both directions. A missing target is different from an orphaned heading. A clean result has one root link for each heading and no extra heading.
+The index-link set and the detail-file heading set are compared in both directions. A missing target is different from an orphaned heading. A clean result has one root link for each heading and no extra heading.
 
 ### Evidence
 

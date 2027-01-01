@@ -1,7 +1,7 @@
 ---
 title: "LS-005: SKILLED JavaScript Sub-Detection"
 description: "Verify that within SKILLED surface, JavaScript file extensions trigger loading of javascript/* references (not typescript, python, shell, rust, or config)."
-version: 1.5.6.0
+version: 1.5.7.0
 ---
 
 # LS-005: SKILLED JavaScript Sub-Detection
@@ -91,7 +91,7 @@ Evidence: `/tmp/skc-LS005-advisor.txt` (advisor probe output) and `/tmp/skc-LS00
 - `.skilled/skills/sk-code/sk-code-skilled/assets/checklists/javascript-checklist.md` — the JavaScript checklist.
 - `.skilled/skills/sk-code/manual-testing-playbook/z_benchmark/scripts/render-report.cjs` — the target file the prompt names.
 
-Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
+Catalog: `references/feature-catalog/features--routing.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
 
 ---
 

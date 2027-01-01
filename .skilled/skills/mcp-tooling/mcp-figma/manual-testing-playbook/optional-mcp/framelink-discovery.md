@@ -1,7 +1,7 @@
 ---
 title: "MCP-001 -- Optional figma-console-mcp Discovery Via Code Mode"
 description: "This scenario validates optional MCP discovery for `MCP-001`. It focuses on discovering the Code Mode figma manual (figma-console-mcp) and its tool names live before any invocation."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # MCP-001 -- Optional figma-console-mcp Discovery Via Code Mode
@@ -67,7 +67,7 @@ Confirm about 155 `figma` tools are listed (only about 30 means `FIGMA_TOOLSETS`
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/feature-catalog.md#optional-mcp-context-1` | Feature-catalog source describing the Code Mode discovery-first contract |
+| `../../references/feature-catalog/features.md#optional-mcp-context` | Feature-catalog source describing the Code Mode discovery-first contract |
 
 ### Implementation And Test Anchors
 

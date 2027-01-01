@@ -2,7 +2,7 @@
 name: skilled-bot-status
 description: "Status mode of system-skilled-bots: read every bot with bots list or one bot's timeline with bots show. Read-only."
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 0.2.3.0
+version: 0.2.4.0
 ---
 
 # Bots Status

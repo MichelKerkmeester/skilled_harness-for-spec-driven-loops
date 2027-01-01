@@ -44,14 +44,14 @@ PRE-BOUND SETUP ANSWERS:
   operation: update
   source_strategy: hybrid
   skill_path: .skilled/skills/
-  catalog_root: .skilled/skills/system-spec-kit/feature-catalog
+  catalog_root: .skilled/skills/system-spec-kit/references/feature-catalog
   execution_mode: AUTONOMOUS
   spec_choice: skip
   spec_path: ""
   memory_choice: skip
 ```
 
-That pre-bound example targets a catalog still in the old folder. A new catalog derives `catalog_root` as `[skill_path]/[skill_name]/references/feature-catalog`, and a package is found by `references/feature-catalog/feature-catalog.md`.
+A new catalog derives `catalog_root` as `[skill_path]/[skill_name]/references/feature-catalog`, and a package is found by `references/feature-catalog/feature-catalog.md`.
 
 Default resolution table:
 
@@ -124,7 +124,7 @@ Hard stops:
 
 Proceed only when every required field validates.
 
-Generated catalog trees use `references/feature-catalog/feature-catalog.md` as the root index and kebab-case category files such as `references/feature-catalog/features--category-name.md` as the default detail home. A catalog with one detail file names it `features.md`. A one-feature category may fold into the root when it qualifies. A pinned feature file at `references/feature-catalog/features--category-name-feature-name.md` is created only when a router or export rule names its path. A catalog still in the old `feature-catalog/` folder keeps its one-file-per-feature layout until it is converted, and one package never has both. In update mode the existing catalog layout is followed, including one file per feature when that is what the catalog uses.
+A catalog has an index, `references/feature-catalog/feature-catalog.md`, with one table of features per category, and detail files beside it. One detail file is named `features.md`, several are named `features--<subject>.md`. Every feature has one row in the index and one section in a detail file. In update mode the existing layout is followed, including one file per feature when that is what the catalog uses.
 
 ## 5. Completion Result Template
 
@@ -138,10 +138,10 @@ Mode: [:auto|:confirm]
 Target: [catalog_root]
 
 Validation:
-- Root and category file validation: [PASSED|FAILED]
+- Index and detail file validation: [PASSED|FAILED]
 - Link and catalog heading checks: [PASSED|FAILED]
 - Layout and 40,000 byte checks: [PASSED|FAILED]
-- Detail home and count check: [PASSED|FAILED]
+- Feature rows and sections match: [PASSED|FAILED]
 
 Context:
 - Spec path: [spec_path or none]

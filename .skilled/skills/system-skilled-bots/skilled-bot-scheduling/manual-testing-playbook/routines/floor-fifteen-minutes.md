@@ -1,7 +1,7 @@
 ---
 title: "BOT-038 -- A cron under fifteen minutes is refused by the checker and by the install"
 description: "This scenario proves that a cron start whose shortest period is under 900 seconds is refused by the checker with `routine-floor-15-minutes` and by the schedule installer's preflight, that a fifteen-minute cron is accepted and that a fourteen-minute cron is refused."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-038 -- A cron under fifteen minutes is refused by the checker and by the install
@@ -157,7 +157,7 @@ The checker's two `FAIL:` lines and its `PASS:` line with the exit, both install
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `routines/floor-fifteen-minutes.md` | Canonical per-feature execution contract |
-| [Routine layer](../../references/feature-catalog/feature-catalog.md#routine-layer) | Feature-catalog source describing the implementation contract |
+| [Routine layer](../../references/feature-catalog/features--routines.md#routine-layer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-020 -- Pause and disable stop a bot's runs until lifted"
 description: "This scenario validates the run-layer switches for `BOT-020`. It focuses on a paused or disabled bot being refused before dispatch, and a lifted switch letting the next run complete."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-020 -- Pause and disable stop a bot's runs until lifted
@@ -114,7 +114,7 @@ Every command's output with its exit, and the receipt count.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/pause-and-disable-switches.md` | Canonical per-feature execution contract |
-| [Stop switches](../../references/feature-catalog/feature-catalog.md#stop-switches) | Feature-catalog source describing the implementation contract |
+| [Stop switches](../../references/feature-catalog/features--schedules.md#stop-switches) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

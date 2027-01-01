@@ -1,7 +1,7 @@
 ---
 title: "BOT-181 -- A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed"
 description: "This scenario proves that the installer's systemd seams hold a first install with no unit written, write a service and a timer with Persistent=true on enable through systemctl --user, run the bot when the service's command is started as systemd would start it, and remove the units on disable and the job file on uninstall, all against a fake systemctl so nothing reaches the host."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-181 -- A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed
@@ -190,7 +190,7 @@ The install, enable, disable and uninstall lines, the units before and after, th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/systemd-timer-backend.md` | Canonical per-feature execution contract |
-| [launchd installer](../../references/feature-catalog/features.md#launchd-installer) | Feature-catalog source describing the implementation contract |
+| [launchd installer](../../references/feature-catalog/features--schedules.md#launchd-installer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

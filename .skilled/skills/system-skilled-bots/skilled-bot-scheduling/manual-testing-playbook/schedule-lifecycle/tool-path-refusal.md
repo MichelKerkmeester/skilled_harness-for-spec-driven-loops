@@ -1,7 +1,7 @@
 ---
 title: "BOT-295 -- A host tool that is not on the path is refused"
 description: "This scenario validates the tool path check for `BOT-295`. It focuses on the refusal of a service job install when its host tool is not on the path, and the install that succeeds once a stand-in tool is on the path."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-295 -- A host tool that is not on the path is refused
@@ -111,7 +111,7 @@ The refusal line with its exit, the zero count, the second install output with i
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/tool-path-refusal.md` | Canonical per-feature execution contract |
-| [launchd installer](../../references/feature-catalog/features.md#launchd-installer) | Feature-catalog source describing the implementation contract |
+| [launchd installer](../../references/feature-catalog/features--schedules.md#launchd-installer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

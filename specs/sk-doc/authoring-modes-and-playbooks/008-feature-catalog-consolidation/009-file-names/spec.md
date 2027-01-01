@@ -24,9 +24,9 @@ contextType: "general"
 | **Created** | 2027-01-01 |
 | **Branch** | `main`, built in a numbered worktree |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 9 of 9 |
+| **Phase** | 9 of 10 |
 | **Predecessor** | 008-other-systems |
-| **Successor** | None |
+| **Successor** | 010-reading-layout |
 | **Handoff Criteria** | The validator accepts only the new names and every system with a catalog uses them |
 <!-- /ANCHOR:metadata -->
 

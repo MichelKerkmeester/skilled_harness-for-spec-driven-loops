@@ -37,6 +37,7 @@
         "assets/utcp-mobbin-manual.md",
         "references/discovery-fixture-2026-07-16.json",
         "references/feature-catalog/feature-catalog.md",
+        "references/feature-catalog/features.md",
         "references/mcp-wiring.md",
         "references/tool-surface.md",
         "references/troubleshooting.md"
@@ -49,6 +50,7 @@
         "references/api-gap-tools.md",
         "references/database-model.md",
         "references/feature-catalog/feature-catalog.md",
+        "references/feature-catalog/features--backends-and-knowledge.md",
         "references/feature-catalog/features--data-sources.md",
         "references/feature-catalog/features--pages-and-blocks.md",
         "references/feature-catalog/features--users-comments-and-gap-fills.md",

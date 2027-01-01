@@ -37,7 +37,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
-      "sha256": "16b9e99c72b93bd3520fd8da28bcc34f069a74bffd47332afeb8190dd50e5732",
+      "sha256": "2c9f1c149613d41fc2db8e2b2bd0211e3fb2d1eb7a6da90a61e6fef57ff03756",
       "section": "full"
     },
     {

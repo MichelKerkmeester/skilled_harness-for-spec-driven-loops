@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-create-skill routing"
 importance_tier: normal
 contextType: general
-version: 1.0.7.0
+version: 1.0.8.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -72,7 +72,7 @@ Choose `create-skill` when the artifact is one skill with one advisor identity a
 
 Choose `create-skill-parent` when the artifact is one advisor-routable hub that dispatches to nested workflow packets or read-only surface packets.
 
-Choose `create-skill-catalog` when the artifact is a canonical feature inventory with a root index and category files.
+Choose `create-skill-catalog` when the artifact is a canonical feature inventory with an index and detail files.
 
 Ask one focused clarification before authoring if it is unclear whether the user wants a standalone skill, a parent hub, or a feature catalog.
 
@@ -85,7 +85,7 @@ Ask one focused clarification before authoring if it is unclear whether the user
 | Runtime sync manifests | `assets/skill/skill-sync-manifest-template.md` | Document how a runtime config dir derives from the canonical `.skilled` tree (SYNC manifest). |
 | Procedure cards | `assets/skill/skill-procedure-template.md` | Add a private, triggerable internal procedure to a skill or mode without a new public identity. |
 | Parent hubs | `assets/parent-skill/parent-skill-*` | Create hub SKILL, registry, router, description, and graph metadata files. |
-| Feature catalogs | `references/catalog/catalog-workflow.md`, `assets/catalog/feature-catalog-*` | Author a canonical feature inventory with a root index, category files, and source anchors. |
+| Feature catalogs | `references/catalog/catalog-workflow.md`, `assets/catalog/feature-catalog-*` | Author a canonical feature inventory with an index, detail files, and source anchors. |
 | Validation | `scripts/package_skill.py`, `../shared/scripts/extract_structure.py` | Check completion, package distribution zips, and inspect structure. |
 | Leaf-route replay | `scripts/leaf-route-replay.cjs` | Replay the committed stage-two keyword block of each hub's `ROUTER.md` against its gold scenarios with zero model calls. `--transcripts` recounts `ROUTER.md` reads and `--prose` compares the prose arm. |
 | Overflow detail | `references/README.md`, `references/{shared,skill,parent-skill,catalog}/`, `../shared/` | Load only for edge cases, exhaustive examples, or schema details beyond this SKILL.md. |

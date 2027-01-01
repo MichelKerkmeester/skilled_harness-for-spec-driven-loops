@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-execution mode: running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # skilled-bot-execution: Manual Testing Playbook
@@ -1424,13 +1424,13 @@ The feature inventory of this mode lives in [`../references/feature-catalog/feat
 | BOT-032 | A skill proposal writes a draft and a review item, and a stale target is refused | Conversations | [BOT-032](conversations/skill-proposal-review.md) | [bot-conversations](../references/feature-catalog/features--conversations-and-memory.md#bot-conversations) |
 | BOT-033 | A terminal chat links with a one-time code and answers a prompt by number | Conversations | [BOT-033](conversations/channel-link-and-reply.md) | [bot-conversations](../references/feature-catalog/features--conversations-and-memory.md#bot-conversations) |
 | BOT-034 | A chat whose actor left the roster cannot answer an item | Conversations | [BOT-034](conversations/channel-non-approver.md) | [bot-conversations](../references/feature-catalog/features--conversations-and-memory.md#bot-conversations) |
-| BOT-046 | The prompt names the working place, its branch and the run folder | Working Place | [BOT-046](working-place/working-place-line.md) | [working-place-line](../references/feature-catalog/feature-catalog.md#working-place-line) |
-| BOT-047 | Status prints the branch and the worktree the last run recorded | Working Place | [BOT-047](working-place/status-branch-and-worktree.md) | [working-place-line](../references/feature-catalog/feature-catalog.md#working-place-line) |
+| BOT-046 | The prompt names the working place, its branch and the run folder | Working Place | [BOT-046](working-place/working-place-line.md) | [working-place-line](../references/feature-catalog/features--run-control-and-results.md#working-place-line) |
+| BOT-047 | Status prints the branch and the worktree the last run recorded | Working Place | [BOT-047](working-place/status-branch-and-worktree.md) | [working-place-line](../references/feature-catalog/features--run-control-and-results.md#working-place-line) |
 | BOT-048 | Remember appends one line, lists it and forgets it by id | Memory | [BOT-048](memory/remember-appends-and-lists.md) | [bot-memory](../references/feature-catalog/features--conversations-and-memory.md#bot-memory) |
 | BOT-049 | The memory block reaches the prompt and a false flag keeps it out | Memory | [BOT-049](memory/memory-block-injected.md) | [bot-memory](../references/feature-catalog/features--conversations-and-memory.md#bot-memory) |
 | BOT-050 | The memory file refuses a sixty-first entry, a long text and an unsafe bot id | Memory | [BOT-050](memory/memory-bound-refuses.md) | [bot-memory](../references/feature-catalog/features--conversations-and-memory.md#bot-memory) |
-| BOT-051 | A bot's apps filter the run's utcp config and reach the child | Apps | [BOT-051](apps/apps-filter-utcp-config.md) | [per-bot-apps](../references/feature-catalog/feature-catalog.md#per-bot-apps) |
-| BOT-052 | An unknown app name is refused by name and the checker fails on it | Apps | [BOT-052](apps/apps-unknown-server.md) | [per-bot-apps](../references/feature-catalog/feature-catalog.md#per-bot-apps) |
+| BOT-051 | A bot's apps filter the run's utcp config and reach the child | Apps | [BOT-051](apps/apps-filter-utcp-config.md) | [per-bot-apps](../references/feature-catalog/features--messages-and-tickets.md#per-bot-apps) |
+| BOT-052 | An unknown app name is refused by name and the checker fails on it | Apps | [BOT-052](apps/apps-unknown-server.md) | [per-bot-apps](../references/feature-catalog/features--messages-and-tickets.md#per-bot-apps) |
 | BOT-053 | Secret set reads stdin, list prints no value and forget is idempotent | Vault | [BOT-053](vault/secret-set-and-list.md) | [secret-vault](../references/feature-catalog/features--needs-you-and-vault.md#secret-vault) |
 | BOT-054 | A named secret reaches the child environment and the record names it | Vault | [BOT-054](vault/secret-reaches-child.md) | [secret-vault](../references/feature-catalog/features--needs-you-and-vault.md#secret-vault) |
 | BOT-055 | A secret printed by the child is redacted and the run is not delivered | Vault | [BOT-055](vault/secret-in-output-redacted.md) | [secret-vault](../references/feature-catalog/features--needs-you-and-vault.md#secret-vault) |
@@ -1492,6 +1492,6 @@ The feature inventory of this mode lives in [`../references/feature-catalog/feat
 | BOT-363 | A watch check gates a run on a reading | Manual Run | [BOT-363](manual-run/watch-check-gates-a-run.md) | [watch-check](../references/feature-catalog/features--run-control-and-results.md#watch-check) |
 | BOT-364 | An old stored secret gets a readiness note and never its value | Vault | [BOT-364](vault/old-secret-notice.md) | [secret-vault](../references/feature-catalog/features--needs-you-and-vault.md#secret-vault) |
 | BOT-365 | Meeting notes become proposed tickets only after a confirm | Manual Run | [BOT-365](manual-run/meeting-notes-become-tickets.md) | [ticket-proposals](../references/feature-catalog/features--messages-and-tickets.md#ticket-proposals) |
-| BOT-366 | The catch-up key checks and the status note reads without ClickUp | Request Queue | [BOT-366](request-queue/clickup-catch-up.md) | [routine-layer](../../skilled-bot-scheduling/references/feature-catalog/feature-catalog.md#routine-layer) |
+| BOT-366 | The catch-up key checks and the status note reads without ClickUp | Request Queue | [BOT-366](request-queue/clickup-catch-up.md) | [routine-layer](../../skilled-bot-scheduling/references/feature-catalog/features--routines.md#routine-layer) |
 | BOT-368 | A resumed run reads the facts of now | Memory | [BOT-368](memory/resumed-run-reads-newer-memory.md) | [bot-memory](../references/feature-catalog/features--conversations-and-memory.md#bot-memory) |
 | BOT-370 | A bot with a short spend window runs its high priority requests first | Request Queue | [BOT-370](request-queue/priority-with-short-window.md) | [queue-drain](../references/feature-catalog/features--requests-and-skills.md#queue-drain) |

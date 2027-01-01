@@ -1,7 +1,7 @@
 ---
 title: "RD-005: Non-Frontend Requests Stay Off the Frontend Surface"
 description: "Verify that requests which borrow a frontend-sounding word but concern backend, shell, tooling or image work never route to sk-code-frontend."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # RD-005: Non-Frontend Requests Stay Off the Frontend Surface
@@ -100,7 +100,7 @@ Evidence: `/tmp/skc-RD005-routes.txt` (the eight decision lines, one per prompt)
 - `.skilled/skills/sk-code/mode-registry.json`: The FRONTEND detection block.
 - `.skilled/bin/compiled-route.cjs`: The compiled route entry point the run replays prompts through.
 
-Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, the entry that states how the hub bundles a surface packet beside a workflow mode.
+Catalog: `references/feature-catalog/features--routing.md#two-axis-registry-driven-routing`, the entry that states how the hub bundles a surface packet beside a workflow mode.
 
 ---
 

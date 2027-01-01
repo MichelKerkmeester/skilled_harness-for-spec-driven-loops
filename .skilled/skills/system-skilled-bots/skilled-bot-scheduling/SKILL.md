@@ -2,7 +2,7 @@
 name: skilled-bot-scheduling
 description: "Schedule mode of system-skilled-bots: install or remove a cron bot's launchd schedule, and enable, disable, pause or resume a bot."
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 0.2.3.0
+version: 0.2.4.0
 ---
 
 # Bots Schedule

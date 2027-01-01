@@ -9,8 +9,8 @@
 // it lists passed in the given results. One that lists none, or one whose
 // test is missing from the results, reads as not run, never as a pass.
 //
-// A converted package keeps its catalog in references/, found by its root
-// index, and a feature keeps its <category>/<slug> name there. An
+// A converted package keeps its catalog in references/, read from the tables of
+// its root index, and a feature keeps its <category>/<slug> name there. An
 // unconverted package keeps the old feature-catalog/ folder with one file
 // per feature. Both worlds are exercised below.
 
@@ -36,89 +36,39 @@ function feature(dir: string, group: string, name: string, rows: string[]): void
   ].join('\n'));
 }
 
-/** One pinned feature file of a converted package: a category file at references/feature-catalog/features--<category>-<name>.md that holds one feature. */
-function pinnedFeature(dir: string, category: string, name: string, title: string, rows: string[]): void {
-  writeFileSync(join(dir, `features--${category}-${name}.md`), [
-    '---', `title: "${title}"`, '---', `# ${category}`, '',
-    `## ${title}`, '',
-    'Summary.', '',
-    '### Implementation', '',
-    '| File | Layer | Role |', '|---|---|---|', '| `x.ts` | Test | x |', '',
-    '### Validation And Tests', '',
-    '| File | Type | Role |', '|---|---|---|', ...rows, '',
-  ].join('\n'));
+/** One detail file of a converted package, with a Source table per feature. */
+function detailFile(dir: string, name: string, features: Record<string, string[]>): void {
+  const sections = Object.entries(features).flatMap(([title, rows]) => [
+    '---', '', `## ${title}`, '', 'Opening.', '', '### How it works', '', 'Text.', '', '### Source', '',
+    '| File | Type | Role |', '|---|---|---|', '| `x.ts` | Code | x |', ...rows, '', '### Related', '', '- None', '',
+  ]);
+  writeFileSync(join(dir, name), ['---', `title: "${name}"`, '---', `# ${name}`, '', ...sections].join('\n'));
 }
 
-/** A converted package of eight features covering every verdict and every detail home, with the results that decide them. */
+/** A converted package of seven features covering every verdict, with the results that decide them. */
 function convertedWorld() {
   const dir = join(tempDir('bots-catalog-'), 'references', 'feature-catalog');
   mkdirSync(dir, { recursive: true });
+  const row = (title: string, file: string) => `| [${title}](${file}#${title.toLowerCase().replace(/ /g, '-')}) | Summary. |`;
+  const table = (...rows: string[]) => ['| Feature | What it does |', '|---|---|', ...rows, ''];
   writeFileSync(join(dir, 'feature-catalog.md'), [
-    '# root', '',
-    '## 2. Folded Group', '',
-    '### Folded Feature', '',
-    'Summary.', '',
-    '#### Implementation', '',
-    '| File | Layer | Role |', '|---|---|---|', '| `x.ts` | Test | x |', '',
-    '#### Validation And Tests', '',
-    '| File | Type | Role |', '|---|---|---|',
-    `| \`${RT}/tests/a.vitest.ts\` | Vitest | a |`,
-    '| `x/manual.md` | Manual playbook | c |', '',
-    '## Notes', '',
-    '### Passing', '',
-    'Summary.', '',
-    'See [features--notes.md#passing](features--notes.md#passing).', '',
-    '### Failing', '',
-    'Summary.', '',
-    'See [features--notes.md#failing](features--notes.md#failing).', '',
-    '## Runs', '',
-    '### All Pass', '',
-    'Summary.', '',
-    'See [features--runs-all-pass.md#all-pass](features--runs-all-pass.md#all-pass).', '',
-    '### One Fails', '',
-    'Summary.', '',
-    'See [features--runs-one-fails.md#one-fails](features--runs-one-fails.md#one-fails).', '',
-    '### Manual Only', '',
-    'Summary.', '',
-    'See [features--runs-manual-only.md#manual-only](features--runs-manual-only.md#manual-only).', '',
-    '### Missing Result', '',
-    'Summary.', '',
-    'See [features--runs-missing-result.md#missing-result](features--runs-missing-result.md#missing-result).', '',
-    '### Cargo Fails', '',
-    'Summary.', '',
-    'See [features--runs-cargo-fails.md#cargo-fails](features--runs-cargo-fails.md#cargo-fails).', '',
+    '# root', '', '## Overview', '', '| Category | Features | Details |', '|---|---|---|', '| [Notes](#notes) | 2 | [features--notes.md](features--notes.md) |', '',
+    '## Notes', '', ...table(row('Passing', 'features--notes.md'), row('Failing', 'features--notes.md'), '| [Elsewhere](../other.md) | Summary. |'),
+    '## Runs', '', ...table(...['All Pass', 'One Fails', 'Manual Only', 'Missing Result', 'Cargo Fails'].map((title) => row(title, 'features--runs.md'))),
   ].join('\n'));
-  writeFileSync(join(dir, 'features--notes.md'), [
-    '---', 'title: "Notes"', '---', '# Notes', '',
-    '## Passing', '',
-    'Summary.', '',
-    '### Implementation', '',
-    '| File | Layer | Role |', '|---|---|---|', '| `x.ts` | Test | x |', '',
-    '### Validation And Tests', '',
-    '| File | Type | Role |', '|---|---|---|',
-    `| \`${RT}/tests/a.vitest.ts\` | Vitest | a |`, '',
-    '## Failing', '',
-    'Summary.', '',
-    '### Implementation', '',
-    '| File | Layer | Role |', '|---|---|---|', '| `x.ts` | Test | x |', '',
-    '### Validation And Tests', '',
-    '| File | Type | Role |', '|---|---|---|',
-    `| \`${RT}/tests/b.vitest.ts\` | Vitest | b |`, '',
-  ].join('\n'));
-  pinnedFeature(dir, 'runs', 'all-pass', 'All Pass', [`| \`${RT}/tests/a.vitest.ts\` | Vitest | a |`, `| \`${APP}/tests/panes.rs\` | Integration | b |`, '| `x/manual.md` | Manual playbook | c |']);
-  pinnedFeature(dir, 'runs', 'one-fails', 'One Fails', [`| \`${RT}/tests/a.vitest.ts\` | Vitest | a |`, `| \`${RT}/tests/b.vitest.ts\` | Vitest | b |`]);
-  pinnedFeature(dir, 'runs', 'manual-only', 'Manual Only', ['| `x/manual.md` | Manual playbook | c |', `| \`${RT}/tests/runner-support.ts\` | Test harness | d |`]);
-  pinnedFeature(dir, 'runs', 'missing-result', 'Missing Result', [`| \`${RT}/tests/a.vitest.ts\` | Vitest | a |`, `| \`${RT}/tests/never-ran.vitest.ts\` | Vitest | e |`]);
-  pinnedFeature(dir, 'runs', 'cargo-fails', 'Cargo Fails', [`| \`${APP}/tests/chat.rs\` | Integration | f |`]);
-  // A file the root index does not link must never reach the report.
-  writeFileSync(join(dir, 'other-reference.md'), [
-    '# Other Reference', '',
-    '## Ghost', '',
-    'Summary.', '',
-    '### Validation And Tests', '',
-    '| File | Type | Role |', '|---|---|---|',
-    `| \`${RT}/tests/a.vitest.ts\` | Vitest | a |`, '',
-  ].join('\n'));
+  detailFile(dir, 'features--notes.md', {
+    Passing: [`| \`${RT}/tests/a.vitest.ts\` | Test | a |`],
+    Failing: [`| \`${RT}/tests/b.vitest.ts\` | Test | b |`],
+  });
+  detailFile(dir, 'features--runs.md', {
+    'All Pass': [`| \`${RT}/tests/a.vitest.ts\` | Test | a |`, `| \`${APP}/tests/panes.rs\` | Test | b |`, '| [Manual](../x/manual.md) | Playbook | c |'],
+    'One Fails': [`| \`${RT}/tests/a.vitest.ts\` | Test | a |`, `| \`${RT}/tests/b.vitest.ts\` | Test | b |`],
+    'Manual Only': ['| `x/manual.md` | Playbook | c |', `| \`${RT}/tests/data.json\` | Fixture | d |`],
+    'Missing Result': [`| \`${RT}/tests/a.vitest.ts\` | Test | a |`, `| \`${RT}/tests/never-ran.vitest.ts\` | Test | e |`],
+    'Cargo Fails': [`| \`${APP}/tests/chat.rs\` | Test | f |`],
+    // A feature the root index does not link must never reach the report.
+    Ghost: [`| \`${RT}/tests/a.vitest.ts\` | Test | a |`],
+  });
   const vitest = join(dir, 'vitest.json');
   writeFileSync(vitest, JSON.stringify({ testResults: [
     { name: `/abs/repo/${RT}/tests/a.vitest.ts`, status: 'passed' },
@@ -160,15 +110,14 @@ describe('capability report', () => {
     const w = convertedWorld();
     const run = report(['--catalog', w.dir, '--vitest', w.vitest, '--cargo', w.cargo]);
     expect(run.stdout.split('\n').filter((line) => line !== '')).toEqual([
-      'folded-group/folded-feature  pass     automated 1/1  manual 1',
-      'notes/failing                fail     automated 0/1  manual 0',
-      'notes/passing                pass     automated 1/1  manual 0',
-      'runs/all-pass                pass     automated 2/2  manual 1',
-      'runs/cargo-fails             fail     automated 0/1  manual 0',
-      'runs/manual-only             not run  automated 0/0  manual 1',
-      'runs/missing-result          not run  automated 1/2  manual 0',
-      'runs/one-fails               fail     automated 1/2  manual 0',
-      'features 8: pass 3, fail 3, not run 2',
+      'notes/failing        fail     automated 0/1  manual 0',
+      'notes/passing        pass     automated 1/1  manual 0',
+      'runs/all-pass        pass     automated 2/2  manual 1',
+      'runs/cargo-fails     fail     automated 0/1  manual 0',
+      'runs/manual-only     not run  automated 0/0  manual 1',
+      'runs/missing-result  not run  automated 1/2  manual 0',
+      'runs/one-fails       fail     automated 1/2  manual 0',
+      'features 7: pass 2, fail 3, not run 2',
     ]);
     // A failing feature fails the report, so CI can gate on it.
     expect(run.status).toBe(1);
@@ -180,10 +129,10 @@ describe('capability report', () => {
     expect(run.status).toBe(0);
     const parsed = JSON.parse(run.stdout) as { features: Array<{ feature: string; status: string; tests: Array<{ file: string; status: string }> }> };
     expect(parsed.features.map((row) => row.feature)).toEqual([
-      'folded-group/folded-feature', 'notes/failing', 'notes/passing', 'runs/all-pass',
+      'notes/failing', 'notes/passing', 'runs/all-pass',
       'runs/cargo-fails', 'runs/manual-only', 'runs/missing-result', 'runs/one-fails',
     ]);
-    expect(parsed.features.map((row) => row.status)).toEqual(['not run', 'not run', 'not run', 'not run', 'not run', 'not run', 'not run', 'not run']);
+    expect(parsed.features.map((row) => row.status)).toEqual(['not run', 'not run', 'not run', 'not run', 'not run', 'not run', 'not run']);
     expect(parsed.features.find((row) => row.feature === 'runs/all-pass')?.tests).toEqual([
       { file: `${RT}/tests/a.vitest.ts`, kind: 'vitest', status: 'not run' },
       { file: `${APP}/tests/panes.rs`, kind: 'cargo', status: 'not run' },

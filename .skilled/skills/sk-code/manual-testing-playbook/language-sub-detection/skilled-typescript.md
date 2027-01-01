@@ -1,7 +1,7 @@
 ---
 title: "LS-001: SKILLED TypeScript Sub-Detection"
 description: "Verify that within SKILLED surface, TypeScript file extensions trigger loading of typescript/* references (not python, shell, or config)."
-version: 1.5.7.0
+version: 1.5.8.0
 ---
 
 # LS-001: SKILLED TypeScript Sub-Detection
@@ -80,7 +80,7 @@ Evidence: `/tmp/skc-LS001-loaded-refs.txt` (loaded-refs transcript).
 - `.skilled/skills/sk-code/ROUTER.md` — the hub's routing and load-discipline rules.
 - `.skilled/skills/sk-code/sk-code-skilled/references/typescript/` — the three expected-loaded TypeScript reference folders, `style-guide/`, `quality-standards/` and `quick-reference/`, each split into topic parts.
 
-Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
+Catalog: `references/feature-catalog/features--routing.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
 
 ---
 

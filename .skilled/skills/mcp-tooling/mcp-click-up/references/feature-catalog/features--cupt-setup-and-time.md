@@ -1,7 +1,7 @@
 ---
-title: "mcp-click-up: CUPT SETUP AND TIME"
-description: "Feature catalog for CUPT AUTHENTICATION & CONFIGURATION, CUPT WORKSPACE DISCOVERY, CUPT GLOBAL FLAGS and CUPT TIME TRACKING."
-version: 1.0.0.3
+title: "mcp-click-up: Cupt setup and time"
+description: "Feature catalog for cupt authentication & configuration, cupt workspace discovery, cupt global flags and cupt time tracking."
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -102,529 +102,565 @@ trigger_phrases:
   - "orphaned timer check"
 ---
 
-# mcp-click-up: CUPT SETUP AND TIME
+# mcp-click-up: Cupt setup and time
 
-**CUPT AUTHENTICATION & CONFIGURATION**
+[All features](feature-catalog.md) · [Interactive auth](#interactive-auth) · [Direct token](#direct-token) · [Workspace default](#workspace-default) · [List default](#list-default) · [Show config](#show-config) · [Clear cache](#clear-cache) · [Auth status](#auth-status) · [Logout](#logout) · [List teams](#list-teams) · [Task summary](#task-summary) · [Prefetch cache](#prefetch-cache) · [JSON output flag](#json-output-flag) · [Offline mode flag](#offline-mode-flag) · [Debug logging flag](#debug-logging-flag) · [Version flag](#version-flag) · [Start timer](#start-timer) · [Stop timer](#stop-timer) · [Log manually](#log-manually) · [Timer status](#timer-status)
 
-8 features covering credential setup, workspace defaults, and config management.
-
-**CUPT WORKSPACE DISCOVERY**
-
-3 features for discovering workspace structure and pre-caching data.
-
-**CUPT GLOBAL FLAGS**
-
-4 flags that apply across multiple cupt commands.
-
-**CUPT TIME TRACKING**
-
-4 features for timer management and manual time logging.
+---
 
 ## Interactive auth
 
-cupt auth — interactive wizard for OAuth or Personal API Token credential setup.
+Use this to connect cupt to your ClickUp workspace for the first time. The wizard walks you through credential setup.
 
-cupt auth launches an interactive credential wizard supporting two flows: (1) Personal API Token entry — prompts for a `pk_` token from https://app.clickup.com/settings/apps; (2) OAuth — prompts for Client ID and Secret, then handles the localhost:4321 redirect.
+**Example:** `cupt auth`
 
-### How It Works
+### How it works
 
-Credentials stored as plaintext YAML in `~/.cupt/config.yaml`, protected by owner-only file permissions (mode `0600`) — not encrypted. Exit 0 on success. AuthError on failure.
+- The wizard supports two flows.
+- Personal API Token entry prompts for a `pk_` token from https://app.clickup.com/settings/apps.
+- OAuth prompts for a Client ID and Secret, then handles the localhost:4321 redirect.
+- Credentials are stored as plaintext YAML in `~/.cupt/config.yaml` with owner-only file permissions (mode `0600`).
+- Exit 0 on success. AuthError on failure.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/auth.py` | CLI | OAuth and token management |
+- The credentials file is not encrypted.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/auth.py` | Code | OAuth and token management |
+| `manual-testing-playbook/cupt-lifecycle/session-auth.md` | Playbook | Runs the auth flow and confirms the workspace |
 
 ### Related
 
-- [Direct token](#direct-token) — Direct API Token
+- [Direct token](#direct-token)
+
+---
 
 ## Direct token
 
-**Direct API Token**
+Use this when scripts or CI pipelines cannot answer interactive prompts. It sets the token in one command.
 
-cupt config --api-token pk_xxx — set a Personal API Token non-interactively.
+**Example:** `cupt config --api-token pk_xxx`
 
-Sets the Personal API Token directly without the interactive wizard. Token must begin with `pk_`. Preferred for automation and CI where interactive prompts are unavailable.
+### How it works
 
-### How It Works
+- Sets the Personal API Token directly without the interactive wizard.
+- The token must begin with `pk_`.
+- Stored as plaintext YAML in `~/.cupt/config.yaml` with owner-only file permissions (mode `0600`).
+- Overwrites any existing OAuth credentials.
 
-Stored as plaintext YAML in `~/.cupt/config.yaml`, protected by owner-only file permissions (mode `0600`) — not encrypted. Overwrites any existing OAuth credentials.
+### Limits
 
-### Implementation
+- The credentials file is not encrypted.
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/config.py` | CLI | Persistent config storage |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/config.py` | Code | Persistent config storage |
+| `manual-testing-playbook/cupt-lifecycle/session-auth.md` | Playbook | Sets the token and confirms the workspace |
+| `manual-testing-playbook/recovery-and-failure/missing-auth.md` | Playbook | Re-authenticates with a token after logout |
 
 ### Related
 
 - [Interactive auth](#interactive-auth)
 - [Workspace default](#workspace-default)
 
+---
+
 ## Workspace default
 
-cupt config --workspace-id <id> — persist a default workspace ID.
+Use this to stop passing the workspace on every command. cupt remembers it for you.
 
-Saves a workspace (ClickUp `team_id`) as the default for all subsequent commands. The workspace ID appears in `cupt status` output as 'Workspace ID'.
+**Example:** `cupt config --workspace-id <id>`
 
-### How It Works
+### How it works
 
-Stored in `~/.cupt/config.yaml`. All commands that need a workspace use this value when none is explicitly passed.
+- Saves a workspace (ClickUp `team_id`) as the default for all subsequent commands.
+- The workspace ID appears in `cupt status` output as 'Workspace ID'.
+- Stored in `~/.cupt/config.yaml`.
+- All commands that need a workspace use this value when none is explicitly passed.
 
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/config.py` | CLI | Persistent config storage |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/config.py` | Code | Persistent config storage |
+| `manual-testing-playbook/cupt-lifecycle/config-show.md` | Playbook | Sets the workspace ID and confirms it in the config output |
 
 ### Related
 
-- [Direct token](#direct-token) — Direct API Token
+- [Direct token](#direct-token)
 - [List default](#list-default)
+
+---
 
 ## List default
 
-cupt config --default-list <id> — persist a default list ID.
+Use this when most of your agent work targets one sprint or project list.
 
-Saves a ClickUp list ID as the workspace default. Useful when most agent work targets a single sprint or project list.
+**Example:** `cupt config --default-list <id>`
 
-### How It Works
+### How it works
 
-Stored in `~/.cupt/config.yaml`. Used by commands that accept a list context when none is provided.
+- Saves a ClickUp list ID as the workspace default.
+- Stored in `~/.cupt/config.yaml`.
+- Used by commands that accept a list context when none is provided.
 
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/config.py` | CLI | Persistent config storage |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/config.py` | Code | Persistent config storage |
+| `manual-testing-playbook/cupt-lifecycle/config-show.md` | Playbook | Checks that the default list ID shows in the config output |
 
 ### Related
 
 - [Workspace default](#workspace-default)
 - [Show config](#show-config)
 
+---
+
 ## Show config
 
-cupt config --show — display current workspace ID, default list, user ID, and auth method.
+Use this to confirm the defaults are set correctly before an agent workflow runs.
 
-Prints the current cupt configuration: Workspace ID, Default List ID, User ID, Authenticated state, and Auth Method (Personal API Token vs OAuth). Never prints any part of the token itself, masked or otherwise.
+**Example:** `cupt config --show`
 
-### How It Works
+### How it works
 
-Human-readable output only. Used to confirm defaults are set correctly before running agent workflows.
+- Prints Workspace ID, Default List ID, User ID, Authenticated state and Auth Method (Personal API Token vs OAuth).
+- Human-readable output only.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/config.py` | CLI | Config display |
+- Never prints any part of the token itself, masked or otherwise.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/config.py` | Code | Config display |
+| `manual-testing-playbook/cupt-lifecycle/config-show.md` | Playbook | Runs the config display and checks the workspace ID and masked token |
 
 ### Related
 
 - [List default](#list-default)
 - [Clear cache](#clear-cache)
 
+---
+
 ## Clear cache
 
-cupt config --clear-cache — remove all locally cached task data.
+Use this after long offline work or when cached data looks stale.
 
-Deletes the local cache of task details, comments, and list metadata: `~/.cupt/parent_cache.json`, `~/.cupt/tasks_cache.json`, and every file under `~/.cupt/task_cache/`. Forces fresh API fetch on next `cupt list` or `cupt show`.
+**Example:** `cupt config --clear-cache`
 
-### How It Works
+### How it works
 
-Does not affect credentials — only the data cache is cleared. Use after prolonged offline use or when stale cache causes incorrect display.
+- Deletes the local cache of task details, comments and list metadata: `~/.cupt/parent_cache.json`, `~/.cupt/tasks_cache.json` and every file under `~/.cupt/task_cache/`.
+- Forces a fresh API fetch on the next `cupt list` or `cupt show`.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/config.py` | CLI | Cache management |
+- Does not affect credentials. Only the data cache is cleared.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/config.py` | Code | Cache management |
+| `manual-testing-playbook/cupt-offline-and-cache/clear-cache.md` | Playbook | Clears the cache and checks that offline list returns empty |
 
 ### Related
 
 - [Show config](#show-config)
 - [Auth status](#auth-status)
 
+---
+
 ## Auth status
 
-cupt status — workspace name, user, and auth health check. Use as agent preflight.
+Use this as the first command of an agent workflow to confirm connectivity.
 
-Calls the ClickUp API to verify credentials. Prints exactly two lines: the authenticated username and the workspace name — no email address and no workspace ID. Use as the first command in any agent workflow to confirm connectivity.
+**Example:** `cupt status`
 
-### How It Works
+### How it works
 
-Exit 0 on success, non-zero on 401/network error. Pattern: `cupt status && cupt list --today --json` as preflight.
+- Calls the ClickUp API to verify credentials.
+- Prints exactly two lines: the authenticated username and the workspace name.
+- Exit 0 on success, non-zero on 401 or network error.
+- Pattern: `cupt status && cupt list --today --json` as preflight.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/main.py` | CLI | Auth verification via ClickUp REST API |
+- No email address and no workspace ID are printed.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/main.py` | Code | Auth verification via ClickUp REST API |
+| `manual-testing-playbook/cupt-lifecycle/status-json.md` | Playbook | Runs the status check and confirms the workspace and user |
+| `manual-testing-playbook/recovery-and-failure/missing-auth.md` | Playbook | Checks that status returns AuthError after logout |
 
 ### Related
 
 - [Clear cache](#clear-cache)
 - [Logout](#logout)
 
+---
+
 ## Logout
 
-cupt logout — revoke stored credentials and clear the local cache.
+Use this to sign out of ClickUp on the local machine.
 
-Removes the stored token and all cached task data. Does not revoke the token server-side — only removes local storage.
+**Example:** `cupt logout`
 
-### How It Works
+### How it works
 
-After logout, any cupt command requiring API access returns AuthError until `cupt auth` is run again.
+- Removes the stored token and all cached task data.
+- After logout, any cupt command requiring API access returns AuthError until `cupt auth` is run again.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/auth.py` | CLI | Credential removal |
+- Does not revoke the token server-side. Only local storage is removed.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/auth.py` | Code | Credential removal |
+| `manual-testing-playbook/recovery-and-failure/missing-auth.md` | Playbook | Logs out and confirms that status fails with AuthError |
 
 ### Related
 
 - [Auth status](#auth-status)
 
+---
+
 ## List teams
 
-cupt teams — lists user-groups in the workspace (UI: Teams; API: groups).
+Use this to discover valid team names before filtering tasks by team.
 
-Returns all user-groups in the workspace. ClickUp's UI labels these 'Teams' but the REST API calls them 'groups'. cupt follows the UI terminology.
+**Example:** `cupt teams`
 
-### How It Works
+### How it works
 
-Use to discover valid team names before using `cupt list --team <name>`. Team names are case-sensitive and must match exactly in filter commands.
+- Returns all user-groups in the workspace.
+- ClickUp's UI labels these 'Teams' but the REST API calls them 'groups'. cupt follows the UI terminology.
+- Team names are case-sensitive and must match exactly in filter commands like `cupt list --team <name>`.
 
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/main.py` | CLI | User-group listing via ClickUp API |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/main.py` | Code | User-group listing via ClickUp API |
+
+No test.
 
 ### Related
 
 - [Task summary](#task-summary)
 
+---
+
 ## Task summary
 
-cupt summary — your daily task overview: time tracked, due today, overdue, completed; --all for workspace-wide.
+Use this for situational awareness at the start of an agent session.
 
-Generates a daily summary scoped to the authenticated user by default: time tracked today, tasks due today, overdue tasks, and tasks completed today. Pass `--all` to scope the same four sections to the whole workspace instead.
+**Example:** `cupt summary`
 
-### How It Works
+### How it works
 
-Output is human-readable. Useful for situational awareness at the start of an agent session. No `--json` flag.
+- Generates a daily summary scoped to the authenticated user by default: time tracked today, tasks due today, overdue tasks and tasks completed today.
+- Pass `--all` to scope the same four sections to the whole workspace instead.
+- Output is human-readable.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/summary.py` | CLI | Workspace task summary |
+- No `--json` flag.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/summary.py` | Code | Workspace task summary |
+
+No test.
 
 ### Related
 
 - [List teams](#list-teams)
 - [Prefetch cache](#prefetch-cache)
 
+---
+
 ## Prefetch cache
 
-cupt prefetch — eagerly download and cache the current user's task details for offline use.
+Use this before entering a low-connectivity environment or before batch processing.
 
-Fetches tasks assigned to the configured user — not the whole workspace — and their details proactively, populating the local cache. Supports `-n`/`--limit` to cap how many tasks are prefetched. After prefetch, `cupt show <id> --offline` and `cupt list --offline` work for the cached tasks without network access.
+**Example:** `cupt prefetch`
 
-### How It Works
+### How it works
 
-Useful before entering a low-connectivity environment or for batch processing where minimizing API calls matters. Prefetch can take 10-30s on large workspaces.
+- Fetches tasks assigned to the configured user and their details, not the whole workspace. This populates the local cache.
+- Supports `-n`/`--limit` to cap how many tasks are prefetched.
+- After prefetch, `cupt show <id> --offline` and `cupt list --offline` work for the cached tasks without network access.
+- Useful for batch processing where minimizing API calls matters.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/main.py` | CLI | Eager cache population |
+- Prefetch can take 10-30s on large workspaces.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/main.py` | Code | Eager cache population |
+| `manual-testing-playbook/cupt-offline-and-cache/prefetch-offline.md` | Playbook | Prefetches and confirms that offline show needs no network |
 
 ### Related
 
 - [Task summary](#task-summary)
 
+---
+
 ## JSON output flag
 
---json: per-command flag (not global) on add, list, show, statuses, and teams. Required for agent workflows on those commands.
+Use this to get structured output in agent code. Agent workflows require it on the commands that support it.
 
-`--json` is a per-command option, not a global flag — it exists on five commands: `cupt add --json` (prints the created task), `cupt list --json`, `cupt show <id> --json`, `cupt statuses <id> --json`, and `cupt teams --json`. The `notes`, `attach list`, `summary`, `context` and `cupt time status` commands do not accept it. JSON output is stable and parseable where supported.
+**Example:** `cupt list --json`
 
-### How It Works
+### How it works
 
-Use `--json` in agent code on the five commands that support it. Never parse human-readable cupt output — it is not a stable format and may change between versions. Empty list result is `[]` (valid JSON array).
+- `--json` is a per-command option, not a global flag. It exists on five commands.
+- `cupt add --json` prints the created task.
+- `cupt list --json`, `cupt show <id> --json`, `cupt statuses <id> --json` and `cupt teams --json` return structured output.
+- The `notes`, `attach list`, `summary`, `context` and `cupt time status` commands do not accept it.
+- JSON output is stable and parseable where supported.
+- Never parse human-readable cupt output. It is not a stable format and may change between versions.
+- Empty list result is `[]`, a valid JSON array.
 
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/utils.py` | CLI | JSON serialization across all read commands |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/utils.py` | Code | JSON serialization across all read commands |
+| `manual-testing-playbook/task-operations/list-today.md` | Playbook | Checks that list output with the JSON flag parses as JSON |
+| `manual-testing-playbook/recovery-and-failure/empty-queue.md` | Playbook | Checks that an empty result is a valid JSON array |
 
 ### Related
 
 - [Offline mode flag](#offline-mode-flag)
 
+---
+
 ## Offline mode flag
 
---offline — use local cache on list and show commands.
+Use this when you have no network access but the cache is populated.
 
-Directs `cupt list` and `cupt show` to return data from the local cache without making API calls. Cache is populated by any `cupt list` call or by `cupt prefetch`.
+**Example:** `cupt list --offline`
 
-### How It Works
+### How it works
 
-Stale risk: data may be minutes to hours old. Check cache age with `cupt config --show`. The write commands (`done`, `note`, `time`, `tag`) do not accept it.
+- Directs `cupt list` and `cupt show` to return data from the local cache without making API calls.
+- The cache is populated by any `cupt list` call or by `cupt prefetch`.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/config.py` | CLI | Cache-backed offline operation |
+- Data may be minutes to hours old. Check cache age with `cupt config --show`.
+- The write commands (`done`, `note`, `time`, `tag`) do not accept it.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/config.py` | Code | Cache-backed offline operation |
+| `manual-testing-playbook/cupt-offline-and-cache/prefetch-offline.md` | Playbook | Shows a task offline and confirms no network call |
+| `manual-testing-playbook/cupt-offline-and-cache/clear-cache.md` | Playbook | Checks that offline list fails or returns empty after a cache clear |
 
 ### Related
 
 - [JSON output flag](#json-output-flag)
 - [Debug logging flag](#debug-logging-flag)
 
+---
+
 ## Debug logging flag
 
---debug — enable verbose internal logging for troubleshooting.
+Use this when diagnosing auth failures, slow responses or unexpected empty results.
 
-Prints internal debug information: API request URLs, response codes, cache hit/miss events, and config reads. Output goes to stderr.
+### How it works
 
-### How It Works
+- `--debug` enables verbose internal logging for troubleshooting.
+- Prints internal debug information: API request URLs, response codes, cache hit/miss events and config reads.
+- Output goes to stderr.
 
-Use when diagnosing auth failures, slow responses, or unexpected empty results. Do not use in production agent workflows — output is verbose and unstructured.
+### Limits
 
-### Implementation
+- Do not use in production agent workflows. The output is verbose and unstructured.
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/main.py` | CLI | Debug logging across all commands |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/main.py` | Code | Debug logging across all commands |
+| `manual-testing-playbook/cupt-offline-and-cache/prefetch-offline.md` | Playbook | Uses debug logs to confirm no network request was made |
 
 ### Related
 
 - [Offline mode flag](#offline-mode-flag)
 - [Version flag](#version-flag)
 
+---
+
 ## Version flag
 
---version — print the installed cupt version string.
+Use this as the first step of an install verification sequence.
 
-Prints the installed cupt version (e.g. `cupt 0.7.1`) to stdout and exits. Used as an installation verification check.
+**Example:** `cupt --version`
 
-### How It Works
+### How it works
 
-Always run `cupt --version` as the first step in an install verification sequence. Exit 0 on success. 'command not found' means cupt is not installed or not in PATH.
+- Prints the installed cupt version (e.g. `cupt 0.7.1`) to stdout and exits.
+- Always run `cupt --version` as the first step in an install verification sequence.
+- Exit 0 on success.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/main.py` | CLI | Version display |
+- 'command not found' means cupt is not installed or not in PATH.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/main.py` | Code | Version display |
+| `manual-testing-playbook/cupt-lifecycle/install-version.md` | Playbook | Runs the version check and confirms the printed string |
 
 ### Related
 
 - [Debug logging flag](#debug-logging-flag)
 
+---
+
 ## Start timer
 
-cupt time start <id> — starts a running timer on the task.
+Use this to begin tracking time on a task.
 
-Starts a timer on the specified task. Only one timer can run at a time — starting a new timer while one is active fails with an error. The timer begins at the moment the command is called.
+**Example:** `cupt time start <id>`
 
-### How It Works
+### How it works
 
-Exit 0 and confirmation message on success. Error if a timer is already running. Check current state with `cupt time status` before starting.
+- Starts a timer on the specified task. The timer begins at the moment the command is called.
+- Exit 0 and a confirmation message on success.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/time_tracker.py` | CLI | Timer start via ClickUp time tracking API |
+- Only one timer can run at a time. Starting a new timer while one is active fails with an error.
+- Check current state with `cupt time status` before starting.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/time_tracker.py` | Code | Timer start via ClickUp time tracking API |
+| `manual-testing-playbook/time-and-notes/time-start-stop.md` | Playbook | Starts a timer and checks the running state |
 
 ### Related
 
 - [Stop timer](#stop-timer)
 
+---
+
 ## Stop timer
 
-cupt time stop — stops the current timer and logs elapsed time automatically.
+Use this to end the current timer and record the elapsed duration.
 
-Stops the currently running timer and logs the elapsed duration as a time entry on the task. The time entry is created in ClickUp with start and end timestamps.
+**Example:** `cupt time stop`
 
-### How It Works
+### How it works
 
-Exit 0 with duration confirmation. Error if no timer is running. Follow with `cupt time status` to verify no orphaned timer remains.
+- Stops the currently running timer and logs the elapsed duration as a time entry on the task.
+- The time entry is created in ClickUp with start and end timestamps.
+- Exit 0 with duration confirmation.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/time_tracker.py` | CLI | Timer stop and time entry creation |
+- Error if no timer is running.
+- Follow with `cupt time status` to verify no orphaned timer remains.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/time_tracker.py` | Code | Timer stop and time entry creation |
+| `manual-testing-playbook/time-and-notes/time-start-stop.md` | Playbook | Stops the timer and checks that elapsed time is logged |
 
 ### Related
 
 - [Start timer](#start-timer)
-- [Log manually](#log-manually) — Log Time Manually
+- [Log manually](#log-manually)
+
+---
 
 ## Log manually
 
-**Log Time Manually**
+Use this to record work you did earlier.
 
-cupt time add <id> <duration> — log time retroactively without a timer.
+**Example:** `cupt time add <id> <duration>`
 
-Creates a time entry for the specified task without requiring a running timer. Useful for logging time after the fact. Duration formats: `1h30m`, `45m`, `2h`, `30m`.
+### How it works
 
-### How It Works
+- Creates a time entry for the specified task without requiring a running timer.
+- Duration formats: `1h30m`, `45m`, `2h`, `30m`.
+- Duration is parsed and converted to milliseconds for the ClickUp API.
+- The time entry is created with the current timestamp as the end time.
 
-Duration is parsed and converted to milliseconds for the ClickUp API. The time entry is created with the current timestamp as the end time. No start/stop timestamps are recorded — just the duration.
+### Limits
 
-### Implementation
+- No start/stop timestamps are recorded, just the duration.
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/time_tracker.py` | CLI | Manual time entry creation |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/time_tracker.py` | Code | Manual time entry creation |
+| `manual-testing-playbook/time-and-notes/time-add-manual.md` | Playbook | Adds a time entry and checks it appears in ClickUp |
 
 ### Related
 
 - [Stop timer](#stop-timer)
 - [Timer status](#timer-status)
 
+---
+
 ## Timer status
 
-cupt time status — current timer state: task ID + start time, or 'no timer running'.
+Use this to check the current timer state, for example after stopping a timer.
 
-Returns the current timer state: if a timer is running, shows the task ID and the start timestamp — not the task name, and not a computed elapsed duration. If no timer is running, prints "No timer is currently running".
+**Example:** `cupt time status`
 
-### How It Works
+### How it works
 
-Use as cleanup verification after `cupt time stop`. Pattern: always check `cupt time status` at the end of a work session to confirm no orphaned timer.
+- If a timer is running, shows the task ID and the start timestamp.
+- If no timer is running, prints "No timer is currently running".
+- Use as cleanup verification after `cupt time stop`. Always check at the end of a work session to confirm no orphaned timer.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `cupt/time_tracker.py` | CLI | Timer state query |
+- It does not show the task name or a computed elapsed duration.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | Per-scenario playbook files for this feature |
+|---|---|---|
+| `cupt/time_tracker.py` | Code | Timer state query |
+| `manual-testing-playbook/time-and-notes/time-start-stop.md` | Playbook | Checks timer status before start, while running and after stop |
 
 ### Related
 
-- [Log manually](#log-manually) — Log Time Manually
+- [Log manually](#log-manually)

@@ -9,7 +9,7 @@ expected_resources:
   - references/frontend-practice.md
   - references/web-markup-and-css.md
   - references/web-cascade-and-selectors.md
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Web cascade routing
@@ -132,7 +132,7 @@ Command transcript from steps 1 to 7, the resolved frontmatter block, the three 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface axis and the advisor-invisible `sk-code-frontend` surface this scenario routes |
+| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog/features--routing.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface axis and the advisor-invisible `sk-code-frontend` surface this scenario routes |
 
 ### Implementation And Test Anchors
 

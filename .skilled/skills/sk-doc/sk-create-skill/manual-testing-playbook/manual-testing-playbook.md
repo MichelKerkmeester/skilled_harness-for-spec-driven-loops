@@ -1,14 +1,14 @@
 ---
 title: "sk-create-skill: Manual Testing Playbook"
 description: "Operator-facing scenarios for scaffolding standalone skills, building parent hubs, authoring feature catalogs, validating root metadata and preserving routing boundaries."
-version: 1.2.8.0
+version: 1.2.9.0
 ---
 
 # sk-create-skill: Manual Testing Playbook
 
 This playbook defines the operator contract for `sk-create-skill`. It covers standalone skill creation, root metadata classes, parent-hub routing files, feature catalog authoring, compiled-routing readiness and packet identity boundaries.
 
-The root file owns shared skill-authoring policy. Category files own scenario execution truth. This package has no feature catalog of its own. SKL-001 to SKL-006 say so in their source tables. SKL-008 links the sk-doc hub catalog entry for its script. FCR-001 to FCR-006 cover the `sk-create-skill-catalog` mode, which shares this folder and loads `references/catalog/` and `assets/catalog/`.
+The root file owns shared skill-authoring policy. Detail files own scenario execution truth. This package has no feature catalog of its own. SKL-001 to SKL-006 say so in their source tables. SKL-008 links the sk-doc hub catalog entry for its script. FCR-001 to FCR-006 cover the `sk-create-skill-catalog` mode, which shares this folder and loads `references/catalog/` and `assets/catalog/`.
 
 Canonical package artifacts:
 
@@ -26,7 +26,7 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and r
 
 ## 1. OVERVIEW
 
-This package tests the authoring paths owned by `sk-create-skill`, `sk-create-skill-parent`, `sk-create-skill-catalog` and `/doctor:sk-skill`, the command that brings an existing skill onto them. It checks the standalone scaffold and its metadata, the handoff to quality control, parent-hub registry and router parity, the `ready` boundary, the single-advisor-identity rule, the format check with its conversion of a skill that already exists, and the feature catalog layout with its root index, category files, source anchors and package validation.
+This package tests the authoring paths owned by `sk-create-skill`, `sk-create-skill-parent`, `sk-create-skill-catalog` and `/doctor:sk-skill`, the command that brings an existing skill onto them. It checks the standalone scaffold and its metadata, the handoff to quality control, parent-hub registry and router parity, the `ready` boundary, the single-advisor-identity rule, the format check with its conversion of a skill that already exists, and the feature catalog layout with its index, detail files, source anchors and package validation.
 
 Coverage is split into seventeen scenarios across five categories. Seven scenarios cover standalone skills. Four cover parent hubs. Six cover feature catalogs across three categories: catalog structure, catalog scope and validation, and catalog source traceability.
 
@@ -39,7 +39,7 @@ Coverage is split into seventeen scenarios across five categories. Seven scenari
 
 ### Coverage Boundary
 
-The mode must create skill artifacts from the selected standalone or parent path. It must leave existing-document quality audits to `sk-create-quality-control`. It must keep one advisor identity at a parent hub and must not claim compiled serving from a fresh `ready` manifest. Its leaf-route replay must call no model and its replay verdict must stop when the prose arm covers too few gold rows. The catalog mode must place a new catalog in `references/feature-catalog/` with `feature-catalog.md` as root and `<category>.md` as the default detail home, keep one heading per feature, link each root entry to its heading anchor, and keep each category file within 40,000 bytes.
+The mode must create skill artifacts from the selected standalone or parent path. It must leave existing-document quality audits to `sk-create-quality-control`. It must keep one advisor identity at a parent hub and must not claim compiled serving from a fresh `ready` manifest. Its leaf-route replay must call no model and its replay verdict must stop when the prose arm covers too few gold rows. The catalog mode must place a new catalog in `references/feature-catalog/` with `feature-catalog.md` as index and `features.md` or `features--<subject>.md` as detail files, keep one heading per feature, link each root entry to its heading anchor, and keep each detail file within 40,000 bytes.
 
 ---
 
@@ -50,7 +50,7 @@ The mode must create skill artifacts from the selected standalone or parent path
 3. Use a clean target path for scaffold scenarios and record the recovery path.
 4. Keep generated files under the correct producer and do not hand-edit generated manifests.
 5. A scenario may end as `SKIP` only when a named sandbox or runtime blocker prevents execution.
-6. Catalog scenarios read `references/catalog/catalog-workflow.md` for the layout rules before authoring or validating a catalog. A new catalog lives at `references/feature-catalog/feature-catalog.md` with category files at `references/feature-catalog/<category>.md`. Each category file stays within 40,000 bytes.
+6. Catalog scenarios read `references/catalog/catalog-workflow.md` for the layout rules before authoring or validating a catalog. A new catalog lives at `references/feature-catalog/feature-catalog.md` with detail files at `references/feature-catalog/features--<subject>.md`. Each detail file stays within 40,000 bytes.
 
 ---
 
@@ -223,7 +223,7 @@ Desired user-visible outcome: a per-row reading of the skill's distance from the
 #### Test Execution
 
 > **Feature File:** [SKL-009](standalone-skill/check-a-skill-against-the-skilled-format.md)
-> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/features--skill-format.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -244,7 +244,7 @@ Desired user-visible outcome: a skill on the current Skilled shape with the rout
 #### Test Execution
 
 > **Feature File:** [SKL-010](standalone-skill/convert-an-older-skilled-skill.md)
-> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/features--skill-format.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -265,7 +265,7 @@ Desired user-visible outcome: a converted skill that passes both gates, keeps ev
 #### Test Execution
 
 > **Feature File:** [SKL-011](standalone-skill/convert-a-plain-skill.md)
-> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/features--skill-format.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -286,7 +286,7 @@ Desired user-visible outcome: a refusal the operator can act on, with the tree u
 #### Test Execution
 
 > **Feature File:** [SKL-012](standalone-skill/refuse-a-hub-candidate.md)
-> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/features--skill-format.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -372,7 +372,7 @@ Desired user-visible outcome: the per-hub replay counts and a plain statement th
 #### Test Execution
 
 > **Feature File:** [SKL-008](parent-hub/replay-stage-two-leaf-routes.md)
-> **Catalog:** [leaf-route-replay](../../references/feature-catalog/features.md#leaf-route-replay) in the sk-doc hub catalog.
+> **Catalog:** [leaf-route-replay](../../references/feature-catalog/features--modes-and-routing.md#leaf-route-replay) in the sk-doc hub catalog.
 
 ---
 
@@ -382,15 +382,15 @@ Desired user-visible outcome: the per-hub replay counts and a plain statement th
 
 #### Description
 
-Verify that a new catalog uses `references/feature-catalog/feature-catalog.md` as the root index and `references/feature-catalog/<category>.md` as the default detail home, with one heading per feature and a root link to each heading anchor.
+Verify that a new catalog uses `references/feature-catalog/feature-catalog.md` as the index and `references/feature-catalog/features--<subject>.md` as the default detail home, with one heading per feature and a root link to each heading anchor.
 
 #### Scenario Contract
 
-Prompt: `Create a feature catalog for this skill. Start with the root index at references/feature-catalog/feature-catalog.md, define descriptive categories and put each feature detail in a category file at references/feature-catalog/<category>.md.`
+Prompt: `Create a feature catalog for this skill. Start with the index at references/feature-catalog/feature-catalog.md, define descriptive categories and put each feature detail in a detail file at references/feature-catalog/features--<subject>.md.`
 
-The mode should read `references/catalog/catalog-workflow.md` and both catalog templates, inspect the target surface, stabilize categories and slugs, author the root index first with H2 category headings and H3 feature entries, then create one category file per category with one H2 per feature matching the root H3 text. Each root entry links to `<category>.md#<feature-slug>`.
+The mode should read `references/catalog/catalog-workflow.md` and both catalog templates, inspect the target surface, stabilize categories and slugs, author the index first with a category table and one feature table per category, then create the detail files with one H2 per feature matching the index row text. Each index row links to `features--<subject>.md#<feature-slug>`.
 
-Desired user-visible outcome: a navigable current-state catalog with the root index and category files in `references/feature-catalog/`.
+Desired user-visible outcome: a navigable current-state catalog with the index and detail files in `references/feature-catalog/`.
 
 #### Test Execution
 
@@ -403,13 +403,13 @@ Desired user-visible outcome: a navigable current-state catalog with the root in
 
 #### Description
 
-Verify that every root link resolves to one heading anchor in a category file and every category file H2 appears in the root inventory.
+Verify that every root link resolves to one heading anchor in a detail file and every detail file H2 appears in the root inventory.
 
 #### Scenario Contract
 
-Prompt: `Check the feature catalog root against its category files. Find missing links and orphaned headings in both directions, then report the exact files that need repair.`
+Prompt: `Check the feature catalog root against its detail files. Find missing links and orphaned headings in both directions, then report the exact files that need repair.`
 
-The mode should read the root index and each category file, resolve every root link to its target file and heading anchor, compare the root-link set with the category-file heading set, and report any mismatch before publication.
+The mode should read the index and each detail file, resolve every root link to its target file and heading anchor, compare the index-link set with the detail-file heading set, and report any mismatch before publication.
 
 Desired user-visible outcome: a precise parity report that names every mismatch.
 
@@ -447,15 +447,15 @@ Desired user-visible outcome: a concise catalog entry with a clear validation li
 
 #### Description
 
-Verify that the root index and each category file are validated with the shared validator and the package validator from the repository root.
+Verify that the index and each detail file are validated with the shared validator and the package validator from the repository root.
 
 #### Scenario Contract
 
-Prompt: `Validate this feature catalog from the repository root. Run the shared validator on the root and a category file, then run the package validator for cross-file parity and source-path checks.`
+Prompt: `Validate this feature catalog from the repository root. Run the shared validator on the root and a detail file, then run the package validator for cross-file parity and source-path checks.`
 
-The mode should run `validate_document.py` on `references/feature-catalog/feature-catalog.md` and on a category file at `references/feature-catalog/<category>.md`, then run `validate_catalog_package.py` for cross-file rules.
+The mode should run `validate_document.py` on `references/feature-catalog/feature-catalog.md` and on a detail file at `references/feature-catalog/features--<subject>.md`, then run `validate_catalog_package.py` for cross-file rules.
 
-Desired user-visible outcome: structural and cross-file checks that exercise the category file contract.
+Desired user-visible outcome: structural and cross-file checks that exercise the detail file contract.
 
 #### Test Execution
 
@@ -470,13 +470,13 @@ Desired user-visible outcome: structural and cross-file checks that exercise the
 
 #### Description
 
-Verify that every feature claim has a real implementation row and a validation or test anchor in its category file section.
+Verify that every feature has a real code row and a test or playbook row, or the line `No test.`, in its Source table.
 
 #### Scenario Contract
 
-Prompt: `Document this shipped feature in the catalog. Add an Implementation table and a Validation And Tests table with real stable paths in the category file section. Do not use placeholders.`
+Prompt: `Document this shipped feature in the catalog. Add a Source table with real stable paths for the code and the tests in its detail file section. Do not use placeholders.`
 
-The mode should read the snippet template, fill the Implementation table with `File | Layer | Role` rows and the Validation And Tests table with `File | Type | Role` rows using canonical Type values, then check that every cited path exists.
+The mode should read the snippet template, fill the Source table with `File | Type | Role` rows using the allowed types, then check that every cited path exists.
 
 Desired user-visible outcome: a catalog section that a reviewer can verify without guessing.
 
@@ -491,15 +491,15 @@ Desired user-visible outcome: a catalog section that a reviewer can verify witho
 
 #### Description
 
-Verify that category file names and feature heading slugs are treated as linkable interfaces and are not renamed without a deliberate migration.
+Verify that detail file names and feature heading slugs are treated as linkable interfaces and are not renamed without a deliberate migration.
 
 #### Scenario Contract
 
-Prompt: `Review these proposed catalog renames. Keep published category file names and feature heading slugs stable unless the change includes a deliberate link migration. Explain why the root index owns display order.`
+Prompt: `Review these proposed catalog renames. Keep published detail file names and feature heading slugs stable unless the change includes a deliberate link migration. Explain why the index owns display order.`
 
-The mode should refuse numeric prefixes as a sorting shortcut, keep category file names and heading slugs as bare kebab-case, and require a migration that updates every referrer for a genuine rename.
+The mode should refuse numeric prefixes as a sorting shortcut, keep detail file names and heading slugs as bare kebab-case, and require a migration that updates every referrer for a genuine rename.
 
-Desired user-visible outcome: stable links and a root index that controls display order.
+Desired user-visible outcome: stable links and a index that controls display order.
 
 #### Test Execution
 
@@ -520,9 +520,10 @@ Desired user-visible outcome: stable links and a root index that controls displa
 | `.skilled/commands/doctor/scripts/tests/sk-skill-check.test.cjs` | The thirteen rows, the fleet form, the JSON shape, the exit statuses and the fixtures for a plain, pre-migration, canon, dual-declaration and outside-root skill | SKL-009 and SKL-012 |
 | `.skilled/commands/doctor/scripts/tests/sk-skill-convert.test.cjs` | The golden router move, idempotence, the refusals, no-replace, the rollback, the preservation check and the temp-repo integration cases | SKL-010, SKL-011 and SKL-012 |
 | `.skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py` | Root-to-leaf bijection, source path existence, validation taxonomy, heading parity and package discovery | FCR-001, FCR-002, FCR-003 and FCR-006 |
-| `.skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_consolidate_catalog.py` | Catalog consolidation from one-file-per-feature to the category-file layout | FCR-001 and FCR-002 |
+| `.skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_consolidate_catalog.py` | Catalog consolidation from one-file-per-feature to the flat layout | FCR-001 and FCR-002 |
+| `.skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_catalog_layout.py` | The reading layout: tables, one Source table, moved detail and links that follow a feature | FCR-001 and FCR-003 |
 | `.skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_validator_fixtures.py` | Paired positive and negative fixtures for each package validator rule | FCR-002, FCR-003 and FCR-006 |
-| `.skilled/skills/sk-doc/shared/scripts/validate_document.py` | Single-file structure and Validation And Tests table taxonomy for root and category files | FCR-001 and FCR-006 |
+| `.skilled/skills/sk-doc/shared/scripts/validate_document.py` | Single-file structure for the index and detail files | FCR-001 and FCR-006 |
 | `.skilled/skills/sk-doc/shared/scripts/check_no_hyphenated_catalog_content.py` | Kebab-case naming guard for new catalog content | FCR-001 and FCR-004 |
 
 The gates prove file and schema state. They do not by themselves prove that a new mode is reachable from every routing surface or that a ready manifest serves compiled traffic.
@@ -531,7 +532,7 @@ The gates prove file and schema state. They do not by themselves prove that a ne
 
 ## 13. FEATURE CATALOG CROSS-REFERENCE INDEX
 
-This package has no feature catalog of its own. The root index below is the source of scenario membership.
+This package has no feature catalog of its own. The index below is the source of scenario membership.
 
 | Feature ID | Feature Name | Category | Feature File |
 |---|---|---|---|

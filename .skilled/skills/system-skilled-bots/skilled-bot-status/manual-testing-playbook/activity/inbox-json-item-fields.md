@@ -1,7 +1,7 @@
 ---
 title: "BOT-041 -- The JSON inbox carries 27 fields and hides an answered item until all is asked"
 description: "This scenario proves that `bots inbox --json` prints each open and expired item with its 27 fields, that an answered item is absent until `--all` is passed, and that an item whose expiry has passed reads `expired`."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-041 -- The JSON inbox carries 27 fields and hides an answered item until all is asked
@@ -148,7 +148,7 @@ The park line with its exit, both JSON reads with their exits, the printed key l
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `activity/inbox-json-item-fields.md` | Canonical per-feature execution contract |
-| [Activity report](../../references/feature-catalog/feature-catalog.md#activity-report) | Feature-catalog source describing the implementation contract |
+| [Activity report](../../references/feature-catalog/features.md#activity-report) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

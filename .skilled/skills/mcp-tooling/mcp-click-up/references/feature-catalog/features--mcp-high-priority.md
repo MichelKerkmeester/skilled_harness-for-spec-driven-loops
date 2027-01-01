@@ -1,7 +1,7 @@
 ---
-title: "mcp-click-up: OFFICIAL CLICKUP MCP: HIGH PRIORITY (10 TOOLS)"
-description: "Feature catalog for the OFFICIAL CLICKUP MCP: HIGH PRIORITY (10 TOOLS) category of the mcp-click-up skill."
-version: 1.1.4.0
+title: "mcp-click-up: OFFICIAL CLICKUP MCP: High priority (10 tools)"
+description: "Feature catalog for the official ClickUp MCP: high priority (10 tools) category of the mcp-click-up skill."
+version: 1.1.5.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -48,17 +48,17 @@ trigger_phrases:
   - "change task list"
 ---
 
-# mcp-click-up: OFFICIAL CLICKUP MCP: HIGH PRIORITY (10 TOOLS)
+# mcp-click-up: OFFICIAL CLICKUP MCP: High priority (10 tools)
 
-Task create, read, update and delete, task search and filtering, comments, and the connection smoke test.
+[All features](feature-catalog.md) · [clickup_create_task](#clickup_create_task) · [clickup_get_task](#clickup_get_task) · [clickup_update_task](#clickup_update_task) · [clickup_delete_task](#clickup_delete_task) · [clickup_filter_tasks](#clickup_filter_tasks) · [clickup_search](#clickup_search) · [clickup_get_workspace_hierarchy](#clickup_get_workspace_hierarchy) · [clickup_create_comment](#clickup_create_comment) · [clickup_get_task_comments](#clickup_get_task_comments) · [clickup_move_task](#clickup_move_task)
+
+---
 
 ## clickup_create_task
 
-Create one task in a list, with a markdown description, assignees, tags, dates and custom fields.
-
 > **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_create_task` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
 
-Create a task in a ClickUp list. Requires name and list_id, always ask the user which list. Supports assignees (user IDs, emails, usernames, or "me") and task_type by name.
+Add a task to a ClickUp list. Ask the user which list it belongs in, and use this tool when the description carries markdown.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -78,72 +78,79 @@ Create a task in a ClickUp list. Requires name and list_id, always ask the user 
 | `task_type` | string | no | Name of the task type (e.g., 'Bug', 'Feature', 'Milestone'). The type must exist in the workspace. If not specified, the default task type will be used. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+### How it works
 
-`cupt add` creates a task but sends only the plain `description` field, which ClickUp shows as literal markdown, so a task whose description carries markdown goes through this tool. Ask the user which list the task belongs in. Put any markdown in `markdown_description`, because ClickUp renders it as rich text. `priority` is one of `urgent`, `high`, `normal` or `low`, and dates use `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`. Pass `parent` to create a subtask, and `custom_fields` as `[{id, value}]` to set field values on create. Tags must already exist in the space. The server has no bulk-create tool, so create several tasks with one call each inside a single `call_tool_chain`.
+- `name` and `list_id` are required.
+- `cupt add` creates a task but sends only the plain `description` field, which ClickUp shows as literal markdown. Put any markdown in `markdown_description`, because ClickUp renders it as rich text.
+- `priority` is one of `urgent`, `high`, `normal` or `low`. Dates use `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`.
+- Pass `parent` to create a subtask. Pass `custom_fields` as `[{id, value}]` to set field values on create.
+- Assignees take user IDs, emails, usernames or "me". Use `clickup_resolve_assignees` to convert them to user IDs.
+- `task_type` takes a type name such as 'Bug', 'Feature' or 'Milestone'. The type must exist in the workspace. Omit it to use the default task type.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+- Tags must already exist in the space.
+- The server has no bulk-create tool. Create several tasks with one call each inside a single `call_tool_chain`.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/mcp-task-crud/create-task.md` | Manual playbook | Scenario that exercises this tool |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+| `manual-testing-playbook/mcp-task-crud/create-task.md` | Playbook | Creates a test task in a list and checks the returned task ID |
 
 ### Related
 
-- [clickup_update_task](#clickup_update_task): clickup_update_task
-- [clickup_get_list](features--mcp-lists-and-folders.md#clickup_get_list): clickup_get_list
+- [clickup_update_task](#clickup_update_task)
+- [clickup_get_list](features--mcp-lists-and-folders.md#clickup_get_list)
+
+---
 
 ## clickup_get_task
 
-Read one task by ID, including custom IDs such as `DEV-1234`.
-
-Read one task by ID, including custom IDs such as `DEV-1234`.
-
 > **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_get_task` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
 
-Retrieve a ClickUp task by ID (supports custom IDs like 'DEV-1234'). Returns a compact summary by default, core fields are always included, large sections appear as counts only (e.g. custom_fields_count: 3). Use include to fetch full data for specific sections: include: ["custom_fields", "description"]. Set expand_statuses=true to list valid statuses for update_task. URL disambiguation: a bare /t/<id> or /t/<workspace>/<id> ClickUp URL is a task, but in chat thread URLs (/v/cn/<channel_id>/t/<id> or /chat/r/<channel_id>/t/<id>) the trailing id is a chat MESSAGE id, use clickup_get_chat_message_replies for those.
+Fetch a task by its ID. Custom IDs like 'DEV-1234' work too.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `task_id` | string | yes | Task ID (supports custom IDs like 'DEV-1234') |
-| `include` | array | no | Sections to return in full. Without this, large sections appear as counts (e.g. custom_fields_count: 3). Available: attachments (metadata only, id, title, extension, mimetype, size, date, source; use clickup_download_task_attachment to get a download URL), checklists (items + completion), custom_fields (field values), dependencies (blocking/waiting-on relationships), description (full text, summary truncates at 10k chars), linked_tasks (linked task IDs), subtasks (triggers subtask fetch from API), watchers (watching users). |
+| `include` | array | no | Sections to return in full. Without this, large sections appear as counts (e.g. custom_fields_count: 3). Available: attachments (metadata only, id, title, extension, mimetype, size, date, source. Use clickup_download_task_attachment to get a download URL), checklists (items + completion), custom_fields (field values), dependencies (blocking/waiting-on relationships), description (full text, summary truncates at 10k chars), linked_tasks (linked task IDs), subtasks (triggers subtask fetch from API), watchers (watching users). |
 | `expand_statuses` | boolean | no | When true, returns the full set of statuses configured on the task's list (including any inherited from the parent folder or space) under `available_statuses`. Use to discover which status values can be assigned via update_task. Off by default to keep responses lean. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+### How it works
 
-The default response is a compact summary, and large sections appear only as counts. Ask for sections in full with `include`, for example `["description", "custom_fields", "checklists", "dependencies"]`. This is the only way to read checklists, which no tool on the server can edit, and dependencies, which `clickup_add_task_dependency` and `clickup_remove_task_dependency` edit. Set `expand_statuses: true` to see which statuses `clickup_update_task` can set. For daily reads, `cupt show <id> --json` is quicker.
+- The default response is a compact summary. Core fields are always included, and large sections appear as counts only, for example `custom_fields_count: 3`.
+- Ask for sections in full with `include`, for example `["description", "custom_fields", "checklists", "dependencies"]`.
+- This is the only way to read dependencies, which `clickup_add_task_dependency` and `clickup_remove_task_dependency` edit.
+- Set `expand_statuses: true` to see which statuses `clickup_update_task` can set.
+- For daily reads, `cupt show <id> --json` is quicker.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+- No tool on the server can edit checklists. `include` is the only way to read them.
+- A bare /t/<id> or /t/<workspace>/<id> ClickUp URL is a task. In chat thread URLs (/v/cn/<channel_id>/t/<id> or /chat/r/<channel_id>/t/<id>) the trailing ID is a chat message ID. Use `clickup_get_chat_message_replies` for those.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/mcp-task-crud/get-task.md` | Manual playbook | Scenario that exercises this tool |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+| `manual-testing-playbook/mcp-task-crud/get-task.md` | Playbook | Reads back the task created in the create scenario, with its description |
 
 ### Related
 
-- [clickup_update_task](#clickup_update_task): clickup_update_task
-- [clickup_download_task_attachment](features--mcp-docs-and-files.md#clickup_download_task_attachment): clickup_download_task_attachment
+- [clickup_update_task](#clickup_update_task)
+- [clickup_download_task_attachment](features--mcp-docs-and-files.md#clickup_download_task_attachment)
+
+---
 
 ## clickup_update_task
 
-Change task fields: name, markdown description, status, priority, dates, assignees, type and custom fields.
-
 > **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_update_task` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
 
-Update task properties. Requires task_id and at least one field to change. Supports assignees (user IDs, emails, usernames, or "me"), custom fields as [{id, value}], and task_type by name (or 'none' to reset).
+Change one or more fields on an existing task. Pass `task_id` and at least one field to change.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -160,67 +167,68 @@ Update task properties. Requires task_id and at least one field to change. Suppo
 | `task_type` | string | no | To change the task type, pass the type name as a string (e.g., 'Bug', 'Feature', 'Milestone'). The type must exist in the workspace. To revert to the default 'Task' type, pass 'none'. Omit entirely to leave unchanged. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+### How it works
 
-Pass `task_id` and at least one field. Use `markdown_description` for markdown, since the server has no plain or `markdown_content` alternative. Custom field values go in `custom_fields` as `[{id, value}]`, which replaces the old single-field setter. Discover field IDs with `clickup_get_custom_fields` and valid statuses with `clickup_get_task` plus `expand_statuses`. To mark a task done, prefer `cupt done`, which resolves the closed status per list and has a dry run.
+- Custom field values go in `custom_fields` as `[{id, value}]`, which replaces the old single-field setter.
+- Discover field IDs with `clickup_get_custom_fields` and valid statuses with `clickup_get_task` plus `expand_statuses`.
+- To mark a task done, prefer `cupt done`, which resolves the closed status per list and has a dry run.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+- The server has no plain or `markdown_content` alternative for the description. Use `markdown_description` for markdown.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/mcp-task-crud/update-task.md` | Manual playbook | Scenario that exercises this tool |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+| `manual-testing-playbook/mcp-task-crud/update-task.md` | Playbook | Changes the test task's status to a valid value |
 
 ### Related
 
-- [clickup_get_task](#clickup_get_task): clickup_get_task
-- [clickup_get_custom_fields](features--mcp-docs-and-files.md#clickup_get_custom_fields): clickup_get_custom_fields
+- [clickup_get_task](#clickup_get_task)
+- [clickup_get_custom_fields](features--mcp-docs-and-files.md#clickup_get_custom_fields)
+
+---
 
 ## clickup_delete_task
 
-Delete a task permanently.
-
 > **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_delete_task` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
 
-Delete a task by task_id (supports custom IDs like 'DEV-1234'). Always confirm the task_id with the user before deleting.
+Remove a task from ClickUp. Always confirm the task ID with the user before the call.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `task_id` | string | yes | Task ID to delete (supports custom IDs like 'DEV-1234') |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+### How it works
 
-This cannot be undone from the MCP. Confirm the task ID with the user before the call, and use it only on throwaway or confirmed duplicate tasks.
+- Pass `task_id`. Custom IDs like 'DEV-1234' work too.
+- Use it only on throwaway or confirmed duplicate tasks.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+- This cannot be undone from the MCP.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/mcp-task-crud/delete-task.md` | Manual playbook | Scenario that exercises this tool |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+| `manual-testing-playbook/mcp-task-crud/delete-task.md` | Playbook | Deletes the throwaway test task |
 
 ### Related
 
-- [clickup_get_task](#clickup_get_task): clickup_get_task
+- [clickup_get_task](#clickup_get_task)
+
+---
 
 ## clickup_filter_tasks
 
-List tasks that match field filters: tags, lists, folders, spaces, statuses, assignees, dates and custom fields.
-
 > **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_filter_tasks` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
 
-Retrieve tasks with combined filters (tags, lists, folders, spaces, statuses, assignees, due date range, completion date range, custom field values). Multiple values within a filter use OR logic; across filters, AND logic applies (custom_fields entries also AND together). Best for filtering tasks by structured field values. For text/keyword search across all workspace content, use search instead. Custom field filters need field IDs, discover them with clickup_get_custom_fields. Results are paginated at 100 tasks per page: the response includes has_more and next_page, and when has_more is true you MUST call again with page set to next_page (repeating until has_more is false) to retrieve every matching task, a single call is not guaranteed to be complete. Assignees must be numeric user IDs, use clickup_resolve_assignees to convert names/emails/"me". Date filters use YYYY-MM-DD. For a single task by ID, use clickup_get_task.
+List tasks that match field filters. Combine tags, lists, folders, spaces, statuses, assignees, due date ranges, completion date ranges and custom field values.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -242,34 +250,39 @@ Retrieve tasks with combined filters (tags, lists, folders, spaces, statuses, as
 | `custom_fields` | array | no | Filter by custom field values. Entries combine with AND (and with all other filters). |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+### How it works
 
-Values inside one filter combine with OR, and different filters combine with AND. Assignees must be numeric user IDs, so convert names, emails or `me` with `clickup_resolve_assignees` first. Each page returns up to 100 tasks. Keep requesting `page` while the response says `has_more`. For a personal daily queue, `cupt list --json` is simpler. For keyword search across tasks, docs and chats, use `clickup_search`.
+- Values inside one filter combine with OR. Different filters combine with AND, and `custom_fields` entries also AND together.
+- Assignees must be numeric user IDs. Convert names, emails or `me` with `clickup_resolve_assignees` first.
+- Custom field filters need field IDs. Discover them with `clickup_get_custom_fields`.
+- Date filters use `YYYY-MM-DD`.
+- Each page returns up to 100 tasks. When the response says `has_more` is true, call again with `page` set to `next_page`. Keep going until `has_more` is false to retrieve every matching task, because a single call is not guaranteed to be complete.
+- For a personal daily queue, `cupt list --json` is simpler.
+- For a single task by ID, use `clickup_get_task`.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+- This filters by structured field values, not text. For keyword search across tasks, docs, chats and all other workspace content, use `clickup_search`.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/mcp-task-crud/filter-tasks.md` | Manual playbook | Scenario that exercises this tool |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+| `manual-testing-playbook/mcp-task-crud/filter-tasks.md` | Playbook | Lists the tasks in a list, including the test task |
 
 ### Related
 
-- [clickup_search](#clickup_search): clickup_search
-- [clickup_resolve_assignees](features--mcp-chat-and-people.md#clickup_resolve_assignees): clickup_resolve_assignees
+- [clickup_search](#clickup_search)
+- [clickup_resolve_assignees](features--mcp-chat-and-people.md#clickup_resolve_assignees)
+
+---
 
 ## clickup_search
 
-Keyword search across the workspace: tasks, docs, dashboards, attachments, whiteboards, chats and forms.
-
 > **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_search` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
 
-Search across all workspace content (tasks, docs, dashboards, attachments, whiteboards, chats, forms). Best for keyword/text matching across all content types. For filtering tasks by field values (status, priority, tags, dates), use filter_tasks instead. Supports filtering by assignees, creators, status, location, asset types, and date ranges. Date filters use YYYY-MM-DD or YYYY-MM-DD HH:MM format in your timezone. Results are paginated: the response includes next_cursor whenever more results exist. When next_cursor is present you MUST call search again with that value in the cursor field (repeating until next_cursor is absent) to retrieve every match, a single call is not guaranteed to be complete.
+Search all workspace content by keyword. This covers tasks, docs, dashboards, attachments, whiteboards, chats and forms. It is also the quickest way to find a doc or page ID by name.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -280,34 +293,37 @@ Search across all workspace content (tasks, docs, dashboards, attachments, white
 | `cursor` | string | no | Pagination cursor from previous response. Use to fetch next page of results |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+### How it works
 
-Use this for text matching across content types. It is also the quickest way to find a doc or page ID by name. For filtering tasks by field values, use `clickup_filter_tasks` instead. Results page with `count` and `cursor`.
+- Use this for text matching across content types.
+- It supports filtering by assignees, creators, status, location, asset types and date ranges.
+- Date filters use `YYYY-MM-DD` or `YYYY-MM-DD HH:MM` in your timezone.
+- Results are paginated. The response includes `next_cursor` whenever more results exist, and results page with `count` and `cursor`.
+- When `next_cursor` is present, call search again with that value in the `cursor` field. Repeat until `next_cursor` is absent to retrieve every match, because a single call is not guaranteed to be complete.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+- For filtering tasks by field values such as status, priority, tags or dates, use `clickup_filter_tasks` instead.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/mcp-task-crud/search.md` | Manual playbook | Scenario that exercises this tool |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+| `manual-testing-playbook/mcp-task-crud/search.md` | Playbook | Finds the test task by keyword |
 
 ### Related
 
-- [clickup_filter_tasks](#clickup_filter_tasks): clickup_filter_tasks
-- [clickup_list_document_pages](features--mcp-docs-and-files.md#clickup_list_document_pages): clickup_list_document_pages
+- [clickup_filter_tasks](#clickup_filter_tasks)
+- [clickup_list_document_pages](features--mcp-docs-and-files.md#clickup_list_document_pages)
+
+---
 
 ## clickup_get_workspace_hierarchy
 
-Read the workspace structure: spaces, folders and lists, with paging and depth control.
-
 > **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_get_workspace_hierarchy` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
 
-Get workspace hierarchy (spaces, folders, lists) with pagination and depth control. Use only when you need the workspace structure, most tools resolve names automatically.
+Show the workspace structure: spaces, folders and lists. This call is the connection smoke test for the MCP route, because it needs no IDs.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -317,34 +333,33 @@ Get workspace hierarchy (spaces, folders, lists) with pagination and depth contr
 | `space_ids` | array | no | Filter to return only specific spaces by ID. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+### How it works
 
-This is the connection smoke test for the MCP route, because it needs no IDs. Most tools resolve list and folder names on their own, so call this only when you need the structure. Limit the output with `max_depth` or `space_ids` on large workspaces.
+- Limit the output with `max_depth` or `space_ids` on large workspaces.
 
-### Implementation
+### Limits
 
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+- Most tools resolve list and folder names on their own, so call this only when you need the structure.
 
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/mcp-task-crud/get-workspace-hierarchy.md` | Manual playbook | Scenario that exercises this tool |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+| `manual-testing-playbook/mcp-task-crud/get-workspace-hierarchy.md` | Playbook | Answers a hierarchy call, which proves the MCP route and the OAuth sign-in work |
 
 ### Related
 
-- [clickup_get_list](features--mcp-lists-and-folders.md#clickup_get_list): clickup_get_list
-- [clickup_get_folder](features--mcp-lists-and-folders.md#clickup_get_folder): clickup_get_folder
+- [clickup_get_list](features--mcp-lists-and-folders.md#clickup_get_list)
+- [clickup_get_folder](features--mcp-lists-and-folders.md#clickup_get_folder)
+
+---
 
 ## clickup_create_comment
 
-Post a comment or threaded reply on a task, list or view, with markdown support.
-
 > **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_create_comment` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
 
-Create a comment or threaded reply on a task, list, or view. Supports Markdown (headings, bold, code blocks, tables). Use entity_type + entity_id for the target entity. Provide reply_to_id for a threaded reply.
+Post a comment on a task, list or view, or reply to an existing comment. Comments support Markdown, including headings, bold, code blocks and tables.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -356,34 +371,31 @@ Create a comment or threaded reply on a task, list, or view. Supports Markdown (
 | `assignee` | number | no | User ID to assign the comment to. Use clickup_resolve_assignees to convert email, username, or "me" to user ID if needed. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+### How it works
 
-Set `entity_type` (`task`, `list` or `view`) and `entity_id`. Pass `reply_to_id` for a threaded reply. For a plain note on a task, `cupt note <id> "text"` is shorter.
+- Set `entity_type` (`task`, `list` or `view`) and `entity_id` for the target entity.
+- Pass `reply_to_id` for a threaded reply.
+- For a plain note on a task, `cupt note <id> "text"` is shorter.
 
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/mcp-task-crud/task-comments.md` | Manual playbook | Scenario that exercises this tool |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+| `manual-testing-playbook/mcp-task-crud/task-comments.md` | Playbook | Posts a comment on the test task and reads it back |
 
 ### Related
 
-- [clickup_get_task_comments](#clickup_get_task_comments): clickup_get_task_comments
-- [clickup_update_comment](features--mcp-tasks-and-time.md#clickup_update_comment): clickup_update_comment
+- [clickup_get_task_comments](#clickup_get_task_comments)
+- [clickup_update_comment](features--mcp-tasks-and-time.md#clickup_update_comment)
+
+---
 
 ## clickup_get_task_comments
 
-List a task's comments, with a reply count per comment.
-
 > **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_get_task_comments` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
 
-Get task comments with reply_count per comment. Use clickup_get_threaded_comments for replies when reply_count > 0. Supports pagination via start/start_id.
+Read the comments on a task. Each comment carries a reply count, so you can see which comments have replies.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -392,34 +404,31 @@ Get task comments with reply_count per comment. Use clickup_get_threaded_comment
 | `start_id` | string | no | Comment ID to start from. Used together with start for pagination. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+### How it works
 
-Fetch replies with `clickup_get_threaded_comments` when `reply_count` is above zero. Page with `start` and `start_id`. `cupt notes <id>` covers the same read for daily use.
+- Fetch replies with `clickup_get_threaded_comments` when `reply_count` is above zero.
+- Page with `start` and `start_id`.
+- `cupt notes <id>` covers the same read for daily use.
 
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/mcp-task-crud/task-comments.md` | Manual playbook | Scenario that exercises this tool |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+| `manual-testing-playbook/mcp-task-crud/task-comments.md` | Playbook | Lists the comments on the test task, including the posted comment |
 
 ### Related
 
-- [clickup_get_threaded_comments](features--mcp-tasks-and-time.md#clickup_get_threaded_comments): clickup_get_threaded_comments
-- [clickup_create_comment](#clickup_create_comment): clickup_create_comment
+- [clickup_get_threaded_comments](features--mcp-tasks-and-time.md#clickup_get_threaded_comments)
+- [clickup_create_comment](#clickup_create_comment)
+
+---
 
 ## clickup_move_task
 
-Move a task to a different home list.
-
 > **Live name (2026-10-08).** Call it as `clickup_official.clickup_official_clickup_move_task` in Code Mode. The parameter table comes from the server's own schema, captured when the hosted server registered 61 tools on that date.
 
-Move a task to a new home list. Requires task_id and list_id (supports custom IDs). Use clickup_get_list to resolve list names.
+Change which list a task lives in. Pass `task_id` and the destination `list_id`.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
@@ -427,23 +436,21 @@ Move a task to a new home list. Requires task_id and list_id (supports custom ID
 | `list_id` | string | yes | ID of the destination list to move the task into. Use clickup_get_list to find the list ID from a list name if needed. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 
-### How It Works
+### How it works
 
-Pass `task_id` and the destination `list_id`. Resolve a list name with `clickup_get_list`. To keep the home list and also show the task elsewhere, use `clickup_add_task_to_list`.
+- Resolve a list name with `clickup_get_list`, and find a task ID by name with `clickup_search`.
+- To keep the home list and also show the task elsewhere, use `clickup_add_task_to_list`.
+- Confirm the call with `tool_info()` before first use.
 
-### Implementation
-
-| File | Layer | Role |
-|------|-------|------|
-| `clickup_official` | MCP | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
-
-### Validation And Tests
+### Source
 
 | File | Type | Role |
-|------|------|------|
-| `manual-testing-playbook/` | Manual playbook | No dedicated scenario. Confirm the call with `tool_info()` before first use |
+|---|---|---|
+| `clickup_official` | Code | Official ClickUp MCP via Code Mode, `npx -y mcp-remote https://mcp.clickup.com/mcp` (stdio), OAuth sign-in, registered in `.utcp_config.json` |
+
+No test.
 
 ### Related
 
-- [clickup_add_task_to_list](features--mcp-tasks-and-time.md#clickup_add_task_to_list): clickup_add_task_to_list
-- [clickup_get_list](features--mcp-lists-and-folders.md#clickup_get_list): clickup_get_list
+- [clickup_add_task_to_list](features--mcp-tasks-and-time.md#clickup_add_task_to_list)
+- [clickup_get_list](features--mcp-lists-and-folders.md#clickup_get_list)

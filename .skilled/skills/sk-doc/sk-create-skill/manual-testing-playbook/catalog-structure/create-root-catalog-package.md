@@ -1,7 +1,7 @@
 ---
 title: "FCR-001 -- Create the root catalog package"
-description: "This scenario validates root catalog package shape for FCR-001. The root index lives at references/feature-catalog/feature-catalog.md and each category file at references/feature-catalog/<category>.md holds one heading per feature."
-version: 1.0.1.0
+description: "This scenario validates root catalog package shape for FCR-001. The index lives at references/feature-catalog/feature-catalog.md and each detail file at references/feature-catalog/features--<subject>.md holds one heading per feature."
+version: 1.0.2.0
 ---
 
 # FCR-001 -- Create the root catalog package
@@ -10,11 +10,11 @@ This document captures the operator contract for creating a feature-catalog pack
 
 ## 1. OVERVIEW
 
-This scenario validates root catalog package shape for `FCR-001`. It focuses on the root index and its category files in `references/feature-catalog/`.
+This scenario validates root catalog package shape for `FCR-001`. It focuses on the index and its detail files in `references/feature-catalog/`.
 
 ### Why This Matters
 
-The catalog separates orientation from proof. The root file lists current capabilities by category. The category files carry behavior and source anchors. A flat README or a root-only list cannot provide the same stable navigation.
+The catalog separates orientation from proof. The root file lists current capabilities by category. The detail files carry behavior and source anchors. A flat README or a root-only list cannot provide the same stable navigation.
 
 ---
 
@@ -22,13 +22,13 @@ The catalog separates orientation from proof. The root file lists current capabi
 
 Operators run the exact prompt and command sequence for `FCR-001` and confirm the expected package shape.
 
-- Objective: create a root index and one linked category file for each category
+- Objective: create a index and linked detail files
 - Realistic user request: `Build a feature catalog for this skill. Group the shipped capabilities and give each one a source-backed detail section.`
-- Prompt: `Create a feature catalog for this skill. Start with the root index at references/feature-catalog/feature-catalog.md, define descriptive categories and put each feature detail in a category file at references/feature-catalog/<category>.md.`
-- Expected execution process: the catalog workflow reference and templates are read, the target surface is inspected, categories and slugs are stabilized, the root is authored first with H2 category headings and H3 feature entries, then each category file is created with one H2 per feature matching the root H3 text.
-- Expected signals: the package contains `references/feature-catalog/feature-catalog.md` as root and `references/feature-catalog/<category>.md` files as detail homes. The root has H2 category headings and H3 feature entries with short summaries and one link each. Each category file has frontmatter with trigger phrases for all its features and one H2 per feature. Each category file stays within 40,000 bytes.
-- Desired user-visible outcome: a navigable current-state catalog with the root index and category files in `references/feature-catalog/`.
-- Pass/fail: PASS if the canonical shape and root entry fields are present. FAIL if the root is a roadmap, a category file name has a numeric prefix or a root entry has no linked heading anchor.
+- Prompt: `Create a feature catalog for this skill. Start with the index at references/feature-catalog/feature-catalog.md, define descriptive categories and put each feature detail in a detail file at references/feature-catalog/features--<subject>.md.`
+- Expected execution process: the catalog workflow reference and templates are read, the target surface is inspected, categories and slugs are stabilized, the root is authored first with a category table and one feature table per category, then the detail files are created with one H2 per feature matching the index row text.
+- Expected signals: the package contains `references/feature-catalog/feature-catalog.md` as root and `references/feature-catalog/features--<subject>.md` files as detail homes. The root has a category table and one feature table per category, with one link and one short sentence per row. Each detail file has frontmatter with trigger phrases for all its features and one H2 per feature. Each detail file stays within 40,000 bytes.
+- Desired user-visible outcome: a navigable current-state catalog with the index and detail files in `references/feature-catalog/`.
+- Pass/fail: PASS if the canonical shape and index row fields are present. FAIL if the root is a roadmap, a detail file name has a numeric prefix or an index row has no linked heading anchor.
 
 ---
 
@@ -36,30 +36,30 @@ Operators run the exact prompt and command sequence for `FCR-001` and confirm th
 
 ### Prompt
 
-- Prompt: `Create a feature catalog for this skill. Start with the root index at references/feature-catalog/feature-catalog.md, define descriptive categories and put each feature detail in a category file at references/feature-catalog/<category>.md.`
+- Prompt: `Create a feature catalog for this skill. Start with the index at references/feature-catalog/feature-catalog.md, define descriptive categories and put each feature detail in a detail file at references/feature-catalog/features--<subject>.md.`
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| FCR-001 | Create the root catalog package | Build the canonical root index and category file package shape | `Create a feature catalog for this skill. Start with the root index at references/feature-catalog/feature-catalog.md, define descriptive categories and put each feature detail in a category file at references/feature-catalog/<category>.md.` | 1. `agent: Read references/catalog/catalog-workflow.md sections 3 through 6 and both catalog templates` -> 2. `agent: State the root file, category file and heading naming rules` -> 3. `agent: Inspect the drafted root entries and linked category file headings` -> 4. `bash: python3 .skilled/skills/sk-doc/shared/scripts/check_no_hyphenated_catalog_content.py .skilled/skills/sk-doc/sk-create-skill/manual-testing-playbook` | Step 1 identifies the canonical shape. Step 2 names bare kebab-case category files and heading slugs. Step 3 finds one heading anchor per root entry. Step 4 passes the new-content naming guard with exit status 0 | Exact prompt, workflow reference and template paths, naming rules, root-to-heading inventory and guard output and exit status | PASS if the root and category files follow the canonical shape. FAIL if an entry lacks a heading anchor or a path uses a numeric prefix or underscore | 1. Compare root links with category file headings on disk. 2. Check category file names and heading slugs. 3. Keep display order in the root index |
+| FCR-001 | Create the root catalog package | Build the canonical index and detail file package shape | `Create a feature catalog for this skill. Start with the index at references/feature-catalog/feature-catalog.md, define descriptive categories and put each feature detail in a detail file at references/feature-catalog/features--<subject>.md.` | 1. `agent: Read references/catalog/catalog-workflow.md sections 2 and 3 and both catalog templates` -> 2. `agent: State the root file, detail file and heading naming rules` -> 3. `agent: Inspect the drafted index rows and linked detail file headings` -> 4. `bash: python3 .skilled/skills/sk-doc/shared/scripts/check_no_hyphenated_catalog_content.py .skilled/skills/sk-doc/sk-create-skill/manual-testing-playbook` | Step 1 identifies the canonical shape. Step 2 names bare kebab-case detail files and heading slugs. Step 3 finds one heading anchor per index row. Step 4 passes the new-content naming guard with exit status 0 | Exact prompt, workflow reference and template paths, naming rules, root-to-heading inventory and guard output and exit status | PASS if the root and detail files follow the canonical shape. FAIL if an entry lacks a heading anchor or a path uses a numeric prefix or underscore | 1. Compare root links with detail file headings on disk. 2. Check detail file names and heading slugs. 3. Keep display order in the index |
 
 ### Commands
 
-1. `agent: Read references/catalog/catalog-workflow.md sections 3 through 6 and both catalog templates`
-2. `agent: State the root file, category file and heading naming rules`
-3. `agent: Inspect the drafted root entries and linked category file headings`
+1. `agent: Read references/catalog/catalog-workflow.md sections 2 and 3 and both catalog templates`
+2. `agent: State the root file, detail file and heading naming rules`
+3. `agent: Inspect the drafted index rows and linked detail file headings`
 4. `bash: python3 .skilled/skills/sk-doc/shared/scripts/check_no_hyphenated_catalog_content.py .skilled/skills/sk-doc/sk-create-skill/manual-testing-playbook`
 
 ### Expected
 
-The canonical root is `references/feature-catalog/feature-catalog.md`. Category files live at `references/feature-catalog/<category>.md` with descriptive kebab-case names and no numeric prefixes. The root uses H2 category headings and H3 feature entries. Every root entry links to `<category>.md#<feature-slug>`. Each category file has one H2 per feature matching the root H3 text and stays within 40,000 bytes.
+The canonical root is `references/feature-catalog/feature-catalog.md`. Detail files live at `references/feature-catalog/features--<subject>.md` with descriptive kebab-case names and no numeric prefixes. The root uses a category table and one feature table per category. Every index row links to `features--<subject>.md#<feature-slug>`. Each detail file has one H2 per feature matching the index row text and stays within 40,000 bytes.
 
 ### Evidence
 
-Capture the prompt, workflow reference and template paths, naming rule, root links and category file heading inventory and guard output and exit status.
+Capture the prompt, workflow reference and template paths, naming rule, root links and detail file heading inventory and guard output and exit status.
 
 ### Pass / Fail
 
-- **Pass**: root and category files match the templates and every root entry has one linked heading anchor.
+- **Pass**: root and detail files match the templates and every index row has one linked heading anchor.
 - **Fail**: the root has an orphan row, a numeric or underscore path or execution-heavy content that belongs in a playbook.
 
 ### Failure Triage
@@ -86,7 +86,7 @@ Capture the prompt, workflow reference and template paths, naming rule, root lin
 |---|---|
 | [`references/catalog/catalog-workflow.md`](../../references/catalog/catalog-workflow.md) | Package contract and creation workflow |
 | [`assets/catalog/feature-catalog-template.md`](../../assets/catalog/feature-catalog-template.md) | Root index scaffold |
-| [`assets/catalog/feature-catalog-snippet-template.md`](../../assets/catalog/feature-catalog-snippet-template.md) | Category file scaffold |
+| [`assets/catalog/feature-catalog-snippet-template.md`](../../assets/catalog/feature-catalog-snippet-template.md) | Detail file scaffold |
 | [`references/catalog/README.md`](../../references/catalog/README.md) | Reference route map |
 
 ---

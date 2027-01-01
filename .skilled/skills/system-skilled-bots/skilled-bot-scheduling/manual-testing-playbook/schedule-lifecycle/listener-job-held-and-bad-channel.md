@@ -1,7 +1,7 @@
 ---
 title: "BOT-291 -- A listener job installs held and a bad channel is refused"
 description: "This scenario validates the kept-alive listener job for `BOT-291`. It focuses on a first install of `listen:<channel>` held disabled and the refusal of a channel no listener job runs."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-291 -- A listener job installs held and a bad channel is refused
@@ -111,7 +111,7 @@ The install output with its exit, the job argument lines, the record's hold line
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/listener-job-held-and-bad-channel.md` | Canonical per-feature execution contract |
-| [launchd installer](../../references/feature-catalog/features.md#launchd-installer) | Feature-catalog source describing the implementation contract |
+| [launchd installer](../../references/feature-catalog/features--schedules.md#launchd-installer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

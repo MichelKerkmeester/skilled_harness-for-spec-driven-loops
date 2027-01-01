@@ -8,7 +8,7 @@ expected_intent: FIGMA_TO_CODE
 expected_resources:
   - references/figma-to-code.md
   - references/frontend-practice.md
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Figma frame check routing
@@ -136,7 +136,7 @@ Command transcript from steps 1 to 8, the resolved frontmatter block, the two pr
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface axis and the advisor-invisible `sk-code-frontend` surface this scenario routes |
+| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog/features--routing.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface axis and the advisor-invisible `sk-code-frontend` surface this scenario routes |
 
 ### Implementation And Test Anchors
 

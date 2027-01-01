@@ -1,7 +1,7 @@
 ---
 title: "BOT-036 -- A cron start fires at the slot computed from the current clock"
 description: "This scenario proves that a cron start two minutes from now parses into a summary, installs as a launchd job held disabled until it is enabled, fires once at that slot and writes a run record, and that a cron whose shortest period is under 900 seconds is refused by the checker with `routine-floor-15-minutes` and by the install's preflight with `routine-floor-15-minutes`."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-036 -- A cron start fires at the slot computed from the current clock
@@ -169,7 +169,7 @@ The computed slot line, the JSON row, the whole install output with its exit, th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `routines/cron-start-fires-at-computed-slot.md` | Canonical per-feature execution contract |
-| [Routine layer](../../references/feature-catalog/feature-catalog.md#routine-layer) | Feature-catalog source describing the implementation contract |
+| [Routine layer](../../references/feature-catalog/features--routines.md#routine-layer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

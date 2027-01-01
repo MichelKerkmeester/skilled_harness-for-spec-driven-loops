@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Complete |
+| **Status** | In Progress |
 | **Created** | 2026-12-31 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -85,7 +85,7 @@ Keep every documented feature while Skilled carries 111 catalog files instead of
 - The `sk-create-feature-catalog` mode becomes part of `sk-create-skill` after the rollout, as proposed by the operator on 2026-12-31. `/create:feature-catalog` stays as the entry point, and it still serves catalogs of apps that are not skills
 
 ### Out of Scope
-- Changing what a catalog says about a feature
+- New facts about a feature. Phase 10 changes the wording and the layout, on the operator's word of 2027-01-01
 - What a playbook scenario says, apart from its catalog links
 
 ### Files to Change
@@ -114,6 +114,7 @@ Keep every documented feature while Skilled carries 111 catalog files instead of
 | 7 | 007-loop-finish-the-feature-catalog/ | The loop that builds, checks and lands phases 1 to 6 | Complete |
 | 8 | 008-other-systems/ | 17 catalogs and the benchmark folders of six other systems | Complete |
 | 9 | 009-file-names/ | Detail files are named features.md or features--subject.md everywhere | Complete |
+| 10 | 010-reading-layout/ | Tables in the index and one short shape for each feature | In Progress |
 
 ### Phase Transition Rules
 
@@ -134,6 +135,7 @@ Keep every documented feature while Skilled carries 111 catalog files instead of
 | 006-merge-into-create-skill | 007-loop-finish-the-feature-catalog | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
 | 007-loop-finish-the-feature-catalog | 008-other-systems | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
 | 008-other-systems | 009-file-names | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
+| 009-file-names | 010-reading-layout | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
 <!-- /ANCHOR:phase-map -->
 
 ---

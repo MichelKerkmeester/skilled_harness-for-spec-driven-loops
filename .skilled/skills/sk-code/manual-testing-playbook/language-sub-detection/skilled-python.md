@@ -1,7 +1,7 @@
 ---
 title: "LS-002: SKILLED Python Sub-Detection"
 description: "Verify that within SKILLED surface, Python file extensions trigger loading of python/* references (not typescript, shell, or config)."
-version: 1.5.6.0
+version: 1.5.7.0
 ---
 
 # LS-002: SKILLED Python Sub-Detection
@@ -79,7 +79,7 @@ Evidence: `/tmp/skc-LS002-loaded-refs.txt` (loaded-refs transcript).
 - `.skilled/skills/sk-code/ROUTER.md` — the hub's routing and load-discipline rules.
 - `.skilled/skills/sk-code/sk-code-skilled/references/python/{style-guide,quality-standards,quick-reference}.md`.
 
-Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
+Catalog: `references/feature-catalog/features--routing.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
 
 ---
 

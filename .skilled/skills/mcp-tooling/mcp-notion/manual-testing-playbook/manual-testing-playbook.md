@@ -1,7 +1,7 @@
 ---
 title: "mcp-notion: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, and execution expectations for the mcp-notion skill: MCP tool round-trips via Code Mode, a direct-API gap call, backend selection, and auth/rate-limit failure -- read-only and scratch-safe, never destructive on a real workspace."
-version: 0.1.5.0
+version: 0.1.6.0
 ---
 
 # mcp-notion: Manual Testing Playbook
@@ -323,7 +323,7 @@ This 1:1 table is the proof that every scenario has both a catalog entry and a p
 | USR-001 | List all users | Users | [List users](../references/feature-catalog/features--users-comments-and-gap-fills.md#list-users) | [`users/list-all-users.md`](users/list-all-users.md) |
 | USR-002 | Retrieve a user | Users | [Retrieve a user](../references/feature-catalog/features--users-comments-and-gap-fills.md#retrieve-a-user) | [`users/retrieve-a-user.md`](users/retrieve-a-user.md) |
 | USR-003 | Retrieve your bot user | Users | [Retrieve your bot user](../references/feature-catalog/features--users-comments-and-gap-fills.md#retrieve-your-bot-user) | [`users/retrieve-bot-user.md`](users/retrieve-bot-user.md) |
-| SRCH-001 | Search | Search | [Search](../references/feature-catalog/feature-catalog.md#search) | [`search/search.md`](search/search.md) |
+| SRCH-001 | Search | Search | [Search](../references/feature-catalog/features--data-sources.md#search) | [`search/search.md`](search/search.md) |
 | GAP-001 | File uploads | API-gap fills | [File uploads](../references/feature-catalog/features--users-comments-and-gap-fills.md#file-uploads) | [`api-gap-fills/file-uploads.md`](api-gap-fills/file-uploads.md) |
 | GAP-002 | Views | API-gap fills | [Views](../references/feature-catalog/features--users-comments-and-gap-fills.md#views) | [`api-gap-fills/views.md`](api-gap-fills/views.md) |
 | GAP-003 | Page property items | API-gap fills | [Page property items (non-truncated)](../references/feature-catalog/features--users-comments-and-gap-fills.md#page-property-items-non-truncated) | [`api-gap-fills/page-property-items.md`](api-gap-fills/page-property-items.md) |

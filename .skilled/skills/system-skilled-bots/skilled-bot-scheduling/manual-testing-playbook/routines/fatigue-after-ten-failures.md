@@ -1,7 +1,7 @@
 ---
 title: "BOT-039 -- Ten consecutive failures fatigue a bot and one enable brings it back"
 description: "This scenario proves that ten consecutive failed runs set the `disabled` switch, record `fatiguedAt` and raise the fatigue item under the bot's own id, that a later run is refused `routine-fatigued`, and that `bots enable` answers the item, clears the record and restarts the count."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-039 -- Ten consecutive failures fatigue a bot and one enable brings it back
@@ -162,7 +162,7 @@ The ten loop lines, the ten record lines, both routine JSON outputs, the inbox b
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `routines/fatigue-after-ten-failures.md` | Canonical per-feature execution contract |
-| [Routine layer](../../references/feature-catalog/feature-catalog.md#routine-layer) | Feature-catalog source describing the implementation contract |
+| [Routine layer](../../references/feature-catalog/features--routines.md#routine-layer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

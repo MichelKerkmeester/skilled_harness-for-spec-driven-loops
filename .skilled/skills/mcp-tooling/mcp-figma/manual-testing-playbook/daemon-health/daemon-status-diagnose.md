@@ -1,7 +1,7 @@
 ---
 title: "DAEMON-001 -- Daemon Status And Diagnose"
 description: "This scenario validates daemon health for `DAEMON-001`. It focuses on reporting the local HTTP daemon on 127.0.0.1:3456 read-only while never exposing the daemon token."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DAEMON-001 -- Daemon Status And Diagnose
@@ -67,7 +67,7 @@ If the daemon is idle past ~60 minutes or after a reboot it will not be present 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/feature-catalog.md#connect-and-daemon-1` | Feature-catalog source describing the daemon model and token handling |
+| `../../references/feature-catalog/features.md#connect-and-daemon` | Feature-catalog source describing the daemon model and token handling |
 
 ### Implementation And Test Anchors
 

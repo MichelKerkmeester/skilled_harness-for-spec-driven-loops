@@ -1,7 +1,7 @@
 ---
 title: "BOT-292 -- An intake job installs held and a bad provider is refused"
 description: "This scenario validates the kept-alive event intake job for `BOT-292`. It focuses on a first install of `intake:<provider>` held disabled and the refusal of a provider the intake does not serve."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-292 -- An intake job installs held and a bad provider is refused
@@ -111,7 +111,7 @@ The install output with its exit, the job argument lines, the record's agent lin
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/intake-job-held-and-bad-provider.md` | Canonical per-feature execution contract |
-| [launchd installer](../../references/feature-catalog/features.md#launchd-installer) | Feature-catalog source describing the implementation contract |
+| [launchd installer](../../references/feature-catalog/features--schedules.md#launchd-installer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

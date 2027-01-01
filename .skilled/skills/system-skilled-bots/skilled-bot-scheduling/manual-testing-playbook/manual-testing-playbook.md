@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-scheduling: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-scheduling mode: previewing, installing, holding and removing a schedule, the routine block, and the switches that pause or disable a bot."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # skilled-bot-scheduling: Manual Testing Playbook
@@ -342,21 +342,21 @@ The feature inventory of this mode lives in [`../references/feature-catalog/feat
 
 | Feature ID | Feature Name | Category | Feature File | Catalog Entry |
 |---|---|---|---|---|
-| BOT-020 | Pause and disable stop a bot's runs until lifted | Schedule Lifecycle | [BOT-020](schedule-lifecycle/pause-and-disable-switches.md) | [stop-switches](../references/feature-catalog/feature-catalog.md#stop-switches) |
-| BOT-021 | A schedule installs held disabled and uninstalls cleanly | Schedule Lifecycle | [BOT-021](schedule-lifecycle/schedule-install-held-and-removed.md) | [launchd-installer](../references/feature-catalog/features.md#launchd-installer) |
-| BOT-035 | A routine block renders on the routines verb and its conflicts are refused | Routines | [BOT-035](routines/routine-block-renders.md) | [routine-layer](../references/feature-catalog/feature-catalog.md#routine-layer) |
-| BOT-036 | A cron start fires at the slot computed from the current clock | Routines | [BOT-036](routines/cron-start-fires-at-computed-slot.md) | [routine-layer](../references/feature-catalog/feature-catalog.md#routine-layer) |
-| BOT-037 | An until check sets completed only when it exits zero | Routines | [BOT-037](routines/until-outcome-completes.md) | [routine-layer](../references/feature-catalog/feature-catalog.md#routine-layer) |
-| BOT-038 | A cron under fifteen minutes is refused by the checker and by the install | Routines | [BOT-038](routines/floor-fifteen-minutes.md) | [routine-layer](../references/feature-catalog/feature-catalog.md#routine-layer) |
-| BOT-039 | Ten consecutive failures fatigue a bot and one enable brings it back | Routines | [BOT-039](routines/fatigue-after-ten-failures.md) | [routine-layer](../references/feature-catalog/feature-catalog.md#routine-layer) |
-| BOT-181 | A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed | Schedule Lifecycle | [BOT-181](schedule-lifecycle/systemd-timer-backend.md) | [launchd-installer](../references/feature-catalog/features.md#launchd-installer) |
-| BOT-208 | Lose a host and come back on another one | Schedule Lifecycle | [BOT-208](schedule-lifecycle/host-backup-restore.md) | [launchd-installer](../references/feature-catalog/features.md#launchd-installer) |
-| BOT-290 | A schedule previews its next fire times and refuses a start that is not cron | Schedule Lifecycle | [BOT-290](schedule-lifecycle/schedule-preview-and-not-cron-refusal.md) | [launchd-installer](../references/feature-catalog/features.md#launchd-installer) |
-| BOT-291 | A listener job installs held and a bad channel is refused | Schedule Lifecycle | [BOT-291](schedule-lifecycle/listener-job-held-and-bad-channel.md) | [launchd-installer](../references/feature-catalog/features.md#launchd-installer) |
-| BOT-292 | An intake job installs held and a bad provider is refused | Schedule Lifecycle | [BOT-292](schedule-lifecycle/intake-job-held-and-bad-provider.md) | [launchd-installer](../references/feature-catalog/features.md#launchd-installer) |
-| BOT-293 | A taken intake port is refused | Schedule Lifecycle | [BOT-293](schedule-lifecycle/intake-port-taken-refusal.md) | [launchd-installer](../references/feature-catalog/features.md#launchd-installer) |
-| BOT-294 | A metered key in the scheduler's environment is refused | Schedule Lifecycle | [BOT-294](schedule-lifecycle/metered-key-refusal.md) | [launchd-installer](../references/feature-catalog/features.md#launchd-installer) |
-| BOT-295 | A host tool that is not on the path is refused | Schedule Lifecycle | [BOT-295](schedule-lifecycle/tool-path-refusal.md) | [launchd-installer](../references/feature-catalog/features.md#launchd-installer) |
-| BOT-296 | An install with and without --full-access | Schedule Lifecycle | [BOT-296](schedule-lifecycle/full-access-grant.md) | [launchd-installer](../references/feature-catalog/features.md#launchd-installer) |
-| BOT-297 | A person asks for a weekday schedule and pauses it | Schedule Lifecycle | [BOT-297](schedule-lifecycle/weekday-schedule-conversation-pause.md) | [stop-switches](../references/feature-catalog/feature-catalog.md#stop-switches) |
-| BOT-367 | A server update proves itself or puts the old version back | Schedule Lifecycle | [BOT-367](schedule-lifecycle/self-undoing-update.md) | [self-undoing-update](../references/feature-catalog/features.md#self-undoing-update) |
+| BOT-020 | Pause and disable stop a bot's runs until lifted | Schedule Lifecycle | [BOT-020](schedule-lifecycle/pause-and-disable-switches.md) | [stop-switches](../references/feature-catalog/features--schedules.md#stop-switches) |
+| BOT-021 | A schedule installs held disabled and uninstalls cleanly | Schedule Lifecycle | [BOT-021](schedule-lifecycle/schedule-install-held-and-removed.md) | [launchd-installer](../references/feature-catalog/features--schedules.md#launchd-installer) |
+| BOT-035 | A routine block renders on the routines verb and its conflicts are refused | Routines | [BOT-035](routines/routine-block-renders.md) | [routine-layer](../references/feature-catalog/features--routines.md#routine-layer) |
+| BOT-036 | A cron start fires at the slot computed from the current clock | Routines | [BOT-036](routines/cron-start-fires-at-computed-slot.md) | [routine-layer](../references/feature-catalog/features--routines.md#routine-layer) |
+| BOT-037 | An until check sets completed only when it exits zero | Routines | [BOT-037](routines/until-outcome-completes.md) | [routine-layer](../references/feature-catalog/features--routines.md#routine-layer) |
+| BOT-038 | A cron under fifteen minutes is refused by the checker and by the install | Routines | [BOT-038](routines/floor-fifteen-minutes.md) | [routine-layer](../references/feature-catalog/features--routines.md#routine-layer) |
+| BOT-039 | Ten consecutive failures fatigue a bot and one enable brings it back | Routines | [BOT-039](routines/fatigue-after-ten-failures.md) | [routine-layer](../references/feature-catalog/features--routines.md#routine-layer) |
+| BOT-181 | A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed | Schedule Lifecycle | [BOT-181](schedule-lifecycle/systemd-timer-backend.md) | [launchd-installer](../references/feature-catalog/features--schedules.md#launchd-installer) |
+| BOT-208 | Lose a host and come back on another one | Schedule Lifecycle | [BOT-208](schedule-lifecycle/host-backup-restore.md) | [launchd-installer](../references/feature-catalog/features--schedules.md#launchd-installer) |
+| BOT-290 | A schedule previews its next fire times and refuses a start that is not cron | Schedule Lifecycle | [BOT-290](schedule-lifecycle/schedule-preview-and-not-cron-refusal.md) | [launchd-installer](../references/feature-catalog/features--schedules.md#launchd-installer) |
+| BOT-291 | A listener job installs held and a bad channel is refused | Schedule Lifecycle | [BOT-291](schedule-lifecycle/listener-job-held-and-bad-channel.md) | [launchd-installer](../references/feature-catalog/features--schedules.md#launchd-installer) |
+| BOT-292 | An intake job installs held and a bad provider is refused | Schedule Lifecycle | [BOT-292](schedule-lifecycle/intake-job-held-and-bad-provider.md) | [launchd-installer](../references/feature-catalog/features--schedules.md#launchd-installer) |
+| BOT-293 | A taken intake port is refused | Schedule Lifecycle | [BOT-293](schedule-lifecycle/intake-port-taken-refusal.md) | [launchd-installer](../references/feature-catalog/features--schedules.md#launchd-installer) |
+| BOT-294 | A metered key in the scheduler's environment is refused | Schedule Lifecycle | [BOT-294](schedule-lifecycle/metered-key-refusal.md) | [launchd-installer](../references/feature-catalog/features--schedules.md#launchd-installer) |
+| BOT-295 | A host tool that is not on the path is refused | Schedule Lifecycle | [BOT-295](schedule-lifecycle/tool-path-refusal.md) | [launchd-installer](../references/feature-catalog/features--schedules.md#launchd-installer) |
+| BOT-296 | An install with and without --full-access | Schedule Lifecycle | [BOT-296](schedule-lifecycle/full-access-grant.md) | [launchd-installer](../references/feature-catalog/features--schedules.md#launchd-installer) |
+| BOT-297 | A person asks for a weekday schedule and pauses it | Schedule Lifecycle | [BOT-297](schedule-lifecycle/weekday-schedule-conversation-pause.md) | [stop-switches](../references/feature-catalog/features--schedules.md#stop-switches) |
+| BOT-367 | A server update proves itself or puts the old version back | Schedule Lifecycle | [BOT-367](schedule-lifecycle/self-undoing-update.md) | [self-undoing-update](../references/feature-catalog/features--schedules.md#self-undoing-update) |

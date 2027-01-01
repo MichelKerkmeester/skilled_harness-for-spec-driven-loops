@@ -1,7 +1,7 @@
 ---
 title: "BOT-293 -- A taken intake port is refused"
 description: "This scenario validates the intake port check for `BOT-293`. It focuses on the refusal of a port another installed intake job holds and of a port one of the hub's own service jobs binds."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-293 -- A taken intake port is refused
@@ -112,7 +112,7 @@ The first install output, both refusal lines with their exits, the zero and one 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `schedule-lifecycle/intake-port-taken-refusal.md` | Canonical per-feature execution contract |
-| [launchd installer](../../references/feature-catalog/features.md#launchd-installer) | Feature-catalog source describing the implementation contract |
+| [launchd installer](../../references/feature-catalog/features--schedules.md#launchd-installer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
