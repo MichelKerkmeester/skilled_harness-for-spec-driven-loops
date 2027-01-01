@@ -39,6 +39,7 @@ const INTENT_MODE_OWNERS = Object.freeze({
   FLOWCHART: 'sk-design-diagram',
   EXTRACT: 'sk-design-md-generator',
   BOARD: 'sk-design-loop-artifact',
+  IMPROVE: 'sk-design-improver',
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

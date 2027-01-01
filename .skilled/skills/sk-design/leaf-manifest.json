@@ -156,6 +156,21 @@
     },
     {
       "leaves": [
+        "references/accepted-exceptions.md",
+        "references/fresh-eyes.md",
+        "references/generic-design-signs.md",
+        "references/improve-workflow.md",
+        "references/mobile-android.md",
+        "references/mobile-react-native-expo.md",
+        "references/mobile-swift.md",
+        "references/report-format.md",
+        "references/review-vocabulary.md"
+      ],
+      "packet": "sk-design-improver",
+      "workflowMode": "sk-design-improver"
+    },
+    {
+      "leaves": [
         "assets/README.md",
         "assets/notes.schema.json",
         "assets/previews/README.md",

@@ -1,13 +1,13 @@
 ---
 name: sk-design
-description: "Design parent hub. Routes one design identity to the mode that owns the artifact: a measured Style Reference, a chart, a diagram or a progress board."
-allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 3.0.9.0
+description: "Design parent hub. Routes one design identity to the mode that owns the artifact: a Style Reference, a chart, a diagram, a progress board or fixing a generic-looking screen."
+allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
+version: 3.1.0.0
 metadata:
   family: design
 ---
 
-<!-- Keywords: style reference, design.md, extract design tokens, chart, diagram, flowchart, progress board -->
+<!-- Keywords: style reference, design.md, extract design tokens, chart, diagram, flowchart, progress board, improve this screen, generic ai look, unslop -->
 
 # Design (parent hub)
 
@@ -17,7 +17,7 @@ metadata:
 
 ## 1. WHEN TO USE
 
-Use this hub when the answer is a design artifact: a Style Reference, a chart, a diagram or a progress board for a loop or goal packet.
+Use this hub when the answer is a design artifact: a Style Reference, a chart, a diagram, a progress board for a loop or goal packet, or a fix for weak design in an existing screen.
 
 | Mode | Command | Reach it by asking about |
 |------|---------|--------------------------|
@@ -25,8 +25,9 @@ Use this hub when the answer is a design artifact: a Style Reference, a chart, a
 | `sk-design-chart` | `/design:chart` | chart, plot, heatmap, bar chart, chart catalog |
 | `sk-design-diagram` | `/design:diagram` | diagram, flowchart, ascii diagram, mermaid, drawio |
 | `sk-design-loop-artifact` | `/design:board` | progress board, goal phases, board for this loop |
+| `sk-design-improver` | `/design:improve` | improve this screen, generic ai look, unslop, polish the ui |
 
-Not here: deciding a value, reviewing a screen or building a component is `sk-code`. Prose, READMEs and changelogs are `sk-doc`.
+Not here: deciding a value, a findings-only code review and building a component is `sk-code`. Prose, READMEs and changelogs are `sk-doc`.
 
 ---
 

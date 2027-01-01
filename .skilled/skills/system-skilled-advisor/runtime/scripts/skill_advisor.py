@@ -3005,6 +3005,15 @@ GENERATED_COMMAND_BRIDGES = {
         "owner_mode": "sk-design-md-generator",
         "routing_enabled": False,
     },
+    "command-design-improve": {
+        "description": "",
+        "slash_markers": ["/design:improve"],
+        "inventory_id": "command-design-improve",
+        "command": "/design:improve",
+        "skill_id": "sk-design",
+        "owner_mode": "sk-design-improver",
+        "routing_enabled": False,
+    },
 }
 
 GENERATED_COMMAND_BRIDGE_OWNER_NORMALIZATION = {

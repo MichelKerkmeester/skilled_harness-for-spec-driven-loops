@@ -1,7 +1,7 @@
 ---
 title: "sk-design: Manual Testing Playbook"
 description: "Operator-facing index for sk-design smart-router validation: the canvas modes' resource loading, holdout generalization probes, and cross-canvas ambiguity."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # sk-design: Manual Testing Playbook
@@ -35,6 +35,7 @@ This corpus exists because the two canvas modes moved here. `sk-design-chart` an
 | 2 | Unknown Fallback | `unknown-fallback/` | SD-007 | Router preserves both candidate intents when a visualise request could be either canvas. |
 | 3 | Holdout | `holdout/` | SD-H05, SD-H10 | Generalization probes excluded from any fitted routing aggregate: a natural-phrasing FLOWCHART rewrite and an independent keyword-blind FLOWCHART prompt. |
 | 4 | Progress Board | `progress-board/` | SD-011, SD-012, SD-013 | Plain board requests for a loop, a goal and a spec packet reach the board mode, and a gantt chart request does not. |
+| 5 | Improve Screen | `improve-screen/` | SD-014, SD-015 | A plain request to improve a screen reaches the improver mode, and a UI code review request selects no design mode. |
 
 ---
 
@@ -47,6 +48,8 @@ This corpus exists because the two canvas modes moved here. `sk-design-chart` an
 - **SD-011** -- [progress-board/loop-request.md](progress-board/loop-request.md) -- a plain request for a progress board of a loop reaches `sk-design-loop-artifact`.
 - **SD-012** -- [progress-board/goal-and-packet-requests.md](progress-board/goal-and-packet-requests.md) -- board requests for a goal and a spec packet reach `sk-design-loop-artifact`.
 - **SD-013** -- [progress-board/gantt-goes-to-diagram.md](progress-board/gantt-goes-to-diagram.md) -- a gantt chart request reaches `sk-design-diagram`, not the board mode.
+- **SD-014** -- [improve-screen/web-and-mobile-requests.md](improve-screen/web-and-mobile-requests.md) -- a plain request to improve a screen so it looks less generic reaches `sk-design-improver`.
+- **SD-015** -- [improve-screen/code-review-stays-with-sk-code.md](improve-screen/code-review-stays-with-sk-code.md) -- a UI code review request selects no design mode, because it belongs to `sk-code`.
 
 ### Why the ids read `SD-`
 

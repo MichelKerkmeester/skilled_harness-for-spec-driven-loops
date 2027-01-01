@@ -9,7 +9,7 @@ trigger_phrases:
   - "unknown surface fallback"
 importance_tier: important
 contextType: general
-version: 2.3.32.0
+version: 2.3.33.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -178,6 +178,7 @@ When a request asks about web frontend practice or a Figma-to-code check, or the
 | `sk-code-frontend/references/web-internationalization.md` | Right-to-left layout and bidirectional text |
 | `sk-code-frontend/references/web-visual-values.md` | Visual value decisions: spacing, type, weight, colour, shadow, radius, opacity, palettes and token sets |
 | `sk-code-frontend/references/web-visual-hierarchy.md` | Visual hierarchy and review: build procedure, symptom-to-fix tables, UX laws and the review pass |
+| `sk-code-frontend/references/generic-design-signs.md` | The full list of signs that an existing screen looks generic or template-like |
 | `sk-code-frontend/references/web-motion-and-interaction.md` | Motion and interaction: animation, input, touch, focus, performance and feedback rules |
 | `sk-code-frontend/references/figma-to-code.md` | The five-pass check for comparing a built screen with its Figma frame |
 
@@ -275,7 +276,7 @@ INTENT_SIGNALS = {
     "WEB_PERF":            {"weight": 4, "keywords": ["web font loading", "largest contentful paint", "improve lcp", "lcp regression", "core web vitals", "cumulative layout shift", "interaction to next paint", "lazy load images", "optimize images", "image optimization"]},
     "WEB_I18N":            {"weight": 4, "keywords": ["right to left layout", "bidirectional text", "rtl languages", "rtl layout", "rtl support", "i18n support"]},
     "WEB_VISUAL_VALUES": {"weight": 4, "keywords": ["what padding should this have", "how much padding", "what font size should this be", "spacing between elements", "spacing scale", "type scale", "build a color palette", "shade ramp", "box shadow elevation", "border radius consistency", "contrast ratio failure", "grey text on colored background", "dark mode palette", "concentric border radius", "layered shadows", "shadow color on dark surface", "tabular numbers", "what should this button look like", "colour decision", "color decision", "type scale for", "font size", "colour palette", "color palette", "contrast ratio", "corner radius", "box shadow", "spacing between", "contrast of", "check the contrast", "colour contrast", "color contrast", "muted text", "dark mode toggle", "dark mode", "poor contrast", "low contrast", "text contrast"]},
-    "WEB_VISUAL_HIERARCHY": {"weight": 4, "keywords": ["ui looks off", "looks amateur", "feels cluttered", "make this look better", "make this ui look designed", "visual hierarchy", "no visual hierarchy", "nothing draws the eye", "everything competes for attention", "everything looks the same", "emphasize by de-emphasizing", "how to style a destructive button", "this page feels overwhelming", "where do i start designing", "design a new screen from scratch", "how much white space", "why does this look wrong", "does this look right", "critique this design", "design critique", "visual audit", "design review findings", "design review", "review this design", "review this screen", "ux laws", "cognitive load", "progressive disclosure", "empty state design", "look wrong", "looks wrong", "looks off", "visual review", "type hierarchy", "concept screens", "concept screen", "mockup deliverable", "screen mockups", "generic ai look", "brand or product register", "screen design", "design a screen", "design the screen", "design a new screen", "redesign the screen", "redesign the page", "design a page", "app screen", "mobile screen", "ui mockup", "screen mockup", "page mockup", "app mockup", "design mockups", "concept mockups", "home screen", "login screen", "settings screen", "profile screen", "onboarding screen", "checkout screen", "dashboard screen", "welcome screen", "search screen", "landing page", "pricing page", "settings page", "profile page", "login page", "checkout page"]},
+    "WEB_VISUAL_HIERARCHY": {"weight": 4, "keywords": ["ui looks off", "feels cluttered", "visual hierarchy", "no visual hierarchy", "nothing draws the eye", "everything competes for attention", "everything looks the same", "emphasize by de-emphasizing", "how to style a destructive button", "this page feels overwhelming", "where do i start designing", "design a new screen from scratch", "how much white space", "why does this look wrong", "does this look right", "critique this design", "design critique", "visual audit", "design review findings", "design review", "review this design", "review this screen", "ux laws", "cognitive load", "progressive disclosure", "empty state design", "look wrong", "looks wrong", "looks off", "visual review", "type hierarchy", "concept screens", "concept screen", "mockup deliverable", "screen mockups", "brand or product register", "screen design", "design a screen", "design the screen", "design a new screen", "design a page", "app screen", "mobile screen", "ui mockup", "screen mockup", "page mockup", "app mockup", "design mockups", "concept mockups", "home screen", "login screen", "settings screen", "profile screen", "onboarding screen", "checkout screen", "dashboard screen", "welcome screen", "search screen", "landing page", "pricing page", "settings page", "profile page", "login page", "checkout page"]},
     "WEB_MOTION":        {"weight": 4, "keywords": ["animation duration", "transition duration", "easing curve", "spring versus easing", "twelve principles of animation", "when not to animate", "response time budget", "touch target size", "hover state", "active pressed state", "disabled state styling", "button states", "transition timing", "focus-visible", "interaction states", "css animation", "css transition", "loading spinner", "hover animation", "hover effect"]},
     "FIGMA_TO_CODE":      {"weight": 4, "keywords": ["figma to code", "check built screen against figma", "compare build with figma frame", "figma frame", "figma frame check", "implement a figma design", "figma file", "from figma"]},
 }
@@ -434,6 +435,7 @@ RESOURCE_MAP = {
         "sk-code-frontend/references/web-visual-hierarchy.md",
         "sk-code-frontend/references/web-visual-values.md",
         "sk-code-frontend/references/web-accessibility-patterns.md",
+        "sk-code-frontend/references/generic-design-signs.md",
     ],
     "WEB_MOTION": [
         "sk-code-frontend/references/frontend-practice.md",

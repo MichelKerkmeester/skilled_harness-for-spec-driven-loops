@@ -26,7 +26,7 @@ Commands are organized into seven groups:
 | **create** | `commands/create/` | 12 | Scaffold Skilled components, documentation packages, changelogs, charts, diagrams and repo rules |
 | **deep** | `commands/deep/` | 3 | Deep research, review and bounded loop workflows |
 | **doctor** | `commands/doctor/` | 18 | Setup overview, problem-to-command routing, spec-kit retrieval, skill advisor, deep-loop, runtime-mirror, sk-code setup, CI workflow switches, skill format check, git hook and standards, MCP, release-update, project-repo symlink check, link and unlink, ordered install guide, vendored-tree overlay status, apply and re-pin, root instruction-file check and embed, bot definition check, and environment-switch diagnostics |
-| **design** | `commands/design/` | 4 | Style Reference extraction, standalone charts, diagrams and progress boards |
+| **design** | `commands/design/` | 5 | Style Reference extraction, standalone charts, diagrams, progress boards and screen improvement |
 | **prompt** | `commands/prompt/` | 1 | Prompt engineering surface (`/prompt:improve`) via sk-prompt |
 | **speckit** | `commands/speckit/` | 8 | Spec folder workflows (plan, implement, resume and complete), context save (save), lexical search (search), the manual trigger for the session handover loop (handoff) and a single-round AI council (ai-council) |
 
@@ -96,6 +96,7 @@ command/
 │   ├── chart.md              # Author a standalone HTML data chart
 │   ├── diagram.md            # Create an HTML/SVG diagram or a validated ASCII flowchart
 │   ├── board.md              # Put a progress board online as a private artifact
+│   ├── improve.md             # Find and fix weak or generic design in an existing screen
 │   └── assets/                # Auto/confirm/presentation workflow assets
 └── speckit/                  # Spec folder workflow, continuity write and retrieval commands
     ├── ai-council.md         # Single-round AI council on a planning question
@@ -190,6 +191,7 @@ Extract a measured Style Reference from a live site using the `sk-design-md-gene
 | Chart | `/design:chart <target-chart.html> <what the reader compares>` | Author a standalone HTML chart from a catalog of 29 forms |
 | Diagram | `/design:diagram <target.html\|target.md> [description\|--import <src>]` | Create an HTML/SVG diagram, an ASCII/markdown flowchart, or a draw.io/Mermaid redraw |
 | Board | `/design:board <packet folder>` | Put the progress board of a packet online as a private artifact |
+| Improve | `/design:improve [screen, folder or URL] [--platform web\|mobile\|universal] [:auto\|:confirm]` | Find and fix weak or generic design in an existing web or mobile screen |
 
 ### Root Commands
 

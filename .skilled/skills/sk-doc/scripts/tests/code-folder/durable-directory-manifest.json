@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 880,
+  "derived_count": 882,
   "directories": [
     ".",
     ".claude",
@@ -280,6 +280,8 @@
     ".skilled/skills/sk-design/sk-design-diagram/references/types",
     ".skilled/skills/sk-design/sk-design-diagram/scripts",
     ".skilled/skills/sk-design/sk-design-diagram/scripts/families",
+    ".skilled/skills/sk-design/sk-design-improver",
+    ".skilled/skills/sk-design/sk-design-improver/scripts",
     ".skilled/skills/sk-design/sk-design-loop-artifact",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/previews",

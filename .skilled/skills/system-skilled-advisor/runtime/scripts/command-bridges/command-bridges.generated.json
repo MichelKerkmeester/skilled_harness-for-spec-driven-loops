@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "generatedBy": "scripts/command-bridges/derive-command-bridges.cjs",
   "counts": {
-    "commandMetadata": 33,
+    "commandMetadata": 34,
     "doctorRoutes": 36,
-    "generated": 69,
+    "generated": 70,
     "typescriptActive": 52,
     "pythonActive": 58
   },
@@ -876,6 +876,30 @@
         "style reference from a site",
         "validate this design.md",
         "measure this surface"
+      ],
+      "standalone": false,
+      "mutating": "mutates",
+      "source": ".skilled/skills/sk-design/command-metadata.json",
+      "runtime": {
+        "typescript": {
+          "enabled": false
+        },
+        "python": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "id": "command-design-improve",
+      "command": "/design:improve",
+      "skillId": "sk-design",
+      "ownerMode": "sk-design-improver",
+      "description": "Find and fix weak or generic design in an existing web or mobile screen, then check and report. :auto/:confirm.",
+      "ownedSignals": [
+        "improve this screen",
+        "make it look less generic",
+        "generic ai look",
+        "unslop"
       ],
       "standalone": false,
       "mutating": "mutates",
@@ -3303,6 +3327,13 @@
         "outside-repo"
       ],
       "policy": "ask"
+    },
+    {
+      "command": "/design:improve",
+      "route": null,
+      "mutating": "mutates",
+      "askFirst": [],
+      "policy": "start"
     },
     {
       "command": "/doctor:agents-md",

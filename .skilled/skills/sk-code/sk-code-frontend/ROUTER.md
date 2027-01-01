@@ -6,7 +6,7 @@ trigger_phrases:
   - "figma to code routing"
 importance_tier: normal
 contextType: general
-version: 1.2.0.0
+version: 1.2.1.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -35,6 +35,7 @@ No intent maps `assets/tokens.css`, so `RESOURCE_MAP` never emits it. Open it fr
 | Internationalization | [web-internationalization.md](references/web-internationalization.md) | Changing locale, direction, bidirectional text, formatting, or translation tolerance |
 | Visual values | [web-visual-values.md](references/web-visual-values.md) | Choosing a spacing, type, weight, colour, shadow, radius or opacity value, or building a palette or token set |
 | Visual hierarchy and review | [web-visual-hierarchy.md](references/web-visual-hierarchy.md) | Fixing a screen that looks wrong, starting a new screen, designing concept screens where the mockup is the deliverable, choosing register or distinctiveness, applying UX laws, or reviewing a screen's visual quality |
+| Generic design signs | [generic-design-signs.md](references/generic-design-signs.md) | Checking an existing screen against the full list of signs that it looks generic or template-like |
 | Motion and interaction | [web-motion-and-interaction.md](references/web-motion-and-interaction.md) | Adding or tuning animation, or deciding input, touch, state and feedback behavior |
 
 ---
@@ -53,7 +54,7 @@ What each intent loads:
 - **`WEB_PERF`** loads `references/frontend-practice.md`, `references/web-markup-and-css.md`, and `references/web-performance-and-loading.md`.
 - **`WEB_I18N`** loads `references/frontend-practice.md`, `references/web-markup-and-css.md`, and `references/web-internationalization.md`.
 - **`WEB_VISUAL_VALUES`** loads `references/frontend-practice.md` and `references/web-visual-values.md`.
-- **`WEB_VISUAL_HIERARCHY`** loads `references/frontend-practice.md`, `references/web-visual-hierarchy.md`, `references/web-visual-values.md`, and `references/web-accessibility-patterns.md`.
+- **`WEB_VISUAL_HIERARCHY`** loads `references/frontend-practice.md`, `references/web-visual-hierarchy.md`, `references/web-visual-values.md`, `references/web-accessibility-patterns.md`, and `references/generic-design-signs.md`.
 - **`WEB_MOTION`** loads `references/frontend-practice.md` and `references/web-motion-and-interaction.md`.
 - **`FIGMA_TO_CODE`** loads `references/figma-to-code.md` and `references/frontend-practice.md`.
 
@@ -73,7 +74,7 @@ INTENT_SIGNALS = {
     "WEB_PERF": {"weight": 4, "keywords": ["web font loading", "largest contentful paint", "improve lcp", "lcp regression", "core web vitals", "cumulative layout shift", "interaction to next paint", "lazy load images", "optimize images", "image optimization"]},
     "WEB_I18N": {"weight": 4, "keywords": ["right to left layout", "bidirectional text", "rtl languages", "rtl layout", "rtl support", "i18n support"]},
     "WEB_VISUAL_VALUES": {"weight": 4, "keywords": ["what padding should this have", "how much padding", "what font size should this be", "spacing between elements", "spacing scale", "type scale", "build a color palette", "shade ramp", "box shadow elevation", "border radius consistency", "contrast ratio failure", "grey text on colored background", "dark mode palette", "concentric border radius", "layered shadows", "shadow color on dark surface", "tabular numbers", "what should this button look like", "colour decision", "color decision", "type scale for", "font size", "colour palette", "color palette", "contrast ratio", "corner radius", "box shadow", "spacing between", "contrast of", "check the contrast", "colour contrast", "color contrast", "muted text", "dark mode toggle", "dark mode", "poor contrast", "low contrast", "text contrast"]},
-    "WEB_VISUAL_HIERARCHY": {"weight": 4, "keywords": ["ui looks off", "looks amateur", "feels cluttered", "make this look better", "make this ui look designed", "visual hierarchy", "no visual hierarchy", "nothing draws the eye", "everything competes for attention", "everything looks the same", "emphasize by de-emphasizing", "how to style a destructive button", "this page feels overwhelming", "where do i start designing", "design a new screen from scratch", "how much white space", "why does this look wrong", "does this look right", "critique this design", "design critique", "visual audit", "design review findings", "design review", "review this design", "review this screen", "ux laws", "cognitive load", "progressive disclosure", "empty state design", "look wrong", "looks wrong", "looks off", "visual review", "type hierarchy", "concept screens", "concept screen", "mockup deliverable", "screen mockups", "generic ai look", "brand or product register", "screen design", "design a screen", "design the screen", "design a new screen", "redesign the screen", "redesign the page", "design a page", "app screen", "mobile screen", "ui mockup", "screen mockup", "page mockup", "app mockup", "design mockups", "concept mockups", "home screen", "login screen", "settings screen", "profile screen", "onboarding screen", "checkout screen", "dashboard screen", "welcome screen", "search screen", "landing page", "pricing page", "settings page", "profile page", "login page", "checkout page"]},
+    "WEB_VISUAL_HIERARCHY": {"weight": 4, "keywords": ["ui looks off", "feels cluttered", "visual hierarchy", "no visual hierarchy", "nothing draws the eye", "everything competes for attention", "everything looks the same", "emphasize by de-emphasizing", "how to style a destructive button", "this page feels overwhelming", "where do i start designing", "design a new screen from scratch", "how much white space", "why does this look wrong", "does this look right", "critique this design", "design critique", "visual audit", "design review findings", "design review", "review this design", "review this screen", "ux laws", "cognitive load", "progressive disclosure", "empty state design", "look wrong", "looks wrong", "looks off", "visual review", "type hierarchy", "concept screens", "concept screen", "mockup deliverable", "screen mockups", "brand or product register", "screen design", "design a screen", "design the screen", "design a new screen", "design a page", "app screen", "mobile screen", "ui mockup", "screen mockup", "page mockup", "app mockup", "design mockups", "concept mockups", "home screen", "login screen", "settings screen", "profile screen", "onboarding screen", "checkout screen", "dashboard screen", "welcome screen", "search screen", "landing page", "pricing page", "settings page", "profile page", "login page", "checkout page"]},
     "WEB_MOTION": {"weight": 4, "keywords": ["animation duration", "transition duration", "easing curve", "spring versus easing", "twelve principles of animation", "when not to animate", "response time budget", "touch target size", "hover state", "active pressed state", "disabled state styling", "button states", "transition timing", "focus-visible", "interaction states", "css animation", "css transition", "loading spinner", "hover animation", "hover effect"]},
     "FIGMA_TO_CODE": {"weight": 4, "keywords": ["figma to code", "check built screen against figma", "compare build with figma frame", "figma frame", "figma frame check", "implement a figma design", "figma file", "from figma"]},
 }
@@ -122,6 +123,7 @@ RESOURCE_MAP = {
         "references/web-visual-hierarchy.md",
         "references/web-visual-values.md",
         "references/web-accessibility-patterns.md",
+        "references/generic-design-signs.md",
     ],
     "WEB_MOTION": [
         "references/frontend-practice.md",

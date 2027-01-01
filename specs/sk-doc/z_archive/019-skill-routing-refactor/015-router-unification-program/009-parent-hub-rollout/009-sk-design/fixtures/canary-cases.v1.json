@@ -140,6 +140,26 @@
           "sk-design-loop-artifact/references/progress-board.md"
         ]
       }
+    },
+    {
+      "id": "improve-generic-screen",
+      "prompt": "make this settings screen look less generic",
+      "riskSlice": "actor:mutating:single",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "sk-design-improver"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "sk-design-improver"
+        ],
+        "expectedResources": [
+          "sk-design-improver/references/improve-workflow.md",
+          "sk-design-improver/references/generic-design-signs.md",
+          "sk-design-improver/references/report-format.md"
+        ]
+      }
     }
   ]
 }

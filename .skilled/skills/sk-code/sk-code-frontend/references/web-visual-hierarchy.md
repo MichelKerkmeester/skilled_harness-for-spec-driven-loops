@@ -11,7 +11,7 @@ trigger_phrases:
   - "generic ai look"
 importance_tier: important
 contextType: implementation
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # Web Visual Hierarchy
@@ -306,9 +306,9 @@ The steps govern order and process. Spacing, type, weight, colour, elevation, ra
 - **Rule:** Name the subject, the audience and the one job before choosing colour, type or layout. Name what a typical screen in the category looks like, then keep, bend or drop each part knowingly. Spend one decision on a single memorable move and keep the rest quiet. Make every token explain itself from the product's purpose.
 - **Why:** A choice left unmade falls back to the median, and the median reads as generic. Naming the default makes the departure visible, and one move survives where scattered decoration cancels itself.
 - **When not to:** A fixed product system or a tight brief has already spent the free choices, so spend none there. A plain product surface is correct under H38.
-- **Pitfall:** Treat these as common generic smells and ask what reason each has here: a cream page with a serif headline and a terracotta accent, a near-black page whose only identity is one acid accent and a gradient, glass, blur or glow as decoration, numbered section markers on content that is not a sequence, and motion spread over many small parts. Distinct but unclear still fails, because hierarchy, focus, contrast and targets come first.
+- **Pitfall:** Treat these as common generic smells and ask what reason each has here: a cream page with a serif headline and a terracotta accent, a near-black page whose only identity is one acid accent and a gradient, glass, blur or glow as decoration, numbered section markers on content that is not a sequence, and motion spread over many small parts. The full list of signs lives in [generic-design-signs.md](generic-design-signs.md). Distinct but unclear still fails, because hierarchy, focus, contrast and targets come first.
 - **Support:** Judgment. No measured benefit is recorded for these rules.
-- **See also:** [web-visual-values.md](web-visual-values.md) for the values behind each choice, and the anti-slop notes in the sk-design-md-generator skill for reading the same smells off an existing surface.
+- **See also:** [web-visual-values.md](web-visual-values.md) for the values behind each choice, and the anti-slop notes in the sk-design-md-generator skill for reading the same smells off an existing surface. The sk-design-improver mode of sk-design finds and fixes them in an existing screen.
 
 ---
 
