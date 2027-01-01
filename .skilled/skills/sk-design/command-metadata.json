@@ -148,47 +148,5 @@
         "action": "run the one command file as written: show, the artifact tool, then published"
       }
     ]
-  },
-  {
-    "command": "/design:improve",
-    "ownerMode": "sk-design-improver",
-    "description": "Find and fix weak or generic design in an existing web or mobile screen, then check and report. :auto/:confirm.",
-    "argumentHint": "[screen, folder or URL] [--platform web|mobile|universal] [:auto|:confirm]",
-    "mutating": "mutates",
-    "gate3_location": "the screen files the user names, and .unslop-anything/wiring.json beside them",
-    "userIntent": {
-      "job": "I want an existing screen to look less generic and to work better, with the fixes applied and checked.",
-      "ownedSignals": [
-        "improve this screen",
-        "make it look less generic",
-        "generic ai look",
-        "unslop"
-      ],
-      "notOwned": [
-        "deciding what a value should be, which belongs to sk-code",
-        "a findings-only code review, which belongs to sk-code"
-      ]
-    },
-    "choreography": [
-      {
-        "order": 1,
-        "skill": "sk-design",
-        "resource": ".skilled/skills/sk-design/SKILL.md",
-        "action": "load the sk-design parent hub routing table"
-      },
-      {
-        "order": 2,
-        "skill": "sk-design-improver",
-        "resource": ".skilled/skills/sk-design/sk-design-improver/SKILL.md",
-        "action": "load the improver mode contract, then apply its workflow to $ARGUMENTS"
-      },
-      {
-        "order": 3,
-        "skill": "sk-design-improver",
-        "resource": ".skilled/skills/sk-design/sk-design-improver/references/improve-workflow.md",
-        "action": "load the twelve-step workflow before the first scan or edit"
-      }
-    ],
-    "discriminator": "Owns finding and fixing weak or generic design in a screen that already exists. Deciding what a value should be and a findings-only code review belong to sk-code."
   }
 ]

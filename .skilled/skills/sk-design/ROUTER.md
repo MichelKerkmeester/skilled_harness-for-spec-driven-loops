@@ -7,7 +7,7 @@ trigger_phrases:
   - "design intent routing"
 importance_tier: important
 contextType: implementation
-version: 3.1.0.0
+version: 3.1.1.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -30,7 +30,6 @@ skill_pointer: SKILL.md
 | `FLOWCHART` | `sk-design-diagram` | Process canvas |
 | `EXTRACT` | `sk-design-md-generator` | Measured values |
 | `BOARD` | `sk-design-loop-artifact` | Notes, one page, one live address |
-| `IMPROVE` | `sk-design-improver` | Workflow, sign list, report format |
 
 ---
 
@@ -47,7 +46,6 @@ INTENT_SIGNALS = {
     "FLOWCHART": {"weight": 4, "keywords": ["flowchart", "ascii", "text diagram", "text characters", "decision tree", "process diagram", "flow diagram", "diagram the", "as a diagram", "create diagram", "diagram", "architecture diagram", "sequence diagram", "er diagram", "entity relationship diagram", "data model diagram", "state machine diagram", "swimlane diagram", "swimlane", "venn diagram", "org chart", "quadrant diagram", "gantt chart", "radar chart", "high-level diagram", "medallion diagram", "data flow diagram", "draw.io", "drawio", "mermaid diagram", "redraw diagram", "self-contained html diagram", "editorial diagram", "create flowchart", "ascii flowchart", "workflow diagram", "decision branch", "parallel execution diagram", "approval loop diagram", "export diagram", "create:diagram", "/design:diagram", "theme diagram", "repaint diagram", "brand the diagram", "venn", "mermaid"]},
     "EXTRACT": {"weight": 4, "keywords": ["extract", "design.md", "style reference", "design tokens", "measure this surface", "from a url", "from a site", "css extraction", "validate design.md", "style guide from", "measure", "extract design tokens", "measure a surface", "extract css", "design tokens from a site", "style guide from a url"]},
     "BOARD": {"weight": 4, "keywords": ["progress board", "progress board for this loop", "make a progress board", "update the progress board", "progress board of this packet", "board for this loop", "goal phases"]},
-    "IMPROVE": {"weight": 4, "keywords": ["improve this screen", "improve the screen", "improve the design of this screen", "improve this page", "make it look less generic", "look less generic", "looks less generic", "looks too generic", "generic ai look", "looks ai generated", "look less ai generated", "ai generated look", "unslop", "polish the ui", "polish this screen", "improve the design of this page", "redesign the screen", "redesign the page", "make this ui look designed", "make this look better", "looks amateur", "audit the design", "design audit", "looks like a template", "website inside a phone", "make it feel native"]},
 }
 
 RESOURCE_MAP = {
@@ -68,11 +66,6 @@ RESOURCE_MAP = {
     "BOARD": [
         "sk-design-loop-artifact/references/progress-board.md"
     ],
-    "IMPROVE": [
-        "sk-design-improver/references/improve-workflow.md",
-        "sk-design-improver/references/generic-design-signs.md",
-        "sk-design-improver/references/report-format.md"
-    ],
 }
 ```
 
@@ -87,7 +80,7 @@ RESOURCE_MAP = {
 ```
 UNKNOWN_FALLBACK_CHECKLIST = [
     "Confirm whether this measures an existing surface or builds a chart or diagram",
-    "Deciding a value or a findings-only code review belongs to sk-code",
+    "Deciding a value or reviewing a screen belongs to sk-code",
     "To measure, provide the live URL or path",
     "For a canvas, state the question it must answer",
     "For a board, name its loop, goal or packet",

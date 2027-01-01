@@ -8,10 +8,7 @@ trigger_phrases:
   - "chart catalog"
   - "flowchart"
   - "progress board"
-  - "improve this screen"
-  - "generic ai look"
-  - "unslop"
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # sk-design
@@ -26,20 +23,20 @@ version: 1.1.0.0
 
 | Aspect | What you get |
 |---|---|
-| **Use it for** | Measuring a live surface, plotting values you supply, drawing a process, boarding a loop or goal packet, or fixing weak design in an existing screen |
+| **Use it for** | Measuring a live surface, plotting values you supply, drawing a process, or boarding a loop or goal packet |
 | **Invoke with** | A plain-language request or a `/design:` command |
-| **Works on** | A live URL for extraction, material you supply for a canvas, a packet's own records, or an existing screen's code |
-| **Produces** | A `DESIGN.md` with captured tokens, one self-contained artifact file per canvas request, one board page with five views, or a fixed screen with a report |
+| **Works on** | A live URL for extraction, material you supply for a canvas, or a packet's own records |
+| **Produces** | A `DESIGN.md` with captured tokens, one self-contained artifact file per canvas request, or one board page with five views |
 
 ### What It Does
 
-Use `sk-design` to turn one visual identity into finished work. Say what design artifact you need and the hub decides which mode owns it and hands over. Reach for it to measure the style of a live site into a reusable reference, to build a chart from values you supply, to draw a process diagram, to board a loop or goal packet, or to fix weak design in an existing web or mobile screen.
+Use `sk-design` to turn one visual identity into finished work. Say what design artifact you need and the hub decides which mode owns it and hands over. Reach for it to measure the style of a live site into a reusable reference, to build a chart from values you supply, to draw a process diagram, or to board a loop or goal packet.
 
 `sk-design` is a parent hub. It holds the routing decision and no procedure of its own. That mode carries its own contract and keeps its references and scripts inside its own folder.
 
 Start with the compiled front door in [Quick Start](#2-quick-start). It names the mode for a request before any file is opened.
 
-### The Five Modes
+### The Four Modes
 
 Each mode owns one artifact. No mode lives at the hub root. This hub has no root `references/` or `assets/` folder.
 
@@ -49,11 +46,10 @@ Each mode owns one artifact. No mode lives at the hub root. This hub has no root
 | `sk-design-chart` | `/design:chart <target-chart.html> <what the reader compares>` | A standalone HTML chart copied from one of 29 corpus forms |
 | `sk-design-diagram` | `/design:diagram <target>` | An HTML/SVG diagram from a 27-type library or an ASCII flowchart in markdown |
 | `sk-design-loop-artifact` | `/design:board` | A progress board: one page with five views for a loop or goal packet |
-| `sk-design-improver` | `/design:improve [screen, folder or URL]` | A fixed screen and a report of what changed and what was not checked |
 
 ### What Stays Out of This Hub
 
-A decision about what a value should be, a findings-only code review and building a component belong to `sk-code`. Documentation prose belongs to `sk-doc`. Edits to a design mode belong inside that mode, never at the hub root.
+A decision about what a value should be and a review of a screen belong to `sk-code`. Documentation prose belongs to `sk-doc`. Edits to a design mode belong inside that mode, never at the hub root.
 
 ---
 
@@ -73,7 +69,6 @@ It prints one JSON line. For that prompt the line reports the `route` action wit
 - `/design:diagram` takes a target path and defaults to `html-svg`. Add `--output-format ascii-markdown` for a flowchart that lives inside a markdown file.
 - `/design:extract` takes a live URL and `--output <dir>`. It stops until both are bound, because there is nothing to measure without a source.
 - The board mode answers to `/design:board` and to one command, `board.cjs show --packet <dir>`, which its `SKILL.md` names first.
-- `/design:improve` takes a screen, folder or URL and an optional `--platform web|mobile|universal`. It finds and fixes weak design in an existing screen.
 
 The compiled front door is the default. Set `SPECKIT_COMPILED_ROUTING=0` to force the legacy routing path.
 
@@ -113,7 +108,7 @@ A mode entry is loaded because the registry names it. The leaf map never loads a
 
 ### Ties and the Empty Signal
 
-`routerPolicy.ambiguityDelta` is `1`, so two intents that score within one point route to both leaf sets and the union is deduped. The tie-break order puts `sk-design-md-generator` ahead of the four artifact modes. Chart then ranks above diagram, the board mode ranks after diagram, and the improver mode ranks last. `routerPolicy.defaultMode` is `null`, so a design request with no clear owner defers and asks which artifact you want instead of guessing.
+`routerPolicy.ambiguityDelta` is `1`, so two intents that score within one point route to both leaf sets and the union is deduped. The tie-break order puts `sk-design-md-generator` ahead of the three artifact modes. Chart then ranks above diagram, and the board mode ranks last. `routerPolicy.defaultMode` is `null`, so a design request with no clear owner defers and asks which artifact you want instead of guessing.
 
 ### Where the Routing Vocabulary Lives
 
@@ -137,7 +132,7 @@ The routing playbook, run against the live hub:
 node .skilled/skills/sk-doc/sk-create-skill/scripts/validate-playbook-topology.cjs --skill-dir .skilled/skills/sk-design --strict
 ```
 
-It ends with `verdict=PASS valid=6 blocked=0 unenrolled=0 total=6` and exits 0.
+It ends with `verdict=PASS valid=4 blocked=0 unenrolled=0 total=4` and exits 0.
 
 The chart corpus:
 
@@ -170,7 +165,6 @@ The run ends with `Summary: errors: 0` and `RESULT: PASSED` over 38 forms.
 | [`sk-design-chart/SKILL.md`](./sk-design-chart/SKILL.md) | Chart contract and the corpus rules |
 | [`sk-design-diagram/SKILL.md`](./sk-design-diagram/SKILL.md) | Diagram contract, types and output formats |
 | [`sk-design-loop-artifact/SKILL.md`](./sk-design-loop-artifact/SKILL.md) | Board contract and the one command |
-| [`sk-design-improver/SKILL.md`](./sk-design-improver/SKILL.md) | Improver contract, detector and the fix workflow |
 | [`sk-design-loop-artifact/references/progress-board.md`](./sk-design-loop-artifact/references/progress-board.md) | The board question, the answers and the handover line |
 | [`sk-design-loop-artifact/assets/README.md`](./sk-design-loop-artifact/assets/README.md) | The board design system and its browser previews |
 | [`sk-design-chart/references/catalog.md`](./sk-design-chart/references/catalog.md) | The question-to-form index the chart mode reads first |

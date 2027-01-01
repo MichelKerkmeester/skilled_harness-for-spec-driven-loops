@@ -1,6 +1,6 @@
 {
   "skill": "sk-design",
-  "version": "3.1.0.0",
+  "version": "3.0.9.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
@@ -8,8 +8,7 @@
       "sk-design-md-generator",
       "sk-design-chart",
       "sk-design-diagram",
-      "sk-design-loop-artifact",
-      "sk-design-improver"
+      "sk-design-loop-artifact"
     ],
     "outcomes": {
       "single": "one dominant design intent, load that mode",
@@ -53,15 +52,6 @@
       "resources": [
         "sk-design-loop-artifact/SKILL.md"
       ]
-    },
-    "sk-design-improver": {
-      "weight": 4,
-      "classes": [
-        "improve-screen-aliases"
-      ],
-      "resources": [
-        "sk-design-improver/SKILL.md"
-      ]
     }
   },
   "vocabularyClasses": {
@@ -74,36 +64,6 @@
         "progress board of this packet",
         "board for this loop",
         "goal phases"
-      ]
-    },
-    "improve-screen-aliases": {
-      "keywords": [
-        "improve this screen",
-        "improve the screen",
-        "improve the design of this screen",
-        "improve this page",
-        "make it look less generic",
-        "look less generic",
-        "looks less generic",
-        "looks too generic",
-        "generic ai look",
-        "looks ai generated",
-        "look less ai generated",
-        "ai generated look",
-        "unslop",
-        "polish the ui",
-        "polish this screen",
-        "improve the design of this page",
-        "redesign the screen",
-        "redesign the page",
-        "make this ui look designed",
-        "make this look better",
-        "looks amateur",
-        "audit the design",
-        "design audit",
-        "looks like a template",
-        "website inside a phone",
-        "make it feel native"
       ]
     },
     "surface-extraction": {

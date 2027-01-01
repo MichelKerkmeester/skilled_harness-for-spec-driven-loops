@@ -1342,24 +1342,6 @@ export const GENERATED_COMMAND_BRIDGES: readonly CommandBridgeProjection[] = [
     sourcePath: null,
     lifecycleStatus: 'active',
   },
-  {
-    inventoryId: 'command-design-improve',
-    ownerSkill: 'sk-design',
-    routingEnabled: false,
-    id: 'command-design-improve',
-    kind: 'command',
-    family: 'system',
-    category: 'command',
-    name: 'command-design-improve',
-    description: '',
-    keywords: [],
-    domains: [],
-    intentSignals: [],
-    derivedTriggers: [],
-    derivedKeywords: [],
-    sourcePath: null,
-    lifecycleStatus: 'active',
-  },
 ];
 // END GENERATED COMMAND BRIDGES
 

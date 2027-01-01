@@ -1,42 +1,42 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "285fce908e6",
-  "corpusSha256": "sha256:6b831ac96a4870ea87d99dd76e74806672f08e6d1a796811487df8f2b58a50d1",
+  "capturedAtSha": "860565a7fe9",
+  "corpusSha256": "sha256:02b23e06ca94eb5bbc014fdec36558825ab480bcdd3c50fa34b429a6f4c5878d",
   "bridgeCounts": {
-    "commandMetadata": 34,
+    "commandMetadata": 33,
     "doctorRoutes": 36,
-    "generated": 70,
+    "generated": 69,
     "typescriptActive": 52,
     "pythonActive": 58
   },
   "metrics": {
     "typed_recall_at_1": {
       "correct": 30,
-      "total": 52
+      "total": 51
     },
     "typed_reach_top3": {
       "correct": 34,
-      "total": 52
+      "total": 51
     },
     "plain_recall_at_1": {
       "tune": {
         "correct": 16,
-        "total": 55
+        "total": 54
       },
       "holdout": {
         "correct": 3,
-        "total": 52
+        "total": 51
       }
     },
     "plain_reach_top3": {
       "tune": {
         "correct": 21,
-        "total": 55
+        "total": 54
       },
       "holdout": {
         "correct": 4,
-        "total": 52
+        "total": 51
       }
     },
     "false_offer": {
@@ -81,8 +81,7 @@
     "/design:board",
     "/design:chart",
     "/design:diagram",
-    "/design:extract",
-    "/design:improve"
+    "/design:extract"
   ],
   "commands": {
     "/bots:cloud": {
@@ -523,25 +522,6 @@
       }
     },
     "/design:extract": {
-      "typed": {
-        "rows": 1,
-        "top1": 0,
-        "top3": 0
-      },
-      "plain": {
-        "tune": {
-          "rows": 1,
-          "top1": 0,
-          "top3": 0
-        },
-        "holdout": {
-          "rows": 1,
-          "top1": 0,
-          "top3": 0
-        }
-      }
-    },
-    "/design:improve": {
       "typed": {
         "rows": 1,
         "top1": 0,
@@ -1677,20 +1657,6 @@
       "top3": false,
       "offered": false
     },
-    "cmd-design-improve-typed-01": {
-      "expected_command": "/design:improve",
-      "top": "sk-design",
-      "top1": false,
-      "top3": false,
-      "offered": false
-    },
-    "cmd-design-improve-plain-tune-01": {
-      "expected_command": "/design:improve",
-      "top": "sk-design",
-      "top1": false,
-      "top3": false,
-      "offered": false
-    },
     "cmd-prompt-improve-typed-01": {
       "expected_command": "/prompt:improve",
       "top": "sk-prompt",
@@ -2284,35 +2250,35 @@
     "plain": {
       "tune": {
         "own": 16,
-        "attached": 19,
-        "combined": 35,
-        "total": 55
+        "attached": 18,
+        "combined": 34,
+        "total": 54
       },
       "holdout": {
         "own": 3,
         "attached": 2,
         "combined": 5,
-        "total": 52
+        "total": 51
       }
     },
     "plain_stages": {
       "tune": {
-        "total": 55,
+        "total": 54,
         "own": 16,
-        "ownerLed": 24,
-        "routed": 24,
-        "withCommand": 19,
-        "attached": 19,
+        "ownerLed": 23,
+        "routed": 23,
+        "withCommand": 18,
+        "attached": 18,
         "neither": 15
       },
       "holdout": {
-        "total": 52,
+        "total": 51,
         "own": 3,
         "ownerLed": 7,
         "routed": 4,
         "withCommand": 2,
         "attached": 2,
-        "neither": 42
+        "neither": 41
       }
     },
     "plain_by_family": {
@@ -2361,15 +2327,15 @@
       "design": {
         "tune": {
           "own": 0,
-          "attached": 5,
-          "combined": 5,
-          "total": 5
+          "attached": 4,
+          "combined": 4,
+          "total": 4
         },
         "holdout": {
           "own": 0,
           "attached": 0,
           "combined": 0,
-          "total": 5
+          "total": 4
         }
       },
       "doctor": {
@@ -2449,9 +2415,9 @@
     },
     "typed": {
       "own": 30,
-      "attached": 21,
-      "combined": 51,
-      "total": 52
+      "attached": 20,
+      "combined": 50,
+      "total": 51
     },
     "typedRows": {
       "cmd-bots-cloud-typed-01": {
@@ -2621,13 +2587,6 @@
         "carried": "attached",
         "command": "/design:extract",
         "policy": "ask"
-      },
-      "cmd-design-improve-typed-01": {
-        "expected_command": "/design:improve",
-        "top": "sk-design",
-        "carried": "attached",
-        "command": "/design:improve",
-        "policy": "start"
       },
       "cmd-doctor-agents-md-typed-01": {
         "expected_command": "/doctor:agents-md",
@@ -2853,8 +2812,6 @@
       "cmd-design-diagram-plain-tune-01": "/design:diagram",
       "cmd-design-extract-typed-01": "/design:extract",
       "cmd-design-extract-plain-tune-01": "/design:extract",
-      "cmd-design-improve-typed-01": "/design:improve",
-      "cmd-design-improve-plain-tune-01": "/design:improve",
       "sv-07": "/create:sk-skill",
       "sv-10": "/design:chart",
       "cmd-doctor-deep-loop-plain-tune-02": "/doctor:deep-loop"

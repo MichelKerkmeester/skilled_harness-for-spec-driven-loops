@@ -1,8 +1,8 @@
 {
   "skill": "sk-design",
-  "version": "3.1.0.0",
+  "version": "3.0.9.0",
   "resourceContractVersion": 1,
-  "description": "Routes one design identity to the mode that owns the artifact: measuring an existing surface into a specification, a chart, a diagram, a progress board for a loop or goal packet, or fixing weak design in an existing screen.",
+  "description": "Routes one design identity to the mode that owns the artifact: measuring an existing surface into a specification, a chart, a diagram, or a progress board for a loop or goal packet.",
   "discriminator": "workflowMode is the public mode key; packetKind says whether a mode acts or only supplies evidence; backendKind says what runs it.",
   "advisorRoutingContract": {
     "identity": "sk-design",
@@ -194,60 +194,6 @@
         "progress board of this packet",
         "board for this loop",
         "goal phases"
-      ],
-      "advisorRouting": {
-        "routingClass": "metadata"
-      }
-    },
-    {
-      "workflowMode": "sk-design-improver",
-      "packetKind": "workflow",
-      "backendKind": "surface-router",
-      "toolSurface": {
-        "allowed": [
-          "Read",
-          "Write",
-          "Edit",
-          "Bash",
-          "Grep",
-          "Glob",
-          "Task"
-        ],
-        "forbidden": [],
-        "mutatesWorkspace": true,
-        "bashAllowlist": []
-      },
-      "packet": "sk-design-improver",
-      "packetSkillName": "sk-design-improver",
-      "grandfatheredFolderMismatch": false,
-      "command": "/design:improve",
-      "aliases": [
-        "improve this screen",
-        "improve the screen",
-        "improve the design of this screen",
-        "improve this page",
-        "make it look less generic",
-        "look less generic",
-        "looks less generic",
-        "looks too generic",
-        "generic ai look",
-        "looks ai generated",
-        "look less ai generated",
-        "ai generated look",
-        "unslop",
-        "polish the ui",
-        "polish this screen",
-        "improve the design of this page",
-        "redesign the screen",
-        "redesign the page",
-        "make this ui look designed",
-        "make this look better",
-        "looks amateur",
-        "audit the design",
-        "design audit",
-        "looks like a template",
-        "website inside a phone",
-        "make it feel native"
       ],
       "advisorRouting": {
         "routingClass": "metadata"
