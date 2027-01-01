@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1ecbad4dbae786ff3dc2595491165139aa42c09b45da811e0858915a19328438",
+  "manifestHash": "d06380305913f8c241ca9e4110ca05b8f7d65be654e35d72bfea2d76b13c298f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -84634,6 +84634,21 @@
     "one question at the first save": [
       "one question at the first save"
     ],
+    "one question in the same words": [
+      "one question in the same words"
+    ],
+    "one question in the same words goal": [
+      "one question in the same words goal"
+    ],
+    "one question in the same words implementation summary": [
+      "one question in the same words implementation summary"
+    ],
+    "one question in the same words plan": [
+      "one question in the same words plan"
+    ],
+    "one question in the same words tasks": [
+      "one question in the same words tasks"
+    ],
     "one question rule interactive runs": [
       "one-question rule interactive runs"
     ],
@@ -91935,6 +91950,9 @@
     ],
     "phase 20 key map delta tasks": [
       "phase 20 key map delta tasks"
+    ],
+    "phase 20 one question in the same words": [
+      "phase 20 one question in the same words"
     ],
     "phase 20 operator approved closeout": [
       "phase 20 operator approved closeout"
@@ -125601,6 +125619,9 @@
     "sk design loop artifact 1 0 12 0": [
       "sk-design-loop-artifact 1.0.12.0"
     ],
+    "sk design loop artifact 1 0 13 0": [
+      "sk-design-loop-artifact 1.0.13.0"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "sk-design-loop-artifact 1.0.2.0"
     ],
@@ -125624,6 +125645,9 @@
     ],
     "sk design loop artifact 1 0 9 0": [
       "sk-design-loop-artifact 1.0.9.0"
+    ],
+    "sk design loop artifact board question": [
+      "sk-design-loop-artifact board question"
     ],
     "sk design loop artifact catalog file names": [
       "sk-design-loop-artifact catalog file names"
@@ -125657,6 +125681,9 @@
     ],
     "sk design loop artifact v1 0 12 0": [
       "sk-design-loop-artifact v1.0.12.0"
+    ],
+    "sk design loop artifact v1 0 13 0": [
+      "sk-design-loop-artifact v1.0.13.0"
     ],
     "sk design loop artifact v1 0 2 0": [
       "sk-design-loop-artifact v1.0.2.0"

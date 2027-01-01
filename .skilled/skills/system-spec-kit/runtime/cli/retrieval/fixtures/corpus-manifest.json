@@ -1,5 +1,5 @@
 {
-  "corpusHash": "dec6aea1da2869d80621c110e01c83855ca45900b62dce6581700930ea6d5e19",
+  "corpusHash": "296530accc3da9a092b5e744197280a0116ac8635947bf91edbb0a7b5cc59c4a",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -21,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31050,
+  "includedPathCount": 31056,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -1652,6 +1652,7 @@
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.10.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.11.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.12.0.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.13.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.2.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.3.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.4.0.md",
@@ -13524,6 +13525,11 @@
     "specs/sk-design/loop-artifact/001-progress-board/019-pages-in-the-packet/plan.md",
     "specs/sk-design/loop-artifact/001-progress-board/019-pages-in-the-packet/spec.md",
     "specs/sk-design/loop-artifact/001-progress-board/019-pages-in-the-packet/tasks.md",
+    "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/goal.md",
+    "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/implementation-summary.md",
+    "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/plan.md",
+    "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/spec.md",
+    "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/tasks.md",
     "specs/sk-design/loop-artifact/001-progress-board/goal.md",
     "specs/sk-design/loop-artifact/001-progress-board/spec.md",
     "specs/sk-design/md-generator/002-md-generator-as-mode/acceptance-criteria.md",
@@ -31075,7 +31081,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "1ecbad4dbae786ff3dc2595491165139aa42c09b45da811e0858915a19328438",
+  "manifestHash": "d06380305913f8c241ca9e4110ca05b8f7d65be654e35d72bfea2d76b13c298f",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

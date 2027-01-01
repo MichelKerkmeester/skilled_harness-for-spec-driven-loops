@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1ecbad4dbae786ff3dc2595491165139aa42c09b45da811e0858915a19328438",
+  "manifestHash": "d06380305913f8c241ca9e4110ca05b8f7d65be654e35d72bfea2d76b13c298f",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -4692,6 +4692,7 @@
     "34893d3eb5": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/001-on-write-quality/007-ears-constraints-req-coverage/spec.md",
     "3489a1d47b": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/009-validation-rule-reduction/006-delete-taste-rules/spec.md",
     "348ca387e3": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/045-template-contract-divergence/implementation-summary.md",
+    "348dbda30c": "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/plan.md",
     "348ea4595e": "specs/sk-code/quality-and-review-modes/001-code-modes-research/002-review-mode-research/acceptance-criteria.md",
     "3499b18598": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/014-post-work-review/plan.md",
     "3499b8459c": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/022-shared-containment-helper/implementation-summary.md",
@@ -5928,6 +5929,7 @@
     "41f195c1da": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/007-skill-benchmark/003-sealed-artifacts/plan.md",
     "41f19d4fbd": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/022-doc-version-and-playbook-paths/003-playbook-root-and-stale-refs/tasks.md",
     "41f2d4a4f5": "specs/sk-design/chart/001-sk-create-chart/014-shadcn-adoptions/plan.md",
+    "41f54ff5ec": "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/spec.md",
     "41f5ad517f": "specs/system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode/006-state-log-leaf-fields/goal.md",
     "41f68fd0f2": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/007-follow-up-fixes/004-hook-stdin-deadline/goal.md",
     "41fa90bae0": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/014-skill-authoring-ux-research/015-freshness-strict-content/tasks.md",
@@ -7325,6 +7327,7 @@
     "50e6fc482d": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/004-followup-post-program/004-runtime-root-memory-cleanup-followup-fixes/tasks.md",
     "50e75baf61": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/review/review.md",
     "50eb477c92": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/002-template-levels/cross-phase-review-synthesis.md",
+    "50ecbd9e87": "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/implementation-summary.md",
     "50ef5b4527": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/028-surface-setup-hardening-research/implementation-summary.md",
     "50f1695d96": "specs/hooks-plugins-extensions/hook-platform/005-smart-rule-injection/002-event-triggered-injection/implementation-summary.md",
     "50f1f86840": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/003-fix-release-readiness-findings-synthesis/synthesis.md",
@@ -9731,6 +9734,7 @@
     "6c2833ac1a": "specs/sk-design/chart/001-sk-create-chart/007-fidelity-and-library-research/spec.md",
     "6c28571235": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/008-template-contracts-and-acceptance-criteria/004-checklist-deprecation-closure/goal.md",
     "6c2b194bfe": "specs/system-skilled-bots/008-live-run-view/002-small-window-fixes/implementation-summary.md",
+    "6c30701543": "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/tasks.md",
     "6c30bbed6c": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/spec.md",
     "6c373a3dfa": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-004-code-index-stack-root.md",
     "6c3a53fc5b": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/001-hook-core-flag/plan.md",
@@ -10161,6 +10165,7 @@
     "70af8e8e08": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/tasks.md",
     "70afdca221": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/014-daemon-and-test-harness-hardening/002-orphan-daemon-reaping/plan.md",
     "70b3aff7d3": "specs/system-speckit/spec-authoring-and-continuity/005-goldfish-cold-read-plan-review/goal.md",
+    "70b4a468da": "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/goal.md",
     "70b642e8ca": ".skilled/skills/system-skilled-bots/app/design-system/START.md",
     "70babf08b1": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/004-search-rag-measurement-implementation/tasks.md",
     "70bb545037": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/001-dual-layout-tooling/tasks.md",
@@ -19391,6 +19396,7 @@
     "d76a580772": "specs/system-cli-orchestration/dispatch-surface-maintenance/002-cli-runtime-readme-refresh/plan.md",
     "d76c1f13b8": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-018-rerank-sidecar-accumulation-investigation-and-reaper-design-root.md",
     "d76d073d6b": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode/goal.md",
+    "d7719691d5": ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.13.0.md",
     "d773f2b9c4": "specs/sk-design/chart/001-sk-create-chart/028-closeout/spec.md",
     "d7748cc06d": "specs/agents-md/repo-rule-operations/006-repo-rule-system-slimdown/002-reply-card-delivery/implementation-summary.md",
     "d778f994d0": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/tasks.md",
@@ -113372,6 +113378,21 @@
     "one question at the first save": [
       "60a301594d"
     ],
+    "one question in the same words": [
+      "41f54ff5ec"
+    ],
+    "one question in the same words goal": [
+      "70b4a468da"
+    ],
+    "one question in the same words implementation summary": [
+      "50ecbd9e87"
+    ],
+    "one question in the same words plan": [
+      "348dbda30c"
+    ],
+    "one question in the same words tasks": [
+      "6c30701543"
+    ],
     "one question rule interactive runs": [
       "a6fa1c52e1"
     ],
@@ -121595,6 +121616,9 @@
     ],
     "phase 20 key map delta tasks": [
       "f8a9b82d49"
+    ],
+    "phase 20 one question in the same words": [
+      "41f54ff5ec"
     ],
     "phase 20 operator approved closeout": [
       "a9c8ef55c4"
@@ -156670,6 +156694,9 @@
     "sk design loop artifact 1 0 12 0": [
       "f164a6be61"
     ],
+    "sk design loop artifact 1 0 13 0": [
+      "d7719691d5"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "cb836cd0aa"
     ],
@@ -156693,6 +156720,9 @@
     ],
     "sk design loop artifact 1 0 9 0": [
       "45ddff0259"
+    ],
+    "sk design loop artifact board question": [
+      "d7719691d5"
     ],
     "sk design loop artifact catalog file names": [
       "45ddff0259"
@@ -156726,6 +156756,9 @@
     ],
     "sk design loop artifact v1 0 12 0": [
       "f164a6be61"
+    ],
+    "sk design loop artifact v1 0 13 0": [
+      "d7719691d5"
     ],
     "sk design loop artifact v1 0 2 0": [
       "cb836cd0aa"
