@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-31 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -64,7 +64,7 @@ _memory:
 Skilled holds 681 catalog files for 651 features. About four in five catalog sessions maintain them and few only read them, each title and description lives in two places, and two Barter systems copy the same files.
 
 ### Purpose
-Keep every documented feature while Skilled carries 169 catalog files instead of 681.
+Keep every documented feature while Skilled carries 111 catalog files instead of 681.
 
 > **Phase-parent note:** This spec.md is the ONLY authored document at the parent level. All detailed planning, task breakdowns, checklists, and decisions live in the child phase folders listed in the Phase Documentation Map below. This keeps the parent from drifting stale as phases execute and pivot.
 <!-- /ANCHOR:problem -->
@@ -79,6 +79,7 @@ Keep every documented feature while Skilled carries 169 catalog files instead of
 - All 30 catalogs under `.skilled/skills`
 - Links, tests, routers and generated files that name catalog paths
 - The vendored copies in Product Owner and Document Writer
+- The catalogs and benchmark folders of HolyArrs, the Transcriber, Moneybird, Proton, Media Editor and the Sync Loop, added by Michel on 2026-12-31
 - The catalog moves from its own `feature-catalog/` folder into the skill's `references/` folder, on the operator's word of 2026-12-31
 - Each `benchmark/` folder moves into its playbook as `z_benchmark/`
 - The `sk-create-feature-catalog` mode becomes part of `sk-create-skill` after the rollout, as proposed by the operator on 2026-12-31. `/create:feature-catalog` stays as the entry point, and it still serves catalogs of apps that are not skills
@@ -86,7 +87,6 @@ Keep every documented feature while Skilled carries 169 catalog files instead of
 ### Out of Scope
 - Changing what a catalog says about a feature
 - What a playbook scenario says, apart from its catalog links
-- Catalogs owned by the Transcriber, Media Editor, Sync Loop, Proton and HolyArrs
 
 ### Files to Change
 | File Path | Change Type | Phase | Description |
@@ -105,13 +105,14 @@ Keep every documented feature while Skilled carries 169 catalog files instead of
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-dual-layout-tooling/ | Gate, templates and readers accept both layouts | Pending |
-| 2 | 002-converter-and-clickup-pilot/ | Converter with a loss check, ClickUp from 118 to 16 files, approval | Pending |
-| 3 | 003-skilled-rollout/ | The other 29 catalogs in five batches | Pending |
-| 4 | 004-barter-copies-and-legacy-removal/ | Two Barter systems sync, old layout text goes | Pending |
-| 5 | 005-benchmark-into-playbook/ | Benchmark output moves into z_benchmark of each playbook | Pending |
-| 6 | 006-merge-into-create-skill/ | The catalog mode becomes part of sk-create-skill, the command stays | Pending |
-| 7 | 007-loop-finish-the-feature-catalog/ | The loop that builds, checks and lands phases 1 to 6 | Pending |
+| 1 | 001-dual-layout-tooling/ | Gate, templates and readers accept both layouts | Complete |
+| 2 | 002-converter-and-clickup-pilot/ | Converter with a loss check, ClickUp from 118 to 16 files, approval | Complete |
+| 3 | 003-skilled-rollout/ | The other 29 catalogs in five batches | Complete |
+| 4 | 004-barter-copies-and-legacy-removal/ | Two Barter systems sync, old layout text goes | Complete |
+| 5 | 005-benchmark-into-playbook/ | Benchmark output moves into z_benchmark of each playbook | Complete |
+| 6 | 006-merge-into-create-skill/ | The catalog mode becomes part of sk-create-skill, the command stays | Complete |
+| 7 | 007-loop-finish-the-feature-catalog/ | The loop that builds, checks and lands phases 1 to 6 | Complete |
+| 8 | 008-other-systems/ | 17 catalogs and the benchmark folders of six other systems | Complete |
 
 ### Phase Transition Rules
 
@@ -126,10 +127,11 @@ Keep every documented feature while Skilled carries 169 catalog files instead of
 |------|-----|----------|--------------|
 | 001-dual-layout-tooling | 002-converter-and-clickup-pilot | The validator passes every package in both layouts and the link checker fails on a missing heading | Phase 3 tasks in `001-dual-layout-tooling/tasks.md` |
 | 002-converter-and-clickup-pilot | 003-skilled-rollout | The ClickUp catalog is converted, the loss check prints 0 missing, and Michel approves the result | Phase 3 tasks in `002-converter-and-clickup-pilot/tasks.md` |
-| 003-skilled-rollout | 004-barter-copies-and-legacy-removal | All 30 packages pass, the catalog count is 169, and the public export still withholds the factory | Phase 3 tasks in `003-skilled-rollout/tasks.md` |
+| 003-skilled-rollout | 004-barter-copies-and-legacy-removal | All 30 packages pass, the catalog count is 111, and the public export still withholds the factory | Phase 3 tasks in `003-skilled-rollout/tasks.md` |
 | 004-barter-copies-and-legacy-removal | 005-benchmark-into-playbook | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
 | 005-benchmark-into-playbook | 006-merge-into-create-skill | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
 | 006-merge-into-create-skill | 007-loop-finish-the-feature-catalog | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
+| 007-loop-finish-the-feature-catalog | 008-other-systems | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-31 |
 | **Branch** | `main`, built in a numbered worktree |
 | **Parent Spec** | ../spec.md |
@@ -75,6 +75,7 @@ $ rg -l sk-create-feature-catalog over .skilled and the runtime folders, without
 - Move the catalog templates, scripts, guide text and playbook scenarios into `sk-create-skill`
 - Point `/create:feature-catalog` at the new owner and keep its arguments
 - Keep every trigger phrase of the old mode on the new owner
+- Let `fork/check-skills.sh` in HolyArrs find the validator at the new path before the merge is pushed, because it calls the old path today
 - Remove the old mode from the registry, routers, advisor tables, tests and CI paths
 
 ### Out of Scope

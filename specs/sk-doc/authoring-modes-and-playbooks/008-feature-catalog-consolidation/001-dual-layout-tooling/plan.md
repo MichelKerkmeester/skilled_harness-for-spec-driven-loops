@@ -63,8 +63,8 @@ The root lists each feature and links to `<category>.md#<slug>`. The reader reso
 
 The operator asked on 2026-12-31 for the catalog to be part of the skill references, and not a separate folder. The contract below states that place.
 
-- The index is `references/feature-catalog.md`.
-- A category file is `references/feature-catalog-<category>.md`, or `references/feature-catalog-<category>-<topic>.md` when split. The prefix is how the validator, link checker, report and export recognise a catalog file.
+- The index is `references/feature-catalog/feature-catalog.md`.
+- A category file is `references/feature-catalog/<category>.md`, or `references/feature-catalog/<category>-<topic>.md` when split. The folder is how the validator, link checker, report and export recognise a catalog file.
 - A pinned feature gets its own file with the same prefix, and the router, export or validator rule that names it changes in the same commit. No `feature-catalog/` folder remains in a converted package.
 - `references/` is read by the advisor harvest and the leaf manifests. Catalog files stay out of both at first, except the files a router loads today, so this move does not change which skill is chosen.
 - The lanes that ran before this decision built for the old folder. One follow-up lane moves the paths, and the pilot shows the result.
@@ -72,12 +72,12 @@ The operator asked on 2026-12-31 for the catalog to be part of the skill referen
 ### Layout contract
 
 ```text
-Root index: references/feature-catalog.md (an old folder may spell it FEATURE-CATALOG.md; compare names case-insensitively). H2 = category, H3 = feature entry with its short summary and one link.
+Root index: references/feature-catalog/feature-catalog.md (an old folder may spell it FEATURE-CATALOG.md; compare names case-insensitively). H2 = category, H3 = feature entry with its short summary and one link.
 
 A feature's detail lives in exactly one of three homes:
-1. Category file: references/feature-catalog-<category>.md. Frontmatter (title, description, trigger_phrases, version), one H1, optional intro, then one H2 per feature. The H2 text equals the root H3 text. The root links to feature-catalog-<category>.md#<slug>. A big category may be several files, feature-catalog-<category>-<topic>.md. This is the default home.
+1. Category file: references/feature-catalog/<category>.md. Frontmatter (title, description, trigger_phrases, version), one H1, optional intro, then one H2 per feature. The H2 text equals the root H3 text. The root links to feature-catalog-<category>.md#<slug>. A big category may be several files, feature-catalog-<category>-<topic>.md. This is the default home.
 2. Folded in the root: the root H3 entry itself holds the detail and has no link to a detail file. Recognised by an "Implementation" heading one level below that H3.
-3. Pinned feature file: references/feature-catalog-<category>-<feature>.md, a category file that holds one feature. Only for the few files that a router, export or validator rule names by path. A catalog that is not converted yet keeps feature-catalog/<category>/<feature>.md.
+3. Pinned feature file: references/feature-catalog/<category>-<feature>.md, a category file that holds one feature. Only for the few files that a router, export or validator rule names by path. A catalog that is not converted yet keeps feature-catalog/<category>/<feature>.md.
 
 Inside a feature section whose own heading has level L (2 in a category file, 3 in the root):
 - overview text directly under the heading

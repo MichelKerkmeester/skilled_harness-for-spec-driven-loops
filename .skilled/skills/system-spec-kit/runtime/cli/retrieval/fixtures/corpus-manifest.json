@@ -1,5 +1,5 @@
 {
-  "corpusHash": "9c50e400f2806ba351248b9c0d170a0c4d3c5bdbd43222ebcfcc8404f91db1be",
+  "corpusHash": "304574c664b24e0cfa83c663a437d96af4771434ed75099b95170212815a9186",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -21,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 30936,
+  "includedPathCount": 30950,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -14053,34 +14053,48 @@
     "specs/sk-doc/authoring-modes-and-playbooks/007-playbook-run-recording/goal.md",
     "specs/sk-doc/authoring-modes-and-playbooks/007-playbook-run-recording/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/001-dual-layout-tooling/acceptance-criteria.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/001-dual-layout-tooling/implementation-summary.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/001-dual-layout-tooling/plan.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/001-dual-layout-tooling/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/001-dual-layout-tooling/tasks.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/002-converter-and-clickup-pilot/acceptance-criteria.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/002-converter-and-clickup-pilot/implementation-summary.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/002-converter-and-clickup-pilot/plan.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/002-converter-and-clickup-pilot/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/002-converter-and-clickup-pilot/tasks.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/003-skilled-rollout/acceptance-criteria.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/003-skilled-rollout/implementation-summary.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/003-skilled-rollout/plan.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/003-skilled-rollout/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/003-skilled-rollout/tasks.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/004-barter-copies-and-legacy-removal/acceptance-criteria.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/004-barter-copies-and-legacy-removal/decision-record.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/004-barter-copies-and-legacy-removal/implementation-summary.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/004-barter-copies-and-legacy-removal/plan.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/004-barter-copies-and-legacy-removal/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/004-barter-copies-and-legacy-removal/tasks.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/005-benchmark-into-playbook/acceptance-criteria.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/005-benchmark-into-playbook/implementation-summary.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/005-benchmark-into-playbook/plan.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/005-benchmark-into-playbook/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/005-benchmark-into-playbook/tasks.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/006-merge-into-create-skill/acceptance-criteria.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/006-merge-into-create-skill/implementation-summary.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/006-merge-into-create-skill/plan.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/006-merge-into-create-skill/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/006-merge-into-create-skill/tasks.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/decision-record.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/goal.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/implementation-summary.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/loop.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/plan.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/spec.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/tasks.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems/acceptance-criteria.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems/implementation-summary.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems/plan.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems/spec.md",
+    "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems/tasks.md",
     "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/spec.md",
     "specs/sk-doc/doc-validation-tooling/001-doc-validation-off-switches/acceptance-criteria.md",
     "specs/sk-doc/doc-validation-tooling/001-doc-validation-off-switches/implementation-summary.md",
@@ -30961,7 +30975,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "d6c7cec42acbe366e5ff8883d8595fe830aee319546218228cdf1f3ecc734b7b",
+  "manifestHash": "3f0171210d7f00d28caf28a91dea8ab8ae495b4ca2aac7445254b1c1b230433a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -36941,6 +36955,10 @@
     },
     {
       "path": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems/scratch",
       "reason": "excluded directory"
     },
     {

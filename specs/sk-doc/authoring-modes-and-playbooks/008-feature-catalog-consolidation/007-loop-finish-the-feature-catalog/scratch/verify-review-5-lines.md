@@ -1,0 +1,16 @@
+ITEM tooling independent=yes covers=yes fails_on_wrong=yes
+ITEM converter independent=yes covers=yes fails_on_wrong=yes
+ITEM pilot independent=yes covers=yes fails_on_wrong=yes
+ITEM approval independent=yes covers=yes fails_on_wrong=yes
+ITEM batch-tools independent=yes covers=yes fails_on_wrong=yes
+ITEM batch-advisor independent=yes covers=yes fails_on_wrong=yes
+ITEM batch-deep-loop independent=yes covers=yes fails_on_wrong=yes
+ITEM batch-spec-kit independent=yes covers=yes fails_on_wrong=yes
+ITEM batch-bots independent=yes covers=yes fails_on_wrong=yes
+ITEM index independent=yes covers=yes fails_on_wrong=yes
+ITEM land-catalog independent=yes covers=yes fails_on_wrong=yes
+ITEM barter independent=yes covers=yes fails_on_wrong=yes
+ITEM benchmark-tools independent=yes covers=yes fails_on_wrong=yes
+ITEM benchmark-move independent=yes covers=yes fails_on_wrong=yes
+ITEM merge-mode independent=yes covers=yes fails_on_wrong=yes
+ITEM land-rest independent=yes covers=yes fails_on_wrong=yes

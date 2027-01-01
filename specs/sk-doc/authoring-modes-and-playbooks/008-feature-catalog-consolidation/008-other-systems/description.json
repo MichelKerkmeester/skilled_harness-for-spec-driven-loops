@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems",
+  "description": "Phase 8: other-systems",
+  "keywords": [
+    "phase",
+    "other-systems"
+  ],
+  "lastUpdated": "2026-12-31T15:28:22.100Z",
+  "specId": "008",
+  "folderSlug": "other-systems",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

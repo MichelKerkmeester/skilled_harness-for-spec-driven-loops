@@ -1,0 +1,34 @@
+recorded reviews in the fleet: 29
+  barter-copywriter assets/templates/artifact-template.md: record 42cb026e, source 42cb026e, key matches, source newer than mirror, gate green
+  barter-copywriter references/rules/frameworks.md: record 42cb026e, source 42cb026e, key matches, source newer than mirror, gate green
+  barter-copywriter references/rules/standards.md: record 42cb026e, source 42cb026e, key matches, source newer than mirror, gate green
+  barter-copywriter references/voice/onboarding-copy.md: record 42cb026e, source 42cb026e, key matches, source newer than mirror, gate green
+  barter-deal-templates references/routing/interactive-mode.md: record 42cb026e, source 42cb026e, key matches, source newer than mirror, gate green
+  barter-deal-templates references/rules/images.md: record 42cb026e, source 42cb026e, key matches, source newer than mirror, gate green
+  product-owner ../USER-GUIDE.md: record a2629ed4, source 7720cb06, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/assets/compose-board.js: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/assets/templates/figjam-design.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/modes/flow-mode.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/modes/hybrid-workflow.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/rules/quality-rubric.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/rules/style-guide.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/types/architecture.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/types/er.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/types/gantt.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/types/process.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/types/sequence.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/types/state.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner ../sk-create-figjam/references/types/user-flow.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner assets/templates/bug-report-template.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner assets/templates/design-briefing-template.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner assets/templates/doc-templates.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner assets/templates/task-templates.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner references/modes/doc-mode.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner references/modes/story-mode.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner references/modes/task-mode.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner references/routing/interactive-mode.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+  product-owner references/rules/quality-scoring.md: record 42cb026e, source 0ff980f7, key expired, source newer than mirror, gate red
+
+target: barter-copywriter assets/templates/artifact-template.md
+  recorded key 42cb026e still matches the source's commit 42cb026e, and the gate is green before anything is written, so the injection is the only change that can turn it red
+FAIL the record for assets/templates/artifact-template.md was found on 2 line(s) under barter-copywriter in systems.py, so its own 'at' line cannot be located unambiguously

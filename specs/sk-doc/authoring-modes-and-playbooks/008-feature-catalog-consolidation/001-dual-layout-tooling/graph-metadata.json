@@ -15,7 +15,8 @@
       "phase 1 dual layout tooling",
       "dual layout tooling plan",
       "dual layout tooling tasks",
-      "dual layout tooling acceptance criteria"
+      "dual layout tooling acceptance criteria",
+      "001-dual-layout-tooling implementation summary"
     ],
     "key_topics": [
       "dual",
@@ -26,51 +27,50 @@
       "tasks",
       "acceptance",
       "criteria",
-      "catalog",
-      "contract",
-      "demands",
-      "one"
+      "001-dual-layout-tooling",
+      "implementation",
+      "summary",
+      "catalog"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py",
-      ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts/tests/test_validator_fixtures.py",
+      "implementation-summary.md",
       ".skilled/skills/sk-doc/shared/scripts/validate_document.py",
       ".skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs",
       ".skilled/skills/system-skilled-bots/scripts/capability-report.cjs",
-      ".skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-snippet-template.md",
-      ".skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-template.md",
-      ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
       ".skilled/commands/create/assets/create-feature-catalog.yaml",
       ".skilled/commands/create/assets/create-feature-catalog-presentation.txt",
       ".skilled/commands/create/assets/tests/fixtures/emitted-name-contract.json",
       ".skilled/skills/sk-doc/shared/scripts/check_no_hyphenated_catalog_content.py",
       ".skilled/skills/system-cli-orchestration/cli-opencode/references/providers-and-models.md",
+      "references/feature-catalog/feature-catalog.md",
       ".github/workflows/sk-doc-script-tests.yml"
     ],
     "entities": [],
     "causal_summary": "The catalog contract demands one file per feature, and the validator, templates and create command all enforce it",
     "created_at": "2026-12-31T12:20:47Z",
-    "last_save_at": "2026-12-31T14:59:48.858Z",
+    "last_save_at": "2027-01-01T09:41:48.871Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f3b05a13ea9eb65542f57a5ed072fc95843727da5f42fb7d320c388e53dff6be",
+    "source_fingerprint": "sha256:89d20b490aeb83d257628295571a1f2db01f742bf71fc37e08079c639a7934a5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ce6380490a3e1ecf64f28d6a382a0c2e3eff8873dd8efe2cf00c9033ac64aa63",
-      "plan.md": "a96d9d6ffa5f23359fba37ff5639edde848100bc06615bee5dd33a5f1a3a0fa2",
-      "tasks.md": "9c150f620fea6594b535a337d679c186b12328fb84f46710b7a9a421e702ed5e"
+      "spec.md": "e1de56919ad99d13e51204098961bf65a20bd885ea58785ede87abca77bceca5",
+      "plan.md": "f46074ebd112b916de05f01767311664b231a1440512374b5fb889e4292b447d",
+      "tasks.md": "61366b9db20b8cafc28eb969d136a3a08676135793d7e501dd9715e5122e7efa",
+      "implementation-summary.md": "12458ec0e76b5f22cab3b373fc4a2de4e3cdcb72f7d76fb0f24b738500c9f843"
     },
     "last_active_child_id": null,
     "last_active_at": null

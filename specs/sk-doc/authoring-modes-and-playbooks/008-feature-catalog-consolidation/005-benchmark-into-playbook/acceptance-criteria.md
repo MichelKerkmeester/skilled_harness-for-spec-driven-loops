@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 005-benchmark-into-playbook
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-31
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given this phase is built, When its gates run, Then a recorded playbook run lands in `manual-testing-playbook/z_benchmark/reports/` | `tasks.md` Phase 3 output | Unmet | - | - |
-| AC-002 | REQ-002 | Given this phase is built, When its gates run, Then no report counts as a playbook scenario in the validator, the route lists, the trigger index or the advisor | `tasks.md` Phase 3 output | Unmet | - | - |
-| AC-003 | REQ-003 | Given this phase is built, When its gates run, Then every report file keeps its content and its git history follows the move | `tasks.md` Phase 3 output | Unmet | - | - |
-| AC-004 | REQ-004 | Given this phase is built, When its gates run, Then no current document, script or workflow outside changelogs names the old folder of a moved skill | `tasks.md` Phase 3 output | Unmet | - | - |
-| AC-005 | REQ-005 | Given this phase is built, When its gates run, Then the public bots export withholds the moved benchmarks as it does today | `tasks.md` Phase 3 output | Unmet | - | - |
+| AC-001 | REQ-001 | Given this phase is built, When its gates run, Then a recorded playbook run lands in `manual-testing-playbook/z_benchmark/reports/` | loop step benchmark-tools | Met | - | 91d230f989d |
+| AC-002 | REQ-002 | Given this phase is built, When its gates run, Then no report counts as a playbook scenario in the validator, the route lists, the trigger index or the advisor | loop step benchmark-tools and the two tests fixed in 91d230f989d | Met | - | 91d230f989d |
+| AC-003 | REQ-003 | Given this phase is built, When its gates run, Then every report file keeps its content and its git history follows the move | loop step benchmark-move | Met | - | 91d230f989d |
+| AC-004 | REQ-004 | Given this phase is built, When its gates run, Then no current document, script or workflow outside changelogs names the old folder of a moved skill | loop step benchmark-move | Met | - | 91d230f989d |
+| AC-005 | REQ-005 | Given this phase is built, When its gates run, Then the public bots export withholds the moved benchmarks as it does today | `public-export.vitest.ts` | Met | - | 91d230f989d |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -82,7 +82,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The phase is planned and not built, so every criterion is still unmet.
+Every criterion is met.
 <!-- /ANCHOR:closure -->

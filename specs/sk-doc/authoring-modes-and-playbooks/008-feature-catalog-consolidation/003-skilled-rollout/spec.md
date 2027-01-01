@@ -20,14 +20,14 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-31 |
 | **Branch** | `main`, built in a numbered worktree |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 3 of 4 |
 | **Predecessor** | 002-converter-and-clickup-pilot |
 | **Successor** | 004-barter-copies-and-legacy-removal |
-| **Handoff Criteria** | All 30 packages pass, the catalog count is 169, and the public export still withholds the factory |
+| **Handoff Criteria** | All 30 packages pass, the catalog count is 111, and the public export still withholds the factory |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -65,7 +65,7 @@ Every Skilled catalog uses the new layout with all gates green.
 ### Measured Behavior
 ```text
 $ target count at a 40,000 byte limit, factory kept in place, no folding in sk-git
-all packages: 681 -> 169
+all packages: 681 -> 174 loose files -> 111 in references/feature-catalog/
 system-spec-kit: 79 -> 20, system-deep-loop/runtime: 60 -> 14, system-skilled-advisor: 41 -> 13
 $ rg -n 'feature-catalog' public-export.mjs
 125:  travel(`${BOT_SKILL}/feature-catalog`),
@@ -146,7 +146,7 @@ $ rg -n 'feature-catalog' public-export.mjs
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: `.skilled/skills` holds 169 catalog files, down from 681
+- **SC-001**: `.skilled/skills` holds 111 catalog files, down from 681
 - **SC-002**: The validator prints 0 fail and 0 warn over 30 packages
 <!-- /ANCHOR:success-criteria -->
 

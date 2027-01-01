@@ -1,0 +1,8 @@
+ - the record says 327 declared statements and the declaration has 303
+ - the record says 98 statements moved and the declaration has 71
+ - the record says 327 declared statements and the declaration has 303
+ - the record says 98 statements moved and the declaration has 71
+ - the record says 208 declared pairs and the declaration has 239
+ - the record says 208 declared pairs and the declaration has 239
+ - the record says 9 playbook packages and the tree holds 17
+FAILED 7 claim(s) in goal.md disagree with the tree

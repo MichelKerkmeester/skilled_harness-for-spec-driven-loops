@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-31 |
 | **Branch** | `main`, built in a numbered worktree |
 | **Parent Spec** | ../spec.md |
@@ -80,7 +80,7 @@ $ rg -n '26 packages|104-orphan' SKILL.md
 ## 3. SCOPE
 
 ### In Scope
-- Accept `references/feature-catalog-<category>.md` with one H2 per feature, and features folded into the root file
+- Accept `references/feature-catalog/<category>.md` with one H2 per feature, and features folded into the root file
 - Check links to headings in catalog files, in `references/` and in the old folder
 - Read test tables per feature in the bots capability report
 - Rewrite the templates, skill text, references and create command for the new layout

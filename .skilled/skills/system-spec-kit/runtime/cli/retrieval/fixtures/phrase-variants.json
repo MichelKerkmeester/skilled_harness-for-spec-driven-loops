@@ -1,5 +1,5 @@
 {
-  "manifestHash": "d6c7cec42acbe366e5ff8883d8595fe830aee319546218228cdf1f3ecc734b7b",
+  "manifestHash": "3f0171210d7f00d28caf28a91dea8ab8ae495b4ca2aac7445254b1c1b230433a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -121,6 +121,9 @@
     ],
     "001 drain grants and review items review": [
       "001-drain-grants-and-review-items review"
+    ],
+    "001 dual layout tooling implementation summary": [
+      "001-dual-layout-tooling implementation summary"
     ],
     "001 env secret guard operator decisions": [
       "001-env-secret-guard operator decisions"
@@ -538,6 +541,9 @@
     ],
     "002 continuity memory runtime": [
       "002-continuity-memory-runtime"
+    ],
+    "002 converter and clickup pilot implementation summary": [
+      "002-converter-and-clickup-pilot implementation summary"
     ],
     "002 copilot custom instructions hook parity": [
       "002-copilot-custom-instructions-hook-parity"
@@ -1024,6 +1030,9 @@
     "003 skill references assets and skillmd implementation summary": [
       "003-skill-references-assets-and-skillmd implementation summary"
     ],
+    "003 skilled rollout implementation summary": [
+      "003-skilled-rollout implementation summary"
+    ],
     "003 symlinked runtime root operator decisions": [
       "003-symlinked-runtime-root operator decisions"
     ],
@@ -1149,6 +1158,12 @@
     ],
     "004 alignment remediation operator decisions": [
       "004-alignment-remediation operator decisions"
+    ],
+    "004 barter copies and legacy removal gate waiver": [
+      "004-barter-copies-and-legacy-removal gate waiver"
+    ],
+    "004 barter copies and legacy removal implementation summary": [
+      "004-barter-copies-and-legacy-removal implementation summary"
     ],
     "004 cli fallback envelope and bridge plan": [
       "004-cli-fallback-envelope-and-bridge plan"
@@ -1524,6 +1539,9 @@
     ],
     "005 barter upstream fixes operator decisions": [
       "005-barter-upstream-fixes operator decisions"
+    ],
+    "005 benchmark into playbook implementation summary": [
+      "005-benchmark-into-playbook implementation summary"
     ],
     "005 bots refinement research operator decisions": [
       "005-bots-refinement-research operator decisions"
@@ -1918,6 +1936,9 @@
     "006 mcp launcher concurrency rollup": [
       "006-mcp-launcher-concurrency rollup"
     ],
+    "006 merge into create skill implementation summary": [
+      "006-merge-into-create-skill implementation summary"
+    ],
     "006 narrow layout review": [
       "006-narrow-layout review"
     ],
@@ -2187,6 +2208,12 @@
     ],
     "007 license audit deep review": [
       "007 license audit deep review"
+    ],
+    "007 loop finish the feature catalog implementation summary": [
+      "007-loop-finish-the-feature-catalog implementation summary"
+    ],
+    "007 loop finish the feature catalog operator decisions": [
+      "007-loop-finish-the-feature-catalog operator decisions"
     ],
     "007 mcp daemon reliability changelog index": [
       "007-mcp-daemon-reliability changelog index"
@@ -2458,6 +2485,9 @@
     ],
     "008 orchestrate routing and retry operator decisions": [
       "008-orchestrate-routing-and-retry operator decisions"
+    ],
+    "008 other systems implementation summary": [
+      "008-other-systems implementation summary"
     ],
     "008 phase 001": [
       "008 phase 001"
@@ -86511,6 +86541,18 @@
     "other recommendations tasks": [
       "other recommendations tasks"
     ],
+    "other systems": [
+      "other systems"
+    ],
+    "other systems acceptance criteria": [
+      "other systems acceptance criteria"
+    ],
+    "other systems plan": [
+      "other systems plan"
+    ],
+    "other systems tasks": [
+      "other systems tasks"
+    ],
     "out of box embedder narrative": [
       "out-of-box embedder narrative"
     ],
@@ -93836,6 +93878,9 @@
     ],
     "phase 8 other recommendations": [
       "phase 8 other recommendations"
+    ],
+    "phase 8 other systems": [
+      "phase 8 other systems"
     ],
     "phase 8 out of scope cleanup": [
       "phase 8 out of scope cleanup"

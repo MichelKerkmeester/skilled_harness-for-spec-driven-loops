@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 006-merge-into-create-skill
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-31
 <!-- /ANCHOR:metadata -->
 
@@ -51,9 +51,9 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given this phase is built, When its gates run, Then a request for a feature catalog reaches `sk-create-skill` through the command, the hub router and the advisor | `tasks.md` Phase 3 output | Unmet | - | - |
-| AC-002 | REQ-002 | Given this phase is built, When its gates run, Then the catalog validator, link checks and CI run from the new place | `tasks.md` Phase 3 output | Unmet | - | - |
-| AC-003 | REQ-003 | Given this phase is built, When its gates run, Then no current file outside changelogs and specs names the old mode | `tasks.md` Phase 3 output | Unmet | - | - |
+| AC-001 | REQ-001 | Given this phase is built, When its gates run, Then a request for a feature catalog reaches `sk-create-skill` through the command, the hub router and the advisor | loop step merge-mode and the advisor answer | Met | - | 91d230f989d |
+| AC-002 | REQ-002 | Given this phase is built, When its gates run, Then the catalog validator, link checks and CI run from the new place | loop step merge-mode and the green CI | Met | - | 91d230f989d |
+| AC-003 | REQ-003 | Given this phase is built, When its gates run, Then no current file outside changelogs and specs names the old mode | loop step merge-mode | Met | - | 91d230f989d |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -80,7 +80,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The phase is planned and not built, so every criterion is still unmet.
+Every criterion is met.
 <!-- /ANCHOR:closure -->

@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-31 |
 | **Branch** | `main`, built in a numbered worktree |
 | **Parent Spec** | ../spec.md |
@@ -82,7 +82,7 @@ $ diff -rq against Skilled for ClickUp and the four browser catalogs
 - List the other catalogs that use the old layout with their file counts
 
 ### Out of Scope
-- Transcriber, Media Editor, Sync Loop, Proton and HolyArrs catalogs - they have own owners, checks and active work
+- Transcriber, Media Editor, Sync Loop, Proton, Moneybird and HolyArrs catalogs - phase 8 converts them
 - Live Claude Projects - feature catalogs are not Project knowledge files
 
 ### Files to Change

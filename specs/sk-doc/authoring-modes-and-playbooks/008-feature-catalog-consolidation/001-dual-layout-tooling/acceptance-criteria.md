@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 001-dual-layout-tooling
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-31
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given this phase is built, When its gates run, Then the validator accepts both layouts and keeps every check it runs today for each feature | `tasks.md` Phase 3 output | Unmet | - | - |
-| AC-002 | REQ-002 | Given this phase is built, When its gates run, Then a link into a catalog file whose heading does not exist fails the link checker | `tasks.md` Phase 3 output | Unmet | - | - |
-| AC-003 | REQ-003 | Given this phase is built, When its gates run, Then the capability report prints the same rows for a feature in either layout | `tasks.md` Phase 3 output | Unmet | - | - |
-| AC-004 | REQ-004 | Given this phase is built, When its gates run, Then templates, skill text and create command describe only the new layout, with pinned feature files as the one exception | `tasks.md` Phase 3 output | Unmet | - | - |
-| AC-005 | REQ-005 | Given this phase is built, When its gates run, Then `SKILL.md` states no measured count that the validator can print | `tasks.md` Phase 3 output | Unmet | - | - |
+| AC-001 | REQ-001 | Given this phase is built, When its gates run, Then the validator accepts both layouts and keeps every check it runs today for each feature | loop step tooling and the validator prints 0 violations over all packages | Met | - | 91d230f989d |
+| AC-002 | REQ-002 | Given this phase is built, When its gates run, Then a link into a catalog file whose heading does not exist fails the link checker | `check-markdown-links.cjs --self-test` passes | Met | - | 91d230f989d |
+| AC-003 | REQ-003 | Given this phase is built, When its gates run, Then the capability report prints the same rows for a feature in either layout | loop step tooling | Met | - | 91d230f989d |
+| AC-004 | REQ-004 | Given this phase is built, When its gates run, Then templates, skill text and create command describe only the new layout, with pinned feature files as the one exception | loop step tooling | Met | - | 91d230f989d |
+| AC-005 | REQ-005 | Given this phase is built, When its gates run, Then `SKILL.md` states no measured count that the validator can print | loop step tooling | Met | - | 91d230f989d |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -82,7 +82,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The phase is planned and not built, so every criterion is still unmet.
+Every criterion is met.
 <!-- /ANCHOR:closure -->

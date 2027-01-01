@@ -15,7 +15,8 @@
       "phase 2 converter and clickup pilot",
       "converter and clickup pilot plan",
       "converter and clickup pilot tasks",
-      "converter and clickup pilot acceptance criteria"
+      "converter and clickup pilot acceptance criteria",
+      "002-converter-and-clickup-pilot implementation summary"
     ],
     "key_topics": [
       "converter",
@@ -26,40 +27,42 @@
       "tasks",
       "acceptance",
       "criteria",
-      "feature",
-      "files",
-      "own",
-      "frontmatter"
+      "002-converter-and-clickup-pilot",
+      "implementation",
+      "summary",
+      "feature"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
       ".skilled/skills/system-spec-kit/runtime/data/trigger-index.json",
-      ".skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/lane-residue-allowlist.json",
-      ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py"
+      ".skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/lane-residue-allowlist.json"
     ],
     "entities": [],
     "causal_summary": "ClickUp has 117 feature files, each with its own frontmatter and closing metadata",
     "created_at": "2026-12-31T12:20:49Z",
-    "last_save_at": "2026-12-31T14:59:48.862Z",
+    "last_save_at": "2027-01-01T09:41:48.870Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d5be40f7f85d15ecffdb796555bfaf512df412a1a055d1cfa72a64741e04d28a",
+    "source_fingerprint": "sha256:a03d401cf34668a5eab643977176b9cff1ae9b5fd225533d85daabb8de06c091",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b54fb2fac17181eb600929374cfd2bb33343d42973ea3c92982b86eae71c6580",
+      "spec.md": "92d588e78259c6e78eacba420a4c7d58340414580154aa85158785218a364c36",
       "plan.md": "57811e4ebdd3e8639911c734fb1bacede154fe117cb32255e64962834869cb7c",
-      "tasks.md": "5cab02da72e9e1614ff44bc5837380489af2a108b7fa495b1b65f087de90fdf7"
+      "tasks.md": "7caa28de5ccf23470abf90faea9547e7c0f1bbfbbf2417a5c79a5f27259d0997",
+      "implementation-summary.md": "4a4ac38f242e4f45c25005999834a4d9f0addf25c9a8f74ff6783a91310a3466"
     },
     "last_active_child_id": null,
     "last_active_at": null

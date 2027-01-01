@@ -45,7 +45,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Loop: graph. Round cap: at most 20 rounds. No-progress exit: the loop stops when one step failed 3 times or no step is ready, and the lead reports the open steps with their last output. |
-| D2 | The catalog stands in `references/` as `feature-catalog.md` and `feature-catalog-<category>.md`, with no folder of its own. |
+| D2 | The catalog stands in its own subfolder `references/feature-catalog/` as `feature-catalog.md` and `<category>.md`. Small categories share a file. An app keeps its `feature-catalog/` folder. |
 | D3 | Benchmark output stands in `manual-testing-playbook/z_benchmark/`. |
 | D4 | `sk-create-feature-catalog` becomes part of `sk-create-skill`. The command `/create:feature-catalog` stays. |
 | D5 | Mistral 5 Flash on high through Vibe builds. The lead reviews, runs generators, commits and lands. |
@@ -77,12 +77,12 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Work before the loop | Done | First versions of the validator, readers, guides and converter stand uncommitted in worktree 831 |
-| Loop | Pending | Waits for the approval of its contract |
+| Work before the loop | Done | First versions of the validator, readers, guides and converter |
+| Loop | Running | 16 of 23 steps verified on 2027-01-01, `loop-state.jsonl` holds each result |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | Nothing differs from the directive |
+| D2 amended 2027-01-01 | Michel asked for a subfolder ("it should always be placed in a subfolder /references/feature...") and answered "Approved do as recced" to the order that holds it. D2 said "with no folder of its own" before. |
 <!-- /ANCHOR:log -->

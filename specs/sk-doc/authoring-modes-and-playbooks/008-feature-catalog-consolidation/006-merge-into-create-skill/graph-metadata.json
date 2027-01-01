@@ -15,7 +15,8 @@
       "phase 6 merge into create skill",
       "merge into create skill plan",
       "merge into create skill tasks",
-      "merge into create skill acceptance criteria"
+      "merge into create skill acceptance criteria",
+      "006-merge-into-create-skill implementation summary"
     ],
     "key_topics": [
       "merge",
@@ -25,19 +26,20 @@
       "tasks",
       "acceptance",
       "criteria",
+      "006-merge-into-create-skill",
+      "implementation",
+      "summary",
       "catalog",
-      "now",
-      "part",
-      "references",
-      "sk-doc"
+      "now"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
       ".github/workflows/sk-doc-script-tests.yml",
       ".skilled/skills/sk-doc/mode-registry.json",
       ".skilled/skills/sk-doc/leaf-manifest.json"
@@ -45,21 +47,23 @@
     "entities": [],
     "causal_summary": "A catalog is now part of the references of a skill, yet sk-doc still has a mode of its own for it",
     "created_at": "2026-12-31T14:19:49Z",
-    "last_save_at": "2026-12-31T14:24:16.116Z",
+    "last_save_at": "2027-01-01T09:41:48.832Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1bbfab38bd834f45420d2fd3d679a84d39b747fe150b8297a0788b43bb777c0d",
+    "source_fingerprint": "sha256:20ef87e4519434f402d71f7e02c3a2599cbbe99e67d962205f68d0c543fb80a5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2720eb71d93aa228fc4be5bd446f24a870218497c29c8d4b32bbcd37800c9acd",
+      "spec.md": "754adecd8e04645e9a221da7e729320183e02df13aafe3dd5b699205641cdb12",
       "plan.md": "a151789d31953244c3313ee318796a501e4d0c17e2454d3c8a534f24bb9d8731",
-      "tasks.md": "2f5be2bef77ef5f1e0a589bd6f984f5cce07e1f6e2172c580ebe33d43ed6abe4"
+      "tasks.md": "4de0f5189deb744e0e8c3f88a02fd2006b36016841d9e8d235e94d0dae5e638e",
+      "implementation-summary.md": "f6f98e714a885c2c03d699ab047e4b3a0c950ea69d03160b59af5fddf468abda"
     },
     "last_active_child_id": null,
     "last_active_at": null

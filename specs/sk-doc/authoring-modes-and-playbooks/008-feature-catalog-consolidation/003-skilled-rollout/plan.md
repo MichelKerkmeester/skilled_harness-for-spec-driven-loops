@@ -39,7 +39,7 @@ The main session runs the converter per batch. Mistral drafts the topic maps for
 - [ ] No other session holds uncommitted work in the batch being converted
 
 ### Definition of Done
-- [ ] `.skilled/skills` holds 169 catalog files, down from 681
+- [ ] `.skilled/skills` holds 111 catalog files, down from 681
 - [ ] The validator prints 0 fail and 0 warn over 30 packages
 - [ ] Every row in `acceptance-criteria.md` is Met
 <!-- /ANCHOR:quality-gates -->

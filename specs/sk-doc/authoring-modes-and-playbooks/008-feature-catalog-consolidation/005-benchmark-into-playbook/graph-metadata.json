@@ -15,7 +15,8 @@
       "keep each skill s benchmark output inside",
       "benchmark into playbook plan",
       "benchmark into playbook tasks",
-      "benchmark into playbook acceptance criteria"
+      "benchmark into playbook acceptance criteria",
+      "005-benchmark-into-playbook implementation summary"
     ],
     "key_topics": [
       "benchmark",
@@ -28,39 +29,43 @@
       "tasks",
       "acceptance",
       "criteria",
-      "every",
-      "tested"
+      "005-benchmark-into-playbook",
+      "implementation"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs",
+      "scratch/notes.md",
       ".skilled/skills/system-skilled-bots/backend/tests/public-export.vitest.ts"
     ],
     "entities": [],
     "causal_summary": "Every skill that is tested carries a `benchmark/` folder beside its `manual-testing-playbook/`",
     "created_at": "2026-12-31T14:19:48Z",
-    "last_save_at": "2026-12-31T14:24:16.112Z",
+    "last_save_at": "2027-01-01T09:41:48.820Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:30004a3d2325b59708894b868af9dcb9beace6cd28af8d0617955804853b863e",
+    "source_fingerprint": "sha256:aaa5d0672ecfb0b675dc8d7c1871450479a22fe7c589fdaf64661034ce48b971",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "66bfb6490ac0090e3756a9a1ea457337d257b57e66caddf75979b995026c149f",
+      "spec.md": "a3d7f98ec8b31f716b6f04b8d60d4c16f99701f44f20d6de817ca858f5b12a2a",
       "plan.md": "2619360a2b9c5775becdbf9caf77bc1df42e5e7fbd1a02cae8c5e703160287e3",
-      "tasks.md": "33fc517c09c38f3088e9452d83d6b30bd1311789e5906d9774aadf7185d279da"
+      "tasks.md": "94f822068a52f8e277f9c3bb9065e320013cf76f37b3d0212d161536ffc56783",
+      "implementation-summary.md": "2dd5056c050f3d56df0d2de139d29a3b3ddcf079ec4674b605d71c072aa6cbf9"
     },
     "last_active_child_id": null,
     "last_active_at": null

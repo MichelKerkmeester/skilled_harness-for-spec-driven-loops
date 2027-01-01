@@ -18,7 +18,9 @@
       "packet goal",
       "durable directive",
       "completion criteria",
-      "goal binding"
+      "goal binding",
+      "007-loop-finish-the-feature-catalog operator decisions",
+      "007-loop-finish-the-feature-catalog implementation summary"
     ],
     "key_topics": [
       "loop",
@@ -35,12 +37,14 @@
       "completion"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
       "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/loop.md",
       "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/check.py",
       "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/goal.md"
@@ -48,21 +52,25 @@
     "entities": [],
     "causal_summary": "Phases 1 to 6 depend on each other and span several sessions, models and repositories",
     "created_at": "2026-12-31T14:20:43Z",
-    "last_save_at": "2026-12-31T14:24:15.998Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2027-01-01T10:00:17.051Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5f008d4ab05c9e0ffe49e53106938efcf2ccc6b2ef4ef94cccbe66ff66b2439c",
+    "source_fingerprint": "sha256:af1944c439b31e2d1736b9d2530d6dcf3042dfe465c19c9fa6fe32dc62912f0f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b9b4be16793ffb838d2fed9a261054f81a38e1d082ace6478d327a2ad60bc92a",
+      "spec.md": "36739c3604dfed90b6df3da9570183265a761a1499516f89bd1f3babdb54c30d",
       "plan.md": "a37759e1595e89f785469343e7ef8f5c6f9d57ccec7755b8078f47a78e37003a",
-      "tasks.md": "9e8a850bdfc29989be50e65318cf4da23421bf0d57ba1117f7ecbcd0aa209d95"
+      "tasks.md": "a0e9d3372a4eddd1aeb1fda1cbe1cd81f35ed67e40cb84f184976baa43a5d80f",
+      "decision-record.md": "a4e8c5d404978573ac6ca26a10ac8a652c4e207b399a4675732911e4900087d8",
+      "implementation-summary.md": "2a3067876f402f0ec83f17a2109a0798247bae46ca4525f0f17481b63c8db900"
     },
     "last_active_child_id": null,
     "last_active_at": null

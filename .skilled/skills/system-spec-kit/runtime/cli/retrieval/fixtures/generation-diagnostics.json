@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 30,
     "missing-frontmatter": 6495,
-    "ok": 22837,
+    "ok": 22851,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 30936,
+  "documentsScanned": 30950,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "d6c7cec42acbe366e5ff8883d8595fe830aee319546218228cdf1f3ecc734b7b",
+  "manifestHash": "3f0171210d7f00d28caf28a91dea8ab8ae495b4ca2aac7445254b1c1b230433a",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50336,
+      "ok": 50351,
       "prose-sentence": 24,
       "single-token": 153,
       "stop-word-only": 1,
@@ -56213,6 +56213,10 @@
     },
     {
       "path": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems/scratch",
       "reason": "excluded directory"
     },
     {

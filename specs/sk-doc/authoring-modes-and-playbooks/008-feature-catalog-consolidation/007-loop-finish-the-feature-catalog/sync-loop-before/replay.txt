@@ -1,0 +1,23 @@
+scope range: c99f82d..HEAD
+RETIRED barter-copywriter-incomplete-1: Repaired in this mirror at 65c5ef32 on 2026-09-11, and the line is in no file of the tree today. Over the replay range the brief's entry for this mirror does not carry it. Under the previous matching the site passed only on the Sales Direct Brand mirror's entry, which is another system's file.
+PASS barter-copywriter-incomplete-2 [barter-copywriter] AI Systems/Barter - Copywriter/sk-barter-copywriter/SKILL.md
+RETIRED barter-copywriter-introduced-1: The expected line is the review's counter-evidence from the route contract and was never in AGENTS.md. AGENTS.md is neither a declared authority nor a carrier, so the brief carries no entry for it whatever the range. Under the previous matching the site passed on the Router Contract copies of that line. The defect it records, AGENTS.md promising MEQT Scoring to Fast IMPROVE, is no longer in the file.
+PASS barter-deal-templates-incomplete-1 [barter-deal-templates] AI Systems/Barter - Deal Templates/sk-barter-deal-templates/references/rules/standards.md
+PASS barter-deal-templates-incomplete-2 [barter-deal-templates] AI Systems/Barter - Deal Templates/claude project/README.md
+SUPERSEDED product-owner-incomplete-1: validate_parity.py version claims, which compares the README's claimed kernel version against the kernel H1 live against live on every run. This site quotes one frozen version instead, so it reddens at every legitimate bump and proves nothing the gate does not already prove continuously.
+FAIL sales-direct-communication-incomplete-1 [sales-direct-communication] AI Systems/Sales - Direct Communication/sk-sales-communication/SKILL.md
+     the site's own file is not in the scope
+RETIRED sales-direct-communication-incomplete-2: Its named file was repaired at 65c5ef32 on 2026-09-11, five days before this site was recorded. Over the replay range the brief's entry for that file carries none of the four lines, and under the previous matching, which searched the whole brief, the site was already failing at 88c50c1.
+FAIL sales-hubspot-automation-incomplete-1 [sales-hubspot-automation] AI Systems/Sales - HubSpot & Automation/sk-sales-hubspot-automation/SKILL.md
+     the site's own file is not in the scope
+FAIL sales-hubspot-automation-incomplete-2 [sales-hubspot-automation] AI Systems/Sales - HubSpot & Automation/sk-sales-hubspot-automation/README.md
+     the site's own file is not in the scope
+FAIL sales-hubspot-automation-incomplete-3 [sales-hubspot-automation] AI Systems/Sales - HubSpot & Automation/sk-sales-hubspot-automation/references/interactive-mode.md
+     the site's own file is not in the scope
+FAIL sales-hubspot-automation-incomplete-4 [sales-hubspot-automation] AI Systems/z — Knowledge/Context - Brand - v0.133.md
+     absent from the site's own file in the scope: 12,000+ creators --> Use 20,000+ verified creators
+FAIL sales-hubspot-automation-incomplete-5 [sales-hubspot-automation] AI Systems/Sales - HubSpot & Automation/sk-sales-hubspot-automation/README.md
+     the site's own file is not in the scope
+FAIL sales-hubspot-automation-introduced-1 [sales-hubspot-automation] AI Systems/Sales - HubSpot & Automation/sk-sales-hubspot-automation/references/safety-validators.md
+     the site's own file is not in the scope
+replay: 14 site(s) in the manifest, 10 checked, 7 failed, 1 superseded by a live check, 3 retired

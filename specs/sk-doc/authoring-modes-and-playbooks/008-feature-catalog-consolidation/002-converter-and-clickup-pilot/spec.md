@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-31 |
 | **Branch** | `main`, built in a numbered worktree |
 | **Parent Spec** | ../spec.md |
@@ -122,7 +122,7 @@ mcp-tooling/mcp-click-up: 118 -> 16
 |---|---|
 | REQ-001 | The converter proves that every body line, table row and trigger phrase of the source is present after conversion, apart from a printed list of dropped metadata lines |
 | REQ-002 | Every inbound link to a removed file points to the matching heading |
-| REQ-003 | The converter gives a feature on its pin list a file of its own, `references/feature-catalog-<category>-<feature>.md`, and never folds in a package whose `leaf-manifest.config.json` lists `feature-catalog` as a leaf root |
+| REQ-003 | The converter gives a feature on its pin list a file of its own, `references/feature-catalog/<category>-<feature>.md`, and never folds in a package whose `leaf-manifest.config.json` lists `feature-catalog` as a leaf root |
 | REQ-004 | Michel approves the pilot before phase 3 starts |
 
 ### P1 - Required (complete OR user-approved deferral)
