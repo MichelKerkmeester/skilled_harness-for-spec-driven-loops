@@ -1,5 +1,5 @@
 {
-  "corpusHash": "4d6f61f62404e0f4a2d4f93f468ce858a30aec7feead190f47761cf2db4f3c75",
+  "corpusHash": "dec6aea1da2869d80621c110e01c83855ca45900b62dce6581700930ea6d5e19",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -21,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31046,
+  "includedPathCount": 31050,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -21811,6 +21811,10 @@
     "specs/system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots/plan.md",
     "specs/system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/026-code-scan-alerts/implementation-summary.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/026-code-scan-alerts/plan.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/026-code-scan-alerts/spec.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/026-code-scan-alerts/tasks.md",
     "specs/system-skilled-bots/014-bots-server-hosting/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/spec.md",
@@ -31071,7 +31075,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "3085ec2ed28fddfef75af2325306304fdb76a71c3d1cd54c9eeffd73b91a9540",
+  "manifestHash": "1ecbad4dbae786ff3dc2595491165139aa42c09b45da811e0858915a19328438",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -42579,6 +42583,10 @@
     },
     {
       "path": "specs/system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/014-bots-server-hosting/026-code-scan-alerts/scratch",
       "reason": "excluded directory"
     },
     {

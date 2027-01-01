@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3085ec2ed28fddfef75af2325306304fdb76a71c3d1cd54c9eeffd73b91a9540",
+  "manifestHash": "1ecbad4dbae786ff3dc2595491165139aa42c09b45da811e0858915a19328438",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -31180,6 +31180,18 @@
     ],
     "code reviews say what they skipped": [
       "code reviews say what they skipped"
+    ],
+    "code scan alerts": [
+      "code scan alerts"
+    ],
+    "code scan alerts implementation summary": [
+      "code scan alerts implementation summary"
+    ],
+    "code scan alerts plan": [
+      "code scan alerts plan"
+    ],
+    "code scan alerts tasks": [
+      "code scan alerts tasks"
     ],
     "code sk code remediation": [
       "code sk-code remediation"
@@ -92187,6 +92199,9 @@
     ],
     "phase 26 closeout run identity": [
       "phase 26 closeout run identity"
+    ],
+    "phase 26 code scan alerts": [
+      "phase 26 code scan alerts"
     ],
     "phase 26 goal rebind shared core and opencode": [
       "phase 26 goal rebind shared core and opencode"

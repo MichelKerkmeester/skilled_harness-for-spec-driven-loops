@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3085ec2ed28fddfef75af2325306304fdb76a71c3d1cd54c9eeffd73b91a9540",
+  "manifestHash": "1ecbad4dbae786ff3dc2595491165139aa42c09b45da811e0858915a19328438",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -1982,6 +1982,7 @@
     "1640f802bd": ".skilled/changelog/skilled/v4.2.1.0.md",
     "1643e1bb99": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/002-memory-store-and-search/changelog-002-016-006-command-contract-structural.md",
     "164ad53e29": "specs/system-skilled-bots/001-headless-bots-first-build/009-skilled-alignment-and-docs/tasks.md",
+    "16507b5736": "specs/system-skilled-bots/014-bots-server-hosting/026-code-scan-alerts/tasks.md",
     "1650b602ca": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/017-memory-database-decommission/001-trigger-index-replacement/tasks.md",
     "165174e26b": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/003-skilled-rollout/spec.md",
     "16546953ac": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/spec.md",
@@ -7111,6 +7112,7 @@
     "4ea2f3fafb": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/001-research-and-doctrine/changelog-001-001-006-peck-verification-discipline.md",
     "4ea63b4678": "specs/hooks-plugins-extensions/pi-fast-mode/002-cli-pi-worktree-extension-clash/acceptance-criteria.md",
     "4ead55a689": "specs/system-skilled-advisor/runtime-lifecycle/004-defect-and-hardening-fixes/002-empty-recommendation-diagnostic/plan.md",
+    "4eaf532391": "specs/system-skilled-bots/014-bots-server-hosting/026-code-scan-alerts/implementation-summary.md",
     "4eb4a78f7c": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/067-root-docs-and-git-hook-disclosure/plan.md",
     "4eb9e8106b": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-009-013-owner-lease-heartbeat-staleness-detection.md",
     "4eba884636": "specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/design/sequences.md",
@@ -14751,6 +14753,7 @@
     "a42aa5eff9": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/010-embedding-consolidation-hf-local-server/004-launcher-supervision/plan.md",
     "a42b3b856a": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/goal.md",
     "a42c24af5a": "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/008-consolidation-decision/goal.md",
+    "a42d87b62d": "specs/system-skilled-bots/014-bots-server-hosting/026-code-scan-alerts/spec.md",
     "a42ee24794": "specs/sk-code/quality-and-review-modes/001-code-modes-research/003-review-remediation/implementation-summary.md",
     "a42fa795cc": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/001-shared-mode-contracts-and-fixtures/003-mixed-version-fixtures/tasks.md",
     "a438748d25": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/032-plugin-tests-ci-and-stale-bundles/spec.md",
@@ -15044,6 +15047,7 @@
     "a71c5c3231": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/006-runtime-docs-and-integrity-hardening/changelog-008-runtime-mirror-and-routing-parity.md",
     "a71ec7ea0f": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/018-single-segment-packet-pointer/spec.md",
     "a71f8fdead": "specs/system-skilled-bots/015-bots-open-items/004-old-open-boxes/goal.md",
+    "a720191ca9": "specs/system-skilled-bots/014-bots-server-hosting/026-code-scan-alerts/plan.md",
     "a72161e0b3": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/003-cli-and-deep-loop/research_archive/20261108T201434Z/deep-research-strategy.md",
     "a725dc6134": "specs/system-skilled-doctor/002-symlink-first-link/implementation-summary.md",
     "a72718c69f": "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/017-fleet-front-door-stdin/implementation-summary.md",
@@ -55264,6 +55268,18 @@
     ],
     "code reviews say what they skipped": [
       "3d8642b58b"
+    ],
+    "code scan alerts": [
+      "a42d87b62d"
+    ],
+    "code scan alerts implementation summary": [
+      "4eaf532391"
+    ],
+    "code scan alerts plan": [
+      "a720191ca9"
+    ],
+    "code scan alerts tasks": [
+      "16507b5736"
     ],
     "code sk code remediation": [
       "845a94d58a"
@@ -121845,6 +121861,9 @@
     ],
     "phase 26 closeout run identity": [
       "0d59902c72"
+    ],
+    "phase 26 code scan alerts": [
+      "a42d87b62d"
     ],
     "phase 26 goal rebind shared core and opencode": [
       "3c9864555c"
