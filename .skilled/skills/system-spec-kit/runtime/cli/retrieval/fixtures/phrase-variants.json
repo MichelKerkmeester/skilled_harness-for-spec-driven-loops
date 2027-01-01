@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e7a847090b3fcc2416cae108930e090e48bbf56bd03aea8feee3e96f4c91645c",
+  "manifestHash": "7cfe55f3756022c6b47a7288bc9f7e28a160239f2e79089f2fe1fd0a37cdad86",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -4066,6 +4066,9 @@
     ],
     "015 llama cpp tasks": [
       "015 llama cpp tasks"
+    ],
+    "015 loop automate catalog and playbook operator decisions": [
+      "015-loop-automate-catalog-and-playbook operator decisions"
     ],
     "015 node llama cpp evaluation": [
       "015 node llama cpp evaluation"

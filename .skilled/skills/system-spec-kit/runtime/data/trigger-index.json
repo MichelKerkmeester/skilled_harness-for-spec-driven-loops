@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e7a847090b3fcc2416cae108930e090e48bbf56bd03aea8feee3e96f4c91645c",
+  "manifestHash": "7cfe55f3756022c6b47a7288bc9f7e28a160239f2e79089f2fe1fd0a37cdad86",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -8781,6 +8781,7 @@
     "6156301f41": "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/005-polling-transports/goal.md",
     "61579f0d8f": "specs/sk-doc/document-standards/003-changelog-system/010-changelog-layout-retrofit/004-system-cli-orchestration-changelogs/spec.md",
     "615e3988d3": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/003-write-containment-hardening/002-fanout-containment-sibling/plan.md",
+    "615e6ef6ad": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/015-loop-automate-catalog-and-playbook/decision-record.md",
     "615f08dc99": ".skilled/skills/system-skilled-advisor/changelog/v0.11.0.0.md",
     "61605ca38d": ".skilled/changelog/skilled/v4.2.2.1.md",
     "6161f80219": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/007-mcp-daemon-reliability/changelog-007-025-repo-wide-comment-hygiene-scrub.md",
@@ -27264,6 +27265,9 @@
     ],
     "015 llama cpp tasks": [
       "8b9c32255e"
+    ],
+    "015 loop automate catalog and playbook operator decisions": [
+      "615e6ef6ad"
     ],
     "015 node llama cpp evaluation": [
       "268670edbf"
