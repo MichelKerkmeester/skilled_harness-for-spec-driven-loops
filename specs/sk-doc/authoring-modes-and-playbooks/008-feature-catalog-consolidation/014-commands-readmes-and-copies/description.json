@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/014-commands-readmes-and-copies",
+  "description": "Phase 14: commands-readmes-and-copies",
+  "keywords": [
+    "phase",
+    "commands-readmes-and-copies"
+  ],
+  "lastUpdated": "2027-01-01T14:25:56.921Z",
+  "specId": "014",
+  "folderSlug": "commands-readmes-and-copies",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

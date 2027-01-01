@@ -1,6 +1,6 @@
 ---
 title: "sk-doc: Feature Catalog"
-description: "Current-state inventory for the sk-doc hub, covering its packet-authored, registry-projected routing across twelve documentation-authoring packets, the default-on compiled-routing fast path that resolves ahead of it, the stage-two leaf route replay with its keep rule, the shared validator's changelog entry check and render checks, the render ledger and rewrite guard, the advisory goal-criteria lint and the skill format check that converts a skill in place."
+description: "Current-state inventory for the sk-doc hub, covering its packet-authored, registry-projected routing across eleven documentation-authoring packets, the default-on compiled-routing fast path that resolves ahead of it, the stage-two leaf route replay with its keep rule, the shared validator's changelog entry check and render checks, the render ledger and rewrite guard, the advisory goal-criteria lint and the skill format check that converts a skill in place."
 last_updated: "2026-11-05"
 version: 2.3.18.0
 importance_tier: "normal"
@@ -47,7 +47,7 @@ The `sk-doc` hub resolves which of its workflow modes a request belongs to and h
 
 | Feature | What it does |
 |---|---|
-| [Packet-Authored, Registry-Projected Routing](features--modes-and-routing.md#packet-authored-registry-projected-routing) | Routes a request to one of fourteen workflow modes across twelve packets, each packet owning its own keyword triggers. |
+| [Packet-Authored, Registry-Projected Routing](features--modes-and-routing.md#packet-authored-registry-projected-routing) | Routes a request to one of fourteen workflow modes across eleven packets, each packet owning its own keyword triggers. |
 | [Leaf Route Replay](features--modes-and-routing.md#leaf-route-replay) | Replays a parent hub's stage-two keyword block against the committed gold with zero model calls and judges keep, drop or stop, except sk-code's surface slice. |
 
 ---

@@ -31,7 +31,10 @@
       "[agent_path]/[agent_name].md"
     ],
     "create-benchmark.yaml": [
-      "mcp-server/benchmarks/benchmark-YYYY-MM-DD/benchmark-report.md"
+      "mcp-server/benchmarks/benchmark-YYYY-MM-DD/benchmark-report.md",
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/benchmark-workflow.md",
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md",
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/source-template.md"
     ],
     "create-changelog.yaml": [
       ".skilled/changelog/{primary_component}/v{next_version}.md"
@@ -68,7 +71,8 @@
   },
   "forbiddenTokens": {
     "create-benchmark.yaml": [
-      "mcp_server/benchmarks/benchmark-YYYY-MM-DD/benchmark_report.md"
+      "mcp_server/benchmarks/benchmark-YYYY-MM-DD/benchmark_report.md",
+      ".skilled/skills/sk-doc/sk-create-benchmark"
     ],
     "create-command.yaml": [
       "Creates router .md plus _auto.yaml"

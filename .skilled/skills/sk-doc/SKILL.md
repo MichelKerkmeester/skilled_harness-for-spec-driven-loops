@@ -2,16 +2,16 @@
 name: sk-doc
 description: "Documentation & component authoring hub: skills, agents, commands, READMEs, catalogs, playbooks, changelogs, goals, frontmatter."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 4.0.7.0
+version: 4.0.8.0
 metadata:
   family: documentation
 ---
 
-<!-- Keywords: sk-doc, documentation, markdown, authoring, parent-hub, mode-registry, hub-router, workflowmode, packetkind, sk-create-skill, sk-create-readme, sk-create-agent, sk-create-command, sk-create-skill-catalog, sk-create-manual-testing-playbook, sk-create-benchmark, sk-create-changelog, sk-create-repo-rule, sk-create-frontmatter, sk-create-goal, sk-create-with-human-voice, sk-create-quality-control, human-voice-rules, hvr, shared-backbone, create-quality-control-pipeline -->
+<!-- Keywords: sk-doc, documentation, markdown, authoring, parent-hub, mode-registry, hub-router, workflowmode, packetkind, sk-create-skill, sk-create-readme, sk-create-agent, sk-create-command, sk-create-skill-catalog, sk-create-manual-testing-playbook, sk-create-manual-testing-playbook-benchmark, sk-create-changelog, sk-create-repo-rule, sk-create-frontmatter, sk-create-goal, sk-create-with-human-voice, sk-create-quality-control, human-voice-rules, hvr, shared-backbone, create-quality-control-pipeline -->
 
 # Documentation Authoring Hub (sk-doc)
 
-One advisor identity, fourteen workflow modes across twelve packets, one shared sk-create-quality-control backbone.
+One advisor identity, fourteen workflow modes across eleven packets, one shared sk-create-quality-control backbone.
 `sk-doc` is the parent hub for documentation and OpenCode-component authoring.
 It holds NO per-packet logic: it routes by `workflowMode` through `mode-registry.json`, and each packet keeps its own contract in its nested folder.
 The cross-cutting sk-create-quality-control pipeline (validators, global standards, frontmatter/llms/template assets) lives once in `shared/` and is consumed by every packet.
@@ -32,7 +32,7 @@ Use this skill for documentation and OpenCode-component authoring, and for docum
 | **sk-create-command** | Scaffold an OpenCode slash command (argument-hint + allowed-tools + router/presentation split) | `sk-create-command/` | `/create:command` |
 | **sk-create-skill-catalog** | Author a feature-catalog inventory package | `sk-create-skill/` | `/create:feature-catalog` |
 | **sk-create-manual-testing-playbook** | Author a manual-testing-playbook package | `sk-create-manual-testing-playbook/` | `/create:manual-testing-playbook` |
-| **sk-create-benchmark** | Author MCP-promotion and behavior packages or inputs | `sk-create-benchmark/` | `/create:benchmark` |
+| **sk-create-manual-testing-playbook-benchmark** | Author MCP-promotion and behavior packages or inputs | `sk-create-manual-testing-playbook/` | `/create:benchmark` |
 | **sk-create-changelog** | Author a global component changelog entry (version bump + topology-aware placement). Packet-local changelogs are deprecated | `sk-create-changelog/` | `/create:changelog` |
 | **sk-create-repo-rule** | Create, revise or retire a repo-local reply rule under `repo-rules/` and rebuild its card (four decision tests refuse most requests) | `sk-create-repo-rule/` | `/create:repo-rule` |
 | **sk-create-with-human-voice** | Apply the Human Voice Rules to prose, or score prose against them, with a scope gate and a re-scan | `sk-create-with-human-voice/` | `/create:with-human-voice` |
@@ -93,7 +93,7 @@ sk-doc/
   graph-metadata.json    # the ONE advisor identity for the whole skill
   changelog/  manual-testing-playbook/  benchmark/  references/
   sk-create-skill/  sk-create-readme/  sk-create-agent/  sk-create-command/
-  sk-create-manual-testing-playbook/  sk-create-benchmark/  sk-create-changelog/
+  sk-create-manual-testing-playbook/  sk-create-changelog/
   sk-create-repo-rule/  sk-create-frontmatter/  sk-create-goal/
   sk-create-with-human-voice/  sk-create-quality-control/    # nested workflow packets
   scripts/               # facade symlinks -> shared/ + owning packets (tool paths only)
@@ -138,10 +138,10 @@ There are no hub-root `assets/` or `references/` aggregation directories: consum
 
 ## 5. REFERENCES
 
-- Registry: `mode-registry.json` (fourteen modes across twelve packets, `packetKind: workflow`).
+- Registry: `mode-registry.json` (fourteen modes across eleven packets, `packetKind: workflow`).
 - Hub router: `hub-router.json` (signals + vocabulary classes).
 - Surface router: `ROUTER.md` (authoring intent to packet-local leaf sets).
 - Advisor descriptor: `description.json`; skill-graph identity: `graph-metadata.json`.
-- Packets: `sk-create-skill/`, `sk-create-readme/`, `sk-create-agent/`, `sk-create-command/`, `sk-create-manual-testing-playbook/`, `sk-create-benchmark/`, `sk-create-changelog/`, `sk-create-repo-rule/`, `sk-create-frontmatter/`, `sk-create-goal/`, `sk-create-with-human-voice/`, `sk-create-quality-control/`.
+- Packets: `sk-create-skill/`, `sk-create-readme/`, `sk-create-agent/`, `sk-create-command/`, `sk-create-manual-testing-playbook/`, `sk-create-changelog/`, `sk-create-repo-rule/`, `sk-create-frontmatter/`, `sk-create-goal/`, `sk-create-with-human-voice/`, `sk-create-quality-control/`.
 - Shared backbone: `shared/scripts/`, `shared/references/`, `shared/assets/`.
 - Parent-skill pattern: `sk-create-skill/references/parent-skill/parent-skills-nested-packets.md`.

@@ -69,4 +69,4 @@ baseline checkpoints live in
 
 ## RELATED RESOURCES
 
-> Authoring: [`create-benchmark` behavior-benchmark guide](../../../sk-doc/sk-create-benchmark/references/behavior-benchmark/behavior-benchmark-guide.md) owns the templates and authoring guide for this `behavior_benchmark` package, while the framework and scoring stay lane-owned here.
+> Authoring: [`sk-create-manual-testing-playbook-benchmark` behavior-benchmark guide](../../../sk-doc/sk-create-manual-testing-playbook/references/benchmark/behavior-benchmark-guide.md) owns the templates and authoring guide for this `behavior_benchmark` package, while the framework and scoring stay lane-owned here.

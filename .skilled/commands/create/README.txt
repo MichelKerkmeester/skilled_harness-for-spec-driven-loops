@@ -202,6 +202,7 @@ A: The command reads the newest version in the target folder, including its gene
 | [sk-doc SKILL.md](../../skills/sk-doc/SKILL.md) | Templates and standards used by create commands |
 | [references/README.md](../../skills/sk-doc/sk-create-skill/references/catalog/README.md) | Standards for rooted feature catalog packages |
 | [references/README.md](../../skills/sk-doc/sk-create-manual-testing-playbook/references/README.md) | Standards for rooted testing playbook packages |
+| [references/benchmark/README.md](../../skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/README.md) | Standards for benchmark packages, owned by the sk-create-manual-testing-playbook-benchmark mode |
 | [agent-template.md](../../skills/sk-doc/sk-create-agent/assets/agent-template.md) | Agent creation template |
 | [command-template.md](../../skills/sk-doc/sk-create-command/assets/command-template.md) | Command creation template |
 | [references/README.md](../../skills/sk-doc/sk-create-skill/references/README.md) | Skill creation workflow route-map (includes "Parent Skills with Nested Mode Packets") |

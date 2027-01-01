@@ -270,7 +270,7 @@
   },
   {
     "command": "/create:benchmark",
-    "ownerMode": "sk-create-benchmark",
+    "ownerMode": "sk-create-manual-testing-playbook-benchmark",
     "description": "Author or update family-keyed benchmark packages. Modes :auto, :confirm.",
     "argumentHint": "<skill-or-mode> <spec-packet> [create|update] --family=<family> [--benchmark-id <id>] [--date YYYY-MM-DD] [--path <dir>] [:auto|:confirm]",
     "mutating": "mutates",
@@ -293,7 +293,7 @@
       {
         "order": 2,
         "skill": "create-benchmark",
-        "resource": ".skilled/skills/sk-doc/sk-create-benchmark/SKILL.md",
+        "resource": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
         "action": "load the benchmark-authoring mode contract, then apply the workflow to $ARGUMENTS"
       },
       {

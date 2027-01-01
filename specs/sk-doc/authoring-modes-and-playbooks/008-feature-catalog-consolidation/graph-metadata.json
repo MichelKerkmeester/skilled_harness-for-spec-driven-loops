@@ -13,7 +13,12 @@
     "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog",
     "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems",
     "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/009-file-names",
-    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/010-reading-layout"
+    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/010-reading-layout",
+    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/011-merge-benchmark-into-playbook-skill",
+    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/012-automate-the-feature-catalog",
+    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/013-automate-the-playbook",
+    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/014-commands-readmes-and-copies",
+    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/015-loop-automate-catalog-and-playbook"
   ],
   "manual": {
     "depends_on": [],
@@ -44,21 +49,22 @@
       "spec.md",
       "001-dual-layout-tooling/tasks.md",
       "002-converter-and-clickup-pilot/tasks.md",
-      "003-skilled-rollout/tasks.md"
+      "003-skilled-rollout/tasks.md",
+      "015-loop-automate-catalog-and-playbook/loop.md"
     ],
     "entities": [],
     "causal_summary": "Skilled holds 681 catalog files for 651 features",
     "created_at": "2026-12-31T12:20:46Z",
-    "last_save_at": "2027-01-01T13:02:20.124Z",
+    "last_save_at": "2027-01-01T14:42:51.699Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:e6e736b103cb6fd5f7b523133618c8a2437926973fbc189ceedf6b2935e036f3",
+    "source_fingerprint": "sha256:c272779190dd4bbc5bf8770de35fbfa437c7a4b544cefe6b74fc4bb7aea48272",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7e82d0460452ad152c2bc9069a4847b7539eede332bcea981820c98c1819c0c1"
+      "spec.md": "20a09d4c9aa1d834ef4d3092eed005b7c453005103d1a54ceb0f7edc5fd299ce"
     },
     "last_active_child_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog",
     "last_active_at": "2026-12-31T16:04:23.358Z"

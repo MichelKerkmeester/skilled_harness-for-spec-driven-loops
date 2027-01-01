@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/013-automate-the-playbook",
+  "description": "Phase 13: automate-the-playbook",
+  "keywords": [
+    "phase",
+    "automate-the-playbook"
+  ],
+  "lastUpdated": "2027-01-01T14:25:55.903Z",
+  "specId": "013",
+  "folderSlug": "automate-the-playbook",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

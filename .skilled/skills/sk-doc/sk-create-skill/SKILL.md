@@ -29,7 +29,7 @@ Keyword triggers: `create skill`, `/create:sk-skill`, `/create:skill-parent`, `/
 ### When NOT to Use
 
 Use another `sk-doc` packet when:
-- The user asks for agent scaffolding, command scaffolding, README creation, benchmark packages, manual testing playbooks, flowcharts, or changelogs. Use `create-agent`, `create-command`, `create-readme`, `create-benchmark`, `create-manual-testing-playbook`, `create-flowchart`, or `create-changelog`.
+- The user asks for agent scaffolding, command scaffolding, README creation, benchmark packages, manual testing playbooks, flowcharts, or changelogs. Use `create-agent`, `create-command`, `create-readme`, the benchmark mode of `sk-create-manual-testing-playbook`, `create-manual-testing-playbook`, `create-flowchart`, or `create-changelog`.
 - The task audits, validates, scores, or optimizes an existing skill document without authoring or rebuilding the skill. Use `create-quality-control`.
 - The task is application code implementation. Route to `sk-code`.
 - The user only needs conceptual advice and no artifact authoring or validation.
@@ -136,7 +136,7 @@ and is never read as a scenario category. Keeping them apart is what lets a run 
 the same scenarios later and compared, so neither one is optional once a skill is benchmarked.
 
 The scaffolder creates both. Their interiors are owned elsewhere and are not restated here:
-[`create-benchmark`](../sk-create-benchmark/SKILL.md) owns the run-folder grammar, the report file set
+[`sk-create-manual-testing-playbook-benchmark`](../sk-create-manual-testing-playbook/references/benchmark/benchmark-workflow.md) owns the run-folder grammar, the report file set
 and the index shape; [`create-manual-testing-playbook`](../sk-create-manual-testing-playbook/SKILL.md)
 owns the corpus layout and the results-storage contract. Consult those rather than inferring the rules
 from an example.

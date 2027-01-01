@@ -2912,7 +2912,7 @@ GENERATED_COMMAND_BRIDGES = {
         "inventory_id": "command-create-benchmark",
         "command": "/create:benchmark",
         "skill_id": "sk-doc",
-        "owner_mode": "sk-create-benchmark",
+        "owner_mode": "sk-create-manual-testing-playbook-benchmark",
         "routing_enabled": False,
     },
     "command-create-command": {

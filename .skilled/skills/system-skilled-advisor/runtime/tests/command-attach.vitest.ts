@@ -81,9 +81,9 @@ describe('command attach for a single routed mode', () => {
       ['a route with two targets', 'sk-doc', {
         action: 'route',
         selectionKind: 'single',
-        targets: [{ workflowMode: 'sk-create-readme' }, { workflowMode: 'sk-create-benchmark' }],
+        targets: [{ workflowMode: 'sk-create-readme' }, { workflowMode: 'sk-create-manual-testing-playbook-benchmark' }],
       }],
-      ['a mode the table does not hold', 'sk-doc', singleRoute('sk-create-benchmark')],
+      ['a mode the table does not hold', 'sk-doc', singleRoute('sk-create-manual-testing-playbook-benchmark')],
       ['a hub the table does not hold', 'sk-git', singleRoute('sk-create-readme')],
       ['no route at all', 'sk-doc', null],
       ['a route that is an array', 'sk-doc', [singleRoute('sk-create-readme')]],

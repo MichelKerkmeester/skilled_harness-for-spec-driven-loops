@@ -13,22 +13,6 @@
     },
     {
       "leaves": [
-        "assets/behavior-benchmark/behavior-benchmark-baseline-template.md",
-        "assets/behavior-benchmark/behavior-benchmark-index-template.md",
-        "assets/behavior-benchmark/behavior-benchmark-scenario-template.md",
-        "assets/shared/benchmark-report-template.md",
-        "assets/shared/source-template.md",
-        "references/behavior-benchmark/behavior-benchmark-guide.md",
-        "references/shared/README.md",
-        "references/shared/case-studies.md",
-        "references/shared/pitfalls.md",
-        "references/shared/worked-example.md"
-      ],
-      "packet": "sk-create-benchmark",
-      "workflowMode": "sk-create-benchmark"
-    },
-    {
-      "leaves": [
         "assets/changelog-template.md",
         "references/README.md",
         "references/topology-edge-cases.md",
@@ -82,10 +66,21 @@
     },
     {
       "leaves": [
+        "assets/benchmark/behavior-benchmark-baseline-template.md",
+        "assets/benchmark/behavior-benchmark-index-template.md",
+        "assets/benchmark/behavior-benchmark-scenario-template.md",
+        "assets/benchmark/benchmark-report-template.md",
+        "assets/benchmark/source-template.md",
         "assets/manual-testing-playbook-conversation-snippet-template.md",
         "assets/manual-testing-playbook-snippet-template.md",
         "assets/manual-testing-playbook-template.md",
         "references/README.md",
+        "references/benchmark/README.md",
+        "references/benchmark/behavior-benchmark-guide.md",
+        "references/benchmark/benchmark-workflow.md",
+        "references/benchmark/case-studies.md",
+        "references/benchmark/pitfalls.md",
+        "references/benchmark/worked-example.md",
         "references/common-pitfalls.md",
         "references/conversation-scenarios.md",
         "references/examples.md",
@@ -93,6 +88,23 @@
       ],
       "packet": "sk-create-manual-testing-playbook",
       "workflowMode": "sk-create-manual-testing-playbook"
+    },
+    {
+      "leaves": [
+        "assets/benchmark/behavior-benchmark-baseline-template.md",
+        "assets/benchmark/behavior-benchmark-index-template.md",
+        "assets/benchmark/behavior-benchmark-scenario-template.md",
+        "assets/benchmark/benchmark-report-template.md",
+        "assets/benchmark/source-template.md",
+        "references/benchmark/README.md",
+        "references/benchmark/behavior-benchmark-guide.md",
+        "references/benchmark/benchmark-workflow.md",
+        "references/benchmark/case-studies.md",
+        "references/benchmark/pitfalls.md",
+        "references/benchmark/worked-example.md"
+      ],
+      "packet": "sk-create-manual-testing-playbook",
+      "workflowMode": "sk-create-manual-testing-playbook-benchmark"
     },
     {
       "leaves": [

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/013-automate-the-playbook",
+  "spec_folder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/013-automate-the-playbook",
+  "parent_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "automate the playbook",
+      "phase 13 automate the playbook",
+      "automate the playbook plan",
+      "automate the playbook tasks",
+      "automate the playbook acceptance criteria"
+    ],
+    "key_topics": [
+      "automate",
+      "playbook",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "root",
+      "playbooks",
+      "repeat",
+      "counts",
+      "lists"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      ".skilled/scripts/git-hooks/lib/gates.tsv",
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/ROUTER.md"
+    ],
+    "entities": [],
+    "causal_summary": "61 root playbooks repeat counts, lists and scenario texts by hand",
+    "created_at": "2027-01-01T14:25:55Z",
+    "last_save_at": "2027-01-01T16:56:04.994Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:540f4cab841b292ff85e849006fa6a8c4c95d0b35286589b0d4e4286329bcbd4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "541e18dc32067f95011c7d64d021f29bd06e001e1869d49f82d5661b1a2b0746",
+      "plan.md": "aea4890780ea6867243d1e66f5d2c154780babc1c4fe5ddb2a1ecb5a552656fb",
+      "tasks.md": "b3b16f2b09eb0f231a79662a621f8891e82d94d4b5a4c6c8b32337557921c9d5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

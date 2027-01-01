@@ -10,7 +10,7 @@ trigger_phrases:
   - "feature catalog validation"
 importance_tier: normal
 contextType: implementation
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # Feature Catalog Creation Workflow
@@ -48,7 +48,7 @@ Use another `sk-doc` mode when:
 - The system has only a small feature list that fits accurately in a README.
 - The user needs manual validation scenarios. Use `create-manual-testing-playbook`.
 - The user needs a README. Use `create-readme`.
-- The user needs a changelog, benchmark package, command, agent, skill, or flowchart. Use `create-changelog`, `create-benchmark`, `create-command`, `create-agent`, `create-skill`, or `create-flowchart`.
+- The user needs a changelog, benchmark package, command, agent, skill, or flowchart. Use `create-changelog`, the benchmark mode of `sk-create-manual-testing-playbook`, `create-command`, `create-agent`, `create-skill`, or `create-flowchart`.
 - The requested catalog would describe planned behavior rather than current shipped behavior.
 - The task is only document quality review of an existing catalog. Use `create-quality-control`.
 

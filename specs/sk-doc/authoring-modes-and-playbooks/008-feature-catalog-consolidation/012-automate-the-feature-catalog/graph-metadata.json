@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/012-automate-the-feature-catalog",
+  "spec_folder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/012-automate-the-feature-catalog",
+  "parent_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "automate the feature catalog",
+      "phase 12 automate the feature catalog",
+      "automate the feature catalog plan",
+      "automate the feature catalog tasks",
+      "automate the feature catalog acceptance criteria"
+    ],
+    "key_topics": [
+      "automate",
+      "feature",
+      "catalog",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "writer",
+      "keeps",
+      "counts",
+      "tables"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      ".github/workflows/sk-doc-script-tests.yml"
+    ],
+    "entities": [],
+    "causal_summary": "A writer keeps counts, tables, links, feature lists and names in step by hand",
+    "created_at": "2027-01-01T14:25:54Z",
+    "last_save_at": "2027-01-01T14:37:59.755Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:d797a08b06c8af7136f0dea750a55bd4454df18cf6fcbd7ef2ac497d1a021ded",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e03234294cb5ead26ff5dab01f2325e8c95a4b649af630002d0523859a5a7481",
+      "plan.md": "d62efcb76816b2d50107bb5bc72ef47c07632fdfc784b0917e1df72850c5cc98",
+      "tasks.md": "21a4de6543500b592055c5f9f0411fd158d2329b05616eac99c2594ed8350423"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

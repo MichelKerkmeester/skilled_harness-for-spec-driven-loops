@@ -1,12 +1,15 @@
 ---
 title: "create-manual-testing-playbook"
-description: "Author a manual-testing-playbook package with deterministic scenarios and captured evidence, for skills and systems that need reproducible operator-facing release validation."
+description: "Author a manual-testing-playbook package with deterministic scenarios and captured evidence, for skills and systems that need reproducible operator-facing release validation. Also authors benchmark packages for MCP promotion and behavior benchmark families."
 trigger_phrases:
   - "manual testing playbook"
   - "/create:manual-testing-playbook"
   - "deterministic scenario"
   - "release readiness"
-version: 1.0.10.0
+  - "benchmark package"
+  - "behavior benchmark"
+  - "/create:benchmark"
+version: 1.0.11.0
 ---
 
 # create-manual-testing-playbook
@@ -21,16 +24,18 @@ version: 1.0.10.0
 
 | Aspect | What you get |
 |---|---|
-| **Use it for** | Authoring a `manual-testing-playbook/` package: deterministic operator scenarios with captured evidence and a binary verdict |
-| **Invoke with** | `/create:manual-testing-playbook`, "manual testing playbook", "deterministic scenario" |
-| **Works on** | Skills and systems that need operator-facing manual validation before a release |
-| **Produces** | One root `manual-testing-playbook.md` plus one kebab-case file per feature ID in a category folder |
+| **Use it for** | Authoring a `manual-testing-playbook/` package: deterministic operator scenarios with captured evidence and a binary verdict. Also authoring benchmark packages for MCP promotion and behavior benchmark families |
+| **Invoke with** | `/create:manual-testing-playbook`, "manual testing playbook", "deterministic scenario", `/create:benchmark` for MCP promotion |
+| **Works on** | Skills and systems that need operator-facing manual validation before a release, plus MCP promotion folders and behavior-benchmark packages |
+| **Produces** | One root `manual-testing-playbook.md` plus one kebab-case file per feature ID in a category folder, or a benchmark report, source pointer, behavior index, scenario contracts and baseline |
 
 ### What It Does
 
 The mode authors a `manual-testing-playbook/` package for a skill or a system that needs repeatable manual validation. The root file `manual-testing-playbook/manual-testing-playbook.md` holds shared policy: the global preconditions, the evidence requirements, the review protocol and the release criteria. Each feature gets one file in a kebab-case category folder. That file is the only home of its execution truth, which covers the exact prompt, the exact command sequence, the expected signals, the evidence to capture and the pass or fail bar. A second operator can rerun the scenario from that file alone.
 
-The entry point is `/create:manual-testing-playbook`. A request for a capability inventory rather than executable scenarios belongs to the catalog mode of `sk-create-skill`. A request to audit or score a playbook that already exists belongs to `create-quality-control`.
+The mode also authors benchmark packages across two families. MCP promotion writes a ten-section `benchmark-report.md` and a `source.md` pointer into a consuming skill's `mcp-server/benchmarks/benchmark-<YYYY-MM-DD>/` folder. Behavior benchmark writes a `<mode>/behavior-benchmark/` package holding an index, one scenario contract per table row and a Claude baseline. The packet never runs a benchmark and never writes a scorer.
+
+The entry point is `/create:manual-testing-playbook` for playbooks and `/create:benchmark` for MCP promotion. A behavior package has no command; read the family table in `ROUTER.md`, then `references/benchmark/benchmark-workflow.md`. A request for a capability inventory rather than executable scenarios belongs to the catalog mode of `sk-create-skill`. A request to audit or score a playbook that already exists belongs to `create-quality-control`.
 
 ### Why This Skill Exists
 
@@ -51,6 +56,17 @@ Each per-feature file fills the same nine display fields from the root template'
 | **Evidence** | the files, screens or transcripts the operator records |
 | **Pass/Fail Criteria** | the binary rule that decides the verdict |
 | **Failure Triage** | the ordered checks to run when the scenario fails |
+
+### The Benchmark Family Layer
+
+Each benchmark family answers a different question, so each has its own package shape. Read the family table in `ROUTER.md` before you write a file.
+
+| Family | What the mode authors |
+|---|---|
+| **MCP promotion** (`mcp_promotion`) | the report, the copied evidence and the `source.md` pointer inside a dated run folder under `<skill>/mcp-server/benchmarks/` |
+| **Behavior** (`behavior_benchmark`) | a `<mode>/behavior-benchmark/` package holding the index, one scenario contract per table row and the Claude baseline |
+
+The full workflow, report contract, naming convention and rules live in [`references/benchmark/benchmark-workflow.md`](./references/benchmark/benchmark-workflow.md).
 
 ---
 
@@ -132,15 +148,16 @@ Every scenario ends as PASS, FAIL or SKIP. A `SKIP` row carries the sandbox or r
 
 ### When To Use This Skill
 
-Reach for this mode when five or more distinct features need manual validation or when several operators or agents must rerun the same scenarios and reach comparable verdicts. Keep the steps in a spec-folder checklist when they fit one row. Leave the package for a validation surface large enough that captured evidence decides the release. A one-off or experimental feature also fits the checklist better.
+Reach for this mode when five or more distinct features need manual validation or when several operators or agents must rerun the same scenarios and reach comparable verdicts. Reach for it when a measurable MCP result already shipped inside a spec packet with an accepted decision, or when a deep-loop mode needs its scenario contracts written. Keep the steps in a spec-folder checklist when they fit one row. Leave the package for a validation surface large enough that captured evidence decides the release. A one-off or experimental feature also fits the checklist better. Leave a benchmark result in the packet while the benchmark is still in flight.
 
 ### Related Skills
 
 | Skill | Relationship |
 |---|---|
 | `sk-create-skill-catalog` | Owns the capability inventory. A scenario links to its catalog entry when one exists. |
-| `create-quality-control` | Audits, scores or optimizes a playbook that already exists, without adding scenarios. |
+| `create-quality-control` | Audits, scores or optimizes a playbook or benchmark markdown that already exists, without adding scenarios. |
 | `system-spec-kit` | Owns the spec folder and its checklist, which holds validation that does not need a full package. |
+| `create-changelog` | Carries a benchmark headline as a release-note row. This packet owns the full run folder. |
 
 ---
 
@@ -189,6 +206,8 @@ The write sandbox also needs macOS. Elsewhere the run records `sandbox: unavaila
 |---|---|---|
 | Root playbook structure | `python3 .skilled/skills/sk-doc/scripts/validate_document.py <skill>/manual-testing-playbook/manual-testing-playbook.md --type playbook` | `✅ VALID` with `Total issues: 0` and exit 0 |
 | Operator contract | `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package <skill>/manual-testing-playbook` | One `PASS package=...` line with `violations=0 warnings=0` and exit 0 |
+| Authored benchmark report | `python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py <file> --type readme` against the new `benchmark-report.md` | A valid verdict. One section-order warning on `HEADLINE / OVERVIEW` is expected |
+| Authored artifact name | `python3 .skilled/skills/sk-doc/shared/scripts/check_authored_name_kebab.py benchmark-report` | `PASS: authored artifact name is kebab-case: benchmark-report` |
 
 The mode's own package passes the second check:
 
@@ -206,8 +225,10 @@ Expected final line: `PASS package=sk-doc/sk-create-manual-testing-playbook tier
 | Document | Purpose |
 |---|---|
 | [`SKILL.md`](./SKILL.md) | Authoring workflow, scenario design rules and the full validation contract |
-| [`ROUTER.md`](./ROUTER.md) | Machine router: intent model, resource map and the fallback checklist |
+| [`ROUTER.md`](./ROUTER.md) | Machine router: intent model, resource map, family table and the fallback checklist |
 | [`references/README.md`](./references/README.md) | Reference map for the overflow detail |
+| [`references/benchmark/benchmark-workflow.md`](./references/benchmark/benchmark-workflow.md) | Benchmark package workflow, report contract, naming convention and rules |
+| [`references/benchmark/README.md`](./references/benchmark/README.md) | Benchmark reference map: case studies, worked example, pitfalls and behavior guide |
 | [`references/prompt-voice.md`](./references/prompt-voice.md) | Natural-human and RCAF prompt voice decision table |
 | [`references/conversation-scenarios.md`](./references/conversation-scenarios.md) | `json conversation` block schema, turn outcomes and runner evidence |
 | [`references/common-pitfalls.md`](./references/common-pitfalls.md) | Recurring package defects and their fixes |
@@ -215,7 +236,15 @@ Expected final line: `PASS package=sk-doc/sk-create-manual-testing-playbook tier
 | [`assets/manual-testing-playbook-template.md`](./assets/manual-testing-playbook-template.md) | Root playbook scaffold |
 | [`assets/manual-testing-playbook-snippet-template.md`](./assets/manual-testing-playbook-snippet-template.md) | Single-prompt scenario scaffold |
 | [`assets/manual-testing-playbook-conversation-snippet-template.md`](./assets/manual-testing-playbook-conversation-snippet-template.md) | Conversation scenario scaffold |
+| [`assets/benchmark/benchmark-report-template.md`](./assets/benchmark/benchmark-report-template.md) | Fillable ten-section benchmark report scaffold |
+| [`assets/benchmark/source-template.md`](./assets/benchmark/source-template.md) | Fillable source pointer scaffold |
+| [`assets/benchmark/behavior-benchmark-index-template.md`](./assets/benchmark/behavior-benchmark-index-template.md) | Behavior benchmark package index scaffold |
 | [`scripts/validate-playbook-package.cjs`](./scripts/validate-playbook-package.cjs) | Operator-contract validator |
 | [`scripts/run-conversation-scenario.cjs`](./scripts/run-conversation-scenario.cjs) | Shared conversation runner |
 | [`scripts/record-playbook-run.cjs`](./scripts/record-playbook-run.cjs) | Saves a run into the skill's `manual-testing-playbook/z_benchmark/reports/` folder |
-| [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The mode's own operator package: eight scenarios across four categories |
+| [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The mode's own operator package: scenarios across playbook and benchmark categories |
+
+<!-- readme-check
+allow-ref benchmark-report.md | the report this packet authors into a consuming skill's dated run folder, so it is never a file in this packet
+allow-ref mcp-server/benchmarks/ | the tree inside the consuming skill a promotion writes into, relative to that skill rather than to this one
+-->

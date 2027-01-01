@@ -6,7 +6,7 @@
 # Operations: create | update
 # ─────────────────────────────────────────────────────────────────
 role: Family-Keyed Benchmark Author using sk-doc
-purpose: Author or update registered benchmark packages with the shipped sk-doc create-benchmark contract
+purpose: Author or update registered benchmark packages with the shipped sk-doc benchmark-authoring contract
 action: Normalize the family, load its authoring standards, generate the package, validate structure, and report completion
 
 execution_mode:
@@ -101,14 +101,14 @@ request_analysis_framework:
   solution_flow:
     - "Parse command arguments and resolve benchmark_family from --family or consolidated setup"
     - "Verify create/update semantics against the selected family's target path"
-    - "Load the create-benchmark SKILL, selected family guide, and family templates before writing"
+    - "Load the sk-create-manual-testing-playbook SKILL.md, then references/benchmark/benchmark-workflow.md, the selected family guide, and the family templates before writing"
     - "Confirm the source packet and family-specific authoring inputs. Under confirm, propose them and the target changes before generation"
     - "Generate the selected family package using current-reality evidence. Under confirm, only after checkpoint approval"
     - "Validate the selected package and stop at its authoring boundary"
   pre_change_validation:
     items:
       - "create_benchmark_verified is true"
-      - "benchmark_family is a create-benchmark FAMILIES key with a registered command branch"
+      - "benchmark_family is a benchmark workflow family key with a registered command branch"
       - "skill_name is present"
       - "source_packet_path is present"
       - "operation is create or update"
@@ -142,7 +142,7 @@ input_contract:
 
 field_handling:
   benchmark_family:
-    validation: "must be a create-benchmark FAMILIES key; command branches exist for mcp_promotion"
+    validation: "must be a benchmark workflow family key; command branches exist for mcp_promotion"
     required: true
   skill_name:
     validation: "hyphen-case folder name"
@@ -184,7 +184,7 @@ family_router:
     workflow: "existing MCP promotion path"
     terminal_boundary: "validated report, SOURCE.md, copied evidence, and README index"
   unsupported_family:
-    action: "STOP and route to the live create-benchmark SKILL until a command branch is registered"
+    action: "STOP and route to the benchmark workflow of sk-create-manual-testing-playbook until a command branch is registered"
 
 operation_router:
   applies_to: "mcp_promotion"
@@ -205,17 +205,17 @@ operation_router:
       - mcp-server/benchmarks/benchmark-YYYY-MM-DD/SOURCE.md
       - mcp-server/benchmarks/benchmark-YYYY-MM-DD/results.csv
 reference_sources:
-  specific_creation: .skilled/skills/sk-doc/sk-create-benchmark/SKILL.md
-  reference_map: .skilled/skills/sk-doc/sk-create-benchmark/references/shared/README.md
-  case_studies: .skilled/skills/sk-doc/sk-create-benchmark/references/shared/case-studies.md
-  pitfalls: .skilled/skills/sk-doc/sk-create-benchmark/references/shared/pitfalls.md
-  worked_example: .skilled/skills/sk-doc/sk-create-benchmark/references/shared/worked-example.md
+  specific_creation: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/benchmark-workflow.md
+  reference_map: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/README.md
+  case_studies: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/case-studies.md
+  pitfalls: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/pitfalls.md
+  worked_example: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/worked-example.md
   core_standards: .skilled/skills/sk-doc/shared/references/core-standards.md
   validation: .skilled/skills/sk-doc/shared/references/validation.md
 
 template_sources:
-  benchmark_report: .skilled/skills/sk-doc/sk-create-benchmark/assets/shared/benchmark-report-template.md
-  source_file: .skilled/skills/sk-doc/sk-create-benchmark/assets/shared/source-template.md
+  benchmark_report: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md
+  source_file: .skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/source-template.md
 
 validation_scripts:
   validate_document: .skilled/skills/sk-doc/shared/scripts/validate_document.py
@@ -308,7 +308,7 @@ workflow:
     purpose: Normalize and verify required fields
     activities:
       - Normalize skill_path to default when omitted
-      - Validate benchmark_family against the create-benchmark FAMILIES list and registered command branches
+      - Validate benchmark_family against the benchmark workflow family table and registered command branches
       - For mcp_promotion, derive benchmarks_root and benchmark_folder from skill path, skill name, and benchmark date
       - Validate operation token to supported value
       - Validate execution_mode is :auto or :confirm
@@ -347,8 +347,8 @@ workflow:
   step_3_template_loading:
     purpose: Load selected-family standards and templates before generation
     activities:
-      - Read create-benchmark/SKILL.md
-      - For mcp_promotion, read the shared references plus benchmark-report-template.md and source-template.md
+      - Read .skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md, then .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/benchmark-workflow.md
+      - For mcp_promotion, read the references/benchmark files plus benchmark-report-template.md and source-template.md from assets/benchmark/
       - Extract only the selected family's output contracts
     outputs:
       - template_contract_loaded
@@ -404,7 +404,7 @@ error_recovery:
   report_validation_failure:
     action: "Enter the fix-and-revalidate loop: fix and re-run validation before completion"
   unsupported_family_branch:
-    action: "Stop and route to the live create-benchmark skill contract"
+    action: "Stop and route to the live benchmark workflow contract of sk-create-manual-testing-playbook"
 circuit_breaker:
   trigger_threshold: 3
   reset_condition: "Selected-family validation passes and all required paths resolve. Under confirm, a checkpoint is approved as well"
@@ -462,7 +462,7 @@ termination:
 
 rules:
   must:
-    - "Load the create-benchmark SKILL, selected family guide, and selected templates before writing"
+    - "Load the sk-create-manual-testing-playbook SKILL.md, then references/benchmark/benchmark-workflow.md, the selected family guide, and the selected templates before writing"
     - "Keep SOURCE.md as navigation, not a duplicate audit trail"
     - "Use the benchmark execution date for benchmark-YYYY-MM-DD"
   must_not:

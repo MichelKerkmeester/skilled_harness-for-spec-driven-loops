@@ -127,14 +127,14 @@
       "expectedAction": "route",
       "expectedSelectionKind": "single",
       "expectedModes": [
-        "sk-create-benchmark"
+        "sk-create-manual-testing-playbook-benchmark"
       ],
       "gold": {
         "expectedIntents": [
-          "sk-create-benchmark"
+          "sk-create-manual-testing-playbook-benchmark"
         ],
         "expectedResources": [
-          "sk-create-benchmark/SKILL.md"
+          "sk-create-manual-testing-playbook/SKILL.md"
         ]
       }
     },

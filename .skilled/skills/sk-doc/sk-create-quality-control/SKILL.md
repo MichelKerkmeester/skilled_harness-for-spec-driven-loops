@@ -35,7 +35,7 @@ Keyword triggers: `doc quality`, `/doc:quality`, `audit documentation quality`, 
 ### When NOT to Use
 
 Use another `sk-doc` packet when:
-- The user wants a brand-new skill, parent hub, README, agent, command, feature catalog, manual testing playbook, benchmark package, flowchart, or changelog. Use `create-skill`, `create-readme`, `create-agent`, `create-command`, the catalog mode of `sk-create-skill`, `create-manual-testing-playbook`, `create-benchmark`, `create-flowchart`, or `create-changelog`.
+- The user wants a brand-new skill, parent hub, README, agent, command, feature catalog, manual testing playbook, benchmark package, flowchart, or changelog. Use `create-skill`, `create-readme`, `create-agent`, `create-command`, the catalog mode of `sk-create-skill`, `create-manual-testing-playbook`, the benchmark mode of `sk-create-manual-testing-playbook`, `create-flowchart`, or `create-changelog`.
 - The task is code implementation, debugging or code review. Use `sk-code`.
 - The target is not markdown.
 - The user only needs a tiny typo fix and did not ask for validation or scoring.

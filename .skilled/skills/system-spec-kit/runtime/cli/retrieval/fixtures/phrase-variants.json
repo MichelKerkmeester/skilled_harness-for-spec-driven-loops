@@ -1,5 +1,5 @@
 {
-  "manifestHash": "08aa14df53ae9bae3a047527ab9dd1409b81ca7b82a0b8d97be6887d0aef5288",
+  "manifestHash": "e7a847090b3fcc2416cae108930e090e48bbf56bd03aea8feee3e96f4c91645c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -15814,8 +15814,35 @@
     "auto update sh": [
       "auto-update.sh"
     ],
+    "automate catalog and playbook loop": [
+      "automate catalog and playbook loop"
+    ],
     "automate lane rules": [
       "automate lane rules"
+    ],
+    "automate the feature catalog": [
+      "automate the feature catalog"
+    ],
+    "automate the feature catalog acceptance criteria": [
+      "automate the feature catalog acceptance criteria"
+    ],
+    "automate the feature catalog plan": [
+      "automate the feature catalog plan"
+    ],
+    "automate the feature catalog tasks": [
+      "automate the feature catalog tasks"
+    ],
+    "automate the playbook": [
+      "automate the playbook"
+    ],
+    "automate the playbook acceptance criteria": [
+      "automate the playbook acceptance criteria"
+    ],
+    "automate the playbook plan": [
+      "automate the playbook plan"
+    ],
+    "automate the playbook tasks": [
+      "automate the playbook tasks"
     ],
     "automated multi model search fanout": [
       "automated multi-model search fanout"
@@ -16846,6 +16873,9 @@
     "behavior benchmark md scaffold": [
       "behavior-benchmark.md scaffold"
     ],
+    "behavior benchmark package": [
+      "behavior benchmark package"
+    ],
     "behavior benchmark package guide": [
       "behavior benchmark package guide"
     ],
@@ -16969,6 +16999,9 @@
     "benchmark artifact automation summary": [
       "benchmark artifact automation summary"
     ],
+    "benchmark authoring in playbook packet": [
+      "benchmark authoring in playbook packet"
+    ],
     "benchmark case studies": [
       "benchmark case studies"
     ],
@@ -17053,11 +17086,20 @@
     "benchmark keyword triggers": [
       "benchmark keyword triggers"
     ],
+    "benchmark naming convention": [
+      "benchmark naming convention"
+    ],
     "benchmark negative control": [
       "benchmark negative control"
     ],
     "benchmark one off example": [
       "benchmark one-off example"
+    ],
+    "benchmark package": [
+      "benchmark package"
+    ],
+    "benchmark package workflow": [
+      "benchmark package workflow"
     ],
     "benchmark promotion errors": [
       "benchmark promotion errors"
@@ -17104,8 +17146,14 @@
     "benchmark redesign and remeasure tasks": [
       "benchmark redesign and remeasure tasks"
     ],
+    "benchmark report authoring": [
+      "benchmark report authoring"
+    ],
     "benchmark report automation": [
       "benchmark report automation"
+    ],
+    "benchmark report contract": [
+      "benchmark report contract"
     ],
     "benchmark report doc type": [
       "benchmark report doc type"
@@ -17121,9 +17169,6 @@
     ],
     "benchmark report headline block": [
       "benchmark report headline block"
-    ],
-    "benchmark report md": [
-      "benchmark-report.md"
     ],
     "benchmark report md format": [
       "benchmark_report.md format"
@@ -32746,6 +32791,18 @@
     "commands cleanup tasks": [
       "commands cleanup tasks"
     ],
+    "commands readmes and copies": [
+      "commands readmes and copies"
+    ],
+    "commands readmes and copies acceptance criteria": [
+      "commands readmes and copies acceptance criteria"
+    ],
+    "commands readmes and copies plan": [
+      "commands readmes and copies plan"
+    ],
+    "commands readmes and copies tasks": [
+      "commands readmes and copies tasks"
+    ],
     "comment checker fixtures": [
       "comment checker fixtures"
     ],
@@ -36596,6 +36653,9 @@
     ],
     "create asset roster tasks": [
       "create asset roster tasks"
+    ],
+    "create benchmark": [
+      "/create:benchmark"
     ],
     "create benchmark behavior family": [
       "create-benchmark behavior family"
@@ -72402,6 +72462,18 @@
     "loop advisor identity": [
       "loop advisor identity"
     ],
+    "loop automate catalog and playbook": [
+      "loop automate catalog and playbook"
+    ],
+    "loop automate catalog and playbook acceptance criteria": [
+      "loop automate catalog and playbook acceptance criteria"
+    ],
+    "loop automate catalog and playbook plan": [
+      "loop automate catalog and playbook plan"
+    ],
+    "loop automate catalog and playbook tasks": [
+      "loop automate catalog and playbook tasks"
+    ],
     "loop body execution": [
       "loop body execution"
     ],
@@ -75969,6 +76041,9 @@
     "mcp obsidian tasks": [
       "mcp obsidian tasks"
     ],
+    "mcp promotion benchmark": [
+      "mcp promotion benchmark"
+    ],
     "mcp prompt command listed": [
       "mcp prompt command listed"
     ],
@@ -79500,6 +79575,18 @@
     ],
     "merge back to main locally": [
       "merge back to main locally"
+    ],
+    "merge benchmark into playbook skill": [
+      "merge benchmark into playbook skill"
+    ],
+    "merge benchmark into playbook skill acceptance criteria": [
+      "merge benchmark into playbook skill acceptance criteria"
+    ],
+    "merge benchmark into playbook skill plan": [
+      "merge benchmark into playbook skill plan"
+    ],
+    "merge benchmark into playbook skill tasks": [
+      "merge benchmark into playbook skill tasks"
     ],
     "merge duplicates": [
       "merge duplicates"
@@ -90748,6 +90835,9 @@
     "phase 11 loop mode improvement research": [
       "phase 11 loop mode improvement research"
     ],
+    "phase 11 merge benchmark into playbook skill": [
+      "phase 11 merge benchmark into playbook skill"
+    ],
     "phase 11 messaging channels": [
       "phase 11 messaging channels"
     ],
@@ -90837,6 +90927,9 @@
     ],
     "phase 12 authoring speed fixes and alignment": [
       "phase 12 authoring speed fixes and alignment"
+    ],
+    "phase 12 automate the feature catalog": [
+      "phase 12 automate the feature catalog"
     ],
     "phase 12 board design system": [
       "phase 12 board design system"
@@ -90976,6 +91069,9 @@
     "phase 13 attribution and install reach": [
       "phase 13 attribution and install reach"
     ],
+    "phase 13 automate the playbook": [
+      "phase 13 automate the playbook"
+    ],
     "phase 13 chats not kept": [
       "phase 13 chats not kept"
     ],
@@ -91089,6 +91185,9 @@
     ],
     "phase 14 closure gate": [
       "phase 14 closure gate"
+    ],
+    "phase 14 commands readmes and copies": [
+      "phase 14 commands readmes and copies"
     ],
     "phase 14 dead runner and step cleanup": [
       "phase 14 dead runner and step cleanup"
@@ -91245,6 +91344,9 @@
     ],
     "phase 15 lane rules as heal modes": [
       "phase 15 lane rules as heal modes"
+    ],
+    "phase 15 loop automate catalog and playbook": [
+      "phase 15 loop automate catalog and playbook"
     ],
     "phase 15 open ends": [
       "phase 15 open ends"
@@ -123444,12 +123546,6 @@
     "sk create benchmark playbook": [
       "sk-create-benchmark playbook"
     ],
-    "sk create benchmark router": [
-      "sk-create-benchmark router"
-    ],
-    "sk create benchmark routing": [
-      "sk-create-benchmark routing"
-    ],
     "sk create benchmark tasks": [
       "sk create benchmark tasks"
     ],
@@ -124352,6 +124448,9 @@
     "sk create manual testing playbook 1 3 4 0": [
       "sk-create-manual-testing-playbook 1.3.4.0"
     ],
+    "sk create manual testing playbook 1 3 5 0": [
+      "sk-create-manual-testing-playbook 1.3.5.0"
+    ],
     "sk create manual testing playbook implementation summary": [
       "sk create manual testing playbook implementation summary"
     ],
@@ -124435,6 +124534,9 @@
     ],
     "sk create manual testing playbook v1 3 4 0": [
       "sk-create-manual-testing-playbook v1.3.4.0"
+    ],
+    "sk create manual testing playbook v1 3 5 0": [
+      "sk-create-manual-testing-playbook v1.3.5.0"
     ],
     "sk create quality control": [
       "sk create quality control"
@@ -126447,6 +126549,9 @@
     "sk doc 4 0 7 0": [
       "sk-doc 4.0.7.0"
     ],
+    "sk doc 4 0 8 0": [
+      "sk-doc 4.0.8.0"
+    ],
     "sk doc aligned code readmes": [
       "sk-doc aligned code readmes"
     ],
@@ -126473,6 +126578,9 @@
     ],
     "sk doc benchmark creation": [
       "sk-doc benchmark creation"
+    ],
+    "sk doc benchmark mode merge": [
+      "sk-doc benchmark mode merge"
     ],
     "sk doc benchmark reference": [
       "sk-doc benchmark reference"
@@ -127010,6 +127118,9 @@
     ],
     "sk doc v4 0 7 0": [
       "sk-doc v4.0.7.0"
+    ],
+    "sk doc v4 0 8 0": [
+      "sk-doc v4.0.8.0"
     ],
     "sk doc validation off switch": [
       "sk-doc validation off switch"

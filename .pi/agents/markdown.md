@@ -194,7 +194,7 @@ Read `sk-doc` first, then the mode packet entry file in the matching row, then t
 | `/create:readme` | `README.md` | `.skilled/skills/sk-doc/sk-create-readme/SKILL.md` and the readme template it names |
 | `/create:changelog` | Versioned changelog markdown | `.skilled/skills/sk-doc/sk-create-changelog/SKILL.md` and the changelog template it names |
 | `/create:command` | New or updated slash command set plus workflow assets | `.skilled/skills/sk-doc/sk-create-command/SKILL.md` and the command template it names |
-| `/create:benchmark` | MCP benchmark folder plus report markdown | `.skilled/skills/sk-doc/sk-create-benchmark/SKILL.md` and the benchmark report template it names |
+| `/create:benchmark` | MCP benchmark folder plus report markdown | `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md` with `references/benchmark/benchmark-workflow.md`, which names the benchmark templates |
 | `/create:repo-rule` | Repo rule in the rules directory (`.skilled/repo-rules/`) | `.skilled/skills/sk-doc/sk-create-repo-rule/SKILL.md` and the repo-rule template it names |
 | `/create:with-human-voice` | Human Voice Rules pass over existing prose, or a voice score report | `.skilled/skills/sk-doc/sk-create-with-human-voice/SKILL.md` and the voice report template it names (score mode; apply mode edits the document in place) |
 | `/create:goal` | Spec packet `goal.md` for a top-level packet, a phase parent or a phase child | `.skilled/skills/sk-doc/sk-create-goal/SKILL.md` and the goal template it names for the goal's kind: top-level, phase parent or phase child |
@@ -280,6 +280,6 @@ If any required check fails, do not return `STATUS=OK`. Return `STATUS=FAIL ERRO
 | `.skilled/skills/sk-doc/SKILL.md`                                                    | Required skill routing and documentation creation standards        |
 | `.skilled/skills/sk-doc/sk-create-agent/SKILL.md` | Entry file for `/create:agent`; names the production agent template with its BINDING, REFUSE, and summary contracts |
 | `.skilled/skills/sk-doc/sk-create-skill/SKILL.md` | Entry file for `/create:sk-skill`, `/create:skill-parent` and `/create:feature-catalog`; names the skill template, the catalog workflow at `references/catalog/catalog-workflow.md` and, through the packet's `ROUTER.md`, the root `ROUTER.md` stage-two authoring template |
-| `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md` | Entry file for the manual testing playbook package template |
+| `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md` | Entry file for `/create:manual-testing-playbook` and `/create:benchmark`; names the playbook template and the benchmark workflow at `references/benchmark/benchmark-workflow.md` |
 | `.skilled/skills/sk-doc/sk-create-readme/SKILL.md` | Entry file for the README template for `/create:readme` |
 | `.skilled/skills/sk-doc/sk-create-changelog/SKILL.md` | Entry file for the changelog template for `/create:changelog` |

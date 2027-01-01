@@ -1,13 +1,13 @@
 ---
 name: sk-create-manual-testing-playbook
-description: Author manual testing playbook packages with deterministic scenarios, evidence collection, and multi-agent execution planning.
+description: Author manual testing playbooks and benchmark packages with deterministic scenarios and captured evidence.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.3.4.0
+version: 1.3.5.0
 ---
 
 # Manual Testing Playbook Creation
 
-`create-manual-testing-playbook` is the manual-validation package workflow for the `sk-doc` family. It authors `manual-testing-playbook/` packages for skills and systems that need reproducible operator-facing scenarios, evidence capture, release-readiness review, and realistic orchestration or multi-agent execution planning.
+`create-manual-testing-playbook` is the manual-validation package workflow for the `sk-doc` family. It authors `manual-testing-playbook/` packages for skills and systems that need reproducible operator-facing scenarios, evidence capture, release-readiness review, and realistic orchestration or multi-agent execution planning. It also authors benchmark packages across two families: MCP promotion and behavior benchmark.
 
 Core principle: keep shared rules in the root playbook, keep execution truth in per-feature files, and make every scenario deterministic enough that another operator can reproduce the verdict.
 
@@ -20,14 +20,17 @@ Core principle: keep shared rules in the root playbook, keep execution truth in 
 Use this workflow when the request involves:
 
 - `/create:manual-testing-playbook`.
+- `/create:benchmark` for MCP promotion.
 - Creating `manual-testing-playbook/manual-testing-playbook.md`.
 - Building one-file-per-feature manual test scenarios.
 - Designing deterministic prompts, command sequences, expected signals, evidence, pass/fail criteria, and failure triage.
 - Planning manual validation across multiple operators, agents, CLIs, MCP tools, or runtime surfaces.
 - Converting an ad hoc release checklist into a reusable evidence-driven playbook package.
 - Aligning a manual testing playbook with a feature catalog.
+- Promoting a completed MCP benchmark result into a consuming skill's `mcp-server/benchmarks/` tree.
+- Authoring a behavior benchmark package with an index, scenario contracts and a Claude baseline.
 
-Keyword triggers: `manual testing playbook`, `/create:manual-testing-playbook`, `testing playbook`, `playbook system`, `deterministic scenario`, `evidence collection`, `operator validation`, `multi-agent execution`, `release readiness`, `playbook conversation`, `multi-turn conversation script`, `playbook scenario`.
+Keyword triggers: `manual testing playbook`, `/create:manual-testing-playbook`, `testing playbook`, `playbook system`, `deterministic scenario`, `evidence collection`, `operator validation`, `multi-agent execution`, `release readiness`, `playbook conversation`, `multi-turn conversation script`, `playbook scenario`, `benchmark-report.md`, `source.md`, `mcp-server/benchmarks`, `mcp bake-off`, `mcp promotion`, `behavior benchmark`, `behavior-benchmark.md`, `behavior_benchmark`, `scenario contract`, `benchmark package`.
 
 Strong signals that a playbook is warranted:
 
@@ -46,7 +49,7 @@ Use another `sk-doc` packet when:
 - The system has only a few manually testable behaviors.
 - Automated tests already cover the only meaningful acceptance criteria.
 - The user asks for a feature catalog rather than executable validation scenarios. Use the catalog mode of `sk-create-skill`.
-- The user asks for a README, skill, agent, command, benchmark package, flowchart, or changelog. Use `create-readme`, `create-skill`, `create-agent`, `create-command`, `create-benchmark`, `create-flowchart`, or `create-changelog`.
+- The user asks for a README, skill, agent, command, flowchart, or changelog. Use `create-readme`, `create-skill`, `create-agent`, `create-command`, `create-flowchart`, or `create-changelog`.
 - The task audits, validates, scores, or optimizes an existing playbook without creating or extending the package. Use `create-quality-control`.
 
 ---
@@ -54,10 +57,10 @@ Use another `sk-doc` packet when:
 ## 2. SMART ROUTING
 
 The `sk-doc` hub routes manual validation here: the request names a manual testing playbook, a deterministic scenario, evidence collection, operator validation or a playbook conversation, and the hub's `sk-create-manual-testing-playbook` mode signal selects this packet.
-It creates a playbook only when reusable manual validation needs captured evidence, not when test steps fit a spec-folder checklist.
+The hub routes benchmark authoring here too: the request names a benchmark report, a behavior benchmark or an MCP promotion, and the hub's `sk-create-manual-testing-playbook-benchmark` mode signal selects this packet.
 
-`ROUTER.md` scores three scopes: the root playbook, a per-feature scenario and a multi-turn conversation scenario. Each loads its own resources, and a request that names several loads their union.
-`references/README.md` is the fallback route map, and authoring starts from `assets/manual-testing-playbook-template.md` for the root playbook, `assets/manual-testing-playbook-snippet-template.md` for each single-prompt scenario file, `assets/manual-testing-playbook-conversation-snippet-template.md` for each conversation scenario file and `references/conversation-scenarios.md` for the conversation script format.
+`ROUTER.md` scores five scopes: the root playbook, a per-feature scenario, a multi-turn conversation scenario, MCP promotion and behavior benchmark. Each loads its own resources, and a request that names several loads their union.
+`references/README.md` is the fallback route map for playbook authoring, and `references/benchmark/README.md` is the route map for benchmark authoring. Authoring starts from `assets/manual-testing-playbook-template.md` for the root playbook, `assets/manual-testing-playbook-snippet-template.md` for each single-prompt scenario file, `assets/manual-testing-playbook-conversation-snippet-template.md` for each conversation scenario file and `references/conversation-scenarios.md` for the conversation script format. Benchmark authoring starts from `references/benchmark/benchmark-workflow.md` and the templates in `assets/benchmark/`.
 Read [`ROUTER.md`](./ROUTER.md) before selecting skill-local resources; open only the matched files.
 
 ---
@@ -127,6 +130,10 @@ Do not create:
 - Separate canonical `review_protocol.md`.
 - Separate canonical `subagent_utilization_ledger.md`.
 - Duplicated scenario truth across multiple sidecar files.
+
+### Benchmark Packages
+
+This packet also authors benchmark packages across two families. MCP promotion writes a ten-section `benchmark-report.md` and a `source.md` pointer into a consuming skill's `mcp-server/benchmarks/benchmark-<YYYY-MM-DD>/` folder. Behavior benchmark writes a `<mode>/behavior-benchmark/` package holding an index, one scenario contract per table row and a Claude baseline. The full workflow, report contract, naming convention and rules live in [`references/benchmark/benchmark-workflow.md`](references/benchmark/benchmark-workflow.md). `/create:benchmark` drives MCP promotion end-to-end. No command scaffolds a behavior package; author it from the reference.
 
 ### Root Playbook Responsibilities
 
@@ -209,8 +216,9 @@ nothing behind, and the next person has no way to know the playbook was ever exe
 Run folders are named `<YYYY-MM-DD>--<subject>--<variant>`, dated by execution. When a run is
 **feature-scoped** — a hand-derived validation of one feature or scenario group rather than a full-corpus
 harness sweep — name the `<variant>` for the feature (e.g. `goal-hook`) and record the model/executor
-inside the report, so the folder stays legible across models. `create-benchmark` owns the grammar in full;
-see its naming convention section for the field vocabulary and the one carve-out.
+inside the report, so the folder stays legible across models. The benchmark workflow owns the grammar in
+full; see [`references/benchmark/benchmark-workflow.md`](references/benchmark/benchmark-workflow.md)
+section 5 for the field vocabulary and the one carve-out.
 
 ### Manual scenario completion
 
@@ -563,6 +571,8 @@ The core executable workflow lives in this `SKILL.md`. Use these only for overfl
 - `references/README.md` - reference map routing to the overflow detail below.
 - `references/prompt-voice.md` - natural-human vs RCAF decision table and voice guidelines.
 - `references/conversation-scenarios.md` - multi-turn conversation script schema, outcomes and evidence.
+- `references/benchmark/benchmark-workflow.md` - benchmark package workflow, report contract, naming convention and rules.
+- `references/benchmark/README.md` - benchmark reference map (case studies, worked example, pitfalls, behavior guide).
 - `scripts/run-conversation-scenario.cjs` - the shared conversation runner that plays a `json conversation` script into a live runtime.
 - `scripts/record-playbook-run.cjs` - the one writer for run folders under `<skill>/manual-testing-playbook/z_benchmark/reports/`.
 - `references/common-pitfalls.md` - recurring package defects and correct fixes.
@@ -570,6 +580,11 @@ The core executable workflow lives in this `SKILL.md`. Use these only for overfl
 - `assets/manual-testing-playbook-template.md` - root playbook scaffold.
 - `assets/manual-testing-playbook-snippet-template.md` - per-feature single-prompt scenario scaffold.
 - `assets/manual-testing-playbook-conversation-snippet-template.md` - per-feature conversation scenario scaffold.
+- `assets/benchmark/benchmark-report-template.md` - fillable ten-section benchmark report scaffold.
+- `assets/benchmark/source-template.md` - fillable source pointer scaffold.
+- `assets/benchmark/behavior-benchmark-index-template.md` - behavior benchmark package index scaffold.
+- `assets/benchmark/behavior-benchmark-scenario-template.md` - behavior benchmark scenario contract scaffold.
+- `assets/benchmark/behavior-benchmark-baseline-template.md` - behavior benchmark Claude baseline scaffold.
 - `../shared/references/core-standards.md` - shared markdown structure rules.
 - `../shared/references/validation.md` - shared validation and DQI workflow.
 - `../sk-create-frontmatter/references/frontmatter-versioning.md` - 4-part version expectations.

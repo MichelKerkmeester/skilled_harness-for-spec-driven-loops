@@ -19,7 +19,7 @@ contextType: "general"
 
 ## 1. OVERVIEW
 
-This `manual-testing-playbook/z_benchmark/` tree holds reports **derived after the fact from a manual-testing-playbook validation run**, not the deep-improvement Lane C skill-benchmark harness -- no D1 to D5 dimension scoring applies here, and no field in this tree was written by a harness at run time. The archived run below packages an already-captured cross-runtime goal-hook validation pass (`PI-021`) into the seven-file shape `create-benchmark` defines for a Lane C report package, so the record reads the same way a harness report does.
+This `manual-testing-playbook/z_benchmark/` tree holds reports **derived after the fact from a manual-testing-playbook validation run**, not the deep-improvement Lane C skill-benchmark harness -- no D1 to D5 dimension scoring applies here, and no field in this tree was written by a harness at run time. The archived run below packages an already-captured cross-runtime goal-hook validation pass (`PI-021`) into the seven-file shape the `sk-create-manual-testing-playbook-benchmark` mode defines for a Lane C report package, so the record reads the same way a harness report does.
 
 Every file inside a run-label folder carries the marker `_Derived after the fact from this run's stored record, not written at run time._` for that reason.
 

@@ -1,12 +1,12 @@
 ---
 title: "sk-create-manual-testing-playbook: Manual Testing Playbook"
-description: "Operator-facing scenarios for authoring deterministic playbook packages, keeping operator checks in scope and storing run evidence."
-version: 1.0.4.0
+description: "Operator-facing scenarios for authoring deterministic playbook packages, keeping operator checks in scope, storing run evidence, and authoring benchmark packages across MCP promotion and behavior families."
+version: 1.1.0.0
 ---
 
 # sk-create-manual-testing-playbook: Manual Testing Playbook
 
-This playbook defines the operator contract for `sk-create-manual-testing-playbook`. It covers package shape, deterministic scenario content, operator-contract boundaries and durable run evidence.
+This playbook defines the operator contract for `sk-create-manual-testing-playbook`. It covers package shape, deterministic scenario content, operator-contract boundaries, durable run evidence, and benchmark package authoring across MCP promotion and behavior families.
 
 The root file owns package policy. Category files own scenario execution truth. This package has no feature catalog. Each scenario says so in its source table.
 
@@ -17,6 +17,8 @@ Canonical package artifacts:
 - `operator-contract/`
 - `scenario-design/`
 - `conversation-runner/`
+- `benchmark-family-routing/`
+- `benchmark-families/`
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into the owning skill's `manual-testing-playbook/z_benchmark/reports/` folder. Use `SKIP` only with a specific sandbox or runtime blocker.
@@ -25,9 +27,9 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and r
 
 ## 1. OVERVIEW
 
-This package tests whether the mode creates a reusable manual-validation corpus when the work needs one. It also tests the boundaries that keep a playbook from becoming a checklist, a benchmark-only corpus or a collection of sidecar policy files.
+This package tests whether the mode creates a reusable manual-validation corpus when the work needs one. It also tests the boundaries that keep a playbook from becoming a checklist, a benchmark-only corpus or a collection of sidecar policy files. It tests benchmark family routing and package shape for MCP promotion and behavior benchmark authoring.
 
-Coverage is split into eight scenarios across four categories. Three scenarios cover package authoring. Two cover the operator contract and result storage. Two cover scenario design. One covers conversation runs.
+Coverage is split into eleven scenarios across six categories. Three scenarios cover package authoring. Two cover the operator contract and result storage. Two cover scenario design. One covers conversation runs. Two cover benchmark family routing. One covers benchmark family packages.
 
 ### Realistic Test Model
 
@@ -38,7 +40,7 @@ Coverage is split into eight scenarios across four categories. Three scenarios c
 
 ### Coverage Boundary
 
-The mode must create a root playbook plus root-level category folders when several features need repeatable manual checks. It must leave one-off checks in the simpler document or checklist workflow. It must keep operator scenarios outside the routing-gold contract.
+The mode must create a root playbook plus root-level category folders when several features need repeatable manual checks. It must leave one-off checks in the simpler document or checklist workflow. It must keep operator scenarios outside the routing-gold contract. It must route benchmark requests to the correct family and keep lane-owned measurement contracts out of the authored package.
 
 ---
 
@@ -49,6 +51,9 @@ The mode must create a root playbook plus root-level category folders when sever
 3. Use a clean working tree for any scenario that creates a temporary artifact.
 4. Treat the playbook corpus as input. Do not write benchmark reports by hand.
 5. A scenario may end as `SKIP` only when a named sandbox or runtime blocker prevents execution.
+6. Benchmark scenarios BMR-001 to BMR-003 read the family table in `ROUTER.md` section 3 before they select a package shape.
+7. Benchmark scenarios BMR-001 to BMR-003 use a completed benchmark only when they test MCP promotion. The promotion gate requires an accepted decision, a stable fixture and replay commands.
+8. Commands are read-only unless the scenario states a recovery path.
 
 ---
 
@@ -62,8 +67,10 @@ The mode must create a root playbook plus root-level category folders when sever
 - The operator count and routing-gold exclusion count
 - The captured outcome and reason
 - The final scoped working-tree state
+- The benchmark family selected and the source rule that selected it (BMR-001 to BMR-003)
+- The expected package shape or lane boundary (BMR-001 to BMR-003)
 
-An answer without the package validator output is not enough. A zero exit can still describe a skipped operator corpus.
+An answer without the package validator output is not enough. A zero exit can still describe a skipped operator corpus. For benchmark scenarios BMR-001 to BMR-003, an answer without source evidence does not pass. A plausible package with the wrong family does not pass. A package that crosses into scoring or renderer ownership does not pass.
 
 ---
 
@@ -93,6 +100,7 @@ An answer without the package validator output is not enough. A zero exit can st
 2. Confirm each expected signal from observed output.
 3. Confirm the scenario keeps its stated scope.
 4. Record `PASS`, `FAIL` or `SKIP` with the required reason.
+5. For benchmark scenarios BMR-001 to BMR-003, confirm that every expected source was read and the expected family or refusal was observed. The scenario passes only when its output matches the named contract.
 
 `PASS` requires all checks to agree. `FAIL` covers missing behavior, contradictory output or a failed critical check. `SKIP` requires a specific sandbox or runtime blocker.
 
@@ -104,7 +112,7 @@ An answer without the package validator output is not enough. A zero exit can st
 
 ### Release Readiness Rule
 
-Release is ready only when the package validator reports `PASS`, the operator count is non-zero, `routing_gold_excluded=0`, every root index link resolves and no required scenario remains unexecuted without a named blocker.
+Release is ready only when the package validator reports `PASS`, the operator count is non-zero, `routing_gold_excluded=0`, every root index link resolves and no required scenario remains unexecuted without a named blocker. For benchmark scenarios BMR-001 to BMR-003, no family boundary may be crossed and no unresolved triage item may remain. A failure in family routing or in a lane-owned boundary blocks the package review.
 
 ### Root-vs-Feature Rule
 
@@ -125,6 +133,8 @@ Wave planning keeps package authoring and package review separate. It does not r
 3. Run result-persistence checks after the package has a passing structure.
 4. Capture the exact command and exit status for every validator run.
 5. Keep any temporary output outside the corpus or remove it before grading.
+6. For benchmark scenarios BMR-001 to BMR-003, run the family-routing scenarios first, because they decide which references the later checks use. Run package-shape scenarios next. Run storage and boundary scenarios last, because they depend on the selected family.
+7. For benchmark scenarios BMR-001 to BMR-003, keep renderer-owned report checks separate from authored index checks. Record the selected family, the scenario file and the evidence path for every wave.
 
 ### What Belongs In Per-Feature Files
 
@@ -313,18 +323,86 @@ Desired user-visible outcome: each runtime row has a verdict, turn evidence and 
 
 ---
 
-## 11. AUTOMATED TEST CROSS-REFERENCE
+## 11. BENCHMARK FAMILY ROUTING (`BMR-001..BMR-002`)
+
+### BMR-001 | Promote a completed MCP result
+
+#### Description
+
+Verify that an accepted MCP bake-off routes to a skill-local promotion folder with a report, source pointer and copied evidence.
+
+#### Scenario Contract
+
+Prompt: `Promote this completed MCP bake-off into the consuming skill. Check that the decision is accepted, the fixture is stable and the replay commands are recorded.`
+
+The mode should select the MCP promotion family from the router, check the adoption gate, confirm the target skill and `mcp-server/`, select the dated folder from the execution date and author the report plus source pointer from the benchmark templates.
+
+Desired user-visible outcome: a reproducible promotion plan with a clear source pointer and a report shape that an MCP operator can open first.
+
+#### Test Execution
+
+> **Feature File:** [BMR-001](benchmark-family-routing/promote-mcp-result.md)
+> **Catalog:** no feature-catalog entry applies to this package.
+
+---
+
+### BMR-002 | Leave an in-flight benchmark in the packet
+
+#### Description
+
+Verify that an unfinished or unreplayable result is not promoted into a live skill tree.
+
+#### Scenario Contract
+
+Prompt: `Check whether this benchmark is ready for MCP promotion. If the decision, fixture or replay path is incomplete, leave it in the source packet and explain why.`
+
+The mode should apply the adoption gate, name each missing input and refuse to promote. A single-run signal stays provisional.
+
+Desired user-visible outcome: a clear refusal with the next evidence needed before promotion.
+
+#### Test Execution
+
+> **Feature File:** [BMR-002](benchmark-family-routing/leave-in-flight-benchmark.md)
+> **Catalog:** no feature-catalog entry applies to this package.
+
+---
+
+## 12. BENCHMARK FAMILY PACKAGES (`BMR-003`)
+
+### BMR-003 | Author a behavior benchmark package
+
+#### Description
+
+Verify the behavior package shape and the boundary between scenario contracts and run evidence.
+
+#### Scenario Contract
+
+Prompt: `Author a behavior-benchmark package for this mode. Cover its real entry surfaces and clarity levels. Keep fixtures, transcripts and scorecards with the executing packet.`
+
+The mode should read the behavior guide and framework, identify the mode entry surfaces and adjacent boundaries, design the matrix, synchronize the index and scenario files and use pending cells in the baseline when no Claude leg exists.
+
+Desired user-visible outcome: a package another lane can execute without confusing its contract with its evidence.
+
+#### Test Execution
+
+> **Feature File:** [BMR-003](benchmark-families/author-behavior-package.md)
+> **Catalog:** no feature-catalog entry applies to this package.
+
+---
+
+## 13. AUTOMATED TEST CROSS-REFERENCE
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
-| `validate-playbook-package.cjs` | Operator-scenario structure, local links, IDs, root index membership and routing-gold exclusion | MTP-003, MTP-004, MTP-006 and MTP-007 |
+| `validate-playbook-package.cjs` | Operator-scenario structure, local links, IDs, root index membership and routing-gold exclusion | MTP-003, MTP-004, MTP-006, MTP-007, BMR-001, BMR-002 and BMR-003 |
 | `scripts/record-playbook-run.cjs` | Durable manual outcome storage in the skill benchmark folder | MTP-005 |
+| `test_create_benchmark_family_registry.py` | Benchmark family routing parity, resource map paths and lane-owned template exclusion | BMR-001, BMR-002 and BMR-003 |
 
 The package validator does not execute the mode. It checks the authored scenario contract. The wrapper stores results after an operator runs a scenario.
 
 ---
 
-## 12. FEATURE CATALOG CROSS-REFERENCE INDEX
+## 14. FEATURE CATALOG CROSS-REFERENCE INDEX
 
 This package has no feature catalog. The root index below is the source of scenario membership.
 
@@ -338,3 +416,6 @@ This package has no feature catalog. The root index below is the source of scena
 | MTP-006 | Design a deterministic scenario | SCENARIO DESIGN | [MTP-006](scenario-design/design-a-deterministic-scenario.md) |
 | MTP-007 | Drive a scripted conversation | CONVERSATION RUNNER | [MTP-007](conversation-runner/drive-a-scripted-conversation.md) |
 | MTP-008 | Choose a scenario style | SCENARIO DESIGN | [MTP-008](scenario-design/choose-a-scenario-style.md) |
+| BMR-001 | Promote a completed MCP result | BENCHMARK FAMILY ROUTING | [BMR-001](benchmark-family-routing/promote-mcp-result.md) |
+| BMR-002 | Leave an in-flight benchmark in the packet | BENCHMARK FAMILY ROUTING | [BMR-002](benchmark-family-routing/leave-in-flight-benchmark.md) |
+| BMR-003 | Author a behavior benchmark package | BENCHMARK FAMILY PACKAGES | [BMR-003](benchmark-families/author-behavior-package.md) |

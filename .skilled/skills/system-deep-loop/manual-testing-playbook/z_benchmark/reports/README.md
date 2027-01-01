@@ -42,4 +42,4 @@ Run folders are named `<YYYY-MM-DD>--<subject>--<variant>`, dated by execution. 
 
 A run's labels, `Grader`, `Evidence class` and `Scenario hash`, live in that run's `source.md` rows, not in this index table, and the index row shape is unchanged.
 
-The grammar and the report file set are owned by `create-benchmark`; this index states them only so the folder reads on its own. Where the two differ, that skill is correct.
+The grammar and the report file set are owned by the `sk-create-manual-testing-playbook-benchmark` mode; this index states them only so the folder reads on its own. Where the two differ, that mode is correct.

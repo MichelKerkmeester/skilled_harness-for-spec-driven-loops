@@ -8,7 +8,7 @@ trigger_phrases:
   - "surface router pattern"
 importance_tier: important
 contextType: implementation
-version: 2.4.22.0
+version: 2.4.23.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -24,7 +24,7 @@ The machine router for [`SKILL.md`](./SKILL.md). `SKILL.md` keeps the short rout
 This is sk-doc's second-layer (surface) router, first-class at the hub root as
 `ROUTER.md`. The hub selects a workflow mode in [`hub-router.json`](hub-router.json)
 (sk-create-skill, sk-create-skill-parent, sk-create-readme, sk-create-agent, sk-create-command,
-sk-create-skill-catalog, sk-create-manual-testing-playbook, sk-create-benchmark,
+sk-create-skill-catalog, sk-create-manual-testing-playbook, sk-create-manual-testing-playbook-benchmark,
 sk-create-changelog, sk-create-repo-rule, sk-create-frontmatter,
 sk-create-goal, sk-create-with-human-voice, or sk-create-quality-control);
 this doc maps a request's documentation/authoring intent to the exact packet-local
@@ -150,8 +150,9 @@ router never re-decides the mode.
 - **changelog leaves** — the changelog template a request to author release notes
   / version notes loads. Fired by "changelog / release notes / what shipped /
   since the last version" requests.
-- **benchmark leaves** — the benchmark shared README, worked example, and report
-  template a request to author a behavior benchmark
+- **benchmark leaves** — the benchmark README at
+  `sk-create-manual-testing-playbook/references/benchmark/README.md`, the worked
+  example, and the report template a request to author a behavior benchmark
   loads. Fired by "create a benchmark / benchmark suite / behavior benchmark"
   requests.
 - **repo-rule leaves** — the four decision tests, the rule anatomy contract, the
@@ -312,9 +313,9 @@ RESOURCE_MAP = {
         "sk-create-changelog/assets/changelog-template.md"
     ],
     "BENCHMARK": [
-        "sk-create-benchmark/references/shared/README.md",
-        "sk-create-benchmark/references/shared/worked-example.md",
-        "sk-create-benchmark/assets/shared/benchmark-report-template.md"
+        "sk-create-manual-testing-playbook/references/benchmark/README.md",
+        "sk-create-manual-testing-playbook/references/benchmark/worked-example.md",
+        "sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md"
     ],
     "REPO_RULE": [
         "sk-create-repo-rule/references/decision-tests.md",
@@ -357,16 +358,16 @@ RESOURCE_MAP = {
         "sk-create-goal/references/authoring-standards.md",
         "sk-create-goal/references/budget-and-handoff.md",
         "sk-create-goal/references/parent-and-nested-goals.md",
-        "sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-baseline-template.md",
-        "sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-index-template.md",
-        "sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-scenario-template.md",
-        "sk-create-benchmark/assets/shared/benchmark-report-template.md",
-        "sk-create-benchmark/assets/shared/source-template.md",
-        "sk-create-benchmark/references/behavior-benchmark/behavior-benchmark-guide.md",
-        "sk-create-benchmark/references/shared/README.md",
-        "sk-create-benchmark/references/shared/case-studies.md",
-        "sk-create-benchmark/references/shared/pitfalls.md",
-        "sk-create-benchmark/references/shared/worked-example.md",
+        "sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-baseline-template.md",
+        "sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-index-template.md",
+        "sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-scenario-template.md",
+        "sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md",
+        "sk-create-manual-testing-playbook/assets/benchmark/source-template.md",
+        "sk-create-manual-testing-playbook/references/benchmark/behavior-benchmark-guide.md",
+        "sk-create-manual-testing-playbook/references/benchmark/README.md",
+        "sk-create-manual-testing-playbook/references/benchmark/case-studies.md",
+        "sk-create-manual-testing-playbook/references/benchmark/pitfalls.md",
+        "sk-create-manual-testing-playbook/references/benchmark/worked-example.md",
         "sk-create-changelog/assets/changelog-template.md",
         "sk-create-changelog/references/README.md",
         "sk-create-changelog/references/topology-edge-cases.md",
@@ -517,7 +518,7 @@ REGISTRY = SKILL_ROOT / "mode-registry.json"
 HUB_ROUTER = SKILL_ROOT / "hub-router.json"
 
 UNKNOWN_FALLBACK_CHECKLIST = [
-    "Confirm whether this is sk-create-skill, sk-create-skill-parent, sk-create-readme, sk-create-agent, sk-create-command, sk-create-skill-catalog, sk-create-manual-testing-playbook, sk-create-benchmark, sk-create-changelog, sk-create-repo-rule, sk-create-frontmatter, sk-create-goal, sk-create-with-human-voice, or sk-create-quality-control work",
+    "Confirm whether this is sk-create-skill, sk-create-skill-parent, sk-create-readme, sk-create-agent, sk-create-command, sk-create-skill-catalog, sk-create-manual-testing-playbook, sk-create-manual-testing-playbook-benchmark, sk-create-changelog, sk-create-repo-rule, sk-create-frontmatter, sk-create-goal, sk-create-with-human-voice, or sk-create-quality-control work",
     "Confirm the target document or component being authored, scaffolded, or reviewed",
     "Provide the available inputs: existing doc, source material, or scaffold parameters",
     "Confirm the validation expectations before completion (DQI/HVR scoring, validate.sh, or packet-specific checks)",

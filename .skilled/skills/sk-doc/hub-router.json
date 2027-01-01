@@ -1,6 +1,6 @@
 {
   "skill": "sk-doc",
-  "version": "4.0.7.0",
+  "version": "4.0.8.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
@@ -12,7 +12,7 @@
       "sk-create-command",
       "sk-create-skill-catalog",
       "sk-create-manual-testing-playbook",
-      "sk-create-benchmark",
+      "sk-create-manual-testing-playbook-benchmark",
       "sk-create-changelog",
       "sk-create-repo-rule",
       "sk-create-with-human-voice",
@@ -110,13 +110,13 @@
         "sk-create-manual-testing-playbook/SKILL.md"
       ]
     },
-    "sk-create-benchmark": {
+    "sk-create-manual-testing-playbook-benchmark": {
       "weight": 3,
       "classes": [
         "create-benchmark-aliases"
       ],
       "resources": [
-        "sk-create-benchmark/SKILL.md"
+        "sk-create-manual-testing-playbook/SKILL.md"
       ]
     },
     "sk-create-changelog": {

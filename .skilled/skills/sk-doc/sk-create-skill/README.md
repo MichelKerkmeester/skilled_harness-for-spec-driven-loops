@@ -4,7 +4,7 @@ description: "Scaffold, validate and package standalone Skilled skills and two-a
 trigger_phrases:
   - "create skill"
   - "parent hub"
-version: 1.2.20.0
+version: 1.2.21.0
 ---
 
 # create-skill
@@ -170,7 +170,7 @@ Reach for create-skill when a new capability needs to become a skill this reposi
 | `create-readme` | Writes every skill README, including each later refresh. create-skill hands it that step, and create-readme keeps the skill README template in its own packet. |
 | `create-quality-control` | Audits and scores an existing document, then improves it only when asked. create-skill writes the package in the first place. |
 | `create-manual-testing-playbook` | Owns the scenario corpus layout and the results-storage contract. create-skill scaffolds the folder. |
-| `create-benchmark` | Owns the run-folder grammar and the report files that land in `manual-testing-playbook/z_benchmark/reports/`. |
+| `sk-create-manual-testing-playbook-benchmark` | Owns the run-folder grammar and the report files that land in `manual-testing-playbook/z_benchmark/reports/`. |
 | `sk-code` | Owns application code. create-skill authors the skill package that may describe that work. |
 
 ---

@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/012-automate-the-feature-catalog",
+  "description": "Phase 12: automate-the-feature-catalog",
+  "keywords": [
+    "phase",
+    "automate-the-feature-catalog"
+  ],
+  "lastUpdated": "2027-01-01T14:25:55.017Z",
+  "specId": "012",
+  "folderSlug": "automate-the-feature-catalog",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

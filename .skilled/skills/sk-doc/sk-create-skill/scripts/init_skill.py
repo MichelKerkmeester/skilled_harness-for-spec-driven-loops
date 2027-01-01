@@ -212,7 +212,7 @@ def empty_reports_index(skill_name: str) -> str:
         '',
         'Run folders are named `<YYYY-MM-DD>--<subject>--<variant>`, dated by execution. Keep curated summaries and machine-readable result tables here, and raw transcripts and copied artifacts in the source packet. A run whose result changes gets a new folder rather than overwriting a prior one.',
         '',
-        'The grammar and the report file set are owned by `create-benchmark`; this index states them only so the folder reads on its own. Where the two differ, that skill is correct.',
+        'The grammar and the report file set are owned by the benchmark mode of `sk-create-manual-testing-playbook`; this index states them only so the folder reads on its own. Where the two differ, that mode is correct.',
         '',
     ])
 

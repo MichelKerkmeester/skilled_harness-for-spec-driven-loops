@@ -1,0 +1,76 @@
+---
+title: Benchmark Creation Reference Map
+description: Route-map for benchmark overflow depth - case studies, the report worked example, and common pitfalls. benchmark-workflow.md holds the authoritative workflow and report contract.
+trigger_phrases:
+  - "benchmark creation reference"
+  - "benchmark case studies"
+  - "benchmark report worked example"
+  - "benchmark folder pitfalls"
+  - "benchmark adoption examples"
+importance_tier: normal
+contextType: reference
+version: 1.5.2.0
+---
+
+# Benchmark Creation Reference Map
+
+Overflow depth for the benchmark mode of `create-manual-testing-playbook`. The authoritative workflow, report contract, date convention, and rules live in [`benchmark-workflow.md`](benchmark-workflow.md). This set holds only the material that does not belong in the contract: real adoptions that teach the format, a report rendered in miniature, and the mistakes that break a benchmark folder.
+
+---
+
+## 1. OVERVIEW
+
+A benchmark result often lands deep inside a spec packet, where the engineer reading the MCP code cannot find it. Skill-local benchmark folders are curated entry points. The full audit trail (ADRs, fixture surgery, rollback history) stays in the spec packet under `specs/`. The skill-local folder gives a future engineer a fast answer plus a pointer back to the packet.
+
+**Core principle**: the skill-local folder is the look-here-first surface, not the archive. When an engineer asks "which embedder won? what fixture? when?" they find the answer there without hunting through `specs/`.
+
+**The Report Answers, the Pointer Routes**: `benchmark-report.md` is the answer a reader opens first. It carries the headline and the caveats and holds the replay commands at the end. `source.md` maps each question back to the packet and stays lean on purpose. A report that copies the packet's audit trail becomes a second history that drifts, so keep the trail in one place and point at it.
+
+The convention applies to every `<skill>/mcp-server/benchmarks/` folder in this repo. Each skill maintains its own `README.md` index and `benchmark-<YYYY-MM-DD>/` dated subfolders, and numeric data is never cross-comparable across skills because the stacks and fixtures differ.
+
+---
+
+## 2. REFERENCE MAP
+
+Load the file that matches the current task:
+
+| Concern | Reference | Load When |
+| --- | --- | --- |
+| **Case studies**: two real adoptions (one promoted, one deliberately archived) and what each teaches | [case-studies.md](case-studies.md) | Modeling a new adoption on a proven one, or deciding whether a provisional run is ready to promote |
+| **Common pitfalls**: the recurring mistakes that make a skill-local report drift or break the convention | [pitfalls.md](pitfalls.md) | Reviewing a drafted benchmark folder, or a promoted report no longer matches its spec packet |
+| **Worked example**: the `benchmark-report.md` shape rendered in miniature (sections 1 to 3) plus the conventions the remaining sections follow | [worked-example.md](worked-example.md) | Authoring `benchmark-report.md` and you want to see the section pattern before filling the template |
+| **Behavior benchmark guide**: end-to-end authoring path for a `behavior-benchmark` package: what it measures, how it differs from MCP promotion, package layout, scenario-matrix design, naming, and validation | [behavior-benchmark-guide.md](behavior-benchmark-guide.md) | Authoring or extending a deep-loop mode's behavior-benchmark package (index, scenario contracts, baseline) |
+
+The case studies, pitfalls, and worked example cover the **MCP promotion** family ([`benchmark-workflow.md`](benchmark-workflow.md) sections 2 through 7); the behavior benchmark guide covers the **behavior benchmark** family (section 8). `benchmark-workflow.md` holds the authoritative contracts.
+
+---
+
+## 3. RELATED RESOURCES
+
+### Templates
+
+| File | Purpose |
+| --- | --- |
+| [`benchmark-report-template.md`](../../assets/benchmark/benchmark-report-template.md) | Fillable ten-section scaffold for `benchmark-report.md` files (MCP promotion) |
+| [`source-template.md`](../../assets/benchmark/source-template.md) | Fillable `source.md` scaffold (MCP promotion) |
+| [`behavior-benchmark-index-template.md`](../../assets/benchmark/behavior-benchmark-index-template.md) | Fillable scaffold for a `behavior-benchmark.md` package index (behavior benchmark) |
+| [`behavior-benchmark-scenario-template.md`](../../assets/benchmark/behavior-benchmark-scenario-template.md) | Fillable scaffold for one `<PREFIX>-NNN-<slug>.md` scenario contract (behavior benchmark) |
+| [`behavior-benchmark-baseline-template.md`](../../assets/benchmark/behavior-benchmark-baseline-template.md) | Fillable scaffold for `baselines/claude-baseline.md` (behavior benchmark) |
+
+### Validation
+
+- `python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py <file> --type readme`: run against any `benchmark-report.md` or `benchmarks/README.md` before promoting.
+
+### Benchmark examples
+
+Two worked examples are written up in [`case-studies.md`](case-studies.md): a text-embedder bake-off that earned promotion (Case study 1) and a correctly-formatted code-embedder bake-off that was deliberately never promoted (Case study 2). Read them for the promote-or-archive judgment; each reads as narrative rather than a link.
+
+### Related sk-doc references
+
+- [`create-readme references`](../../../sk-create-readme/references/README.md): README authoring conventions used by `benchmarks/README.md`
+- [`core-standards.md`](../../../shared/references/core-standards.md): cross-document standards including ANCHOR conventions
+- [`evergreen-packet-id-rule.md`](../../../shared/references/evergreen-packet-id-rule.md): evergreen rule for runtime docs; benchmark reports follow it via `source.md` cross-link rather than inline packet IDs
+
+---
+
+*End of benchmark reference map: the authoritative workflow and report contract live in [`benchmark-workflow.md`](benchmark-workflow.md).*

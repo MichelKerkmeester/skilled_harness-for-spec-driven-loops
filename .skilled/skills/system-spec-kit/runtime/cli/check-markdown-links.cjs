@@ -50,17 +50,17 @@ const ALLOWLIST = new Set([
   // path is correct and simply has no file until the sentinel has something to say
   '.skilled/skills/.state/completion-sentinel/README.md::../../../logs/completion-sentinel-advisories.log',
   // benchmark report template — sibling artifacts the report author creates
-  '.skilled/skills/sk-doc/sk-create-benchmark/assets/shared/benchmark-report-template.md::./source.md',
-  '.skilled/skills/sk-doc/sk-create-benchmark/assets/shared/benchmark-report-template.md::./results.csv',
-  '.skilled/skills/sk-doc/sk-create-benchmark/assets/shared/benchmark-report-template.md::./per-probe.jsonl',
-  '.skilled/skills/sk-doc/sk-create-benchmark/assets/shared/benchmark-report-template.md::./runtime-measurements.md',
-  '.skilled/skills/sk-doc/sk-create-benchmark/assets/shared/benchmark-report-template.md::../README.md',
+  '.skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md::./source.md',
+  '.skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md::./results.csv',
+  '.skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md::./per-probe.jsonl',
+  '.skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md::./runtime-measurements.md',
+  '.skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md::../README.md',
   // behavior benchmark index template — destination package resources
-  '.skilled/skills/sk-doc/sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-index-template.md::../../shared/behavior-benchmark/framework.md',
-  '.skilled/skills/sk-doc/sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-index-template.md::../../shared/behavior-benchmark/behavior-bench-run.cjs',
-  '.skilled/skills/sk-doc/sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-index-template.md::./baselines/claude-baseline.md',
-  '.skilled/skills/sk-doc/sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-index-template.md::../README.md',
-  '.skilled/skills/sk-doc/sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-index-template.md::../SKILL.md',
+  '.skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-index-template.md::../../shared/behavior-benchmark/framework.md',
+  '.skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-index-template.md::../../shared/behavior-benchmark/behavior-bench-run.cjs',
+  '.skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-index-template.md::./baselines/claude-baseline.md',
+  '.skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-index-template.md::../README.md',
+  '.skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-index-template.md::../SKILL.md',
   // skill_md_template — fill-in names the author replaces per skill
   '.skilled/skills/sk-doc/sk-create-skill/assets/skill/skill-md-template.md::./references/workflow-details.md',
   '.skilled/skills/sk-doc/sk-create-skill/assets/skill/skill-md-template.md::./references/reference-name.md',

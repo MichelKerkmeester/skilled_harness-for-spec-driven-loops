@@ -21,5 +21,12 @@
       "assets/catalog",
       "references/catalog"
     ]
+  },
+  {
+    "workflowMode": "sk-create-manual-testing-playbook-benchmark",
+    "leafScopes": [
+      "assets/benchmark",
+      "references/benchmark"
+    ]
   }
 ]

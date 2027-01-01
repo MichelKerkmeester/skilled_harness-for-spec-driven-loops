@@ -375,16 +375,16 @@ Use this to understand how `sk-doc` picks a packet for a request. Routing is reg
 
 #### The discriminator
 
-- `workflowMode` is the public packet key: `sk-create-skill`, `sk-create-skill-parent`, `sk-create-readme`, `sk-create-agent`, `sk-create-command`, `sk-create-skill-catalog`, `sk-create-manual-testing-playbook`, `sk-create-benchmark`, `sk-create-changelog`, `sk-create-frontmatter`, `sk-create-repo-rule`, `sk-create-with-human-voice`, `sk-create-goal` and `sk-create-quality-control`.
-- `sk-create-skill-parent` and `sk-create-skill-catalog` are modes layered over the same `sk-create-skill` packet rather than distinct ones.
+- `workflowMode` is the public packet key: `sk-create-skill`, `sk-create-skill-parent`, `sk-create-readme`, `sk-create-agent`, `sk-create-command`, `sk-create-skill-catalog`, `sk-create-manual-testing-playbook`, `sk-create-manual-testing-playbook-benchmark`, `sk-create-changelog`, `sk-create-frontmatter`, `sk-create-repo-rule`, `sk-create-with-human-voice`, `sk-create-goal` and `sk-create-quality-control`.
+- `sk-create-skill-parent` and `sk-create-skill-catalog` are modes layered over the same `sk-create-skill` packet rather than distinct ones, and `sk-create-manual-testing-playbook-benchmark` is layered over `sk-create-manual-testing-playbook` the same way.
 - Every packet is `packetKind: "workflow"`, so there is no surface axis at this hub.
 - The `sk-create-quality-control` validate/score/optimize pipeline is universal doctrine shared from `shared/`, not orthogonal stack-evidence.
 - `backendKind` is `template-scaffold` for every `create-*` generator and `create-quality-control` for the quality-control mode itself.
 
 #### Packet-authored vocabulary
 
-- Each of the hub's twelve nested packets owns a single `Keyword triggers:` line as the source of truth for its routing vocabulary.
-- Modes and packets are separately addressable: the `sk-create-skill` packet backs three modes (`sk-create-skill`, `sk-create-skill-parent` and `sk-create-skill-catalog`), so the fourteen workflow modes span twelve packets rather than mapping one-to-one.
+- Each of the hub's eleven nested packets owns a single `Keyword triggers:` line as the source of truth for its routing vocabulary.
+- Modes and packets are separately addressable: the `sk-create-skill` packet backs three modes (`sk-create-skill`, `sk-create-skill-parent` and `sk-create-skill-catalog`) and the `sk-create-manual-testing-playbook` packet backs two (`sk-create-manual-testing-playbook` and `sk-create-manual-testing-playbook-benchmark`), so the fourteen workflow modes span eleven packets rather than mapping one-to-one.
 - Because each packet's `Keyword triggers:` line is authored at the packet, adding or changing routing vocabulary is a packet-local edit.
 - `mode-registry.json` and `hub-router.json` are then kept synchronized as read-only runtime projections rather than a second, independently-maintained source of routing truth.
 - The hub reads the projections without re-deriving the mapping during a request.
@@ -395,7 +395,7 @@ Use this to understand how `sk-doc` picks a packet for a request. Routing is reg
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/sk-doc/SKILL.md` | Document | States the packet-authored/registry-projected contract and the discriminator. |
-| `.skilled/skills/sk-doc/mode-registry.json` | Config | Synchronized runtime projection of all twelve packets. |
+| `.skilled/skills/sk-doc/mode-registry.json` | Config | Synchronized runtime projection of all eleven packets. |
 | `.skilled/skills/sk-doc/hub-router.json` | Config | Router signal data consumed alongside the registry. |
 | `.skilled/commands/doctor/scripts/parent-skill-check.cjs` | Test | Structural hub conformance, including the tool-surface-union invariant and registry/packet-vocabulary synchronization checks. |
 

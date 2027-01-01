@@ -391,7 +391,7 @@
       "id": "command-create-benchmark",
       "command": "/create:benchmark",
       "skillId": "sk-doc",
-      "ownerMode": "sk-create-benchmark",
+      "ownerMode": "sk-create-manual-testing-playbook-benchmark",
       "description": "Author or update family-keyed benchmark packages. Modes :auto, :confirm.",
       "ownedSignals": [
         "author benchmark artifacts",

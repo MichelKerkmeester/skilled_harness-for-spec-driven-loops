@@ -10,16 +10,16 @@ expected_resources:
   - sk-create-agent/references/agent-vs-skill-vs-command.md
   - sk-create-agent/references/common-pitfalls.md
   - sk-create-agent/references/permission-design.md
-  - sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-baseline-template.md
-  - sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-index-template.md
-  - sk-create-benchmark/assets/behavior-benchmark/behavior-benchmark-scenario-template.md
-  - sk-create-benchmark/assets/shared/benchmark-report-template.md
-  - sk-create-benchmark/assets/shared/source-template.md
-  - sk-create-benchmark/references/behavior-benchmark/behavior-benchmark-guide.md
-  - sk-create-benchmark/references/shared/README.md
-  - sk-create-benchmark/references/shared/case-studies.md
-  - sk-create-benchmark/references/shared/pitfalls.md
-  - sk-create-benchmark/references/shared/worked-example.md
+  - sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-baseline-template.md
+  - sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-index-template.md
+  - sk-create-manual-testing-playbook/assets/benchmark/behavior-benchmark-scenario-template.md
+  - sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md
+  - sk-create-manual-testing-playbook/assets/benchmark/source-template.md
+  - sk-create-manual-testing-playbook/references/benchmark/behavior-benchmark-guide.md
+  - sk-create-manual-testing-playbook/references/benchmark/README.md
+  - sk-create-manual-testing-playbook/references/benchmark/case-studies.md
+  - sk-create-manual-testing-playbook/references/benchmark/pitfalls.md
+  - sk-create-manual-testing-playbook/references/benchmark/worked-example.md
   - sk-create-changelog/assets/changelog-template.md
   - sk-create-changelog/references/README.md
   - sk-create-changelog/references/topology-edge-cases.md
@@ -122,7 +122,7 @@ expected_resources:
   - sk-create-skill/assets/parent-skill/parent-skill-readme-template.md
   - sk-create-skill/references/parent-skill/compiled-routing-architecture.md
   - sk-create-skill/references/parent-skill/compiled-routing-lockstep-surfaces.json
-expected_workflow_mode: sk-create-skill+sk-create-skill-parent+sk-create-readme+sk-create-agent+sk-create-command+sk-create-skill-catalog+sk-create-manual-testing-playbook+sk-create-benchmark+sk-create-changelog+sk-create-frontmatter+sk-create-quality-control+sk-create-repo-rule+sk-create-with-human-voice
+expected_workflow_mode: sk-create-skill+sk-create-skill-parent+sk-create-readme+sk-create-agent+sk-create-command+sk-create-skill-catalog+sk-create-manual-testing-playbook+sk-create-manual-testing-playbook-benchmark+sk-create-changelog+sk-create-frontmatter+sk-create-quality-control+sk-create-repo-rule+sk-create-with-human-voice
 full_inventory_intent: true
 expected_leaf_resources:
   - workflow_mode: sk-create-agent
@@ -135,26 +135,26 @@ expected_leaf_resources:
     leaf_resource_id: references/common-pitfalls.md
   - workflow_mode: sk-create-agent
     leaf_resource_id: references/permission-design.md
-  - workflow_mode: sk-create-benchmark
-    leaf_resource_id: assets/behavior-benchmark/behavior-benchmark-baseline-template.md
-  - workflow_mode: sk-create-benchmark
-    leaf_resource_id: assets/behavior-benchmark/behavior-benchmark-index-template.md
-  - workflow_mode: sk-create-benchmark
-    leaf_resource_id: assets/behavior-benchmark/behavior-benchmark-scenario-template.md
-  - workflow_mode: sk-create-benchmark
-    leaf_resource_id: assets/shared/benchmark-report-template.md
-  - workflow_mode: sk-create-benchmark
-    leaf_resource_id: assets/shared/source-template.md
-  - workflow_mode: sk-create-benchmark
-    leaf_resource_id: references/behavior-benchmark/behavior-benchmark-guide.md
-  - workflow_mode: sk-create-benchmark
-    leaf_resource_id: references/shared/README.md
-  - workflow_mode: sk-create-benchmark
-    leaf_resource_id: references/shared/case-studies.md
-  - workflow_mode: sk-create-benchmark
-    leaf_resource_id: references/shared/pitfalls.md
-  - workflow_mode: sk-create-benchmark
-    leaf_resource_id: references/shared/worked-example.md
+  - workflow_mode: sk-create-manual-testing-playbook-benchmark
+    leaf_resource_id: assets/benchmark/behavior-benchmark-baseline-template.md
+  - workflow_mode: sk-create-manual-testing-playbook-benchmark
+    leaf_resource_id: assets/benchmark/behavior-benchmark-index-template.md
+  - workflow_mode: sk-create-manual-testing-playbook-benchmark
+    leaf_resource_id: assets/benchmark/behavior-benchmark-scenario-template.md
+  - workflow_mode: sk-create-manual-testing-playbook-benchmark
+    leaf_resource_id: assets/benchmark/benchmark-report-template.md
+  - workflow_mode: sk-create-manual-testing-playbook-benchmark
+    leaf_resource_id: assets/benchmark/source-template.md
+  - workflow_mode: sk-create-manual-testing-playbook-benchmark
+    leaf_resource_id: references/benchmark/behavior-benchmark-guide.md
+  - workflow_mode: sk-create-manual-testing-playbook-benchmark
+    leaf_resource_id: references/benchmark/README.md
+  - workflow_mode: sk-create-manual-testing-playbook-benchmark
+    leaf_resource_id: references/benchmark/case-studies.md
+  - workflow_mode: sk-create-manual-testing-playbook-benchmark
+    leaf_resource_id: references/benchmark/pitfalls.md
+  - workflow_mode: sk-create-manual-testing-playbook-benchmark
+    leaf_resource_id: references/benchmark/worked-example.md
   - workflow_mode: sk-create-changelog
     leaf_resource_id: assets/changelog-template.md
   - workflow_mode: sk-create-changelog

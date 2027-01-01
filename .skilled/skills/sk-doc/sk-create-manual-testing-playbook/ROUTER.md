@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-create-manual-testing-playbook routing"
 importance_tier: normal
 contextType: general
-version: 1.1.1.0
+version: 1.2.0.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -22,7 +22,13 @@ link that points here; this file holds the declaration a reader parses to decide
 
 Requests reach this skill when the `sk-doc` hub routes manual validation authoring here: the request names a manual testing playbook, a testing playbook, a deterministic scenario, evidence collection, operator validation, a playbook conversation or a multi-turn conversation script, and the hub's `sk-create-manual-testing-playbook` mode signal selects this packet. It does so only when reusable manual validation needs captured evidence rather than test steps that fit a spec-folder checklist.
 
-The router selects from two resource families. The scaffolds sit under `assets/`: `assets/manual-testing-playbook-template.md` builds the root playbook, `assets/manual-testing-playbook-snippet-template.md` builds each single-prompt scenario file and `assets/manual-testing-playbook-conversation-snippet-template.md` builds each conversation scenario file. The references sit under `references/`: `references/README.md` is the route map, `references/prompt-voice.md` carries the natural-human versus RCAF voice decision, `references/conversation-scenarios.md` defines the `json conversation` script format, its evidence and the shared runner, `references/common-pitfalls.md` lists the recurring package defects and `references/examples.md` the shipped reference playbooks. `references/README.md` is the default resource and the fallback suggestion.
+Requests also reach this skill when the `sk-doc` hub routes benchmark authoring here: the request names a benchmark report, a benchmark package, a behavior benchmark or an MCP promotion, and the hub's `sk-create-manual-testing-playbook-benchmark` mode signal selects this packet.
+
+The router selects from the playbook resource families and the benchmark resource family. The playbook scaffolds sit under `assets/`: `assets/manual-testing-playbook-template.md` builds the root playbook, `assets/manual-testing-playbook-snippet-template.md` builds each single-prompt scenario file and `assets/manual-testing-playbook-conversation-snippet-template.md` builds each conversation scenario file. The playbook references sit under `references/`: `references/README.md` is the route map, `references/prompt-voice.md` carries the natural-human versus RCAF voice decision, `references/conversation-scenarios.md` defines the `json conversation` script format, its evidence and the shared runner, `references/common-pitfalls.md` lists the recurring package defects and `references/examples.md` the shipped reference playbooks.
+
+The benchmark resources sit under `references/benchmark/` and `assets/benchmark/`: `references/benchmark/benchmark-workflow.md` is the authoritative workflow, `references/benchmark/README.md` is the benchmark route map, and the templates in `assets/benchmark/` scaffold the report, the source pointer, the behavior index, the scenario contract and the baseline.
+
+`references/README.md` is the default resource and the fallback suggestion.
 
 The runner itself, `scripts/run-conversation-scenario.cjs`, is a tool the conversation reference documents, not a routable resource: only markdown under `references/` and `assets/` loads.
 
@@ -39,6 +45,8 @@ Each intent fires at weight 4 when one of its keywords appears in the request. W
 - **`ROOT_PLAYBOOK`** fires on `testing playbook`, which also matches `manual testing playbook`, `/create:manual-testing-playbook`, `playbook system` and `release readiness`. It loads `assets/manual-testing-playbook-template.md` for the root playbook scaffold, `references/README.md`, `references/examples.md` and `references/common-pitfalls.md`.
 - **`PER_FEATURE_SCENARIO`** fires on `deterministic scenario`, `manual test scenario`, `evidence collection`, `operator validation` and `multi-agent execution`. It loads `assets/manual-testing-playbook-snippet-template.md` for each single-prompt scenario file, `references/prompt-voice.md` for the voice decision, `references/common-pitfalls.md` and `references/examples.md`.
 - **`CONVERSATION_SCENARIO`** fires on `playbook conversation`, `playbook scenario`, `conversation scenario`, `conversation script`, which also matches `multi-turn conversation script`, `json conversation`, `conversation runner` and `run-conversation-scenario`. It loads `references/conversation-scenarios.md` for the script format, the runner and its evidence, `assets/manual-testing-playbook-conversation-snippet-template.md`, which carries the required conversation block with placeholders and the runner command, and `references/common-pitfalls.md`.
+- **`MCP_PROMOTION`** fires on `benchmark-report.md`, `source.md`, `mcp-server/benchmarks`, `mcp bake-off` and `mcp promotion`. It loads `references/benchmark/benchmark-workflow.md` for the report contract and authoring workflow, `references/benchmark/README.md`, `references/benchmark/case-studies.md`, `references/benchmark/pitfalls.md`, `references/benchmark/worked-example.md`, and the two MCP promotion templates: `assets/benchmark/benchmark-report-template.md` and `assets/benchmark/source-template.md`.
+- **`BEHAVIOR_BENCHMARK`** fires on `behavior benchmark`, `behavior-benchmark.md`, `behavior_benchmark` and `scenario contract`. It loads `references/benchmark/benchmark-workflow.md` for the family contract, `references/benchmark/behavior-benchmark-guide.md` for the authoring path, `references/benchmark/README.md`, `references/benchmark/case-studies.md`, `references/benchmark/pitfalls.md`, `references/benchmark/worked-example.md`, and the three behavior templates: `assets/benchmark/behavior-benchmark-index-template.md`, `assets/benchmark/behavior-benchmark-scenario-template.md` and `assets/benchmark/behavior-benchmark-baseline-template.md`.
 
 A request that fires no intent loads `references/README.md` and returns the disambiguation checklist.
 
@@ -49,7 +57,7 @@ A request that fires no intent loads `references/README.md` and returns the disa
 The one machine-readable projection of the intent model above, written as `## MACHINE ROUTER` so every
 reader finds it. This section is the last in the file, and it holds the only pseudocode.
 
-The packet's decision rule, family boundary and the resilient router pseudocode that reads them.
+The packet's decision rule, family table, routing decision, family boundary and the resilient router pseudocode that reads them.
 
 ### Decision Rule
 
@@ -68,14 +76,27 @@ NO  -> Keep test steps in spec/checklist docs
 
 The full rule, its runtime requirements and its costs live in `SKILL.md` §6, Choosing the Scenario Style.
 
+### Benchmark Families
+
+Route to the right family before authoring. The **OWNS** column is what this packet authors; **Routes to** names a lane-owned artifact (renderer, scoring contract, runner) for disambiguation only.
+
+| Family | What it measures | Lives at | This packet OWNS (here) | Routes to (lane-owned) | Section |
+| --- | --- | --- | --- | --- | --- |
+| MCP promotion (`mcp_promotion`) | Retrieval / quality / runtime / throughput from a shipped MCP stack | `<skill>/mcp-server/benchmarks/benchmark-<YYYY-MM-DD>/` | `benchmark-report.md` + `source.md` templates and the report contract | Owned here | `references/benchmark/benchmark-workflow.md` sections 2-7 |
+| Behavior (`behavior_benchmark`) | Executor-model behavior at a deep-loop mode's invocation surface | `<mode>/behavior-benchmark/` | Index, scenario, and baseline templates + the authoring guide | Measurement contract → `system-deep-loop/shared/behavior-benchmark/framework.md` | `references/benchmark/benchmark-workflow.md` section 8 |
+
+### Routing Decision
+
+Route by the table. Never change lane-local scoring.
+
 ### Family Boundary
 
-This packet owns manual testing playbook packages and the conversation scenario format and runner they use. It consumes shared `sk-doc` standards from `../shared`, but the advisor identity lives at the `sk-doc` hub root. Do not add a packet-local `graph-metadata.json`.
+This packet owns manual testing playbook packages, the conversation scenario format and runner they use, and benchmark authoring inputs (reports, source pointers, indexes, scenario contracts, baselines). It consumes shared `sk-doc` standards from `../shared`, but the advisor identity lives at the `sk-doc` hub root. Measurement contracts (rubrics, renderers, scorers, evaluator/verdict contracts) stay lane-local. Do not add a packet-local `graph-metadata.json`.
 
 ### Smart Router Pseudocode
 
 The canonical resilient router discovers resources at call time, guards and loads only what
-exists, scores the three authoring scopes, loads the union of the resources the firing scopes
+exists, scores the authoring scopes, loads the union of the resources the firing scopes
 map, and returns a disambiguation checklist rather than silently loading nothing:
 
 ```python
@@ -84,12 +105,15 @@ from pathlib import Path
 SKILL_ROOT = Path(__file__).resolve().parent
 RESOURCE_BASES = (SKILL_ROOT / "references", SKILL_ROOT / "assets")
 DEFAULT_RESOURCE = "references/README.md"
+FAMILIES = ["behavior_benchmark", "mcp_promotion"]
 
-# Three authoring scopes; keywords come from this packet's activation triggers.
+# Five authoring scopes; keywords come from this packet's activation triggers.
 INTENT_MODEL = {
     "ROOT_PLAYBOOK": {"weight": 4, "keywords": ["/create:manual-testing-playbook", "testing playbook", "playbook system", "release readiness"]},
     "PER_FEATURE_SCENARIO": {"weight": 4, "keywords": ["deterministic scenario", "manual test scenario", "evidence collection", "operator validation", "multi-agent execution"]},
     "CONVERSATION_SCENARIO": {"weight": 4, "keywords": ["playbook conversation", "playbook scenario", "conversation scenario", "conversation script", "json conversation", "conversation runner", "run-conversation-scenario"]},
+    "MCP_PROMOTION": {"weight": 4, "keywords": ["benchmark-report.md", "source.md", "mcp-server/benchmarks", "mcp bake-off", "mcp promotion"]},
+    "BEHAVIOR_BENCHMARK": {"weight": 4, "keywords": ["behavior benchmark", "behavior-benchmark.md", "behavior_benchmark", "scenario contract"]},
 }
 
 RESOURCE_MAP = {
@@ -110,6 +134,26 @@ RESOURCE_MAP = {
         "assets/manual-testing-playbook-conversation-snippet-template.md",
         "references/common-pitfalls.md",
     ],
+    "MCP_PROMOTION": [
+        "references/benchmark/benchmark-workflow.md",
+        "references/benchmark/README.md",
+        "references/benchmark/case-studies.md",
+        "references/benchmark/pitfalls.md",
+        "references/benchmark/worked-example.md",
+        "assets/benchmark/benchmark-report-template.md",
+        "assets/benchmark/source-template.md",
+    ],
+    "BEHAVIOR_BENCHMARK": [
+        "references/benchmark/benchmark-workflow.md",
+        "references/benchmark/behavior-benchmark-guide.md",
+        "references/benchmark/README.md",
+        "references/benchmark/case-studies.md",
+        "references/benchmark/pitfalls.md",
+        "references/benchmark/worked-example.md",
+        "assets/benchmark/behavior-benchmark-index-template.md",
+        "assets/benchmark/behavior-benchmark-scenario-template.md",
+        "assets/benchmark/behavior-benchmark-baseline-template.md",
+    ],
 }
 
 UNKNOWN_FALLBACK_CHECKLIST = [
@@ -117,6 +161,8 @@ UNKNOWN_FALLBACK_CHECKLIST = [
     "Confirm root playbook index scope vs per-feature scenario file scope",
     "Confirm whether the scenario is a single prompt or a multi-turn conversation (SKILL.md section 6, Choosing the Scenario Style)",
     "Confirm the evidence and pass/fail validation expectations",
+    "Confirm the benchmark family (MCP promotion, behavior)",
+    "Confirm what is authored here vs lane-owned, then the storage location and run label",
 ]
 
 def discover_markdown_resources() -> set[str]:

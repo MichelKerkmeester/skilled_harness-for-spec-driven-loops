@@ -1,6 +1,6 @@
 {
   "skill": "sk-doc",
-  "version": "4.0.7.0",
+  "version": "4.0.8.0",
   "resourceContractVersion": 1,
   "description": "Declarative packet registry for the sk-doc parent hub: workflowMode + packetKind + backendKind + toolSurface + advisorRouting for each documentation-authoring workflow packet. The advisor routes the single sk-doc identity; the hub selects the workflow packet. Workflow-only hub (no surface axis), zero named extensions.",
   "discriminator": {
@@ -271,7 +271,7 @@
       }
     },
     {
-      "workflowMode": "sk-create-benchmark",
+      "workflowMode": "sk-create-manual-testing-playbook-benchmark",
       "packetKind": "workflow",
       "backendKind": "template-scaffold",
       "toolSurface": {
@@ -289,8 +289,8 @@
         "mutatesWorkspace": true,
         "bashAllowlist": []
       },
-      "packet": "sk-create-benchmark",
-      "packetSkillName": "sk-create-benchmark",
+      "packet": "sk-create-manual-testing-playbook",
+      "packetSkillName": "sk-create-manual-testing-playbook",
       "grandfatheredFolderMismatch": false,
       "command": "/create:benchmark",
       "aliases": [

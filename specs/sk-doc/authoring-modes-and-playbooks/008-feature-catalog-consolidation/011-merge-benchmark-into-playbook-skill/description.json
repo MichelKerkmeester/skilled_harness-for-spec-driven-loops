@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/011-merge-benchmark-into-playbook-skill",
+  "description": "Phase 11: merge-benchmark-into-playbook-skill",
+  "keywords": [
+    "phase",
+    "merge-benchmark-into-playbook-skill"
+  ],
+  "lastUpdated": "2027-01-01T14:25:54.121Z",
+  "specId": "011",
+  "folderSlug": "merge-benchmark-into-playbook-skill",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -70,7 +70,7 @@ Default resolution table:
 | `memory_choice` | No | marker, prior-work detection, or default | `skip` when no prior continuity exists | No |
 
 The command-bound family is `mcp_promotion`. Other
-keys remain valid create-benchmark skill routes but stop at this command boundary
+keys remain valid benchmark workflow families but stop at this command boundary
 until their authoring branches are registered.
 
 ## 3. Consolidated Startup Prompt
@@ -85,7 +85,8 @@ A) mcp_promotion
 B) behavior_benchmark
 
 Only A is command-bound. Selecting B stops with a branch-not-registered
-message and routes the user to the live create-benchmark skill contract.
+message and routes the user to the live benchmark workflow contract of
+sk-create-manual-testing-playbook.
 
 Q1. Skill or Owning Mode Name (if missing)
 Required format: hyphen-case folder name. MCP promotion requires `mcp-server/`.
@@ -128,7 +129,7 @@ Hard stops:
 | Field | Required | Rule | Value |
 | --- | --- | --- | --- |
 | `create_benchmark_verified` | Yes | `true` | `[value]` |
-| `benchmark_family` | Yes | exact create-benchmark `FAMILIES` key | `[value]` |
+| `benchmark_family` | Yes | exact benchmark workflow family key | `[value]` |
 | `skill_name` | Yes | explicit, hyphen-case | `[value]` |
 | `source_packet_path` | Yes | existing spec packet path | `[value]` |
 | `operation` | Yes | `create` or `update` | `[value]` |
