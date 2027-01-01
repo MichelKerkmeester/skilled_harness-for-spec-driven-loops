@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a0803aa0c14e9ed07e1bfa03439793618a3eb39df78e1838b8e3df2cd925f7ad",
+  "manifestHash": "19156588f28cafb4b26511b9bb7872bee942a76c83d9d32db11a890fb908a9ba",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -40316,6 +40316,9 @@
     "deep loop 1 0 6 0": [
       "deep-loop 1.0.6.0"
     ],
+    "deep loop 1 0 7 0": [
+      "deep-loop 1.0.7.0"
+    ],
     "deep loop agent state jsonl bypass": [
       "deep-loop agent state jsonl bypass"
     ],
@@ -40411,6 +40414,9 @@
     ],
     "deep loop board notes": [
       "deep-loop board notes"
+    ],
+    "deep loop board pages": [
+      "deep-loop board pages"
     ],
     "deep loop boundary receipts": [
       "deep-loop boundary receipts"
@@ -41558,6 +41564,9 @@
     ],
     "deep loop v1 0 6 0": [
       "deep-loop v1.0.6.0"
+    ],
+    "deep loop v1 0 7 0": [
+      "deep-loop v1.0.7.0"
     ],
     "deep loop version drift fixture plan": [
       "deep-loop version drift fixture plan"
@@ -87936,6 +87945,21 @@
     "page theme build": [
       "page theme build"
     ],
+    "pages in the packet": [
+      "pages in the packet"
+    ],
+    "pages in the packet goal": [
+      "pages in the packet goal"
+    ],
+    "pages in the packet implementation summary": [
+      "pages in the packet implementation summary"
+    ],
+    "pages in the packet plan": [
+      "pages in the packet plan"
+    ],
+    "pages in the packet tasks": [
+      "pages in the packet tasks"
+    ],
     "pain point diagram": [
       "pain point diagram"
     ],
@@ -91262,6 +91286,9 @@
     ],
     "phase 19 ollama lane honest and closeout": [
       "phase 19 ollama lane honest and closeout"
+    ],
+    "phase 19 pages in the packet": [
+      "phase 19 pages in the packet"
     ],
     "phase 19 performance audit": [
       "phase 19 performance audit"
@@ -99097,6 +99124,9 @@
     ],
     "progress board one command": [
       "progress board one command"
+    ],
+    "progress board page in the spec folder": [
+      "progress board page in the spec folder"
     ],
     "progress board pages": [
       "progress board pages"
@@ -125348,6 +125378,9 @@
     "sk design loop artifact 1 0 10 0": [
       "sk-design-loop-artifact 1.0.10.0"
     ],
+    "sk design loop artifact 1 0 11 0": [
+      "sk-design-loop-artifact 1.0.11.0"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "sk-design-loop-artifact 1.0.2.0"
     ],
@@ -125395,6 +125428,9 @@
     ],
     "sk design loop artifact v1 0 10 0": [
       "sk-design-loop-artifact v1.0.10.0"
+    ],
+    "sk design loop artifact v1 0 11 0": [
+      "sk-design-loop-artifact v1.0.11.0"
     ],
     "sk design loop artifact v1 0 2 0": [
       "sk-design-loop-artifact v1.0.2.0"
@@ -138060,6 +138096,9 @@
     "system deep loop 2 3 27 0": [
       "system-deep-loop 2.3.27.0"
     ],
+    "system deep loop 2 3 28 0": [
+      "system-deep-loop 2.3.28.0"
+    ],
     "system deep loop 2 3 3 0": [
       "system-deep-loop 2.3.3.0"
     ],
@@ -138092,6 +138131,9 @@
     ],
     "system deep loop board notes": [
       "system-deep-loop board notes"
+    ],
+    "system deep loop board pages": [
+      "system-deep-loop board pages"
     ],
     "system deep loop broad review": [
       "system-deep-loop broad review"
@@ -138440,6 +138482,9 @@
     ],
     "system deep loop v2 3 27 0": [
       "system-deep-loop v2.3.27.0"
+    ],
+    "system deep loop v2 3 28 0": [
+      "system-deep-loop v2.3.28.0"
     ],
     "system deep loop v2 3 3 0": [
       "system-deep-loop v2.3.3.0"
