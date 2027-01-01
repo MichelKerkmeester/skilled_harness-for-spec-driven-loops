@@ -11,7 +11,7 @@ trigger_phrases:
   - "generic ai look"
 importance_tier: important
 contextType: implementation
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # Web Visual Hierarchy
@@ -205,6 +205,8 @@ Apply the fix using the value scales, then re-check the hard rules. A hierarchy 
 
 If the complaint is still vague after working the tables, escalate rather than restyling broadly. Ask which specific element feels wrong and what it should communicate instead.
 
+For an existing screen, follow [improve-existing-screen.md](improve-existing-screen.md) and check [generic-design-signs.md](generic-design-signs.md) for the signs of a generic look.
+
 ---
 
 ## 4. THE BUILD PROCEDURE
@@ -308,7 +310,7 @@ The steps govern order and process. Spacing, type, weight, colour, elevation, ra
 - **When not to:** A fixed product system or a tight brief has already spent the free choices, so spend none there. A plain product surface is correct under H38.
 - **Pitfall:** Treat these as common generic smells and ask what reason each has here: a cream page with a serif headline and a terracotta accent, a near-black page whose only identity is one acid accent and a gradient, glass, blur or glow as decoration, numbered section markers on content that is not a sequence, and motion spread over many small parts. Distinct but unclear still fails, because hierarchy, focus, contrast and targets come first.
 - **Support:** Judgment. No measured benefit is recorded for these rules.
-- **See also:** [web-visual-values.md](web-visual-values.md) for the values behind each choice, and the anti-slop notes in the sk-design-md-generator skill for reading the same smells off an existing surface.
+- **See also:** [web-visual-values.md](web-visual-values.md) for the values behind each choice, and the anti-slop notes in the sk-design-md-generator skill for reading the same smells off an existing surface. See [generic-design-signs.md](generic-design-signs.md) for the full sign list and [improve-existing-screen.md](improve-existing-screen.md) for the walkthrough of an existing screen.
 
 ---
 

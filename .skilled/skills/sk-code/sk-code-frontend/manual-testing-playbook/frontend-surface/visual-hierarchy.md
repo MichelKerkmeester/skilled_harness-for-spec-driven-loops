@@ -10,7 +10,7 @@ expected_resources:
   - references/web-visual-hierarchy.md
   - references/web-visual-values.md
   - references/web-accessibility-patterns.md
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Visual hierarchy routing

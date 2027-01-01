@@ -2,7 +2,7 @@
 name: sk-code-frontend
 description: Read-only frontend evidence for stack-agnostic web practice, visual values, topic references, and Figma checks.
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 1.3.0.0
+version: 1.4.0.0
 metadata:
   family: sk-code
   packetKind: surface
@@ -16,7 +16,7 @@ Read-only frontend evidence for web work across project stacks.
 
 ## 1. WHEN THE HUB BUNDLES THIS
 
-The sk-code hub bundles this surface beside `sk-code-quality` for authoring or `sk-code-review` for review when a request needs shared web frontend practice, a visual value or visual review, or a Figma-to-code check, and it routes this surface alone when no workflow mode scores.
+The sk-code hub bundles this surface beside `sk-code-quality` for authoring or `sk-code-review` for review when a request needs shared web frontend practice, a visual value or visual review, or a Figma-to-code check, and it routes this surface alone when no workflow mode scores. The surface also covers native screens, with a screen review guide for Swift, for React Native and Expo and for Android.
 
 This packet writes nothing. When the hub bundles it beside a workflow mode, that mode applies the guidance it loads. When no workflow mode scores, the hub routes this packet alone, and the acting agent applies the guidance and hands the author gates to `sk-code-quality` before it claims completion.
 
@@ -28,6 +28,10 @@ This packet writes nothing. When the hub bundles it beside a workflow mode, that
 - [`references/web-markup-and-css.md`](references/web-markup-and-css.md) is the web layer.
 - The six web topic files cover focused implementation details for web work: [`references/web-elements-and-attributes.md`](references/web-elements-and-attributes.md), [`references/web-cascade-and-selectors.md`](references/web-cascade-and-selectors.md), [`references/web-layout-and-sizing.md`](references/web-layout-and-sizing.md), [`references/web-accessibility-patterns.md`](references/web-accessibility-patterns.md), [`references/web-performance-and-loading.md`](references/web-performance-and-loading.md) and [`references/web-internationalization.md`](references/web-internationalization.md).
 - Three visual topic files decide what a surface looks like and how it behaves: [`references/web-visual-values.md`](references/web-visual-values.md) holds the value scales, colour ramps, elevation, tokens and hard rules, [`references/web-visual-hierarchy.md`](references/web-visual-hierarchy.md) holds the build procedure, concept-screen procedure, register and distinctiveness rules, symptom-to-fix tables, hierarchy method, UX laws and visual review pass, and [`references/web-motion-and-interaction.md`](references/web-motion-and-interaction.md) holds motion, input, touch, focus, performance and feedback rules.
+- [`references/improve-existing-screen.md`](references/improve-existing-screen.md) holds the guide for improving a screen that already exists.
+- [`references/generic-design-signs.md`](references/generic-design-signs.md) holds the full list of signs that a screen looks generic or template-like.
+- Three mobile screen review guides cover native screens. [`references/mobile-swift.md`](references/mobile-swift.md) covers Swift on iPhone, iPad and Mac. [`references/mobile-react-native-expo.md`](references/mobile-react-native-expo.md) covers React Native and Expo. [`references/mobile-android.md`](references/mobile-android.md) covers Android.
+- [`assets/scripts/check-lost-controls.cjs`](assets/scripts/check-lost-controls.cjs) compares changed files with a git ref and names each link, handler, button or field that is gone. Usage: `node check-lost-controls.cjs --base <git ref> [paths]`.
 - [`assets/tokens.css`](assets/tokens.css) is a contrast-verified starter token file for a project with no token layer.
 - [`references/figma-to-code.md`](references/figma-to-code.md) holds the five-pass check for comparing a built screen with its Figma frame.
 - [`references/workflow-implement.md`](references/workflow-implement.md), [`references/workflow-debug.md`](references/workflow-debug.md), and [`references/workflow-verify.md`](references/workflow-verify.md) provide the shared workflow doctrine.

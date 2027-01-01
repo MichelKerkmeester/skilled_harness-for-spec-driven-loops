@@ -4,7 +4,7 @@ description: "Stack-agnostic web frontend practice with a five-pass Figma check,
 trigger_phrases:
   - "web frontend practice"
   - "figma to code check"
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # sk-code-frontend
@@ -48,7 +48,7 @@ Expected output: one JSON line with `"action":"route"` and a `targets` entry who
 node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package .skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook
 ```
 
-Expected output: a `PASS package=sk-code/sk-code-frontend` line with `scenarios=11`, `violations=0` and `warnings=0`, then an `exit=0` line and exit code 0.
+Expected output: a `PASS package=sk-code/sk-code-frontend` line with `scenarios=15`, `violations=0` and `warnings=0`, then an `exit=0` line and exit code 0.
 
 ---
 
@@ -126,8 +126,14 @@ Each path resolves under the packet root. The router names the condition that lo
 | `references/web-visual-hierarchy.md` | The hierarchy method, symptom diagnosis, the build procedure, concept screens, register and distinctiveness rules, UX laws and the review pass |
 | `references/web-motion-and-interaction.md` | Inputs, touch and hit areas, focus and keyboard behavior, motion, performance and feedback |
 | `references/figma-to-code.md` | Read-only inputs, the transport ladder, the five passes, the verdict and the red flags |
+| `references/improve-existing-screen.md` | The guide for improving a screen that already exists |
+| `references/generic-design-signs.md` | The full list of signs that a screen looks generic or template-like |
+| `references/mobile-swift.md` | The Swift screen review for iPhone, iPad and Mac |
+| `references/mobile-react-native-expo.md` | The React Native and Expo screen review |
+| `references/mobile-android.md` | The Android screen review |
 | `assets/tokens.css` | A contrast-verified starter token file for a project with no token layer of its own |
-| `manual-testing-playbook/manual-testing-playbook.md` | The root index for eleven routing scenarios, one per intent |
+| `assets/scripts/check-lost-controls.cjs` | Compares changed files with a git ref and names each link, handler, button or field that is gone. Usage: `node check-lost-controls.cjs --base <git ref> [paths]` |
+| `manual-testing-playbook/manual-testing-playbook.md` | The root index for fifteen routing scenarios, one per intent |
 
 ### The Five-Pass Figma Check
 
@@ -139,12 +145,14 @@ A Figma frame records intended appearance and states, and it does not decide the
 
 ### When To Use This Skill
 
-Reach for the packet when a web interface change needs guidance that the project's own conventions leave open.
+Reach for the packet when a web or native screen change needs guidance that the project's own conventions leave open.
 
 - A change touches page structure, a form, layout, responsive behavior, media, CSS architecture or a framework pattern.
 - A spacing, type, colour, elevation, radius or motion value needs a decision.
 - A screen looks wrong or needs a visual review.
 - A concept screen or mockup is the deliverable, or a screen needs a deliberate register and a less generic look.
+- An existing screen needs improvement beyond a single fix or a check against the signs of generic design.
+- A native screen needs a design review for Swift, for React Native and Expo or for Android.
 - A built screen needs comparison with its Figma frame.
 
 The packet owns guidance, not process. `sk-code-quality` edits scoped files and runs the author gate. `sk-code-review` produces findings and leaves the files alone. Browser evidence comes from the `mcp-browser-use` hub in whichever browser mode is installed, and a measured style reference comes from `sk-design-md-generator` before implementation starts.
@@ -242,6 +250,6 @@ Expected output: one JSON line with `"action":"route"` and `"workflowMode":"sk-c
 | [`references/figma-to-code.md`](./references/figma-to-code.md) | The five-pass check, the transport ladder and the verdict rule |
 | [`references/web-visual-values.md`](./references/web-visual-values.md) | The value scales a frame or the tokens leave open |
 | [`assets/tokens.css`](./assets/tokens.css) | The starter token file for a project with no token layer |
-| [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The root index for the eleven routing scenarios |
+| [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The root index for the fifteen routing scenarios |
 | [`../SKILL.md`](../SKILL.md) | The hub that scores a request and bundles this packet |
 | [`../../sk-design/sk-design-md-generator/SKILL.md`](../../sk-design/sk-design-md-generator/SKILL.md) | The measured style reference that can precede frontend work |

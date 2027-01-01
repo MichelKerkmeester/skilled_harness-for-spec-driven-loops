@@ -18,9 +18,16 @@
     },
     {
       "leaves": [
+        "assets/scripts/check-lost-controls.cjs",
+        "assets/scripts/tests/check-lost-controls.test.cjs",
         "assets/tokens.css",
         "references/figma-to-code.md",
         "references/frontend-practice.md",
+        "references/generic-design-signs.md",
+        "references/improve-existing-screen.md",
+        "references/mobile-android.md",
+        "references/mobile-react-native-expo.md",
+        "references/mobile-swift.md",
         "references/web-accessibility-patterns.md",
         "references/web-cascade-and-selectors.md",
         "references/web-elements-and-attributes.md",

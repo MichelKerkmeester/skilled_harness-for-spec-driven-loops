@@ -9,7 +9,7 @@ trigger_phrases:
   - "unknown surface fallback"
 importance_tier: important
 contextType: general
-version: 2.3.32.0
+version: 2.3.33.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -76,7 +76,7 @@ Multi-symptom prompts like `debug the broken jsonc descriptor` should load both 
 
 - **SKILLED** intent scoring favors language standards, hooks, config, scripts, advisor/tests, metadata, and alignment verification.
 - **`sk-code-ci`** is bundled from request vocabulary alone. Its one intent, `CI_WORKFLOW`, carries weight 4 and loads the four rule references in the CI Workflow Map of §4.
-- **`sk-code-frontend`** is bundled from request vocabulary or from the file markers of its `FRONTEND` block. Its eleven intents, `FRONTEND_WEB` through `FIGMA_TO_CODE`, carry weight 4 and load the rows in the Frontend Map of §4.
+- **`sk-code-frontend`** is bundled from request vocabulary or from the file markers of its `FRONTEND` block. Its fifteen intents, `FRONTEND_WEB` through `MOBILE_ANDROID`, carry weight 4 and load the rows in the Frontend Map of §4.
 - Unsupported surfaces stay UNKNOWN even if intent scoring is strong.
 
 ---
@@ -180,8 +180,13 @@ When a request asks about web frontend practice or a Figma-to-code check, or the
 | `sk-code-frontend/references/web-visual-hierarchy.md` | Visual hierarchy and review: build procedure, symptom-to-fix tables, UX laws and the review pass |
 | `sk-code-frontend/references/web-motion-and-interaction.md` | Motion and interaction: animation, input, touch, focus, performance and feedback rules |
 | `sk-code-frontend/references/figma-to-code.md` | The five-pass check for comparing a built screen with its Figma frame |
+| `sk-code-frontend/references/improve-existing-screen.md` | The guide for improving a screen that already exists |
+| `sk-code-frontend/references/generic-design-signs.md` | The full list of signs that an existing screen looks generic or template-like |
+| `sk-code-frontend/references/mobile-swift.md` | The Swift screen review for iPhone, iPad and Mac |
+| `sk-code-frontend/references/mobile-react-native-expo.md` | The React Native and Expo screen review |
+| `sk-code-frontend/references/mobile-android.md` | The Android screen review |
 
-The map is the packet's own `RESOURCE_MAP` for the web, visual and Figma-to-code intents, re-prefixed with `sk-code-frontend/`, so the two stay equal there.
+The map is the packet's own `RESOURCE_MAP` for the web, visual, Figma-to-code, improve-screen and mobile intents, re-prefixed with `sk-code-frontend/`, so the two stay equal there.
 
 ---
 
@@ -205,7 +210,7 @@ If no supported surface matches, ask:
 3. Which verification command proves the claim?
 4. Should a new `sk-code` route be planned before implementation?
 
-Canonical sk-code owns the SKILLED surface, the `sk-code-ci` GitHub Actions surface and the stack-agnostic `sk-code-frontend` surface for web practice. Go, Next.js server code and React Native surfaces live in a project fork.
+Canonical sk-code owns the SKILLED surface, the `sk-code-ci` GitHub Actions surface and the stack-agnostic `sk-code-frontend` surface for web practice and screen design. Go and Next.js server code surfaces live in a project fork. The fork still owns the React Native code rules. `sk-code-frontend` now holds the React Native screen design guide.
 
 ### UNKNOWN fallback checklist
 
@@ -230,7 +235,7 @@ Returned when intent confidence is low (`max(intent_scores) < 0.5`) OR when the 
 ### DON'T
 
 - Load all of `sk-code-skilled/` indiscriminately ("just in case")
-- Load Go, Next.js server code or React Native resources from canonical sk-code; those live in a project fork
+- Load Go, Next.js server code or React Native code rules from canonical sk-code. Those live in a project fork
 - Drop directory placeholders in playbook result YAML
 
 ---
@@ -278,6 +283,10 @@ INTENT_SIGNALS = {
     "WEB_VISUAL_HIERARCHY": {"weight": 4, "keywords": ["ui looks off", "looks amateur", "feels cluttered", "make this look better", "make this ui look designed", "visual hierarchy", "no visual hierarchy", "nothing draws the eye", "everything competes for attention", "everything looks the same", "emphasize by de-emphasizing", "how to style a destructive button", "this page feels overwhelming", "where do i start designing", "design a new screen from scratch", "how much white space", "why does this look wrong", "does this look right", "critique this design", "design critique", "visual audit", "design review findings", "design review", "review this design", "review this screen", "ux laws", "cognitive load", "progressive disclosure", "empty state design", "look wrong", "looks wrong", "looks off", "visual review", "type hierarchy", "concept screens", "concept screen", "mockup deliverable", "screen mockups", "generic ai look", "brand or product register", "screen design", "design a screen", "design the screen", "design a new screen", "redesign the screen", "redesign the page", "design a page", "app screen", "mobile screen", "ui mockup", "screen mockup", "page mockup", "app mockup", "design mockups", "concept mockups", "home screen", "login screen", "settings screen", "profile screen", "onboarding screen", "checkout screen", "dashboard screen", "welcome screen", "search screen", "landing page", "pricing page", "settings page", "profile page", "login page", "checkout page"]},
     "WEB_MOTION":        {"weight": 4, "keywords": ["animation duration", "transition duration", "easing curve", "spring versus easing", "twelve principles of animation", "when not to animate", "response time budget", "touch target size", "hover state", "active pressed state", "disabled state styling", "button states", "transition timing", "focus-visible", "interaction states", "css animation", "css transition", "loading spinner", "hover animation", "hover effect"]},
     "FIGMA_TO_CODE":      {"weight": 4, "keywords": ["figma to code", "check built screen against figma", "compare build with figma frame", "figma frame", "figma frame check", "implement a figma design", "figma file", "from figma"]},
+    "IMPROVE_SCREEN":     {"weight": 4, "keywords": ["improve this screen", "improve the screen", "improve this page", "improve the look of", "improve the design of the app", "improve the design of the screen", "improve the design of the page", "improve the design of this screen", "improve the design of this page", "improve the ui", "improve the visual design", "the about page", "the about screen", "design of the home page", "look less generic", "looks generic", "look generic", "better and less generic", "generic design signs", "spacing and colour", "spacing and color"]},
+    "MOBILE_SWIFT":       {"weight": 4, "keywords": ["swiftui screen", "swiftui layout", "swiftui design", "uikit screen", "ios screen", "iphone screen", "ipad screen", "macos screen", "mac app design", "native fit on iphone"]},
+    "MOBILE_REACT_NATIVE": {"weight": 4, "keywords": ["react native screen", "react native layout", "react native design", "expo screen", "expo app design"]},
+    "MOBILE_ANDROID":     {"weight": 4, "keywords": ["jetpack compose screen", "jetpack compose layout", "android screen", "android layout", "android app design"]},
 }
 
 RESOURCE_MAP = {
@@ -442,6 +451,28 @@ RESOURCE_MAP = {
     "FIGMA_TO_CODE": [
         "sk-code-frontend/references/figma-to-code.md",
         "sk-code-frontend/references/frontend-practice.md",
+    ],
+    "IMPROVE_SCREEN": [
+        "sk-code-frontend/references/frontend-practice.md",
+        "sk-code-frontend/references/improve-existing-screen.md",
+        "sk-code-frontend/references/generic-design-signs.md",
+        "sk-code-frontend/references/web-visual-hierarchy.md",
+        "sk-code-frontend/references/web-visual-values.md",
+    ],
+    "MOBILE_SWIFT": [
+        "sk-code-frontend/references/frontend-practice.md",
+        "sk-code-frontend/references/mobile-swift.md",
+        "sk-code-frontend/references/generic-design-signs.md",
+    ],
+    "MOBILE_REACT_NATIVE": [
+        "sk-code-frontend/references/frontend-practice.md",
+        "sk-code-frontend/references/mobile-react-native-expo.md",
+        "sk-code-frontend/references/generic-design-signs.md",
+    ],
+    "MOBILE_ANDROID": [
+        "sk-code-frontend/references/frontend-practice.md",
+        "sk-code-frontend/references/mobile-android.md",
+        "sk-code-frontend/references/generic-design-signs.md",
     ],
 }
 

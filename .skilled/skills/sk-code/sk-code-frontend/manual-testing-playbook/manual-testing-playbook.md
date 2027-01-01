@@ -1,7 +1,7 @@
 ---
 title: "sk-code-frontend: Manual Testing Playbook"
-description: "Corpus for the sk-code-frontend surface: the routing-recall scenarios for its 11 intents, the evidence a run leaves, and the review rules a release reads."
-version: 1.0.9.0
+description: "Corpus for the sk-code-frontend surface: the routing-recall scenarios for its 15 intents, the evidence a run leaves, and the review rules a release reads."
+version: 1.0.10.0
 ---
 
 # sk-code-frontend: Manual Testing Playbook
@@ -21,7 +21,7 @@ Routing-recall corpus for the `sk-code-frontend` surface.
 
 ## 1. OVERVIEW
 
-Eleven scenarios live here, one per intent the surface routes. Each one sends a single exact prompt through the packet router, confirms the intent it selects, and confirms the resource set `RESOURCE_MAP` declares for that intent.
+Fifteen scenarios live here, one per intent the surface routes. Each one sends a single exact prompt through the packet router, confirms the intent it selects, and confirms the resource set `RESOURCE_MAP` declares for that intent.
 
 The intents and the map are read from the `MACHINE ROUTER` section at the end of [`ROUTER.md`](../ROUTER.md); the router's `INTENT MODEL` in section 2 and the reference map in [`SKILL.md`](../SKILL.md) carry the prose that names the same paths.
 
@@ -31,7 +31,7 @@ The hub's router-sync guard replays every scenario here that declares `expected_
 
 | # | Category | Folder | Scenario IDs |
 |---|---|---|---|
-| 1 | Frontend Surface | `frontend-surface/` | frontend-surface-web, frontend-surface-figma-check, frontend-surface-visual-values, frontend-surface-web-elements, frontend-surface-web-cascade, frontend-surface-web-layout, frontend-surface-web-accessibility, frontend-surface-web-performance, frontend-surface-web-internationalization, frontend-surface-visual-hierarchy, frontend-surface-motion-interaction |
+| 1 | Frontend Surface | `frontend-surface/` | frontend-surface-web, frontend-surface-figma-check, frontend-surface-visual-values, frontend-surface-web-elements, frontend-surface-web-cascade, frontend-surface-web-layout, frontend-surface-web-accessibility, frontend-surface-web-performance, frontend-surface-web-internationalization, frontend-surface-visual-hierarchy, frontend-surface-motion-interaction, frontend-surface-improve-screen, frontend-surface-mobile-swift, frontend-surface-mobile-react-native, frontend-surface-mobile-android |
 
 ### Scenarios
 
@@ -48,6 +48,10 @@ The hub's router-sync guard replays every scenario here that declares `expected_
 | 9 | frontend-surface-web-internationalization | WEB_I18N | [web-internationalization.md](frontend-surface/web-internationalization.md) |
 | 10 | frontend-surface-visual-hierarchy | WEB_VISUAL_HIERARCHY | [visual-hierarchy.md](frontend-surface/visual-hierarchy.md) |
 | 11 | frontend-surface-motion-interaction | WEB_MOTION | [motion-interaction.md](frontend-surface/motion-interaction.md) |
+| 12 | frontend-surface-improve-screen | IMPROVE_SCREEN | [improve-screen.md](frontend-surface/improve-screen.md) |
+| 13 | frontend-surface-mobile-swift | MOBILE_SWIFT | [mobile-swift.md](frontend-surface/mobile-swift.md) |
+| 14 | frontend-surface-mobile-react-native | MOBILE_REACT_NATIVE | [mobile-react-native.md](frontend-surface/mobile-react-native.md) |
+| 15 | frontend-surface-mobile-android | MOBILE_ANDROID | [mobile-android.md](frontend-surface/mobile-android.md) |
 
 A **routing** scenario, meaning one that declares `expected_intent` and `expected_resources`, is `PASS` when every path in its `expected_resources` resolves under the packet root, the replayed router selects that intent, and the router emits that path set for the exact prompt. It is `FAIL` when its checks do not hold, and `SKIP` only when a specific sandbox or runtime blocker prevented the run.
 
@@ -143,7 +147,7 @@ Global verdict logic lives here. The prompt, the expected signals, the commands 
 
 ### Operational Rules
 
-1. The eleven scenarios read the same router, the same references and the same guard, so they run in one operator session. Splitting them saves no wall time and makes the family harder to read.
+1. The fifteen scenarios read the same router, the same references and the same guard, so they run in one operator session. Splitting them saves no wall time and makes the family harder to read.
 2. Record the verdict and its evidence path before any follow-up work starts.
 3. Keep the coordinator role with the operator who ran the check. There is no second runtime to reconcile against.
 4. The Figma scenario also needs the answer itself, because its sixth acceptance check grades the verdict the answer reports. Run it last, so a routing defect is found before the answer is read.
@@ -152,7 +156,7 @@ Global verdict logic lives here. The prompt, the expected signals, the commands 
 
 | Wave | Category | Scenarios | Rationale |
 |---|---|---|---|
-| 1 | Frontend Surface | All eleven scenarios in the section 1 table | All eleven read one router and one replay command, with no fixture to schedule. Run them serially in one session. |
+| 1 | Frontend Surface | All fifteen scenarios in the section 1 table | All fifteen read one router and one replay command, with no fixture to schedule. Run them serially in one session. |
 
 ### What Belongs In Per-Feature Files
 
@@ -168,9 +172,9 @@ Global verdict logic lives here. The prompt, the expected signals, the commands 
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
-| `.skilled/skills/sk-code/sk-code-skilled/assets/scripts/verify-router-sync.cjs` (check `4`) | Replays every packet-level routing scenario against its `expected_resources` | All eleven scenarios |
+| `.skilled/skills/sk-code/sk-code-skilled/assets/scripts/verify-router-sync.cjs` (check `4`) | Replays every packet-level routing scenario against its `expected_resources` | All fifteen scenarios |
 | `.skilled/bin/tests/compiled-route-surface-hint.test.cjs` | Asserts a frontend review prompt bundles `[sk-code-review, sk-code-frontend]` and that near-miss prompts never bundle the surface | frontend-surface-web (the same web surface family, with a different prompt) |
-| `.skilled/commands/doctor/scripts/parent-skill-check.cjs` | The `12a-router-contract` and `12b-routing-shape` checks on this packet's `ROUTER.md` | All eleven scenarios (the machine router every one reads) |
+| `.skilled/commands/doctor/scripts/parent-skill-check.cjs` | The `12a-router-contract` and `12b-routing-shape` checks on this packet's `ROUTER.md` | All fifteen scenarios (the machine router every one reads) |
 
 ---
 
@@ -189,5 +193,9 @@ Global verdict logic lives here. The prompt, the expected signals, the commands 
 | frontend-surface-web-internationalization | Web internationalization routing | Frontend Surface | [web-internationalization](frontend-surface/web-internationalization.md) |
 | frontend-surface-visual-hierarchy | Visual hierarchy routing | Frontend Surface | [visual-hierarchy](frontend-surface/visual-hierarchy.md) |
 | frontend-surface-motion-interaction | Motion and interaction routing | Frontend Surface | [motion-interaction](frontend-surface/motion-interaction.md) |
+| frontend-surface-improve-screen | Improve screen routing | Frontend Surface | [improve-screen](frontend-surface/improve-screen.md) |
+| frontend-surface-mobile-swift | Mobile Swift routing | Frontend Surface | [mobile-swift](frontend-surface/mobile-swift.md) |
+| frontend-surface-mobile-react-native | Mobile React Native routing | Frontend Surface | [mobile-react-native](frontend-surface/mobile-react-native.md) |
+| frontend-surface-mobile-android | Mobile Android routing | Frontend Surface | [mobile-android](frontend-surface/mobile-android.md) |
 
 The routing rows above belong to the entry `references/feature-catalog/features--routing.md#two-axis-registry-driven-routing`, which records the surface axis and the advisor-invisible surfaces. The reference families behind the scenarios, which are the core, the web layer, the topic files and the Figma check, have no separate catalog entry, and each scenario's Playbook Sources section says so.

@@ -8,7 +8,7 @@ trigger_phrases:
   - "figma to code review"
 importance_tier: important
 contextType: implementation
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Frontend Practice
@@ -94,7 +94,7 @@ A project mode wins for its app when it declares a change to one core or web-lay
 
 ## 6. LAYERS AND TOPIC FILES
 
-Load this core first. Web intents add the web layer and the one web topic file the change touches. The visual, motion and Figma intents add the files the packet router maps for them, without the web layer. Load a second topic file only when the change crosses into it.
+Load this core first. Web intents add the web layer and the one web topic file the change touches. The visual, motion, Figma, improve-screen and mobile intents add the files the packet router maps for them, without the web layer. Load a second topic file only when the change crosses into it.
 
 **Layers**
 
@@ -121,6 +121,16 @@ Load this core first. Web intents add the web layer and the one web topic file t
 | Visual values | [web-visual-values.md](web-visual-values.md) | Choosing a spacing, type, weight, colour, shadow, radius or opacity value, or building a palette or token set |
 | Visual hierarchy and review | [web-visual-hierarchy.md](web-visual-hierarchy.md) | Fixing a screen that looks wrong, starting a new screen, designing concept screens where the mockup is the deliverable, choosing register or distinctiveness, applying UX laws or reviewing a screen's visual quality |
 | Motion and interaction | [web-motion-and-interaction.md](web-motion-and-interaction.md) | Adding or tuning animation, or deciding input, touch, state and feedback behavior |
+
+**Screen review guides**
+
+| Topic | File | Load when |
+|---|---|---|
+| Improve an existing screen | [improve-existing-screen.md](improve-existing-screen.md) | Improving a screen that already exists, end to end |
+| Generic design signs | [generic-design-signs.md](generic-design-signs.md) | Checking an existing screen against the full list of signs that it looks generic or template-like |
+| Swift screen review | [mobile-swift.md](mobile-swift.md) | Reviewing a SwiftUI or UIKit screen for iPhone, iPad and Mac |
+| React Native and Expo screen review | [mobile-react-native-expo.md](mobile-react-native-expo.md) | Reviewing a React Native or Expo screen |
+| Android screen review | [mobile-android.md](mobile-android.md) | Reviewing a Jetpack Compose or Android XML view screen |
 
 ---
 
