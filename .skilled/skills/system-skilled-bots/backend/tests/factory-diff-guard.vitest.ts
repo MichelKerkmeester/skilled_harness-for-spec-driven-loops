@@ -238,6 +238,11 @@ describe('approved question', () => {
   });
 });
 
+it('protects the bots in both places they can live', () => {
+  expect(isProtectedPath('bots/digest/BOT.md', [])).toBe(true);
+  expect(isProtectedPath('.skilled/.bots/digest/BOT.md', [])).toBe(true);
+});
+
 describe('hidden changes', () => {
   it('compares protected paths without case', () => {
     expect(guard({ '.GitHub/workflows/x.yml': 'x\n' }, allowing('.GitHub/'))).toBe('protected-path');

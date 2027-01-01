@@ -12,7 +12,6 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { PROTECTED_FROM_ROOT } from '../factory/diff-guard.js';
 import { botsFolder, isInBotsFolder } from '../lib/bots-folder.cjs';
 import { definitionPath } from '../lib/definition.js';
 import { checkoutFile, listBotIds } from '../lib/first-run-setup.js';
@@ -66,6 +65,5 @@ describe('botsFolder', () => {
   it('protects both places from the edits of a run', () => {
     expect(isInBotsFolder('bots/digest/BOT.md') && isInBotsFolder('.skilled/.bots/digest/BOT.md')).toBe(true);
     expect(isInBotsFolder('.skilled/bin/bots.cjs')).toBe(false);
-    expect(PROTECTED_FROM_ROOT).toEqual(expect.arrayContaining(['bots/', '.skilled/.bots/']));
   });
 });
