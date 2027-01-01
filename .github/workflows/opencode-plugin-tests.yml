@@ -230,7 +230,7 @@ jobs:
           set -euo pipefail
           roots=(
             .skilled/bin
-            .skilled/skills/sk-code/benchmark
+            .skilled/skills/sk-code/manual-testing-playbook/z_benchmark
             .skilled/skills/sk-design/sk-design-md-generator
             .skilled/skills/sk-doc
           )

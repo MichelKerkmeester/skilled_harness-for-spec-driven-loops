@@ -93,14 +93,14 @@
       "expectedAction": "route",
       "expectedSelectionKind": "single",
       "expectedModes": [
-        "sk-create-feature-catalog"
+        "sk-create-skill-catalog"
       ],
       "gold": {
         "expectedIntents": [
-          "sk-create-feature-catalog"
+          "sk-create-skill-catalog"
         ],
         "expectedResources": [
-          "sk-create-feature-catalog/SKILL.md"
+          "sk-create-skill/SKILL.md"
         ]
       }
     },
