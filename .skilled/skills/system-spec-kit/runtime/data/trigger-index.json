@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0b681645a9280ffcb564a367c60969396bf0a74c2756a4708d1e6eaab58c97bc",
+  "manifestHash": "a0803aa0c14e9ed07e1bfa03439793618a3eb39df78e1838b8e3df2cd925f7ad",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -12188,6 +12188,7 @@
     "87ac42161f": "specs/system-skilled-doctor/009-flat-consumer-layout/006-fresh-review-fixes/decision-record.md",
     "87adc98aa1": ".skilled/skills/system-spec-kit/changelog/v2.19.6.0.md",
     "87aea9b107": "specs/agents-md/instruction-file-architecture/001-agents-md-bloat-audit/implementation-summary.md",
+    "87ba7817e9": ".skilled/changelog/skilled/v4.2.3.0.md",
     "87c39ddd81": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/006-generated-metadata-build/011-gap-threshold-calibration-benchmark/tasks.md",
     "87c4445a29": "specs/sk-code/code-surfaces/003-sk-code-obsidian-surface/013-surface-reality-conformance/tasks.md",
     "87c5b13187": ".skilled/skills/system-skilled-doctor/changelog/v1.0.0.0.md",
@@ -81638,6 +81639,9 @@
     "feature catalog gap": [
       "23d9d67877"
     ],
+    "feature catalog in references": [
+      "87ba7817e9"
+    ],
     "feature catalog inventory": [
       "4fbe930f61"
     ],
@@ -128913,6 +128917,9 @@
     "progress board feature catalog": [
       "e6f866608a"
     ],
+    "progress board fills itself": [
+      "87ba7817e9"
+    ],
     "progress board generator": [
       "211f7e56a0",
       "39dc88af0c"
@@ -161725,6 +161732,9 @@
     "skilled v4 2 2 4": [
       "8f4880ce2f"
     ],
+    "skilled v4 2 3 0": [
+      "87ba7817e9"
+    ],
     "skilled verification phase goal": [
       "0b7f47d4d2"
     ],
@@ -179342,6 +179352,9 @@
     ],
     "v4 2 2 4 release notes": [
       "8f4880ce2f"
+    ],
+    "v4 2 3 0 release notes": [
+      "87ba7817e9"
     ],
     "v4 changelog": [
       "780ba972f4"

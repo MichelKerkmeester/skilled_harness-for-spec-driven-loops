@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0b681645a9280ffcb564a367c60969396bf0a74c2756a4708d1e6eaab58c97bc",
+  "manifestHash": "a0803aa0c14e9ed07e1bfa03439793618a3eb39df78e1838b8e3df2cd925f7ad",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -55092,6 +55092,9 @@
     "feature catalog gap": [
       "feature catalog gap"
     ],
+    "feature catalog in references": [
+      "feature catalog in references"
+    ],
     "feature catalog inventory": [
       "feature catalog inventory"
     ],
@@ -99020,6 +99023,9 @@
     "progress board feature catalog": [
       "progress board feature catalog"
     ],
+    "progress board fills itself": [
+      "progress board fills itself"
+    ],
     "progress board generator": [
       "progress board generator"
     ],
@@ -130607,6 +130613,9 @@
     "skilled v4 2 2 4": [
       "skilled v4.2.2.4"
     ],
+    "skilled v4 2 3 0": [
+      "skilled v4.2.3.0"
+    ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
     ],
@@ -147223,6 +147232,9 @@
     ],
     "v4 2 2 4 release notes": [
       "v4.2.2.4 release notes"
+    ],
+    "v4 2 3 0 release notes": [
+      "v4.2.3.0 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"
