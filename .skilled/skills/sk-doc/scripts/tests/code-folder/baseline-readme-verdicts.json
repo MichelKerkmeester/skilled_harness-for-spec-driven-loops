@@ -1,5 +1,5 @@
 {
-  "count": 1226,
+  "count": 1228,
   "mode": "readme",
   "results": [
     {
@@ -3259,7 +3259,27 @@
       "auto_fixable_count": 0,
       "blocking_errors": [],
       "document_type": "readme",
+      "file": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/changes/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
       "file": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/chart/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
+      "file": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/files/README.md",
       "return_code": 0,
       "total_issues": 0,
       "valid": true,
@@ -3280,6 +3300,16 @@
       "blocking_errors": [],
       "document_type": "readme",
       "file": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/lead/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
+      "file": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/list/README.md",
       "return_code": 0,
       "total_issues": 0,
       "valid": true,
@@ -3330,16 +3360,6 @@
       "blocking_errors": [],
       "document_type": "readme",
       "file": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/graph/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
-      "file": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/list/README.md",
       "return_code": 0,
       "total_issues": 0,
       "valid": true,
