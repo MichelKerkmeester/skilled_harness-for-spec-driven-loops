@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ec655cd288250cd2a39ab0375d9c9d95a79353c4a02fb80e3cd46db4f0e0701d",
+  "manifestHash": "08aa14df53ae9bae3a047527ab9dd1409b81ca7b82a0b8d97be6887d0aef5288",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -345,6 +345,7 @@
     "03e03c4ddb": "specs/system-speckit/repo-operations/003-orphan-sweep-temp-processes/plan.md",
     "03e10089bb": "specs/sk-prompt/007-sk-prompt-parent/002-architecture-decision/tasks.md",
     "03e8175568": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/014-skill-authoring-ux-research/005-changelog-single-bump/implementation-summary.md",
+    "03e8b5923f": "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/spec.md",
     "03ed324408": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/015-docs-drift-review/plan.md",
     "03ed3e69cf": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/006-series-parent-rule-and-sibling-listing/acceptance-criteria.md",
     "03f03d63d0": "specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/003-runtime-faults/plan.md",
@@ -13121,6 +13122,7 @@
     "91bb6626a2": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/010-real-pipeline-tests/plan.md",
     "91be3a0284": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/008-project-scoped-state/spec.md",
     "91beaea6b4": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/004-shared-infrastructure/changelog-004-001-003-skill-advisor-cli-root.md",
+    "91c07c39c0": "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/plan.md",
     "91c0cefa4e": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/000-release-cleanup/009-skill-frontmatter-alignment/011-mcp-chrome-devtools/tasks.md",
     "91c5b6c189": "specs/system-skilled-advisor/host-integrations/001-mcp-decommission-cli-front-door/010-deep-research-residue/tasks.md",
     "91c617a3c4": "specs/agents/007-agent-alignment-follow-ups/022-agent-source-and-drift-checks/decision-record.md",
@@ -13819,6 +13821,7 @@
     "99d83530fb": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/004-command-meaning-matching/decision-record.md",
     "99dc4f18b1": "specs/sk-doc/document-standards/003-changelog-system/010-changelog-layout-retrofit/010-sk-design-changelogs/tasks.md",
     "99e16fa2fe": "specs/system-skilled-doctor/008-own-all-doctor-commands/002-playbook-consolidation/acceptance-criteria.md",
+    "99e378e607": ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.14.0.md",
     "99e4233696": "specs/hooks-plugins-extensions/ask-surface-guard/001-ask-surface-enforcement/tasks.md",
     "99e887eaff": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/023-semantic-edge-layer/decision-record.md",
     "99ee8a31d4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/006-operator-tooling/changelog-003-003-advisor-adjacent-116-realignment.md",
@@ -17979,6 +17982,7 @@
     "c70583d901": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/008-deep-loop-phased-folder/tasks.md",
     "c70a5161ea": "specs/system-deep-loop/loop-architecture/007-bounded-re-review-loops/001-research-five-fixes/implementation-summary.md",
     "c70c201347": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/implementation-summary.md",
+    "c70cdb94af": "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/goal.md",
     "c710c550c0": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/009-authoring-benchmark-and-closeout/spec.md",
     "c715256220": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/013-repair-handle-containment/decision-record.md",
     "c71b0c8793": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/019-mem0-ranking-tweaks/implementation-summary.md",
@@ -18222,6 +18226,7 @@
     "c9ef1e1bf8": ".skilled/hooks/overlay-guard/tests/README.md",
     "c9ef8d5235": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/021-capture-folders-out-of-snapshot/goal.md",
     "c9f010f9d3": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/ROUTER.md",
+    "c9f1d1ca2d": "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/implementation-summary.md",
     "c9f4274471": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/018-host-trigger-index-and-repin-generated/spec.md",
     "c9f6b75d8a": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/021-host-root-marker-refresh/tasks.md",
     "c9f6e007ec": "specs/agents/007-agent-alignment-follow-ups/022-agent-source-and-drift-checks/plan.md",
@@ -20277,6 +20282,7 @@
     "e0ff955651": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/013-root-cause-and-ux-research/008-authored-classifier-fixture/goal.md",
     "e1007e4d45": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/002-speckit-memory/016-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/changelog-016-012-envelope-presentation-and-command-doc-alignment.md",
     "e102280409": ".skilled/skills/system-skilled-doctor/changelog/v1.1.4.0.md",
+    "e10577b0b0": "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/tasks.md",
     "e10661a922": ".skilled/skills/system-deep-loop/deep-review/changelog/v1.11.6.0.md",
     "e106d77259": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/001-research-and-doctrine/002-gem-team-adoption/003-planner-review-focus-and-drift-hint/tasks.md",
     "e10a3920e0": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/022-doctor-playbook-environment-migration/tasks.md",
@@ -41766,6 +41772,21 @@
     "bm25f field weights": [
       "3ce30bc9f0"
     ],
+    "board and list in one": [
+      "03e8b5923f"
+    ],
+    "board and list in one goal": [
+      "c70cdb94af"
+    ],
+    "board and list in one implementation summary": [
+      "c9f1d1ca2d"
+    ],
+    "board and list in one plan": [
+      "91c07c39c0"
+    ],
+    "board and list in one tasks": [
+      "e10577b0b0"
+    ],
     "board ask command": [
       "cf5c7cf6a0"
     ],
@@ -41832,14 +41853,14 @@
     "board exit codes": [
       "4c6ca643a2"
     ],
-    "board five views": [
-      "cf5c7cf6a0"
-    ],
     "board flag": [
       "cf5c7cf6a0"
     ],
     "board for this loop": [
       "ca677084d4"
+    ],
+    "board four views": [
+      "cf5c7cf6a0"
     ],
     "board handover line": [
       "b42e00eae5"
@@ -41938,7 +41959,7 @@
     "board todo list": [
       "cf5c7cf6a0"
     ],
-    "board views overview list graph": [
+    "board views overview graph decisions": [
       "cf5c7cf6a0"
     ],
     "body preservation invariant": [
@@ -121805,6 +121826,9 @@
     "phase 21 align system skill advisor": [
       "5fe914a939"
     ],
+    "phase 21 board and list in one": [
+      "03e8b5923f"
+    ],
     "phase 21 brief head parity": [
       "10a9c9ca14"
     ],
@@ -156899,6 +156923,9 @@
     "sk design loop artifact 1 0 13 0": [
       "d7719691d5"
     ],
+    "sk design loop artifact 1 0 14 0": [
+      "99e378e607"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "cb836cd0aa"
     ],
@@ -156922,6 +156949,9 @@
     ],
     "sk design loop artifact 1 0 9 0": [
       "45ddff0259"
+    ],
+    "sk design loop artifact board and list in one": [
+      "99e378e607"
     ],
     "sk design loop artifact board question": [
       "d7719691d5"
@@ -156961,6 +156991,9 @@
     ],
     "sk design loop artifact v1 0 13 0": [
       "d7719691d5"
+    ],
+    "sk design loop artifact v1 0 14 0": [
+      "99e378e607"
     ],
     "sk design loop artifact v1 0 2 0": [
       "cb836cd0aa"

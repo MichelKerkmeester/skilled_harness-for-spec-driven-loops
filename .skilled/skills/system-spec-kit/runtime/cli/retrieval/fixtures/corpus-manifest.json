@@ -1,5 +1,5 @@
 {
-  "corpusHash": "48712e5f3febc5b0cb746f596b15c903df18e3e3c7370c5ece81ef9cf1550267",
+  "corpusHash": "0456e8f2bb2db68f616052c2c08960ec4590c8c2d819c5dc05d949731cbd9b22",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -21,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31123,
+  "includedPathCount": 31130,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -1646,14 +1646,15 @@
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/changes/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/chart/README.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/files/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/lanes/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/lead/README.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/list/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/panel/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/board/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/decisions/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/graph/README.md",
-    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/list/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/overview/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/router/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/preview/README.md",
@@ -1664,6 +1665,7 @@
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.11.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.12.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.13.0.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.14.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.2.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.3.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.4.0.md",
@@ -13593,6 +13595,11 @@
     "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/plan.md",
     "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/spec.md",
     "specs/sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words/tasks.md",
+    "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/goal.md",
+    "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/implementation-summary.md",
+    "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/plan.md",
+    "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/spec.md",
+    "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/tasks.md",
     "specs/sk-design/loop-artifact/001-progress-board/goal.md",
     "specs/sk-design/loop-artifact/001-progress-board/spec.md",
     "specs/sk-design/md-generator/002-md-generator-as-mode/acceptance-criteria.md",
@@ -31148,7 +31155,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "ec655cd288250cd2a39ab0375d9c9d95a79353c4a02fb80e3cd46db4f0e0701d",
+  "manifestHash": "08aa14df53ae9bae3a047527ab9dd1409b81ca7b82a0b8d97be6887d0aef5288",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -36648,6 +36655,10 @@
     },
     {
       "path": "specs/sk-design/loop-artifact/001-progress-board/018-cheap-updates/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one/scratch",
       "reason": "excluded directory"
     },
     {

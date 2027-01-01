@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ec655cd288250cd2a39ab0375d9c9d95a79353c4a02fb80e3cd46db4f0e0701d",
+  "manifestHash": "08aa14df53ae9bae3a047527ab9dd1409b81ca7b82a0b8d97be6887d0aef5288",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -17998,6 +17998,21 @@
     "bm25f field weights": [
       "bm25f field weights"
     ],
+    "board and list in one": [
+      "board and list in one"
+    ],
+    "board and list in one goal": [
+      "board and list in one goal"
+    ],
+    "board and list in one implementation summary": [
+      "board and list in one implementation summary"
+    ],
+    "board and list in one plan": [
+      "board and list in one plan"
+    ],
+    "board and list in one tasks": [
+      "board and list in one tasks"
+    ],
     "board ask command": [
       "board ask command"
     ],
@@ -18064,14 +18079,14 @@
     "board exit codes": [
       "board exit codes"
     ],
-    "board five views": [
-      "board five views"
-    ],
     "board flag": [
       "--board flag"
     ],
     "board for this loop": [
       "board for this loop"
+    ],
+    "board four views": [
+      "board four views"
     ],
     "board handover line": [
       "board handover line"
@@ -18169,8 +18184,8 @@
     "board todo list": [
       "board todo list"
     ],
-    "board views overview list graph": [
-      "board views overview list graph"
+    "board views overview graph decisions": [
+      "board views overview graph decisions"
     ],
     "body preservation invariant": [
       "body preservation invariant"
@@ -92098,6 +92113,9 @@
     "phase 21 align system skill advisor": [
       "phase 21 align system skill advisor"
     ],
+    "phase 21 board and list in one": [
+      "phase 21 board and list in one"
+    ],
     "phase 21 brief head parity": [
       "phase 21 brief head parity"
     ],
@@ -125784,6 +125802,9 @@
     "sk design loop artifact 1 0 13 0": [
       "sk-design-loop-artifact 1.0.13.0"
     ],
+    "sk design loop artifact 1 0 14 0": [
+      "sk-design-loop-artifact 1.0.14.0"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "sk-design-loop-artifact 1.0.2.0"
     ],
@@ -125807,6 +125828,9 @@
     ],
     "sk design loop artifact 1 0 9 0": [
       "sk-design-loop-artifact 1.0.9.0"
+    ],
+    "sk design loop artifact board and list in one": [
+      "sk-design-loop-artifact board and list in one"
     ],
     "sk design loop artifact board question": [
       "sk-design-loop-artifact board question"
@@ -125846,6 +125870,9 @@
     ],
     "sk design loop artifact v1 0 13 0": [
       "sk-design-loop-artifact v1.0.13.0"
+    ],
+    "sk design loop artifact v1 0 14 0": [
+      "sk-design-loop-artifact v1.0.14.0"
     ],
     "sk design loop artifact v1 0 2 0": [
       "sk-design-loop-artifact v1.0.2.0"
