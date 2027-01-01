@@ -1,11 +1,12 @@
 {
+  "level": "1",
   "specFolder": "sk-design/improver/001-sk-design-improver/006-project-code-hubs",
   "description": "Phase 6: project-code-hubs",
   "keywords": [
     "phase",
     "project-code-hubs"
   ],
-  "lastUpdated": "2027-01-01T16:05:04.911Z",
+  "lastUpdated": "2027-01-01T18:07:07.123Z",
   "specId": "006",
   "folderSlug": "project-code-hubs",
   "parentChain": [
@@ -13,7 +14,10 @@
     "improver",
     "001-sk-design-improver"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "1"
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "01-01-27_18-01__one-worktree-per-project-repository-stands-ready.md",
+    "01-01-27_18-33__both-project-code-skills-were-turned-into-parent.md",
+    "01-01-27_19-07__the-form-fix-of-two-frontend-guides-landed-on.md"
+  ]
 }

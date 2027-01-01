@@ -112,8 +112,8 @@ Give an agent that improves an existing screen the guidance and the order of wor
 | 2 | 002-build-improver-mode/ | The missing tells, the mode and its routing | Built, taken out again |
 | 3 | 003-two-screen-test/ | A blind test against plain `sk-code` | Complete, test failed |
 | 4 | 004-improve-and-retest/ | Five workflow changes and a second blind test | Complete, both About retests failed on point 4 |
-| 5 | 005-move-into-frontend/ | Move the useful improver parts into sk-code-frontend | In progress |
-| 6 | 006-project-code-hubs/ | Turn the code skills of the transcriber app and HolyArrs into parent hubs with a pinned copy of sk-code-frontend | Planned |
+| 5 | 005-move-into-frontend/ | Move the useful improver parts into sk-code-frontend | Complete |
+| 6 | 006-project-code-hubs/ | Turn the code skills of the transcriber app and HolyArrs into parent hubs with a pinned copy of sk-code-frontend | Complete |
 
 ### Phase Transition Rules
 

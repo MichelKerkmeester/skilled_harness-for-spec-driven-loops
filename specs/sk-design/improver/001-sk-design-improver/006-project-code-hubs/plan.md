@@ -35,14 +35,14 @@ This plan turns the code skill of each project into a parent hub with two surfac
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified
+- [x] Problem statement clear and scope documented
+- [x] Success criteria measurable
+- [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `node .skilled/commands/doctor/scripts/parent-skill-check.cjs <copy of the hub under its skill name>` exits 0 in each repository
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] `node .skilled/commands/doctor/scripts/parent-skill-check.cjs <copy of the hub under its skill name>` exits 0 in each repository
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

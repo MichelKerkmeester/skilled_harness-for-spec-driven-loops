@@ -6,7 +6,7 @@
     "phase",
     "move-into-frontend"
   ],
-  "lastUpdated": "2027-01-01T16:53:07.128Z",
+  "lastUpdated": "2027-01-01T17:33:12.670Z",
   "specId": "005",
   "folderSlug": "move-into-frontend",
   "parentChain": [
@@ -14,10 +14,12 @@
     "improver",
     "001-sk-design-improver"
   ],
-  "memorySequence": 3,
+  "memorySequence": 5,
   "memoryNameHistory": [
     "01-01-27_17-27__phase-5-is-written-and-sits-uncommitted-in-the.md",
     "01-01-27_17-50__phase-5-is-committed-on-branch-worktrees-833-sk.md",
-    "01-01-27_17-53__phase-5-is-committed-on-branch-worktrees-833-sk.md"
+    "01-01-27_17-53__phase-5-is-committed-on-branch-worktrees-833-sk.md",
+    "01-01-27_18-01__phase-5-landed-on-main-as-b621f79d298-before-the.md",
+    "01-01-27_18-33__phase-5-records-were-closed-after-the-landing-ci.md"
   ]
 }

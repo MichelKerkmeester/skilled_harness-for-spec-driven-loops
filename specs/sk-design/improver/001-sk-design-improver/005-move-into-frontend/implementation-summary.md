@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The useful parts of the sk-design-improver mode moved into sk-code-frontend. A request to improve an existing screen now loads design guidance there. The change is verified on the worktree branch and is not on main yet."
+description: "The useful parts of the sk-design-improver mode moved into sk-code-frontend. A request to improve an existing screen now loads design guidance there. The change landed on main through sk-git finish at commit b621f79d29891600393929b0818c92ee7d5e07bc."
 trigger_phrases:
   - "move into frontend implementation summary"
 importance_tier: "normal"
@@ -8,27 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "sk-design/improver/001-sk-design-improver/005-move-into-frontend"
-    last_updated_at: "2027-01-01T16:53:07Z"
+    last_updated_at: "2027-01-01T17:33:12Z"
     last_updated_by: "generate-context"
-    recent_action: "Phase 5 committed and merged with main, full suites pass"
-    next_safe_action: "Land phase 5 on main, read CI, then build phase 6"
+    recent_action: "Closed the phase records after CI passed 22 of 22"
+    next_safe_action: "Land the records together with phase 6"
     packet_purpose: "Purpose: Move the useful parts of the failed mode into sk-code-frontend so that a request to improve an existing screen loads design guidance."
     blockers: []
     key_files:
       - "spec.md"
       - "tasks.md"
+      - "implementation-summary.md"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:cec1a999f188479c6fb262f8169bb340bf2089b6f65c704dd43299ce06bcf2ef"
       session_id: "scaffold-005-move-into-frontend"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "be239633-cf57-40ee-973d-b189e954c8b6"
+      sessionId: "3057e134-f797-42fb-92af-f34313f05d1c"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2027-01-01T16:53:07Z"
+      savedAt: "2027-01-01T17:33:12Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -79,7 +80,7 @@ You gain design guidance when you ask to improve an existing screen. Before this
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The checks ran in the worktree at commit 7dec65295a7137c42f50a0dc9b58b05946522d86. The compiled route ran on the requests. verify-router-sync.cjs printed 5/5. The playbook validator passed with 15 scenarios. The script tests printed 8 pass and 0 fail. A first full run on the merged state had failures: 7 advisor tests, 1 doctor test and the strict skill graph check. The causes were a local advisor build older than the merged source and a compiled skill-graph.json without the new sk-code phrases. The repair ran npm run build and skill_graph_compiler.py --export-json. A second full run followed in 11 parallel parts under heavy-run. 10 parts exited 0. The advisor part had 1 failure of 1365, T243-SA-022, because the local skill graph database was old. After skill_graph_scan --trusted, the scan CI also runs first, that test passes: 1 passed. The doctor suites printed fail 0. That one file was repeated, not the whole advisor suite. The change sits on the worktree branch and is not landed on main.
+The checks ran in the worktree at commit 7dec65295a7137c42f50a0dc9b58b05946522d86. The compiled route ran on the requests. verify-router-sync.cjs printed 5/5. The playbook validator passed with 15 scenarios. The script tests printed 8 pass and 0 fail. A first full run on the merged state had failures: 7 advisor tests, 1 doctor test and the strict skill graph check. The causes were a local advisor build older than the merged source and a compiled skill-graph.json without the new sk-code phrases. The repair ran npm run build and skill_graph_compiler.py --export-json. A second full run followed in 11 parallel parts under heavy-run. 10 parts exited 0. The advisor part had 1 failure of 1365, T243-SA-022, because the local skill graph database was old. After skill_graph_scan --trusted, the scan CI also runs first, that test passes: 1 passed. The doctor suites printed fail 0. Before the push the whole advisor suite ran again in three parts: 933, 1121 and 1365 tests, 0 failed. The drift checks, the link check, the name check and the index check exited 0. The change landed through sk-git finish. Main holds commit b621f79d29891600393929b0818c92ee7d5e07bc with the skill change, the packet and the rebuilt trigger index. CI on that commit printed 22 runs: 22 passed, 0 failed and 0 unfinished. It exited 0. GitHub printed 10 rule violations while it accepted the push. The branch rules ask for signed commits and linear history among others.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -107,7 +108,9 @@ The checks ran in the worktree at commit 7dec65295a7137c42f50a0dc9b58b05946522d8
 | Lost-control script on a real HolyArrs change | PASS. It compared 408 controls in 47 files, 0 lost. |
 | rg for the words detector, scan-rule and unslop over the five new references | PASS. Prints nothing. |
 | Full run 1 on the merged state | FAIL. 7 advisor tests, 1 doctor test and the strict skill graph check failed. Causes: the local advisor build in the worktree was older than the merged source, and the compiled skill-graph.json lacked the new sk-code phrases. Repair: npm run build and skill_graph_compiler.py --export-json. |
-| Full run 2 in 11 parallel parts under heavy-run | 10 parts exit 0. The advisor part had 1 failure of 1365, T243-SA-022, because the local skill graph database was old. After skill_graph_scan --trusted, the scan CI also runs first, that test passes: 1 passed. Doctor suites: fail 0. That one file was repeated, not the whole advisor suite. |
+| Full run 2 in 11 parallel parts under heavy-run | 10 parts exit 0. The advisor part had 1 failure of 1365, T243-SA-022, because the local skill graph database was old. After skill_graph_scan --trusted, the scan CI also runs first, that test passes: 1 passed. Doctor suites: fail 0. |
+| Final advisor run before the push | PASS. The whole advisor suite ran again in three parts: 933, 1121 and 1365 tests, 0 failed. The drift checks, the link check, the name check and the index check exited 0. |
+| CI on the landing commit | PASS. node .skilled/bin/ci-report.cjs b621f79d29891600393929b0818c92ee7d5e07bc printed 22 runs: 22 passed, 0 failed and 0 unfinished. The command exited 0. |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -118,7 +121,6 @@ The checks ran in the worktree at commit 7dec65295a7137c42f50a0dc9b58b05946522d8
 1. **"improve the design of our home page" selects nothing.** A screen with its own name such as "the Insights screen" can be missed too, because the trigger words were kept narrow on purpose.
 2. **The guidance does not stop an agent from editing a good screen.** No benefit was measured.
 3. **check-lost-controls.cjs reads text with patterns.** A renamed label shows as lost and a control built in another way is not seen.
-4. **The change is not landed on main.** It sits on the worktree branch at commit 7dec65295a7137c42f50a0dc9b58b05946522d86. T012 stays open and the spec status stays In Progress.
 <!-- /ANCHOR:limitations -->
 
 ---

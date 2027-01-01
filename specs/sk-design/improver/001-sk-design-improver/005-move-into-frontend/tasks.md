@@ -57,8 +57,8 @@ contextType: "general"
 
 - [x] T009 Run the compiled route on the eight requests (`.skilled/bin/compiled-route.cjs`). Verify: the three requests that failed name sk-code-frontend with references/improve-existing-screen.md. The two that worked name sk-code-frontend with references/web-visual-hierarchy.md. The three unrelated requests name no sk-code-frontend target. Evidence: The compiled route sends the three requests that failed before to sk-code-frontend with improve-existing-screen.md. The two that worked still list web-visual-hierarchy.md. The three unrelated requests and "write the home page route handler in go" select nothing. [VERIFIED_AT:7dec65295a7137c42f50a0dc9b58b05946522d86:b7d7f87814cb]
 - [x] T010 Run the lost-control script on a real edit (`$FE/assets/scripts/check-lost-controls.cjs`). Verify: `node $FE/assets/scripts/check-lost-controls.cjs --base <ref>` exits 2 when a control is lost and exits 0 when a control only moved. Evidence: One script test covers exit 2 on a loss, others exit 0 on a move. On a real HolyArrs change the script compared 408 controls in 47 files, 0 lost. [VERIFIED_AT:7dec65295a7137c42f50a0dc9b58b05946522d86:5278464cee43]
-- [x] T011 Run the full advisor and doctor suites once before landing. Verify: both suites print fail 0. Evidence: Full run 1 on the merged state had failures: 7 advisor tests, 1 doctor test and the strict skill graph check. Causes: the local advisor build in the worktree was older than the merged source, and the compiled skill-graph.json lacked the new sk-code phrases. Repair: npm run build and skill_graph_compiler.py --export-json. Full run 2 in 11 parallel parts under heavy-run: 10 parts exit 0. The advisor part had 1 failure of 1365, T243-SA-022, because the local skill graph database was old. After skill_graph_scan --trusted, the scan CI also runs first, that test passes: 1 passed. Doctor suites: fail 0. That one file was repeated, not the whole advisor suite. [VERIFIED_AT:7dec65295a7137c42f50a0dc9b58b05946522d86:39967bdead64]
-- [ ] T012 Land the change through sk-git finish. Verify: the sk-git finish command exits 0 and the change sits on main.
+- [x] T011 Run the full advisor and doctor suites once before landing. Verify: both suites print fail 0. Evidence: Full run 1 on the merged state had failures: 7 advisor tests, 1 doctor test and the strict skill graph check. Causes: the local advisor build in the worktree was older than the merged source, and the compiled skill-graph.json lacked the new sk-code phrases. Repair: npm run build and skill_graph_compiler.py --export-json. Full run 2 in 11 parallel parts under heavy-run: 10 parts exit 0. The advisor part had 1 failure of 1365, T243-SA-022, because the local skill graph database was old. After skill_graph_scan --trusted, the scan CI also runs first, that test passes: 1 passed. Doctor suites: fail 0. Before the push the whole advisor suite ran again in three parts: 933, 1121 and 1365 tests, 0 failed. The drift checks, the link check, the name check and the index check exited 0. [VERIFIED_AT:b621f79d29891600393929b0818c92ee7d5e07bc:7c20567f3dc1]
+- [x] T012 Land the change through sk-git finish. Verify: the sk-git finish command exits 0 and the change sits on main. Evidence: The change landed through sk-git finish. Main holds commit b621f79d29891600393929b0818c92ee7d5e07bc with the skill change, the packet and the rebuilt trigger index. [VERIFIED_AT:b621f79d29891600393929b0818c92ee7d5e07bc:d2faf8ce3235]
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -66,10 +66,10 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`. Evidence: Every task line in this file carries the [x] prefix now that T012 is ticked. [VERIFIED_AT:b621f79d29891600393929b0818c92ee7d5e07bc:a2b1cf7a6d8b]
 - [x] No `[B]` blocked tasks remaining. Evidence: No task line in this file carries the [B] prefix. [VERIFIED_AT:7dec65295a7137c42f50a0dc9b58b05946522d86:4d9e1d0ebeac]
-- [ ] Manual verification passed
-- [ ] The landing commit sits on main, so a project can pin it
+- [x] Manual verification passed. Evidence: The compiled route runs of T009 and the real HolyArrs run of T010 passed. [VERIFIED_AT:b621f79d29891600393929b0818c92ee7d5e07bc:8e17487e0ade]
+- [x] The landing commit sits on main, so a project can pin it. Evidence: Main holds commit b621f79d29891600393929b0818c92ee7d5e07bc with the skill change, the packet and the rebuilt trigger index. [VERIFIED_AT:b621f79d29891600393929b0818c92ee7d5e07bc:e7b882ad99bb]
 <!-- /ANCHOR:completion -->
 
 ---

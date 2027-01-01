@@ -40,6 +40,7 @@
       "spec.md",
       "001-research-merge-unslop-anything-and/research/research.md",
       ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md",
+      ".skilled/skills/sk-code/sk-code-frontend/assets/scripts/check-lost-controls.cjs",
       ".skilled/skills/sk-code/sk-code-frontend/ROUTER.md",
       ".skilled/skills/sk-code/ROUTER.md",
       "003-two-screen-test/implementation-summary.md"
@@ -47,18 +48,18 @@
     "entities": [],
     "causal_summary": "Someone who asks to make an existing screen look less generic gets design rules, but no fixed way to diagnose, fix and check the screen",
     "created_at": "2027-01-01T11:01:30Z",
-    "last_save_at": "2027-01-01T16:53:20.747Z",
+    "last_save_at": "2027-01-01T18:25:28.522Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:25889f81b21fb770fba04e4d63d46496405021c2128b0c60e7176e1ac76d0c12",
+    "source_fingerprint": "sha256:443c1c94e5921ce80e163e800ad17bd08f7f0b023adb476ffc0fe531fff24be9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "709f1d3f9caa770e53d4ea06920533f2a624f721c88aa03e408a0d09943e7a95"
+      "spec.md": "1d5c91b8239ab9a8ad12b74da9487173ee292c7fce0dffcb56df2269d7b34dbc"
     },
-    "last_active_child_id": "sk-design/improver/001-sk-design-improver/005-move-into-frontend",
-    "last_active_at": "2027-01-01T16:53:07.142Z"
+    "last_active_child_id": "sk-design/improver/001-sk-design-improver/006-project-code-hubs",
+    "last_active_at": "2027-01-01T18:07:07.138Z"
   }
 }

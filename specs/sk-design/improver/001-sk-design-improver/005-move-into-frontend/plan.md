@@ -40,7 +40,7 @@ This plan moves the useful parts of the sk-design-improver mode into sk-code-fro
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
+- [x] All acceptance criteria met
 - [x] `node .skilled/skills/sk-code/sk-code-skilled/assets/scripts/verify-router-sync.cjs` prints 5/5
 - [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->

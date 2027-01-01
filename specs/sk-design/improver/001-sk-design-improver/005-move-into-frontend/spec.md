@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2027-01-01 |
 | **Branch** | `worktrees/833-sk-design-improver` |
 | **Parent Spec** | ../spec.md |

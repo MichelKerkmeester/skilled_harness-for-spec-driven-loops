@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2027-01-01 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -37,7 +37,7 @@ contextType: "general"
 
 This is **Phase 6** of the Move the useful improver parts into sk-code-frontend and give two projects a code hub specification.
 
-**Scope Boundary**: This phase changes the code skill folders of two project repositories: Skilled - Meeting Transcriber and Skilled - HolyArrs x Sofa Time. The Skilled repository itself does not change in this phase.
+**Scope Boundary**: This phase changes the code skill folders of two project repositories: Skilled - Meeting Transcriber and Skilled - HolyArrs x Sofa Time. One change in Skilled turned out to be needed after all. Two guides of sk-code-frontend did not have the standard reference form, so a pinned copy could not pass the strict check. They were repaired at the source in Skilled and landed on main as 01946d214265d281aacbba4d8f40eb8df0d811f1. Both hubs pin that commit.
 
 **Dependencies**:
 - The phase 5 change on main, so each project can pin that commit
@@ -89,6 +89,7 @@ Each folder is flat today: 64 and 99 tracked files and no mode-registry.json, so
 ### In Scope
 - Turn `sk-code--skilled-transcriber` in Skilled - Meeting Transcriber into a parent hub with the modes sk-code-app and sk-code-frontend
 - Turn `sk-code--holyarrs` in Skilled - HolyArrs x Sofa Time into a parent hub the same way
+- One change in Skilled turned out to be needed: two guides of sk-code-frontend (`references/generic-design-signs.md` and `references/improve-existing-screen.md`) did not have the standard reference form, so a pinned copy could not pass the strict check. They were repaired at the source in Skilled and landed on main as 01946d214265d281aacbba4d8f40eb8df0d811f1. Both hubs pin that commit
 - Move the present content of each skill into sk-code-app with git mv and keep the folder names and the skill names
 - Add `scripts/repin-frontend.sh` and `scripts/frontend-pin.json` to each hub so the sk-code-frontend copy stays pinned to a Skilled commit
 - Give the files outside each skill that name a path inside the moving content the new path
@@ -144,7 +145,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-008 | The hub root keeps SKILL.md (routing only), ROUTER.md, README.md, graph-metadata.json with its surface_detection block, the changelog and manual-testing-playbook, and gains mode-registry.json, hub-router.json and description.json | `ls sk-code--skilled-transcriber/SKILL.md sk-code--skilled-transcriber/ROUTER.md sk-code--skilled-transcriber/README.md sk-code--skilled-transcriber/graph-metadata.json sk-code--skilled-transcriber/mode-registry.json sk-code--skilled-transcriber/hub-router.json sk-code--skilled-transcriber/description.json` exits 0 and the same list for `sk-code--holyarrs` exits 0 |
+| REQ-008 | The hub root keeps SKILL.md (routing only), ROUTER.md, README.md, graph-metadata.json with its surface_detection block, the changelog, manual-testing-playbook, leaf-manifest.json and scripts/ with repin-frontend.sh and frontend-pin.json, and gains mode-registry.json, hub-router.json and description.json. In HolyArrs the root also keeps file-labels.json and references/feature-catalog | `ls sk-code--skilled-transcriber/SKILL.md sk-code--skilled-transcriber/ROUTER.md sk-code--skilled-transcriber/README.md sk-code--skilled-transcriber/graph-metadata.json sk-code--skilled-transcriber/leaf-manifest.json sk-code--skilled-transcriber/mode-registry.json sk-code--skilled-transcriber/hub-router.json sk-code--skilled-transcriber/description.json sk-code--skilled-transcriber/scripts/repin-frontend.sh sk-code--skilled-transcriber/scripts/frontend-pin.json` exits 0 and the same list for `sk-code--holyarrs` exits 0, plus `ls sk-code--holyarrs/file-labels.json sk-code--holyarrs/references/feature-catalog` exits 0 in HolyArrs |
 | REQ-009 | The transcriber router tests pass on the hub layout | `python3 scripts/checks/test_design_skill_router.py` exits 0 in the transcriber repository and `swift test --filter DesignSkillRouterTests` run in `app/native` exits 0 |
 | REQ-010 | The HolyArrs skill check passes for the hub | `bash fork/check-skills.sh sk-code--holyarrs` exits 0 in the HolyArrs repository |
 | REQ-011 | The files outside each skill that name a path inside the moving content get the new path. 42 files outside the skill name the transcriber folder and 12 name the HolyArrs folder, not counting the historical records in specs, changelogs, meeting notes, docs and releases. Measured today: 26 transcriber files name an assets/ path and 10 name a references/ path, and those paths move to sk-code-app | `git grep -l "sk-code--skilled-transcriber/sk-code-app" \| grep -v "^sk-code--skilled-transcriber/"` prints the updated files in the transcriber repository and the same grep with `sk-code--holyarrs/sk-code-app` prints the updated files in the HolyArrs repository. Both greps print nothing today |
@@ -179,7 +180,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- With which command does one request replay against the router of a project hub? UNKNOWN: no replay command is named for these hubs. The transcriber router tests simulate the routing themselves and read the folder.
+- With which command does one request replay against the router of a project hub? Answered: routeSkillResources in `.skilled/skills/sk-code/sk-code-skilled/assets/scripts/router-replay-lib.cjs` replays one request against a hub. It takes the hub root and the request text. Run from the repository root: `node -e 'const {routeSkillResources}=require("./.skilled/skills/sk-code/sk-code-skilled/assets/scripts/router-replay-lib.cjs"); const r=routeSkillResources({skillRoot:"sk-code--holyarrs",taskText:"add a migration"}); console.log(JSON.stringify(r.routeTelemetry.workflowMode))'` prints the selected mode. Measured in both hubs: "improve the design of the About page" and "make the About screen look less generic" pick sk-code-frontend only, "add a migration" picks sk-code-app in HolyArrs and selects no mode in the transcriber, and "fix the crash on the about page" does not pick sk-code-frontend in either hub.
 <!-- /ANCHOR:questions -->
 
 ---
