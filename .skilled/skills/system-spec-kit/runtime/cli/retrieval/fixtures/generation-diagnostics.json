@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 30,
     "missing-frontmatter": 6522,
-    "ok": 23028,
+    "ok": 23036,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31154,
+  "documentsScanned": 31162,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "dc2f2454bcf2b94d6ac37ce0653f911f73f61a9c1d3f6ae28b2d92e877111a72",
+  "manifestHash": "5ba69c497281842ab36c61fc73e5d9f823f03927d880f50bb513ba2ce27e402a",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50712,
+      "ok": 50719,
       "prose-sentence": 24,
       "single-token": 158,
       "stop-word-only": 1,
@@ -55315,6 +55315,10 @@
     },
     {
       "path": "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch",
       "reason": "excluded directory"
     },
     {

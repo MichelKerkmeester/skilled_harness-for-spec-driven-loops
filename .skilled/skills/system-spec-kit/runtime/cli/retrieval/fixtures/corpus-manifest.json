@@ -1,5 +1,5 @@
 {
-  "corpusHash": "90f0d0d1de8d68fab0156dc094ff7ec537873dcfdff713d6f852e604a7c22f89",
+  "corpusHash": "98dd4e2ef9c645bf3cd81698d16ec85c9e8c715c6dca73e060d5b563cb5fccef",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -21,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31154,
+  "includedPathCount": 31162,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -12842,6 +12842,14 @@
     "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/plan.md",
     "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/spec.md",
     "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/tasks.md",
+    "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/goal.md",
+    "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/implementation-summary.md",
+    "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/loop.md",
+    "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/plan.md",
+    "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/spec.md",
+    "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/tasks.md",
+    "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/goal.md",
+    "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/spec.md",
     "specs/sk-code/verification-guards/001-code-conformance-alignment/001-conformance-rulings-and-gate-repair/decision-record.md",
     "specs/sk-code/verification-guards/001-code-conformance-alignment/001-conformance-rulings-and-gate-repair/frozen-directory-manifest.md",
     "specs/sk-code/verification-guards/001-code-conformance-alignment/001-conformance-rulings-and-gate-repair/implementation-summary.md",
@@ -31179,7 +31187,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "dc2f2454bcf2b94d6ac37ce0653f911f73f61a9c1d3f6ae28b2d92e877111a72",
+  "manifestHash": "5ba69c497281842ab36c61fc73e5d9f823f03927d880f50bb513ba2ce27e402a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -36099,6 +36107,10 @@
     },
     {
       "path": "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch",
       "reason": "excluded directory"
     },
     {

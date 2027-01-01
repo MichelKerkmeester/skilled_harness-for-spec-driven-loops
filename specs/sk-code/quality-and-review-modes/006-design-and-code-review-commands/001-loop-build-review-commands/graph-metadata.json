@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands",
+  "spec_folder": "sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands",
+  "parent_id": "sk-code/quality-and-review-modes/006-design-and-code-review-commands",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "loop build review commands",
+      "phase 1 loop build review commands",
+      "loop build review commands plan",
+      "loop build review commands tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "loop build review commands implementation summary"
+    ],
+    "key_topics": [
+      "loop",
+      "review",
+      "commands",
+      "phase",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "There is a review agent and no command that starts it outside the orchestrator and the ship or workflow paths",
+    "created_at": "2027-01-01T18:20:49Z",
+    "last_save_at": "2027-01-01T19:02:08.745Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f39cf43ac9586c8271cd900c9f633c17b335326bfefb04607b9bb35234f83dea",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "33e5489abcc705f6cb60d2d1b598875ba846a2a4c73a003cd6b69f0888d9cea1",
+      "plan.md": "7bed0c0367dab5f4b114318b67c2c6c359afcb704f00b522f2ad10163af5293a",
+      "tasks.md": "7d4ea1f66d7a702295e325151139d5b196dc7f578886adedf4188001e0029200",
+      "implementation-summary.md": "e3f3457f8476855bfbf7da1362fe9ac50bcde33cc63dd9b91a21c38e3fb20f4d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "dc2f2454bcf2b94d6ac37ce0653f911f73f61a9c1d3f6ae28b2d92e877111a72",
+  "manifestHash": "5ba69c497281842ab36c61fc73e5d9f823f03927d880f50bb513ba2ce27e402a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -20376,6 +20376,9 @@
     ],
     "build release notes": [
       "build release notes"
+    ],
+    "build review commands loop": [
+      "build review commands loop"
     ],
     "build the advisor skill graph database when provisioning": [
       "build the advisor skill graph database when provisioning"
@@ -45040,6 +45043,9 @@
     ],
     "design agent decide path": [
       "design agent decide path"
+    ],
+    "design and code review commands phase parent spec": [
+      "design and code review commands phase parent spec"
     ],
     "design authored remediation": [
       "design authored remediation"
@@ -72495,6 +72501,18 @@
     "loop build and landing tasks": [
       "loop build and landing tasks"
     ],
+    "loop build review commands": [
+      "loop build review commands"
+    ],
+    "loop build review commands implementation summary": [
+      "loop build review commands implementation summary"
+    ],
+    "loop build review commands plan": [
+      "loop build review commands plan"
+    ],
+    "loop build review commands tasks": [
+      "loop build review commands tasks"
+    ],
     "loop cap grammar": [
       "loop cap grammar"
     ],
@@ -90426,6 +90444,9 @@
     ],
     "phase 1 lookup reach": [
       "phase 1 lookup reach"
+    ],
+    "phase 1 loop build review commands": [
+      "phase 1 loop build review commands"
     ],
     "phase 1 loop verify review gate": [
       "phase 1 loop verify review gate"

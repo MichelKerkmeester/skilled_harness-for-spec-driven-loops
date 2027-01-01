@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-code/quality-and-review-modes/006-design-and-code-review-commands",
+  "spec_folder": "sk-code/quality-and-review-modes/006-design-and-code-review-commands",
+  "parent_id": "sk-code/quality-and-review-modes",
+  "children_ids": [
+    "sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design and code review commands phase parent spec",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "design",
+      "code",
+      "review",
+      "commands",
+      "phase",
+      "parent",
+      "spec",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "important",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "001-loop-build-review-commands/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "Skilled has a review agent and a design agent",
+    "created_at": "2027-01-01T18:20:49Z",
+    "last_save_at": "2027-01-01T19:02:05.063Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:44ba8fc0d5029de32abf312e55bbc1f6ecf6690ec573c085ed4baba572385f45",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "19eb45fa8cfb3e2f6642e332d22cb3ecadd31cd6c73f793d9c1166a3c28dfcf8"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

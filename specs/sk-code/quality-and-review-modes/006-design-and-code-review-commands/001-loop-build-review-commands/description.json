@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands",
+  "description": "Phase 1: loop-build-review-commands",
+  "keywords": [
+    "phase",
+    "loop-build-review-commands"
+  ],
+  "lastUpdated": "2027-01-01T18:20:49.842Z",
+  "specId": "001",
+  "folderSlug": "loop-build-review-commands",
+  "parentChain": [
+    "sk-code",
+    "quality-and-review-modes",
+    "006-design-and-code-review-commands"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

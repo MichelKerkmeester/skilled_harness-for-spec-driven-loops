@@ -1,5 +1,5 @@
 {
-  "manifestHash": "dc2f2454bcf2b94d6ac37ce0653f911f73f61a9c1d3f6ae28b2d92e877111a72",
+  "manifestHash": "5ba69c497281842ab36c61fc73e5d9f823f03927d880f50bb513ba2ce27e402a",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -1671,6 +1671,7 @@
     "12d0a78bc3": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/005-vestigial-embedding-readiness-gate-removal/plan.md",
     "12d140a3ac": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/013-comprehensive-audit-remediation/006-catalog-playbook-accuracy/implementation-summary.md",
     "12d272b10b": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/006-derived-metadata-repair-tool/implementation-summary.md",
+    "12d4eb9ea6": "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/plan.md",
     "12da025e53": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/004-legacy-and-superseded-removal/spec.md",
     "12dc0dfc3d": "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/006-fork-and-improve-deep-pi/003-live-verification-and-closeout/spec.md",
     "12ddc263d0": "specs/sk-doc/doc-validation-tooling/002-readme-validation-debt/001-repo-doc-debt/004-benchmark-report-readmes/implementation-summary.md",
@@ -3217,6 +3218,7 @@
     "2431a6a78f": "specs/agents/007-agent-alignment-follow-ups/032-traceability-reserve-iteration/spec.md",
     "2432da8b58": "specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/010-verification-and-closeout/tasks.md",
     "2435e345b9": "specs/system-skilled-bots/014-bots-server-hosting/024-server-disk-care/spec.md",
+    "243b150ee0": "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/goal.md",
     "243e52508d": "specs/system-speckit/spec-authoring-and-continuity/007-speckit-command-gates-step-order-drift/009-resume-contract-owned-assets/implementation-summary.md",
     "243f201eba": "specs/hooks-plugins-extensions/retrieval-integrations/001-sweet-search-integration/004-total-candidate-count/goal.md",
     "243f94a266": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/004-command-meaning-matching/implementation-summary.md",
@@ -7840,6 +7842,7 @@
     "567954a461": "specs/hooks-plugins-extensions/directive-lifecycle/001-injection-bloat-reduction/002-opencode-route-line-bounding/spec.md",
     "568153e02d": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode/implementation-summary.md",
     "5682586ceb": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/014-commands-readmes-and-copies/acceptance-criteria.md",
+    "5684559a02": "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/goal.md",
     "5684a1ab65": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/011-route-receipts-build/spec.md",
     "568cf9101e": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/017-memory-database-decommission/004-grep-convention-doc-retrofit/tasks.md",
     "568e09cd32": "specs/hooks-plugins-extensions/retrieval-integrations/001-sweet-search-integration/spec.md",
@@ -8083,6 +8086,7 @@
     "59c0bfad88": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/025-readme-architecture-diagrams-topology/tasks.md",
     "59c0cac34e": "specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/001-trust-gates/spec.md",
     "59c1cf1e62": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/000-release-cleanup/000-spec-tree-consolidation/implementation-summary.md",
+    "59c24e8961": "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/implementation-summary.md",
     "59c56ad8c8": "specs/sk-design/md-generator/003-remove-style-database/tasks.md",
     "59c7ceb345": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/spec.md",
     "59c9b609ca": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-022-009-cascade-thresholds-env-driven.md",
@@ -11943,6 +11947,7 @@
     "8466423f0b": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/010-embedder-sidecar-execution/plan.md",
     "8466832378": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/005-review-output-additions/tasks.md",
     "8468508689": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/001-pointer-target-size/acceptance-criteria.md",
+    "846a00f7f8": "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/loop.md",
     "846b5aa651": "specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/goal.md",
     "8471357139": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/009-sk-code-opencode-alignment/plan.md",
     "847148b746": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/029-surface-setup-build/spec.md",
@@ -15863,6 +15868,7 @@
     "afa2a852a6": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/references/feature-catalog/feature-catalog.md",
     "afa34d40c3": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/010-round-three-remediation/001-shared-and-hub-docs/goal.md",
     "afa528ecb8": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/010-goal-ending-carry/tasks.md",
+    "afa5ffd872": "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/spec.md",
     "afa822cc9b": "specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/tasks.md",
     "afad85a51f": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/011-advisor-import-and-ollama-consolidation/goal.md",
     "afadba22e4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/006-operator-tooling/changelog-006-005-worktree-per-session-automation.md",
@@ -16842,6 +16848,7 @@
     "ba7698bdd4": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check/evidence/stall-report.md",
     "ba7a77e752": ".skilled/skills/sk-git/references/worktree-workflows.md",
     "ba7d0a5f19": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/005-deep-review-remediation/implementation-summary.md",
+    "ba7eb6a91a": "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/tasks.md",
     "ba8153a8c9": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/018-vibe-compaction-context/plan.md",
     "ba842e20b2": ".skilled/skills/system-skilled-doctor/changelog/v1.3.1.0.md",
     "ba8621e6c7": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/plan.md",
@@ -22845,6 +22852,7 @@
     "fd3884163d": "specs/commands/002-doctor-audit-and-fixes/007-main-ci-repairs/spec.md",
     "fd3a9c4c1c": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/009-reference-rewrite/implementation-summary.md",
     "fd3d12e1a2": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/020-fix-investigation-deferred-p2s-for-behavior-and-api-changes/002-fix-deferred-p2s-for-env-and-config-behavior/spec.md",
+    "fd3d8b9e55": "specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/spec.md",
     "fd429b357b": "specs/system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers/goal.md",
     "fd479a80f0": "specs/sk-design/hub-and-global/021-deprecate-fundamentals/004-review-remediation/plan.md",
     "fd49a2471e": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/061-worktree-build-provisioning/tasks.md",
@@ -44228,6 +44236,9 @@
     "build release notes": [
       "06f02b9a72"
     ],
+    "build review commands loop": [
+      "846a00f7f8"
+    ],
     "build the advisor skill graph database when provisioning": [
       "5b0385a9dc"
     ],
@@ -58040,6 +58051,7 @@
       "22d2926275",
       "2302895efe",
       "231753754e",
+      "243b150ee0",
       "243f201eba",
       "253be86cc8",
       "256b4c7a72",
@@ -58174,6 +58186,7 @@
       "56258079c8",
       "5652887184",
       "5665e5c531",
+      "5684559a02",
       "56a43f099d",
       "56fbaa151e",
       "570a1420a9",
@@ -70548,6 +70561,9 @@
     "design agent decide path": [
       "2f180108d6"
     ],
+    "design and code review commands phase parent spec": [
+      "fd3d8b9e55"
+    ],
     "design authored remediation": [
       "6f9b16fbad"
     ],
@@ -75841,6 +75857,7 @@
       "22d2926275",
       "2302895efe",
       "231753754e",
+      "243b150ee0",
       "243f201eba",
       "253be86cc8",
       "256b4c7a72",
@@ -75977,6 +75994,7 @@
       "56258079c8",
       "5652887184",
       "5665e5c531",
+      "5684559a02",
       "56a43f099d",
       "56fbaa151e",
       "570a1420a9",
@@ -87915,6 +87933,7 @@
       "22ba77ba7f",
       "22d2926275",
       "231753754e",
+      "243b150ee0",
       "243f201eba",
       "253be86cc8",
       "256b4c7a72",
@@ -88043,6 +88062,7 @@
       "56258079c8",
       "5652887184",
       "5665e5c531",
+      "5684559a02",
       "56a43f099d",
       "56fbaa151e",
       "570a1420a9",
@@ -100781,6 +100801,18 @@
     "loop build and landing tasks": [
       "635961cb5b",
       "f5afb27ff5"
+    ],
+    "loop build review commands": [
+      "afa5ffd872"
+    ],
+    "loop build review commands implementation summary": [
+      "59c24e8961"
+    ],
+    "loop build review commands plan": [
+      "12d4eb9ea6"
+    ],
+    "loop build review commands tasks": [
+      "ba7eb6a91a"
     ],
     "loop cap grammar": [
       "728ccbad3d"
@@ -117137,6 +117169,7 @@
       "22d2926275",
       "2302895efe",
       "231753754e",
+      "243b150ee0",
       "243f201eba",
       "253be86cc8",
       "256b4c7a72",
@@ -117274,6 +117307,7 @@
       "56258079c8",
       "5652887184",
       "5665e5c531",
+      "5684559a02",
       "56a43f099d",
       "56fbaa151e",
       "570a1420a9",
@@ -120160,6 +120194,9 @@
     ],
     "phase 1 lookup reach": [
       "214b93487f"
+    ],
+    "phase 1 loop build review commands": [
+      "afa5ffd872"
     ],
     "phase 1 loop verify review gate": [
       "5f1aa302bd"
