@@ -2,9 +2,9 @@
 
 Small labels for a state, a file, a count or a group.
 
-![Tags](./tag.png)
+## 1. OVERVIEW
 
-## Overview
+![Tags](./tag.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ Small labels for a state, a file, a count or a group.
 | Code | [`tag.css`](./tag.css), [`tag.js`](./tag.js) |
 | Text | `--t-xs`, 11 px |
 
-## When to use it
+---
+
+## 2. WHEN TO USE IT
 
 ### Use it for
 
@@ -24,7 +26,9 @@ Small labels for a state, a file, a count or a group.
 
 - The state as a sign: [Icons](../icon/README.md).
 
-## Anatomy
+---
+
+## 3. ANATOMY
 
 | Slot | Holds | Class |
 |---|---|---|
@@ -33,7 +37,9 @@ Small labels for a state, a file, a count or a group.
 | Count | A number | `.count` |
 | Kicker | The group above a title | `.kicker` |
 
-## States
+---
+
+## 4. STATES
 
 | State | What changes |
 |---|---|
@@ -41,21 +47,29 @@ Small labels for a state, a file, a count or a group.
 | Next item | The tag reads `Do this next` |
 | Any other state | The tag gives the word of the state |
 
-## Behaviour
+---
+
+## 5. BEHAVIOUR
 
 - A card shows a tag only in trouble and on the next item. The lane says the rest.
 
-## Keyboard and screen reader
+---
+
+## 6. KEYBOARD AND SCREEN READER
 
 - The words are read as plain text.
 
-## Functions
+---
+
+## 7. FUNCTIONS
 
 | Function | Gives |
 |---|---|
 | `stateTag` | The state tag of an item |
 
-## Where it is used
+---
+
+## 8. WHERE IT IS USED
 
 - [Card](../../molecules/card/README.md)
 - [Line](../../molecules/line/README.md)

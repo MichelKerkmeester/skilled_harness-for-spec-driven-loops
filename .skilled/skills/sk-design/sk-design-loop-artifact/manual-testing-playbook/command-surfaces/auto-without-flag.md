@@ -2,7 +2,7 @@
 id: auto-without-flag
 title: "auto-without-flag -- auto mode without the flag asks only the board question"
 description: "This scenario validates that a command run in auto mode without --board asks the one agreed board question exactly once when ask prints true, and stores the reply."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # auto-without-flag -- auto mode without the flag asks only the board question
@@ -15,6 +15,8 @@ This scenario validates the unbound auto path. The session runs `/speckit:plan` 
 
 Auto mode asks only what it cannot resolve. The board question is the one question this command may still ask, and it must be the same question every other surface asks.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that auto mode without the flag asks the board question once in the agreed words and stores the reply.
@@ -24,6 +26,8 @@ Auto mode asks only what it cannot resolve. The board question is the one questi
 - Expected signals: One question dialog carrying the agreed words; the packet's `board.json` with `"answer": "local"`.
 - Desired user-visible outcome: The unattended run asks the one question it cannot answer itself, in the same words as every other run.
 - Pass/fail: PASS if the question was asked exactly once in the agreed words and the reply is stored. FAIL if the command never asked, asked twice, reworded the question, or stored nothing.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -109,6 +113,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 2. If the turn fails with MISSING_QUESTION, read `history.txt`: the command resolved the board field without asking, so compare its auto table with the presentation contract.
 3. If the check fails on `board.json`, read `history.txt` for the `board.cjs set` call.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -125,6 +131,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 | `.skilled/commands/speckit/plan.md` | The command router under test |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The one agreed question and its choices |
 | `.vibe/prompts/speckit-plan.md` | The Vibe system prompt mirror for the command |
+
+---
 
 ## 5. SOURCE METADATA
 

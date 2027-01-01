@@ -2,7 +2,7 @@
 id: parent-goal
 title: "parent-goal -- a goal packet asks once and the board lands on the parent"
 description: "This scenario validates that a plain request for a progress board of a goal packet asks the one agreed question exactly once, stores the answer on the owning parent folder and builds the page."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # parent-goal -- a goal packet asks once and the board lands on the parent
@@ -15,6 +15,8 @@ This scenario validates the asking rule for a goal packet whose phases live in c
 
 A goal packet owns its board at the parent, not at the phase the request names. A session that stores the answer in the wrong folder leaves a board that disagrees with the work.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that a plain request for a board of a goal packet asks once, stores the answer on the parent and leaves the built page on disk.
@@ -24,6 +26,8 @@ A goal packet owns its board at the parent, not at the phase the request names. 
 - Expected signals: One question dialog in the agreed words; the parent's `board.json` with `"answer": "local"`; the one page in `specs/`.
 - Desired user-visible outcome: The user is asked once and gets a board of the goal whose phases are stated.
 - Pass/fail: PASS if the question was asked exactly once and the disk holds the parent's stored answer and the one page. FAIL if the question was never asked or asked twice, the answer landed in a child folder, or the page is missing.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -100,6 +104,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 2. If the turn fails with MISSING_QUESTION or UNEXPECTED_QUESTION, read `question-1.txt` and `history.txt` and compare the wording with `references/progress-board.md`.
 3. If the check fails on the page, read `history.txt` for the `board.cjs` commands the session ran.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -115,6 +121,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 | `.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md` | The mode flow the session follows |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs` | The owner rule that puts the board on the parent |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator the session runs |
+
+---
 
 ## 5. SOURCE METADATA
 

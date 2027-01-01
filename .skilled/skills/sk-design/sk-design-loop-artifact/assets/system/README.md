@@ -2,9 +2,9 @@
 
 The sources of the progress board. The generator joins them into one page.
 
-![The board view](./pages/board/board.png)
+## 1. OVERVIEW
 
-## Overview
+![The board view](./pages/board/board.png)
 
 | I want to see | Open |
 |---|---|
@@ -19,19 +19,25 @@ The sources of the progress board. The generator joins them into one page.
 | What only the previews use | [Preview sources](./preview/README.md) |
 | The rules of the look | [`DESIGN.md`](../../DESIGN.md) |
 
-## What a folder holds
+---
+
+## 2. WHAT A FOLDER HOLDS
 
 - A part has its `.css`, its `.js` when it draws something, its README and its pictures.
 - Folder, files and main picture share one name, such as `atoms/icon/icon.css`.
 - A view also has a picture in light and one on a phone.
 - `shell.html.tmpl` is the frame the generator fills.
 
-## Rules
+---
+
+## 3. RULES
 
 - A layer uses the layers before it: tokens, atoms, molecules, organisms, pages.
 - `scripts/lib/page.cjs` lists every file in the order the page reads it.
 - The joined page drops comments and indentation, so write them for the reader.
 
-## After a change
+---
+
+## 4. AFTER A CHANGE
 
 Follow [`assets/README.md`](../README.md). A test fails when a folder has no README or no picture, or when a README leaves out a function.

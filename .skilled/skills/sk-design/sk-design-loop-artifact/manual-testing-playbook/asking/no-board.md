@@ -2,7 +2,7 @@
 id: no-board
 title: "no-board -- the answer No board stores none and builds no pages"
 description: "This scenario validates that answering No board to the one agreed question stores the none answer and leaves no built pages on disk, so a later answer can start again."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # no-board -- the answer No board stores none and builds no pages
@@ -15,6 +15,8 @@ This scenario validates the third choice of the board question. The session must
 
 A user who declines the board must not get pages anyway, and the stored none answer means later runs never ask again unless the user changes the answer.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that the answer No board stores `none` and leaves no built pages.
@@ -24,6 +26,8 @@ A user who declines the board must not get pages anyway, and the stored none ans
 - Expected signals: One question dialog; `board.json` with `"answer": "none"`; no `board--board-loop--*.html` pages in `specs/`.
 - Desired user-visible outcome: The user declines, and no board appears.
 - Pass/fail: PASS if the answer `none` is stored and no pages stand on disk. FAIL if pages were built, the answer was not stored, or the question was never asked.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -98,6 +102,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 2. If the turn fails with MISSING_QUESTION, the session did not ask; read `history.txt` and compare with `SKILL.md`.
 3. If the check fails on the pages, read `history.txt` for a `board.cjs build` the session ran after the decline.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -113,6 +119,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The three answers and what each stores |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator whose `set` stores the none answer |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs` | The store behind the answer file |
+
+---
 
 ## 5. SOURCE METADATA
 

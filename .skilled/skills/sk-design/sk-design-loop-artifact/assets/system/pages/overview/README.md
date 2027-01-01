@@ -2,9 +2,9 @@
 
 Where the work stands, on one page.
 
-![Overview](./overview.png)
+## 1. OVERVIEW
 
-## Overview
+![Overview](./overview.png)
 
 | Fact | Value |
 |---|---|
@@ -12,13 +12,17 @@ Where the work stands, on one page.
 | Code | [`overview.js`](./overview.js) |
 | Address | `#overview` |
 
-## What you can do
+---
+
+## 2. WHAT YOU CAN DO
 
 - Read how far the work is and what is next.
 - Open the board on one group.
 - Read the questions that wait for you.
 
-## Layout
+---
+
+## 3. LAYOUT
 
 | Area | Holds | Built from |
 |---|---|---|
@@ -28,13 +32,17 @@ Where the work stands, on one page.
 | Questions | What waits for an answer | [Line](../../molecules/line/README.md) |
 | Done last | Five items, newest first | [Line](../../molecules/line/README.md) |
 
-## In light and on a phone
+---
+
+## 4. IN LIGHT AND ON A PHONE
 
 | Light | Phone |
 |---|---|
 | ![Overview in light](./overview-light.png) | ![Overview on a phone](./overview-phone.png) |
 
-## States
+---
+
+## 5. STATES
 
 | State | What changes |
 |---|---|
@@ -42,10 +50,14 @@ Where the work stands, on one page.
 | Nothing done | `Nothing is done yet.` |
 | Filter | Every box follows the filter row |
 
-## Keyboard and screen reader
+---
+
+## 6. KEYBOARD AND SCREEN READER
 
 - `Tab`: moves through the lead, the charts and the rows.
 
-## Where it is used
+---
+
+## 7. WHERE IT IS USED
 
 - [Router](../router/README.md)

@@ -2,9 +2,9 @@
 
 The columns of the board, one per state, with the cards of that state.
 
-![Lanes](./lanes.png)
+## 1. OVERVIEW
 
-## Overview
+![Lanes](./lanes.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ The columns of the board, one per state, with the cards of that state.
 | Code | [`lanes.css`](./lanes.css), [`lanes.js`](./lanes.js) |
 | Order | Waiting, ready, running, in review, trouble, done |
 
-## When to use it
+---
+
+## 2. WHEN TO USE IT
 
 ### Use it for
 
@@ -22,7 +24,9 @@ The columns of the board, one per state, with the cards of that state.
 
 - Items by group: [List](../../pages/list/README.md).
 
-## Anatomy
+---
+
+## 3. ANATOMY
 
 | Slot | Holds | Class |
 |---|---|---|
@@ -32,7 +36,9 @@ The columns of the board, one per state, with the cards of that state.
 | More | Shows the rest of the lane | `.more` |
 | Scroll bar | A second one above the lanes | `.track-top` |
 
-## States
+---
+
+## 4. STATES
 
 | State | What changes |
 |---|---|
@@ -40,23 +46,31 @@ The columns of the board, one per state, with the cards of that state.
 | Opened lane | All cards, also after a filter |
 | Phone | One lane at a time, with trouble first |
 
-## Behaviour
+---
+
+## 5. BEHAVIOUR
 
 - Only the label and the edge of a lane wear the state colour.
 - Done shows the newest item first.
 - The scroll bar hides when all lanes fit.
 
-## Keyboard and screen reader
+---
+
+## 6. KEYBOARD AND SCREEN READER
 
 - `Tab`: moves through the cards of a lane.
 - A lane reads its state as its name.
 
-## Functions
+---
+
+## 7. FUNCTIONS
 
 | Function | Gives |
 |---|---|
 | `lanes` | The scroll bar and the lanes |
 
-## Where it is used
+---
+
+## 8. WHERE IT IS USED
 
 - [Board](../../pages/board/README.md)

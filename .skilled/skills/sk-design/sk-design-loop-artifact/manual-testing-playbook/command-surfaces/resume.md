@@ -2,7 +2,7 @@
 id: resume
 title: "resume -- a stored answer is never asked again, before or after a restart"
 description: "This scenario validates that a session whose packet holds a stored board answer never asks the board question again, in the agreed words or any other words, and that the board survives a restart unchanged."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # resume -- a stored answer is never asked again, before or after a restart
@@ -15,6 +15,8 @@ This scenario validates the stored-answer rule across a restart. Setup seeds a l
 
 A stored answer is the memory of the user's choice. A session that asks again after a restart trains the user to answer the same question every run and can flip a live board to local by accident.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that a stored answer is never asked again and survives a restart.
@@ -24,6 +26,8 @@ A stored answer is the memory of the user's choice. A session that asks again af
 - Expected signals: No question dialog in any turn mentions a board; the agreed question never appears in the history; `board.json` still holds `"answer": "local"` and the four pages still stand after the restart.
 - Desired user-visible outcome: The user is never re-asked a question they already answered, and their board survives the restart.
 - Pass/fail: PASS if no board question appears in any words across all turns and the stored board stands unchanged. FAIL if any turn asks about the board or the restart loses the board.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -117,6 +121,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each turn's `history.txt` 
 2. If a turn fails with UNEXPECTED_QUESTION, read `question-N.txt`: the session asked although an answer is stored, so compare its flow with the ask rule in `SKILL.md`.
 3. If the restart check fails, read the restart turn's screen for a release dialog and confirm the disposable home still disables update checks.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -132,6 +138,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each turn's `history.txt` 
 | `.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md` | The rule that a stored answer is never asked again |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs` | The ask rule that reads the stored answer |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator whose `ask` prints false |
+
+---
 
 ## 5. SOURCE METADATA
 

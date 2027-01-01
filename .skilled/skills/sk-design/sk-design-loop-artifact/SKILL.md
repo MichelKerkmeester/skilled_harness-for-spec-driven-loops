@@ -17,13 +17,13 @@ Keyword triggers: `progress board`, `progress board for this loop`, `make a prog
 
 ---
 
-## WHEN TO USE
+## 1. WHEN TO USE
 
 Use this skill when a person wants the state of a packet, a loop or a goal as a board. The board groups items by state, shows the open boxes of a done item and names the agents of a phase.
 
 ---
 
-## SMART ROUTING
+## 2. SMART ROUTING
 
 Route here when the request names a progress board, goal phases or the board's look. Route away for a chart, a diagram or a design reference.
 
@@ -31,13 +31,13 @@ Route here when the request names a progress board, goal phases or the board's l
 
 ---
 
-## HOW IT WORKS
+## 3. HOW IT WORKS
 
 `show` reads the packet files, checks them and builds the board. Five views stand on one page: Overview, Board, List, Graph and Decisions. A done item with open boxes shows how many are still open. A lone packet is its own item. The page stands in the specs folder or the folder `--out` names.
 
 ---
 
-## RULES
+## 4. RULES
 
 - ALWAYS run the command of this skill. Never hand-build a board page.
 - NEVER edit a built page by hand. Change the packet and run `show` again.
@@ -49,7 +49,7 @@ Route here when the request names a progress board, goal phases or the board's l
 
 ---
 
-## REFERENCES
+## 5. REFERENCES
 
 - [references/progress-board.md](references/progress-board.md) - the question and the handover line.
 - [references/command-reference.md](references/command-reference.md) - the options of each command.

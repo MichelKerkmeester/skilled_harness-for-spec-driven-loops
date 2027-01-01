@@ -2,12 +2,14 @@
 
 A few atoms joined into one card or one row.
 
-## Overview
+## 1. OVERVIEW
 
 - A molecule draws one item or one question.
 - A molecule uses atoms and tokens.
 
-## Parts
+---
+
+## 2. PARTS
 
 ### [Card](./card/README.md)
 

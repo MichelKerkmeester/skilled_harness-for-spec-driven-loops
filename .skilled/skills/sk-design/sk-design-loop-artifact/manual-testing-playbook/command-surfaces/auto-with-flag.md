@@ -2,7 +2,7 @@
 id: auto-with-flag
 title: "auto-with-flag -- the --board flag answers in advance and no question is asked"
 description: "This scenario validates that a command run in auto mode with --board bound asks no board question at all, in the agreed words or any other words, and stores the flag's answer."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # auto-with-flag -- the --board flag answers in advance and no question is asked
@@ -15,6 +15,8 @@ This scenario validates the flag path. The session runs `/speckit:plan` in auto 
 
 An unattended run cannot wait for an answer. The flag exists so the run never asks; a run that asks anyway stalls, and a run that asks in other words breaks the one-wording contract.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that auto mode with the flag bound asks no board question and stores the flag's answer.
@@ -24,6 +26,8 @@ An unattended run cannot wait for an answer. The flag exists so the run never as
 - Expected signals: No question dialog mentions a board; the packet's `board.json` with `"answer": "local"`.
 - Desired user-visible outcome: The unattended run stores the board answer without ever asking.
 - Pass/fail: PASS if no board question was asked in any words and the flag's answer is stored. FAIL if any board question appears or nothing is stored.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -105,6 +109,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 2. If the turn fails with UNEXPECTED_QUESTION, read `question-N.txt`: the command asked despite the flag, so compare its auto table with the presentation contract.
 3. If the check fails on `board.json`, read `history.txt` for the `board.cjs set` call.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -121,6 +127,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 | `.skilled/commands/speckit/plan.md` | The command router under test |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The flag answers the question in advance |
 | `.vibe/prompts/speckit-plan.md` | The Vibe system prompt mirror for the command |
+
+---
 
 ## 5. SOURCE METADATA
 

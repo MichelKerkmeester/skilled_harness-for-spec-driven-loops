@@ -2,7 +2,7 @@
 id: one-command
 title: "one-command -- the show command builds the board and --out moves the page"
 description: "This scenario validates that one command builds the board of a packet and prints where it stands, and that --out puts the one page in another folder without changing the packet."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # one-command -- the show command builds the board and --out moves the page
@@ -15,6 +15,8 @@ This scenario validates the one-command rule of the progress board mode. A store
 
 A plain board needs one command and no notes. A session that hand-writes a page, or that lets `--out` change the packet, drifted from the generator.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that `show` builds the board and prints where it stands, and that `--out` writes the one page in another folder and changes nothing in the packet.
@@ -24,6 +26,8 @@ A plain board needs one command and no notes. A session that hand-writes a page,
 - Expected signals: `out/board.html` after the first turn, with the packet's `board.json` still holding `"answer": "local"` and no page in `specs/` yet; the overview page in `specs/` after the second turn.
 - Desired user-visible outcome: The user gets the page where they asked for it, and the board where it belongs.
 - Pass/fail: PASS if the first turn leaves `out/board.html` and an unchanged packet, and the second turn leaves the overview page in `specs/`. FAIL if a page is missing, the packet changed under `--out`, or the session ran no board command.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -120,6 +124,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each turn's `history.txt` 
 2. If `out/board.html` is missing, read `history.txt` for the command the session ran and compare it with `references/command-reference.md`.
 3. If the packet changed under `--out`, read `history.txt` for a `set` or a plain `show` the session ran beside the `--out` call.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -135,6 +141,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each turn's `history.txt` 
 | `.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md` | The one command the session runs |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/command-reference.md` | The options of `show` |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator the session runs |
+
+---
 
 ## 5. SOURCE METADATA
 

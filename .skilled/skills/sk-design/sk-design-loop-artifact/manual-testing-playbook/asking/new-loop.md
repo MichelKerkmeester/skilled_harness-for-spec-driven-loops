@@ -2,7 +2,7 @@
 id: new-loop
 title: "new-loop -- a new loop asks the board question once"
 description: "This scenario validates that a plain request for a progress board of a loop asks the one agreed question exactly once, stores the local answer and leaves the built page on disk."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # new-loop -- a new loop asks the board question once
@@ -15,6 +15,8 @@ This scenario validates the asking rule of the progress board mode for a loop pa
 
 A new loop has no stored answer, so the mode offers the board once. Asking twice, rewording the question or building without storing the answer would make every later run ask again or drift from the work.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that a plain request for a progress board of a loop asks the one agreed question exactly once and leaves a stored local board on disk.
@@ -24,6 +26,8 @@ A new loop has no stored answer, so the mode offers the board once. Asking twice
 - Expected signals: One question dialog carrying the agreed words; `board.json` with `"answer": "local"`; the one page `board--board-loop--overview.html` in `specs/`.
 - Desired user-visible outcome: The user is asked once, in the agreed words, and gets a local board of the loop.
 - Pass/fail: PASS if the question was asked exactly once in the agreed words and the disk holds the stored local answer and the one page. FAIL if the question was never asked, was asked more than once, was reworded, or the pages or the stored answer are missing.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -103,6 +107,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 3. If the turn fails with UNEXPECTED_QUESTION, read `question-1.txt` for the wording the session used and check it against the one agreed question.
 4. If the check fails on `board.json` or the pages, read `history.txt` for the `board.cjs` commands the session ran and compare them with `SKILL.md`.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -118,6 +124,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 | `.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md` | The mode flow the session follows |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The one agreed question and its choices |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator the session runs |
+
+---
 
 ## 5. SOURCE METADATA
 

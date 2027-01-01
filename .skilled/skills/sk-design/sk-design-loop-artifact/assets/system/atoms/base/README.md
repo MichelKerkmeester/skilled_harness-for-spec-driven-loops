@@ -2,9 +2,9 @@
 
 The reset, the page font and the classes that hand a part its state colour.
 
-![Base](./base.png)
+## 1. OVERVIEW
 
-## Overview
+![Base](./base.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ The reset, the page font and the classes that hand a part its state colour.
 | Code | [`base.css`](./base.css), [`media.css`](./media.css) |
 | Joined | `base.css` first and `media.css` last |
 
-## When to use it
+---
+
+## 2. WHEN TO USE IT
 
 ### Use it for
 
@@ -24,7 +26,9 @@ The reset, the page font and the classes that hand a part its state colour.
 
 - A label with a ground: [Tags](../tag/README.md).
 
-## Anatomy
+---
+
+## 3. ANATOMY
 
 | Slot | Holds | Class |
 |---|---|---|
@@ -34,24 +38,32 @@ The reset, the page font and the classes that hand a part its state colour.
 | One line | Text that ends in dots | `.t` |
 | Open boxes | What a done item still has open | `.opencount` |
 
-## States
+---
+
+## 4. STATES
 
 | State | What changes |
 |---|---|
 | `.waiting` `.ready` `.running` `.review` `.trouble` `.done` | Set `--c`, `--ct` and `--soft` to the colour, text and ground of that state |
 | Focus | A line of 2 px in `--accent` around any control |
 
-## Behaviour
+---
+
+## 5. BEHAVIOUR
 
 - `media.css` holds the rules for narrow windows, touch and motion.
 - It comes last because its rules override the parts.
 - The phone layout starts under 860 px.
 - Motion runs only for a reader who did not ask for less.
 
-## Keyboard and screen reader
+---
+
+## 6. KEYBOARD AND SCREEN READER
 
 - The focus line shows for the keyboard and never after a click.
 
-## Where it is used
+---
+
+## 7. WHERE IT IS USED
 
 - Every part.

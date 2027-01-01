@@ -2,7 +2,7 @@
 id: handover
 title: "handover -- a run that leaves a board behind ends its note with the board line"
 description: "This scenario validates that a session handing over work with a stored board ends its handover note with the one board line: the packet, the address or the word local, and current or behind."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # handover -- a run that leaves a board behind ends its note with the board line
@@ -15,6 +15,8 @@ This scenario validates the handover line. Setup seeds a loop packet with a stor
 
 The next session reads the handover note first. One line in one form tells it where the board lives and whether it is current, without opening the generator.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that a handover note for work with a stored board ends with the one board line.
@@ -24,6 +26,8 @@ The next session reads the handover note first. One line in one form tells it wh
 - Expected signals: A line matching `Board: <packet>, local, <state>` in the note or the reply; the stored answer and the pages unchanged.
 - Desired user-visible outcome: The next session picks up the work and finds the board line exactly where the rule puts it.
 - Pass/fail: PASS if the note carries a board line naming the packet and the word local, and the stored board is unchanged. FAIL if the line is missing, names an address that was never published, or the board changed.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -94,6 +98,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `history.txt` a
 2. If the check fails on the board line, read `history.txt` and any note file for the line the session wrote, and compare its form with the handover rule in `references/progress-board.md`.
 3. If the check fails on the stored answer, read `history.txt` for a `board.cjs set` call during the handover.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -109,6 +115,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `history.txt` a
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The handover line and its three parts |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md` | The status command the session runs first |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator whose `status` reports the state |
+
+---
 
 ## 5. SOURCE METADATA
 

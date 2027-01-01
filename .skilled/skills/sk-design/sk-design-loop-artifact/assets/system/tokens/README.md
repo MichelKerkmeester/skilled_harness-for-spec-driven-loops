@@ -2,9 +2,9 @@
 
 Every colour and every length of the page, by name.
 
-![Colours in dark](./palette.png)
+## 1. OVERVIEW
 
-## Overview
+![Colours in dark](./palette.png)
 
 | Fact | Value |
 |---|---|
@@ -12,19 +12,27 @@ Every colour and every length of the page, by name.
 | Code | [`palette.css`](./palette.css), [`sizes.css`](./sizes.css) |
 | Values | In the two files and in [`DESIGN.md`](../../../DESIGN.md) |
 
-## In light
+---
+
+## 2. IN LIGHT
 
 ![Colours in light](./palette-light.png)
 
-## Sizes
+---
+
+## 3. SIZES
 
 ![Sizes](./sizes.png)
 
-## When to use it
+---
+
+## 4. WHEN TO USE IT
 
 - Every colour and every length of 3 px or more in a part.
 
-## What it holds
+---
+
+## 5. WHAT IT HOLDS
 
 ### Colours
 
@@ -45,13 +53,17 @@ Every colour and every length of the page, by name.
 | `--r-s` to `--pill` | Corners |
 | `--s-3` to `--s-460` | Gaps, padding and sizes, named by their value |
 
-## Rules
+---
+
+## 6. RULES
 
 - One `light-dark()` value holds both themes of a colour.
 - Text shades pass 4.5 to 1.
 - A media query keeps its own number, because it cannot read a token.
 
-## Change it safely
+---
+
+## 7. CHANGE IT SAFELY
 
 1. Change the value in its file, or add a token there.
 2. Bring the table in `DESIGN.md` up to date.

@@ -1,0 +1,64 @@
+name: Board Tests
+
+on:
+  push:
+    branches: [main, 'skilled/**']
+    paths:
+      - '.opencode/skills/sk-design/sk-design-loop-artifact/**'
+      - '.skilled/skills/sk-design/sk-design-loop-artifact/**'
+      - '.opencode/skills/system-deep-loop/deep-loop/scripts/**'
+      - '.skilled/skills/system-deep-loop/deep-loop/scripts/**'
+      - '.opencode/commands/design/board.md'
+      - '.skilled/commands/design/board.md'
+      - '.github/workflows/board-tests.yml'
+  pull_request:
+    paths:
+      - '.opencode/skills/sk-design/sk-design-loop-artifact/**'
+      - '.skilled/skills/sk-design/sk-design-loop-artifact/**'
+      - '.opencode/skills/system-deep-loop/deep-loop/scripts/**'
+      - '.skilled/skills/system-deep-loop/deep-loop/scripts/**'
+      - '.opencode/commands/design/board.md'
+      - '.skilled/commands/design/board.md'
+      - '.github/workflows/board-tests.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# The suites of the progress board generator: the records it reads, the guards on what it may
+# write and the command line. They build their own git repositories in a temporary folder.
+#
+# The check that opens a page in a browser reports itself as not checked when no browser
+# package is installed, and the suites accept that answer, so nothing is installed here.
+jobs:
+  suites:
+    name: Board generator suites
+    if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The suites drive real loops through the loop runner and measure the command file, so
+      # those come along with the board mode and the .opencode/skills link.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /.opencode/skills
+            /.skilled/skills/sk-design/sk-design-loop-artifact/
+            /.skilled/skills/system-deep-loop/deep-loop/scripts/
+            /.skilled/skills/system-deep-loop/runtime/scripts/
+            /.skilled/commands/design/board.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Board suites
+        run: |
+          set -euo pipefail
+          cd .opencode/skills/sk-design/sk-design-loop-artifact
+          node --test 'scripts/tests/*.test.cjs'

@@ -2,9 +2,9 @@
 
 A thin bar with the share of done items.
 
-![Meter](./meter.png)
+## 1. OVERVIEW
 
-## Overview
+![Meter](./meter.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ A thin bar with the share of done items.
 | Code | [`meter.css`](./meter.css), [`meter.js`](./meter.js) |
 | Height | `--s-3`, 3 px |
 
-## When to use it
+---
+
+## 2. WHEN TO USE IT
 
 ### Use it for
 
@@ -22,37 +24,49 @@ A thin bar with the share of done items.
 
 - Shares of all states: [Charts](../../organisms/chart/README.md).
 
-## Anatomy
+---
+
+## 3. ANATOMY
 
 | Slot | Holds | Class |
 |---|---|---|
 | Track | The whole width | `.pbar` |
 | Fill | The done part | `.pbar i` |
 
-## States
+---
+
+## 4. STATES
 
 | State | What changes |
 |---|---|
 | Nothing done | The track alone |
 | All done | The fill covers the track |
 
-## Behaviour
+---
+
+## 5. BEHAVIOUR
 
 - The fill always wears the done colour.
 - An empty list gives 0 percent.
 
-## Keyboard and screen reader
+---
+
+## 6. KEYBOARD AND SCREEN READER
 
 - The bar is hidden from a screen reader. The number says it.
 
-## Functions
+---
+
+## 7. FUNCTIONS
 
 | Function | Gives |
 |---|---|
 | `donePercent` | The share as a whole number |
 | `meterBar` | The bar |
 
-## Where it is used
+---
+
+## 8. WHERE IT IS USED
 
 - [Lead](../../organisms/lead/README.md)
 - [Card](../../molecules/card/README.md)

@@ -2,9 +2,9 @@
 
 One item on the board with its state, path, parts, order and agents.
 
-![Card](./card.png)
+## 1. OVERVIEW
 
-## Overview
+![Card](./card.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ One item on the board with its state, path, parts, order and agents.
 | Code | [`card.css`](./card.css), [`card.js`](./card.js) |
 | State bar | 2 px with round ends, as high as the top line |
 
-## When to use it
+---
+
+## 2. WHEN TO USE IT
 
 ### Use it for
 
@@ -23,7 +25,9 @@ One item on the board with its state, path, parts, order and agents.
 - An item in a box: [Line](../line/README.md).
 - All details of an item: [Detail panel](../../organisms/panel/README.md).
 
-## Anatomy
+---
+
+## 3. ANATOMY
 
 | Slot | Holds | Class |
 |---|---|---|
@@ -36,7 +40,9 @@ One item on the board with its state, path, parts, order and agents.
 | Order | What it waits for and what waits for it | `.deps` |
 | Agents | Three at most, with effort and command line | `.agents` |
 
-## States
+---
+
+## 4. STATES
 
 | State | What changes |
 |---|---|
@@ -47,18 +53,24 @@ One item on the board with its state, path, parts, order and agents.
 | Next item | A stronger edge and `Do this next` |
 | Hover | A stronger edge and a shadow |
 
-## Behaviour
+---
+
+## 5. BEHAVIOUR
 
 - A slot without data is left out.
 - An agent in flight reads `running now`.
 - No agent shows on a done item.
 
-## Keyboard and screen reader
+---
+
+## 6. KEYBOARD AND SCREEN READER
 
 - `Return`: opens the detail panel.
 - The whole card is one button.
 
-## Functions
+---
+
+## 7. FUNCTIONS
 
 | Function | Gives |
 |---|---|
@@ -71,14 +83,18 @@ One item on the board with its state, path, parts, order and agents.
 | `agentLines` | The agents on the card |
 | `agentList` | The agents in the detail panel |
 
-## More classes
+---
+
+## 8. MORE CLASSES
 
 | Class | Use it for |
 |---|---|
 | `.crew` | The agents in the detail panel |
 | `.waits`, `.state` | Quiet words in a list row |
 
-## Where it is used
+---
+
+## 9. WHERE IT IS USED
 
 - [Lanes](../../organisms/lanes/README.md)
 - [Detail panel](../../organisms/panel/README.md)

@@ -523,6 +523,12 @@ function verdicts(text) {
   return dataRows(text).flatMap((row) => row.cells.slice(1).map(keyCell));
 }
 
+// A day a month does not have rolls over to the next month, so the date has to come back as it was written.
+function isRealDay(day) {
+  const parsed = new Date(day + 'T00:00:00Z');
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day;
+}
+
 // The records carry their own time in their front matter; a file time is never read.
 function lastUpdated(ctx, dir) {
   let latest = null;
@@ -530,7 +536,7 @@ function lastUpdated(ctx, dir) {
     const text = record(ctx, path.join(dir, name), dir).text;
     if (text === null) continue;
     const match = /last_updated_at\s*:\s*"?(\d{4}-(?:0[1-9]|1[0-2])-\d{2}(?!\d)[^"\s,]*)"?/.exec(blankExamples(text));
-    if (match && (latest === null || match[1] > latest)) latest = match[1];
+    if (match && isRealDay(match[1].slice(0, 10)) && (latest === null || match[1] > latest)) latest = match[1];
   }
   return latest;
 }

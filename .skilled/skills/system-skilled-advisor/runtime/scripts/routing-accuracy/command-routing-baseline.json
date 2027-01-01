@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "cfaa0b89d96",
+  "capturedAtSha": "860565a7fe9",
   "corpusSha256": "sha256:02b23e06ca94eb5bbc014fdec36558825ab480bcdd3c50fa34b429a6f4c5878d",
   "bridgeCounts": {
     "commandMetadata": 33,
@@ -1603,7 +1603,7 @@
     },
     "cmd-design-board-typed-01": {
       "expected_command": "/design:board",
-      "top": null,
+      "top": "sk-design",
       "top1": false,
       "top3": false,
       "offered": false
@@ -2415,8 +2415,8 @@
     },
     "typed": {
       "own": 30,
-      "attached": 19,
-      "combined": 49,
+      "attached": 20,
+      "combined": 50,
       "total": 51
     },
     "typedRows": {
@@ -2562,10 +2562,10 @@
       },
       "cmd-design-board-typed-01": {
         "expected_command": "/design:board",
-        "top": null,
-        "carried": null,
-        "command": null,
-        "policy": null
+        "top": "sk-design",
+        "carried": "attached",
+        "command": "/design:board",
+        "policy": "start"
       },
       "cmd-design-chart-typed-01": {
         "expected_command": "/design:chart",
@@ -2804,6 +2804,7 @@
       "cmd-deep-review-plain-tune-01": "/deep:review",
       "cmd-deep-loop-typed-01": "/deep:loop",
       "cmd-deep-loop-plain-tune-01": "/deep:loop",
+      "cmd-design-board-typed-01": "/design:board",
       "cmd-design-board-plain-tune-01": "/design:board",
       "cmd-design-chart-typed-01": "/design:chart",
       "cmd-design-chart-plain-tune-01": "/design:chart",

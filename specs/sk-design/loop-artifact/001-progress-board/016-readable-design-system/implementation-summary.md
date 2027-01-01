@@ -62,6 +62,8 @@ Each of the 27 folders has a README with its picture, its facts, its states and 
 ## How It Was Delivered
 
 The lead did it in one session without workers. Prettier wrote the layout and the TypeScript service changed the names by scope. Each step was followed by a comparison with the pictures from before.
+
+After the close, `/local-alignment` read the 22 commits of the new board design. Its failed checks and the findings that held up were repaired in the same phase: numbered sections in the documents, the routing line of the hub, the typed `/design:board` in the advisor, the presentation section of the command, `todo`, a day that does not exist, a `key` in a published address, the time limit in `.env.example` and a GitHub run of the board tests.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -94,6 +96,8 @@ The lead did it in one session without workers. Prettier wrote the layout and th
 ## Known Limitations
 
 1. **No card in review in the pictures.** The sample holds no such item.
+2. **Very long loop chains.** A loop table of several thousand rows that each wait for the next stops the board with an error. The longest real table has 57 lines.
+3. **Release notes.** The new versions stand in their own changelogs. The notes of the next Skilled release still have to name them.
 <!-- /ANCHOR:limitations -->
 
 ---

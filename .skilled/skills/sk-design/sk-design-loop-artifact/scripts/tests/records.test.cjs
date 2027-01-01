@@ -882,7 +882,8 @@ test('[events] the date in a record gives the event of a phase its own record de
       [parent + '/spec.md']: spec('Dated', 'Draft'),
       [parent + '/001-one/spec.md']:
         '---\ntitle: "Feature Specification: One"\nlast_updated_at: "2027-01-02"\n---\n# Feature Specification: One\n\n| Field | Value |\n|-------|-------|\n| **Status** | Draft |\n',
-      [parent + '/002-two/spec.md']: '---\nlast_updated_at: done\n---\n' + spec('Two', 'Draft')
+      [parent + '/002-two/spec.md']: '---\nlast_updated_at: done\n---\n' + spec('Two', 'Draft'),
+      [parent + '/003-three/spec.md']: '---\nlast_updated_at: 2027-02-30\n---\n' + spec('Three', 'Draft')
     };
     write(root, files);
     const d = readBoard(path.join(root, parent), { repoRoot: root });

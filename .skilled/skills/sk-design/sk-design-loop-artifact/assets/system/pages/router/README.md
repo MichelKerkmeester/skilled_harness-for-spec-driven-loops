@@ -2,9 +2,9 @@
 
 The header bar, the filter row and the address that names the open view.
 
-![Router](./router.png)
+## 1. OVERVIEW
 
-## Overview
+![Router](./router.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ The header bar, the filter row and the address that names the open view.
 | Code | [`router.css`](./router.css), [`router.js`](./router.js) |
 | Address | `#overview`, `#board`, `#list`, `#graph`, `#decisions` |
 
-## When to use it
+---
+
+## 2. WHEN TO USE IT
 
 ### Use it for
 
@@ -20,7 +22,9 @@ The header bar, the filter row and the address that names the open view.
 - The theme.
 - The filter of all views but the decisions.
 
-## Layout
+---
+
+## 3. LAYOUT
 
 | Area | Holds | Built from |
 |---|---|---|
@@ -30,11 +34,15 @@ The header bar, the filter row and the address that names the open view.
 | Filter row | Search, group, state, clear and the count | `.filters` |
 | Tab bar | The five links at the bottom of a phone | `.tabs` |
 
-## In light
+---
+
+## 4. IN LIGHT
 
 ![Router in light](./router-light.png)
 
-## States
+---
+
+## 5. STATES
 
 | State | What changes |
 |---|---|
@@ -42,19 +50,25 @@ The header bar, the filter row and the address that names the open view.
 | Under 1080 px | The icons and the folder go |
 | Under 860 px | The links move to the tab bar |
 
-## Behaviour
+---
+
+## 6. BEHAVIOUR
 
 - The page starts dark. A choice is kept in this browser under `board-theme`.
 - An unknown address opens the board.
 - The router starts the page, so it is joined last.
 
-## Keyboard and screen reader
+---
+
+## 7. KEYBOARD AND SCREEN READER
 
 - `Tab`: moves through the links, the theme and the filter.
 - The open view is marked with `aria-current`.
 - A change of the count is read out.
 
-## Functions
+---
+
+## 8. FUNCTIONS
 
 | Function | Gives |
 |---|---|
@@ -71,6 +85,8 @@ The header bar, the filter row and the address that names the open view.
 | `drawPage` | Nothing. It draws the whole page |
 | `openRoute` | Nothing. It opens the view in the address |
 
-## Where it is used
+---
+
+## 9. WHERE IT IS USED
 
 - Every view.

@@ -7,7 +7,7 @@ trigger_phrases:
   - "design intent routing"
 importance_tier: important
 contextType: implementation
-version: 3.0.7.0
+version: 3.0.8.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -73,7 +73,7 @@ RESOURCE_MAP = {
 
 ## 4. MACHINE ROUTER
 
-> **Compiled routing (default-on).** Resolve the mode as [`SKILL.md`](./SKILL.md) says. On an error or `{"servingAuthority":"legacy"}` use the fallback below. `SPECKIT_COMPILED_ROUTING=0` forces legacy routing.
+> **Compiled routing (default-on).** Resolve the mode with `node .skilled/bin/compiled-route.cjs --hub sk-design`, as [`SKILL.md`](./SKILL.md) says. On an error or `{"servingAuthority":"legacy"}` use the fallback below. `SPECKIT_COMPILED_ROUTING=0` forces legacy routing.
 
 ### Fallback routing
 

@@ -2,9 +2,9 @@
 
 Buttons, selects and the search field in one shape.
 
-![Buttons](./button.png)
+## 1. OVERVIEW
 
-## Overview
+![Buttons](./button.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ Buttons, selects and the search field in one shape.
 | Code | [`button.css`](./button.css) |
 | Height | 32 px, 40 px for touch and 44 px on a phone |
 
-## When to use it
+---
+
+## 2. WHEN TO USE IT
 
 ### Use it for
 
@@ -25,7 +27,9 @@ Buttons, selects and the search field in one shape.
 - A switch between two choices, class `.seg`: [List](../../pages/list/README.md).
 - A link to a view: [Router](../../pages/router/README.md).
 
-## Anatomy
+---
+
+## 3. ANATOMY
 
 | Slot | Holds | Class |
 |---|---|---|
@@ -33,7 +37,9 @@ Buttons, selects and the search field in one shape.
 | Select | A list of choices | `.sel` |
 | Search field | An icon and an input | `.search` |
 
-## Variants
+---
+
+## 4. VARIANTS
 
 | Value | Looks like | Use it for |
 |---|---|---|
@@ -41,7 +47,9 @@ Buttons, selects and the search field in one shape.
 | `.btn.ghost` | No border | A quiet action, such as `Clear` |
 | `.btn.sq` | A square | An icon alone |
 
-## States
+---
+
+## 5. STATES
 
 | State | What changes |
 |---|---|
@@ -49,12 +57,16 @@ Buttons, selects and the search field in one shape.
 | Focus | A line of 2 px in `--accent` |
 | Search in use | The line stands around the whole field |
 
-## Keyboard and screen reader
+---
+
+## 6. KEYBOARD AND SCREEN READER
 
 - `Return` or `Space`: presses the button.
 - A select and a search field need an `aria-label`.
 
-## Where it is used
+---
+
+## 7. WHERE IT IS USED
 
 - [Detail panel](../../organisms/panel/README.md)
 - [List](../../pages/list/README.md)

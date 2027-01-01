@@ -8,7 +8,7 @@ trigger_phrases:
   - "progress board pages"
 importance_tier: normal
 contextType: general
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # sk-design-loop-artifact
@@ -128,3 +128,7 @@ node .skilled/commands/doctor/scripts/parent-skill-check.cjs .skilled/skills/sk-
 | [`assets/README.md`](./assets/README.md) | The design system files and the previews |
 | [`DESIGN.md`](./DESIGN.md) | The mini design system, opened only to change how a view looks |
 | [`../SKILL.md`](../SKILL.md) | The hub that routes here |
+
+<!-- readme-check
+allow-ref board-notes.json | written beside a packet when its board is made, so no checkout holds it
+-->

@@ -2,9 +2,9 @@
 
 All that is known of one item, at the right side of the window.
 
-![Detail panel](./panel.png)
+## 1. OVERVIEW
 
-## Overview
+![Detail panel](./panel.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ All that is known of one item, at the right side of the window.
 | Code | [`panel.css`](./panel.css), [`panel.js`](./panel.js) |
 | Width | 460 px, the whole width on a phone |
 
-## When to use it
+---
+
+## 2. WHEN TO USE IT
 
 ### Use it for
 
@@ -22,7 +24,9 @@ All that is known of one item, at the right side of the window.
 
 - A summary: [Card](../../molecules/card/README.md).
 
-## Anatomy
+---
+
+## 3. ANATOMY
 
 | Slot | Holds | Class |
 |---|---|---|
@@ -34,7 +38,9 @@ All that is known of one item, at the right side of the window.
 | Order | What comes before and after | `.links` |
 | Parts and history | Rows with a state icon | `.hist` |
 
-## States
+---
+
+## 4. STATES
 
 | State | What changes |
 |---|---|
@@ -42,32 +48,42 @@ All that is known of one item, at the right side of the window.
 | Copy refused | The button reads `Select the path` |
 | No data | The slot is left out. Only a missing note is named |
 
-## Behaviour
+---
+
+## 5. BEHAVIOUR
 
 - A press outside the panel closes it.
 - A linked item takes the place of the present one.
 
-## Keyboard and screen reader
+---
+
+## 6. KEYBOARD AND SCREEN READER
 
 - `Esc`: closes the panel.
 - The panel reads the folder name as its title.
 - The focus stays inside while it is open.
 
-## Functions
+---
+
+## 7. FUNCTIONS
 
 | Function | Gives |
 |---|---|
 | `showPanel` | Nothing. It fills and opens the panel |
 | `copyButton` | A button that copies a path |
 
-## More classes
+---
+
+## 8. MORE CLASSES
 
 | Class | Use it for |
 |---|---|
 | `.link` | A row that moves the panel to another item |
 | `.path` | A path that may break anywhere |
 
-## Where it is used
+---
+
+## 9. WHERE IT IS USED
 
 - [Card](../../molecules/card/README.md)
 - [Line](../../molecules/line/README.md)

@@ -253,8 +253,8 @@ function missingNotes(notes) {
   const other = Array.isArray(notes.other) ? notes.other : [];
   other.forEach((o, i) => {
     if (!o || typeof o !== 'object') return;
-    if (!(o.note || '').trim()) missing.push({ kind: 'other', pos: i + 1, why: 'note' });
-    else if (o.state === 'done' && !(o.evidence || '').trim()) missing.push({ kind: 'other', pos: i + 1, why: 'evidence' });
+    if (!(o.note || '').trim()) missing.push({ pos: i + 1, why: 'note' });
+    else if (o.state === 'done' && !(o.evidence || '').trim()) missing.push({ pos: i + 1, why: 'evidence' });
   });
   return missing;
 }
@@ -824,6 +824,8 @@ function cmdPublished(args, place) {
   }
   // The address is stored in a file git tracks, so it passes the same scan as every text.
   const kinds = guard.kindsIn(url);
+  // A bare `key` is a plain word in a text, but in a query it carries a credential.
+  if ([...new URL(url).searchParams.keys()].some((name) => /^key$/i.test(name))) kinds.push('a key in the query');
   if (kinds.length) {
     throw store.refusal(1, 'the address holds what may not be stored: ' + kinds.join(', ') + '; run ' + store.repair('published --url <https address>', place.packet) + ' with the plain address of the page');
   }
@@ -868,14 +870,10 @@ function publishedLocked(args, place, url) {
 }
 
 function cmdTodo(args, place) {
+  // The same lines a build refuses on. An item never owes a note, so only other work is named.
   const { notes } = readBoard(place);
-  // A missing note never names an item, so todo names nothing for one.
-  const missing = missingNotes(notes).filter((m) => m.kind === 'item');
-  if (!missing.length) {
-    console.log('nothing to write');
-    return;
-  }
-  for (const m of missing) console.log(m.id + ': ' + m.title);
+  const faults = noteFaults(place, notes);
+  console.log(faults.length ? faults.join('\n') : 'nothing to write');
 }
 
 async function cmdCheck(args, place) {

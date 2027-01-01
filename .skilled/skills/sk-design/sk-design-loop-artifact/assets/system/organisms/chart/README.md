@@ -2,9 +2,9 @@
 
 The two charts of the overview and the grid they stand in.
 
-![Charts](./chart.png)
+## 1. OVERVIEW
 
-## Overview
+![Charts](./chart.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ The two charts of the overview and the grid they stand in.
 | Code | [`chart.css`](./chart.css), [`chart.js`](./chart.js) |
 | Kind | Drawn by hand, no chart library |
 
-## When to use it
+---
+
+## 2. WHEN TO USE IT
 
 ### Use it for
 
@@ -23,7 +25,9 @@ The two charts of the overview and the grid they stand in.
 
 - One share: [Meter](../../atoms/meter/README.md).
 
-## Anatomy
+---
+
+## 3. ANATOMY
 
 | Slot | Holds | Class |
 |---|---|---|
@@ -32,7 +36,9 @@ The two charts of the overview and the grid they stand in.
 | Donut | The share of each of the six states | `.donut` |
 | Grid | Two boxes beside each other | `.bento` |
 
-## States
+---
+
+## 4. STATES
 
 | State | What changes |
 |---|---|
@@ -40,24 +46,32 @@ The two charts of the overview and the grid they stand in.
 | Filter | Both charts count only what passes |
 | Under 1180 px | The boxes stand below each other |
 
-## Behaviour
+---
+
+## 5. BEHAVIOUR
 
 - The longest bar is the largest group.
 - A press on a group opens the board on that group.
 
-## Keyboard and screen reader
+---
+
+## 6. KEYBOARD AND SCREEN READER
 
 - `Return`: opens the board on that group.
 - A bar reads its group and all its counts.
 - The donut is hidden. Its list says the numbers.
 
-## Functions
+---
+
+## 7. FUNCTIONS
 
 | Function | Gives |
 |---|---|
 | `groupChart` | The bar chart |
 | `stateDonut` | The donut and its list |
 
-## Where it is used
+---
+
+## 8. WHERE IT IS USED
 
 - [Overview](../../pages/overview/README.md)

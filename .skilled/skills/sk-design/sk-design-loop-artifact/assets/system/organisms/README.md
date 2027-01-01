@@ -2,12 +2,14 @@
 
 Whole areas that a view places on the page.
 
-## Overview
+## 1. OVERVIEW
 
 - An organism draws many items, or one item in full.
 - An organism uses molecules, atoms and tokens.
 
-## Parts
+---
+
+## 2. PARTS
 
 ### [Charts](./chart/README.md)
 

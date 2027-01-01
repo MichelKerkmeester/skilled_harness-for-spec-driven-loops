@@ -1389,6 +1389,25 @@ case_('[todo] todo prints nothing to write when every item has a note', async ()
   }
 });
 
+case_('[todo] todo names other work a build would refuse', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    await board(r, packet, 'note', '--other', 'Release', '--state', 'open', '--text', 'Waits');
+    const file = path.join(packet, 'board-notes.json');
+    const notes = JSON.parse(fs.readFileSync(file, 'utf8'));
+    notes.other[0].note = '';
+    fs.writeFileSync(file, JSON.stringify(notes));
+    const x = await board(r, packet, 'todo');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.ok(/^other work 1 has no note; write one with /m.test(x.out), JSON.stringify(x.out));
+  } finally {
+    gone(dir);
+  }
+});
+
 // ---- Check
 case_('[check] check names the faults of a broken page or says not checked', async () => {
   const dir = space();

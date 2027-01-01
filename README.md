@@ -329,7 +329,7 @@ Fourteen skills ship with Skilled, and each one loads only when a task needs it.
 
 **[system-skilled-bots](.skilled/skills/system-skilled-bots/README.md)** runs AI bots on a schedule, each defined in one file. Use it for work that should happen without you: a nightly review, a morning summary or a recurring clean-up. Bots keep their own memory, ask you when they need a decision and can chat with you through a messaging channel: `bots channel` links a chat on any configured network through `bots channel link <channel>` ([messaging channels](.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md)). `bots list` shows at a glance which bots need you, which are working and which are done.
 
-**[sk-design](.skilled/skills/sk-design/SKILL.md)** turns one visual identity into finished work. Use it to measure the style of a live site into a reusable reference, draw a diagram or build a chart.
+**[sk-design](.skilled/skills/sk-design/SKILL.md)** turns one visual identity into finished work. Use it to measure the style of a live site into a reusable reference, draw a diagram, build a chart or follow a loop or packet on a progress board.
 
 **[mcp-tooling](.skilled/skills/mcp-tooling/README.md)** connects outside tools. Use it to work with ClickUp and Notion, or to pull design references from Figma, Refero and Mobbin.
 

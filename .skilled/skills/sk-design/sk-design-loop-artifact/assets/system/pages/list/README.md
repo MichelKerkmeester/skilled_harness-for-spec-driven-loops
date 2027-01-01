@@ -2,9 +2,9 @@
 
 Every item as a row, in groups that fold.
 
-![List](./list.png)
+## 1. OVERVIEW
 
-## Overview
+![List](./list.png)
 
 | Fact | Value |
 |---|---|
@@ -12,13 +12,17 @@ Every item as a row, in groups that fold.
 | Code | [`list.css`](./list.css), [`list.js`](./list.js) |
 | Address | `#list` |
 
-## What you can do
+---
+
+## 2. WHAT YOU CAN DO
 
 - Read all items in one column.
 - Group them by group or by state.
 - Show only the work that is ready.
 
-## Layout
+---
+
+## 3. LAYOUT
 
 | Area | Holds | Built from |
 |---|---|---|
@@ -27,13 +31,17 @@ Every item as a row, in groups that fold.
 | Group | A title that folds, with its count | `.lgroup` |
 | Row | State icon, title, path, words and a date | `.lrow` |
 
-## In light and on a phone
+---
+
+## 4. IN LIGHT AND ON A PHONE
 
 | Light | Phone |
 |---|---|
 | ![List in light](./list-light.png) | ![List on a phone](./list-phone.png) |
 
-## States
+---
+
+## 5. STATES
 
 | State | What changes |
 |---|---|
@@ -42,25 +50,33 @@ Every item as a row, in groups that fold.
 | Search | Every group opens, so no match stays hidden |
 | By state | Trouble comes first and done last |
 
-## Keyboard and screen reader
+---
+
+## 6. KEYBOARD AND SCREEN READER
 
 - `Return`: opens an item or folds a group.
 - A group title reads whether it is open.
 - The focus stays on a switch after a press.
 
-## Functions
+---
+
+## 7. FUNCTIONS
 
 | Function | Gives |
 |---|---|
 | `listRows` | The groups with their rows |
 
-## More classes
+---
+
+## 8. MORE CLASSES
 
 | Class | Use it for |
 |---|---|
 | `.seg` | A switch between two choices, also in the graph |
 | `.toggle` | A switch that is on or off |
 
-## Where it is used
+---
+
+## 9. WHERE IT IS USED
 
 - [Router](../router/README.md)

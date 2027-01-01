@@ -8,7 +8,7 @@ trigger_phrases:
   - "board build refused"
 importance_tier: normal
 contextType: reference
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Board Command Reference
@@ -46,7 +46,7 @@ node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <comman
 | `ask` | `--starting loop\|parent-goal` | Says whether to ask the board question. Writes nothing |
 | `set` | `--answer live\|local\|none`, `--include <dir>` (may repeat), `--track yes\|no` | Stores the answer. `--include` adds another packet to the board |
 | `note` | One form from the table below | Writes one note. No item owes one |
-| `todo` | | Prints `nothing to write`: an item never owes a note |
+| `todo` | | Names other work that still owes a note or evidence, each with its command, else prints `nothing to write`. An item never owes a note |
 | `build` | | Checks everything, then writes the pages |
 | `published` | `--url <https address>`, `--replace` | Stores the address and what was published |
 | `status` | | The answer, the counts, the address, and current or behind |
@@ -88,9 +88,9 @@ One call takes one form. Options of another form are refused.
 |---|---|
 | Other work has no note | Write it with the command in the message, then build again |
 | Other work is done without evidence | Add `--evidence` to the same title |
-| An item does not exist on this board | Use one of the ids the message suggests, or read `todo` |
+| An item does not exist on this board | Use one of the ids the message suggests |
 | A fault such as `item 004: mail address` | Correct that text. See [`publishing-and-privacy.md`](./publishing-and-privacy.md) |
-| Git would track a page | Run `set` again with the same answer, which adds the ignore lines |
+| Git would track a page | Run `set` again with the same answer, which adds the ignore lines. A page git already holds also needs `git rm --cached <page>` |
 | The path is not a page of this board | Somebody else owns that file. Move it away yourself, the build never overwrites it |
 | The board keeps one address | Publish to the stored address |
 | The board is locked | Another command runs. Wait and try again |

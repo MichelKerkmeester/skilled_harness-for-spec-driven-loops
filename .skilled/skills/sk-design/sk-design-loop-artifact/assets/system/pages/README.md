@@ -2,13 +2,15 @@
 
 The five views of the board and the router between them.
 
-## Overview
+## 1. OVERVIEW
 
 - A view fills one entry of `VIEWS` with its name and a `draw` function.
 - A view places organisms and molecules.
 - Only the router reads the address.
 
-## Views
+---
+
+## 2. VIEWS
 
 ### [Overview](./overview/README.md)
 

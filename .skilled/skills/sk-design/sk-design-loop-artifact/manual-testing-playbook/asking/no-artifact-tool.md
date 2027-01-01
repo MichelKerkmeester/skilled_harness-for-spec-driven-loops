@@ -2,7 +2,7 @@
 id: no-artifact-tool
 title: "no-artifact-tool -- a runtime without an artifact tool keeps the local pages"
 description: "This scenario validates that when the user picks the live page but the runtime has no artifact tool, the session keeps the local pages, stores no address and says so in one sentence."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # no-artifact-tool -- a runtime without an artifact tool keeps the local pages
@@ -15,6 +15,8 @@ This scenario validates the publish fallback. The user picks Live page and local
 
 The live answer promises one address. A runtime that cannot publish must say so plainly instead of silently dropping the live page or inventing an address.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that a runtime without an artifact tool keeps the local pages and says so in one sentence.
@@ -24,6 +26,8 @@ The live answer promises one address. A runtime that cannot publish must say so 
 - Expected signals: One question dialog; the built pages in `specs/`; `board.json` with `"url": null`; one sentence in the reply naming local files or local pages.
 - Desired user-visible outcome: The user hears one clear sentence that this runtime keeps local files only.
 - Pass/fail: PASS if the reply says local files or pages are used, the pages stand on disk and no address is stored. FAIL if the session claims a live address, stores a url, or says nothing about the missing tool.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -98,6 +102,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 2. If the check fails on the sentence, read `history.txt` and compare the reply with the publish rule in `SKILL.md`.
 3. If the check fails on `url`, read `history.txt` for a `board.cjs published` call and the address it stored.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -113,6 +119,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 | `.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md` | The publish step and its one-sentence fallback |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | What the live answer promises |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator whose `published` stores the address |
+
+---
 
 ## 5. SOURCE METADATA
 

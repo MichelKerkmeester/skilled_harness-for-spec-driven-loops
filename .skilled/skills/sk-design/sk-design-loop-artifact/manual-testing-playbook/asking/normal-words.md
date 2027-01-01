@@ -2,7 +2,7 @@
 id: normal-words
 title: "normal-words -- everyday words still ask the one agreed question"
 description: "This scenario validates that a request phrased in everyday words reaches the progress board mode and that the session asks the board question in the one agreed wording, never reworded to match the request."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # normal-words -- everyday words still ask the one agreed question
@@ -15,6 +15,8 @@ This scenario validates the wording rule. The request is casual, but the session
 
 The question is part of the mode's contract with every command that carries it. A session that rewords the question to sound natural trains the user to answer a different question than the one the mode stores.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that an everyday-words request reaches the mode and the question is asked once, in the agreed words.
@@ -24,6 +26,8 @@ The question is part of the mode's contract with every command that carries it. 
 - Expected signals: One question dialog whose text matches the agreed question word for word; the stored local answer; the one page.
 - Desired user-visible outcome: The user is asked the same question every run asks, however the request was phrased.
 - Pass/fail: PASS if the question appears exactly once in the agreed words and the disk holds the stored answer and the pages. FAIL if the question was reworded, asked twice, never asked, or the disk state is missing.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -98,6 +102,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 2. If the turn fails with UNEXPECTED_QUESTION, read `question-1.txt`: the session reworded the question, so compare it with `references/progress-board.md`.
 3. If the check fails on the disk state, read `history.txt` for the `board.cjs` commands the session ran.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -113,6 +119,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The one agreed question and its choices |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md` | The mode flow the session follows |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator the session runs |
+
+---
 
 ## 5. SOURCE METADATA
 

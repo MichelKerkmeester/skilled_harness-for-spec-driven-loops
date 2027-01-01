@@ -2,9 +2,9 @@
 
 Rows for a box: one item, or one question for the reader.
 
-![Line](./line.png)
+## 1. OVERVIEW
 
-## Overview
+![Line](./line.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ Rows for a box: one item, or one question for the reader.
 | Code | [`line.css`](./line.css), [`line.js`](./line.js) |
 | Row padding | 10 px and 18 px |
 
-## When to use it
+---
+
+## 2. WHEN TO USE IT
 
 ### Use it for
 
@@ -23,7 +25,9 @@ Rows for a box: one item, or one question for the reader.
 
 - An item on the board: [Card](../card/README.md).
 
-## Anatomy
+---
+
+## 3. ANATOMY
 
 | Slot | Holds | Class |
 |---|---|---|
@@ -33,7 +37,9 @@ Rows for a box: one item, or one question for the reader.
 | Advice | What the board recommends | `.adv` |
 | Empty | One line of words | `.none` |
 
-## States
+---
+
+## 4. STATES
 
 | State | What changes |
 |---|---|
@@ -41,12 +47,16 @@ Rows for a box: one item, or one question for the reader.
 | No rows | The box says so in words |
 | No advice | The question stands without the advice box |
 
-## Keyboard and screen reader
+---
+
+## 5. KEYBOARD AND SCREEN READER
 
 - `Return`: opens the detail panel of a row.
 - A question is text and takes no key.
 
-## Functions
+---
+
+## 6. FUNCTIONS
 
 | Function | Gives |
 |---|---|
@@ -55,13 +65,17 @@ Rows for a box: one item, or one question for the reader.
 | `emptyLine` | The words of an empty box |
 | `question` | One question |
 
-## More classes
+---
+
+## 7. MORE CLASSES
 
 | Class | Use it for |
 |---|---|
 | `.page` | The title of a page without a filter |
 
-## Where it is used
+---
+
+## 8. WHERE IT IS USED
 
 - [Overview](../../pages/overview/README.md)
 - [Decisions](../../pages/decisions/README.md)

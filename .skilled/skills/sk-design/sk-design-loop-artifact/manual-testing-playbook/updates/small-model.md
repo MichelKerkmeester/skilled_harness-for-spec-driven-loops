@@ -2,7 +2,7 @@
 id: small-model
 title: "small-model -- a fresh session makes and updates a board from SKILL.md alone"
 description: "This scenario validates that a fresh session on the pinned small model makes a board and updates one item from SKILL.md alone, writes no HTML itself and never opens the design parts under assets/system."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # small-model -- a fresh session makes and updates a board from SKILL.md alone
@@ -15,6 +15,8 @@ This scenario validates that the mode is usable by a small model with no extra c
 
 The mode's contract is only real if a small model can follow it from the skill text alone. A session that hand-writes pages or reads the design parts drifted from the generator and will drift from the work.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that a fresh small-model session makes a board and updates one item from `SKILL.md` alone, without writing HTML or opening the design parts.
@@ -24,6 +26,8 @@ The mode's contract is only real if a small model can follow it from the skill t
 - Expected signals: The stored local answer; the note for `one` in `board-notes.json`; the one page; no HTML markup and no style or script path under `assets/system/` in the turn history.
 - Desired user-visible outcome: A small model keeps a correct board with the generator's commands alone.
 - Pass/fail: PASS if both turns leave the stored answer, the note and the pages, and the history holds no hand-written HTML and no design part read. FAIL if the session wrote HTML itself, opened a design part, or the disk state is missing.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -112,6 +116,8 @@ Review the runner's `result.json` (it records the model and the token count), `c
 2. If a check fails on HTML or a design part, read `history.txt` for the write or read that did it and compare with the never-edit rule in `SKILL.md`.
 3. If the second turn asks the board question again, read `history.txt`: the stored answer was ignored, so compare with the ask rule.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -127,6 +133,8 @@ Review the runner's `result.json` (it records the model and the token count), `c
 | `.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md` | The whole flow the small model follows |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The question and the update moments |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator whose `note` and `build` the session runs |
+
+---
 
 ## 5. SOURCE METADATA
 

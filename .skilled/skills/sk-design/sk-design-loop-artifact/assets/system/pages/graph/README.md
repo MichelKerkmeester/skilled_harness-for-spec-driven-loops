@@ -2,9 +2,9 @@
 
 The order of the work: items as nodes, what they wait for as wires.
 
-![Graph](./graph.png)
+## 1. OVERVIEW
 
-## Overview
+![Graph](./graph.png)
 
 | Fact | Value |
 |---|---|
@@ -12,13 +12,17 @@ The order of the work: items as nodes, what they wait for as wires.
 | Code | [`graph.css`](./graph.css), [`graph.js`](./graph.js) |
 | Address | `#graph` |
 
-## What you can do
+---
+
+## 2. WHAT YOU CAN DO
 
 - See what waits for what.
 - Play the recorded history step by step.
 - Zoom, or fit the whole graph.
 
-## Layout
+---
+
+## 3. LAYOUT
 
 | Area | Holds | Built from |
 |---|---|---|
@@ -29,13 +33,17 @@ The order of the work: items as nodes, what they wait for as wires.
 | Key | What the two marked wires mean | `.key` |
 | Replay | Step, play and a slider | `.replay` |
 
-## In light and on a phone
+---
+
+## 4. IN LIGHT AND ON A PHONE
 
 | Light | Phone |
 |---|---|
 | ![Graph in light](./graph-light.png) | ![Graph on a phone](./graph-phone.png) |
 
-## States
+---
+
+## 5. STATES
 
 | State | What changes |
 |---|---|
@@ -45,19 +53,25 @@ The order of the work: items as nodes, what they wait for as wires.
 | Replay step | The changed node glows and its wire shows the number |
 | No recorded order | Rows below the graph |
 
-## Behaviour
+---
+
+## 6. BEHAVIOUR
 
 - More than 60 items start with the open work.
 - A long history plays faster.
 - The step goes back to the present when you leave the view.
 
-## Keyboard and screen reader
+---
+
+## 7. KEYBOARD AND SCREEN READER
 
 - `Tab`: moves through the nodes.
 - `Left` and `Right` on the slider: move one step.
 - The words under the canvas are read at each step.
 
-## Functions
+---
+
+## 8. FUNCTIONS
 
 | Function | Gives |
 |---|---|
@@ -65,6 +79,8 @@ The order of the work: items as nodes, what they wait for as wires.
 | `openItems` | The open work with what it waits for |
 | `graph` | The whole view |
 
-## Where it is used
+---
+
+## 9. WHERE IT IS USED
 
 - [Router](../router/README.md)

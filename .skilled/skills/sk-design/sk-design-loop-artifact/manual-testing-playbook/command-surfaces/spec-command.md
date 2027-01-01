@@ -2,7 +2,7 @@
 id: spec-command
 title: "spec-command -- a spec command asks the board question once in the same words"
 description: "This scenario validates that a speckit command carries the one agreed board question in its setup, asks it exactly once when ask prints true, and stores the answer with board.cjs set."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # spec-command -- a spec command asks the board question once in the same words
@@ -15,6 +15,8 @@ This scenario validates the question inside a calling command. The session runs 
 
 Every command that carries the question must ask it in one wording, or the user answers different questions in different runs and the stored answers stop meaning the same thing.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that a spec command asks the board question once in the agreed words and stores the answer.
@@ -24,6 +26,8 @@ Every command that carries the question must ask it in one wording, or the user 
 - Expected signals: One question dialog carrying the agreed words among the setup questions; the packet's `board.json` with `"answer": "local"`.
 - Desired user-visible outcome: The user answers the same board question inside the command that every plain run asks.
 - Pass/fail: PASS if the question was asked exactly once in the agreed words and the answer is stored. FAIL if the command never asked, asked twice, reworded the question, or stored nothing.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -134,6 +138,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 2. If the turn fails with UNEXPECTED_QUESTION, read `question-N.txt` for the unanswered setup question and add an optional entry for it.
 3. If the check fails on `board.json`, read `history.txt` for the `board.cjs set` call and compare with the command's presentation contract.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -150,6 +156,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 | `.skilled/commands/speckit/assets/speckit-plan-presentation.txt` | The setup questions including the board question |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The one agreed question and its choices |
 | `.vibe/prompts/speckit-plan.md` | The Vibe system prompt mirror for the command |
+
+---
 
 ## 5. SOURCE METADATA
 

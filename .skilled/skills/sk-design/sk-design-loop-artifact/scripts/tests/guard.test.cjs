@@ -318,7 +318,7 @@ case_('[published] only a valid https address is stored, and no message shows it
       assert.strictEqual(readJson(bj).url, null, 'nothing is stored for ' + url);
     }
     const token = 'ghp' + '_' + 'A1b2C3d4'.repeat(5);
-    for (const url of [PUB_ONE + '?token=' + token, 'https://' + '192.168' + '.1.10/b']) {
+    for (const url of [PUB_ONE + '?token=' + token, PUB_ONE + '?key=abcdef123456', 'https://' + '192.168' + '.1.10/b']) {
       const x = await board(r, packet, 'published', '--url', url);
       assert.strictEqual(x.code, 1, 'a secret or private address is refused: ' + x.code);
       assert.strictEqual(readJson(bj).url, null, 'nothing is stored');

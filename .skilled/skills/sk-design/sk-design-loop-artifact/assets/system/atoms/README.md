@@ -2,13 +2,15 @@
 
 The smallest parts of the page.
 
-## Overview
+## 1. OVERVIEW
 
 - An atom draws one sign, one line or one control.
 - An atom uses tokens and other atoms.
 - An atom knows nothing of the board around it.
 
-## Parts
+---
+
+## 2. PARTS
 
 ### [Base](./base/README.md)
 

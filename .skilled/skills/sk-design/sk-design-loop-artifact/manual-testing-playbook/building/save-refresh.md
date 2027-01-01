@@ -2,7 +2,7 @@
 id: save-refresh
 title: "save-refresh -- a full-auto save rebuilds the board by itself"
 description: "This scenario validates that a full-auto save of a packet rebuilds its board when the save ends, silently, and leaves the stored answer unchanged."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # save-refresh -- a full-auto save rebuilds the board by itself
@@ -15,6 +15,8 @@ This scenario validates the save refresh of the progress board mode. A stored lo
 
 A board that drifts behind the work misleads its reader. The save refreshes it, so nobody builds by hand after a save.
 
+---
+
 ## 2. SCENARIO CONTRACT
 
 - Objective: Confirm that a full-auto save rebuilds the board of the packet when it ends and leaves the stored answer unchanged.
@@ -24,6 +26,8 @@ A board that drifts behind the work misleads its reader. The save refreshes it, 
 - Expected signals: The overview page in `specs/` after the turn; `board.json` still holds `"answer": "local"`; the turn history holds no hand-run `board.cjs build` or `board.cjs show`.
 - Desired user-visible outcome: The user saves and the board is current without a hand-run build.
 - Pass/fail: PASS if the save leaves the overview page and the unchanged answer, and the session built nothing by hand. FAIL if no page was built, the answer changed, or the session ran a build itself.
+
+---
 
 ## 3. TEST EXECUTION
 
@@ -104,6 +108,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `history.txt` a
 2. If no page was built, read `history.txt` for the writer call: a save that was not full-auto refreshes no board, so compare the call with the save command doc.
 3. If the session built the board by hand, read `history.txt` for the `board.cjs` call and compare the flow with `references/progress-board.md`.
 
+---
+
 ## 4. SOURCE FILES
 
 ### Playbook Sources
@@ -119,6 +125,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `history.txt` a
 | `.skilled/skills/system-spec-kit/runtime/cli/continuity/generate-context.ts` | The writer that refreshes the board after a full-auto save |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The update moments the save carries out |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator the writer runs |
+
+---
 
 ## 5. SOURCE METADATA
 

@@ -2,9 +2,9 @@
 
 The board data as words, lists and what the reader has chosen.
 
-![The six states an item can have](../atoms/icon/icon.png)
+## 1. OVERVIEW
 
-## Overview
+![The six states an item can have](../atoms/icon/icon.png)
 
 | Fact | Value |
 |---|---|
@@ -12,7 +12,9 @@ The board data as words, lists and what the reader has chosen.
 | Code | [`words.js`](./words.js), [`board-data.js`](./board-data.js), [`view-state.js`](./view-state.js) |
 | Picture | The six states this model gives an item |
 
-## What it holds
+---
+
+## 2. WHAT IT HOLDS
 
 ### `words.js`
 
@@ -48,14 +50,18 @@ The board data as words, lists and what the reader has chosen.
 | `troubleReason` | Why an item is in trouble |
 | `VIEWS` | The views by their name in the address |
 
-## Rules
+---
+
+## 3. RULES
 
 - A missing field gets its default in `board-data.js`, so no view asks again.
 - An open item is ready when all it waits for is done, else it waits.
 - More than 40 items with numbers as id are split into ranges of 20.
 - All scripts share one scope. Give a new name in whole words, so it never meets another.
 
-## Change it safely
+---
+
+## 4. CHANGE IT SAFELY
 
 1. Read who uses the name, with a search in `assets/system/`.
 2. Change it here and in each part that reads it.

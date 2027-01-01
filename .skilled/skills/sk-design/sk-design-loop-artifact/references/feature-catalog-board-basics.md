@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: BOARD BASICS"
 description: "Feature catalog for the BOARD BASICS category of the sk-design-loop-artifact skill."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -105,7 +105,7 @@ The status words are matched longest first, so a long phrase wins over its first
 
 Writes optional notes. An item never owes one, and only other work without a note stops the build.
 
-The notes are the board's memory: one or two plain sentences, written for a reader who was not there. A plain board needs none of them. `note` writes them, `todo` prints `nothing to write`, and the build refuses only while other work has no note or done other work has no evidence.
+The notes are the board's memory: one or two plain sentences, written for a reader who was not there. A plain board needs none of them. `note` writes them, `todo` names other work that still owes a note or evidence, and the build refuses only while other work has no note or done other work has no evidence.
 
 ### How It Works
 
