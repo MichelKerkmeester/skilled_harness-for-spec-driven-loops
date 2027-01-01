@@ -122,7 +122,7 @@ function isAllowedHit(hit: SurfaceHit, filePath: string, isExtra: boolean): bool
   if (/SPECKIT_CHILD_MANIFEST_FILE/u.test(hit.text)) return true;
   // /doctor router consolidation feature docs legitimately use "manifest" vocabulary (route
   // manifest + manifest-driven dispatch) — a real command surface, not private taxonomy.
-  if (/system-spec-kit\/references\/feature-catalog\/(memory-lifecycle-and-maintenance|doctor-flags-and-governance)\.md$/u.test(rel)) return true;
+  if (/system-spec-kit\/references\/feature-catalog\/features--(memory-lifecycle-and-maintenance|doctor-flags-and-governance)\.md$/u.test(rel)) return true;
   if (rel.startsWith('.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/')) return true;
   // Causal-graph edge records document a "kind" schema field (edge kind, e.g. "semantic") in their
   // JSON shape — a data-schema field name, not workflow taxonomy.
