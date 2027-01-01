@@ -84,4 +84,5 @@ and findings belong here.
 | Operator, 2027-01-01 | Chose to repair all twelve points of that review, with new pictures before a push |
 | Operator, 2027-01-01 | Saw the new pictures and said yes to the push and the rebuild of both live boards |
 | Operator, 2027-01-01 | After the push: "remove the colored border from kanban columns" and "just use sun and moon icon and remove auto" |
+| Operator, 2027-01-01 | On the white icon in the header: "remove this white icon thing from template, ds, skill" |
 <!-- /ANCHOR:log -->

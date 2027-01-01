@@ -109,7 +109,7 @@
   .bar {
     top: var(--s-8);
     margin: var(--s-8) var(--s-12) 0;
-    padding: var(--s-6) var(--s-6) var(--s-6) var(--s-10);
+    padding: var(--s-6) var(--s-6) var(--s-6) var(--s-20);
     gap: var(--s-8);
   }
   .brand b {

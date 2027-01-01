@@ -2,7 +2,7 @@
 name: sk-design-loop-artifact
 description: "Progress board of a packet, loop or goal: one command reads its records and builds one page with four views."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.0.15.0
+version: 1.0.16.0
 metadata:
   packetKind: workflow
 ---

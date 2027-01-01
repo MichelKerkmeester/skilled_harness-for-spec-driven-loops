@@ -7,7 +7,7 @@
   align-items: center;
   gap: var(--s-16);
   margin: var(--s-12) var(--s-24) 0;
-  padding: var(--s-9) var(--s-12) var(--s-9) var(--s-16);
+  padding: var(--s-9) var(--s-12) var(--s-9) var(--s-24);
   border: 1px solid var(--line);
   border-radius: var(--pill);
   background: var(--surface);
@@ -50,16 +50,6 @@
 }
 .made > :last-child {
   flex: none;
-}
-.mark {
-  display: grid;
-  place-items: center;
-  width: var(--s-30);
-  height: var(--s-30);
-  flex: none;
-  border-radius: var(--r-m);
-  background: var(--primary);
-  color: var(--on-primary);
 }
 .views {
   display: flex;

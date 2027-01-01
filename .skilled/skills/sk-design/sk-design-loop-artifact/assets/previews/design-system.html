@@ -19,8 +19,6 @@
 --muted: light-dark(#67676f, #85858d);
 --accent: light-dark(#09090b, #e4e4e7);
 --accent-soft: light-dark(#fff, #16161a);
---primary: light-dark(#09090b, #fafafa);
---on-primary: light-dark(#fafafa, #09090b);
 --waiting: light-dark(#71717a, #71717a);
 --waiting-text: light-dark(#52525b, #a1a1aa);
 --waiting-soft: light-dark(#71717a1a, #71717a1f);
@@ -1607,7 +1605,7 @@ display: flex;
 align-items: center;
 gap: var(--s-16);
 margin: var(--s-12) var(--s-24) 0;
-padding: var(--s-9) var(--s-12) var(--s-9) var(--s-16);
+padding: var(--s-9) var(--s-12) var(--s-9) var(--s-24);
 border: 1px solid var(--line);
 border-radius: var(--pill);
 background: var(--surface);
@@ -1648,16 +1646,6 @@ white-space: nowrap;
 }
 .made > :last-child {
 flex: none;
-}
-.mark {
-display: grid;
-place-items: center;
-width: var(--s-30);
-height: var(--s-30);
-flex: none;
-border-radius: var(--r-m);
-background: var(--primary);
-color: var(--on-primary);
 }
 .views {
 display: flex;
@@ -2190,7 +2178,7 @@ display: none;
 .bar {
 top: var(--s-8);
 margin: var(--s-8) var(--s-12) 0;
-padding: var(--s-6) var(--s-6) var(--s-6) var(--s-10);
+padding: var(--s-6) var(--s-6) var(--s-6) var(--s-20);
 gap: var(--s-8);
 }
 .brand b {
@@ -4752,7 +4740,6 @@ const brand = () =>
 h(
 'div',
 { class: 'brand' },
-h('span', { class: 'mark' }, navIcon('board')),
 h(
 'div',
 {},

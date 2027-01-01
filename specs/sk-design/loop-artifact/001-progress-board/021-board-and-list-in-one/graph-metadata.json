@@ -48,7 +48,7 @@
     "entities": [],
     "causal_summary": "The operator read two boards and named five faults",
     "created_at": "2027-01-01T16:06:01Z",
-    "last_save_at": "2027-01-01T18:21:39.804Z",
+    "last_save_at": "2027-01-01T18:29:20.673Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,7 +58,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4d612f95301bb10d645dd0afbe96546b8ddc1cf5ce0bfbe6f1ab02226c4943f4",
+    "source_fingerprint": "sha256:67b4a29a3844e1ea3e7e9198dc845f0edcccf386ac6400b8f18fb52858fa89eb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "fd54e81c3b04ca99bacfe4d2900a2b5789fd5316f56de66065ed380223d22f80",

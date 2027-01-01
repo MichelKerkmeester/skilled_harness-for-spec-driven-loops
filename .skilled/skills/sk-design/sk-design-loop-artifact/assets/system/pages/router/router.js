@@ -93,7 +93,6 @@ const brand = () =>
   h(
     'div',
     { class: 'brand' },
-    h('span', { class: 'mark' }, navIcon('board')),
     h(
       'div',
       {},
