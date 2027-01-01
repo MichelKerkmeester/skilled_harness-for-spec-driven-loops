@@ -1,11 +1,11 @@
 {
   "$schema": "./command-contract.schema.json",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "metadata": {
-    "purpose": "Single machine-readable source of behavioral truth for the six router-shaped OpenCode command families. Templates, validators, benchmark adapters, and generated routers consume this instead of restating it as prose.",
+    "purpose": "Single machine-readable source of behavioral truth for the seven router-shaped OpenCode command families. Templates, validators, benchmark adapters, and generated routers consume this instead of restating it as prose.",
     "confirm_auto_relationship": "The observed 'confirm == auto + checkpoints' relationship holds only for light single-pass mode-pair families (verified on design; inferred for create and speckit:plan). For autonomy-heavy commands (speckit:complete, all deep:*) the :auto workflow carries orchestration machinery the :confirm variant lacks, so the two are divergent siblings and must be modeled independently rather than derived. Downstream checks must not assume the invariant universally.",
     "granularity": "One entry per family; router_path is a directory glob for families whose per-operation routers share one uniform pattern (create, design, deep) and an explicit list for families whose routers differ (speckit, memory, doctor).",
-    "coverage": "Covers the six router-shaped families only. Three shipped commands carry no entry here: /prompt:improve (the prompt group), the root-level utility /local-alignment, and /speckit:handoff, a plain workflow command that takes no arguments and no modes. A consumer that walks this file walks the commands its router_path entries match, not every command under .skilled/commands.",
+    "coverage": "Covers the seven router-shaped families only. Three shipped commands carry no entry here: /prompt:improve (the prompt group), the root-level utility /local-alignment, and /speckit:handoff, a plain workflow command that takes no arguments and no modes. A consumer that walks this file walks the commands its router_path entries match, not every command under .skilled/commands.",
     "asset_naming": "Owned assets are hyphen-joined: <family>-<command>-<kind> for create, speckit, doctor and deep. A family whose commands already read unambiguously drops the family prefix and names assets <command>-<kind> — the memory family (save.md/search.md, now hosted under the speckit command folder as /speckit:save and /speckit:search; save-presentation.txt) and design (extract-auto.yaml) both do. The kind suffixes are -presentation.txt, -auto.yaml and -confirm.yaml. The create, deep and speckit families keep one workflow file for every mode, named <family>-<command>.yaml. Underscores are not used; the shipped prompt group is the tree's lone underscore holdout and is out of scope here.",
     "path_templates": "A per-command asset path carries exactly one <placeholder>, which expands to the router's command name. generate-command-routers.cjs special-cases the memory family key (the internal contract identifier for the save/search direct-dispatch commands) when the placeholder opens the basename; a prefix-dropping family it does not special-case must therefore spell its assets literally rather than as a template, which is why design carries concrete filenames."
   },
@@ -370,6 +370,44 @@
       },
       "invocation_aliases": ["/deep:research", "/deep:review", "attached suffix (e.g. /deep:research:auto)", "--dry-run flag (/deep:research only)"],
       "workflow_schema_ref": ".skilled/skills/system-spec-kit/references/workflows/auto-mode-contract.md"
+    },
+    "review": {
+      "topology": "mode-pair",
+      "router_path": ".skilled/commands/review/*.md",
+      "input": {
+        "required": false,
+        "gate_owner": "none",
+        "argument_hint": "per-command: [target] [--spec-folder=PATH] (code); [target] [--spec-folder=PATH] [--figma=URL] [--source=PATH] (design)"
+      },
+      "execution_targets": [
+        { "selector": "plain command, no mode suffix", "target": ".skilled/commands/review/assets/review-design.yaml", "commands": ["/review:design"] },
+        { "selector": "plain command, no mode suffix", "target": ".skilled/commands/review/assets/review-code.yaml", "commands": ["/review:code"] }
+      ],
+      "mode_matrix": {
+        "default_policy": "non-mutating-default",
+        "supported_modes": []
+      },
+      "owned_assets": [
+        { "purpose": "presentation", "path": ".skilled/commands/review/assets/review-design-presentation.txt", "commands": ["/review:design"] },
+        { "purpose": "presentation", "path": ".skilled/commands/review/assets/review-code-presentation.txt", "commands": ["/review:code"] },
+        { "purpose": "workflow", "path": ".skilled/commands/review/assets/review-design.yaml", "commands": ["/review:design"] },
+        { "purpose": "workflow", "path": ".skilled/commands/review/assets/review-code.yaml", "commands": ["/review:code"] }
+      ],
+      "loader_requirements": [
+        "Read the presentation asset before showing any question, result or next-step text",
+        "No mode suffix exists; the plain command is the only invocation form and every argument is a workflow input",
+        "A run that cannot ask (AI_SESSION_CHILD=1 or a print mode) asks nothing and follows the shared review contract",
+        "Stop and report the missing file if the named agent or any referenced asset is absent"
+      ],
+      "presentation": { "owner": "presentation-asset", "exceptions": [] },
+      "destructive_policy": {
+        "has_destructive_ops": false,
+        "gated": false,
+        "operations": ["add-only report write to <spec-folder>/scratch/ when the user named a spec folder; without one nothing is written"]
+      },
+      "timeout_bounds": null,
+      "invocation_aliases": ["/review:design", "/review:code"],
+      "workflow_schema_ref": null
     }
   }
 }

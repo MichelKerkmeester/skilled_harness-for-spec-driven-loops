@@ -1,0 +1,32 @@
+# /review:code Presentation Contract
+
+Presentation source of truth for `/review:code`. The router owns target resolution and asset loading. The workflow YAML owns execution. This file owns the visible questions and result displays.
+
+## 1. STARTUP PRESENTATION
+
+There are no modes and no mode question. The plain command runs.
+
+Ask only what the shared review contract allows, and only when its condition holds. The one allowed question is the target, asked only when the contract finds none:
+
+"What should be reviewed? Reply with files, a folder, a commit range or a PR."
+
+In a run that nobody can answer, such as AI_SESSION_CHILD=1 or a print mode, ask nothing. When the contract finds no target there, stop with the reason and write nothing.
+
+## 2. RESULT DISPLAY
+
+Show the report exactly as the agent returned it, once both checker scripts pass on it. End the turn with:
+
+STATUS=OK REVIEW="<one-line summary of the verdict>"
+
+When a checker fails, send the report back to the agent once with the failure. When it still fails, show the failure and end with:
+
+STATUS=FAIL ERROR="<message>"
+
+## 3. NEXT-STEP SUGGESTIONS
+
+After the report, offer these choices as plain text and start none of them:
+
+1. Fix all findings
+2. Fix P0 and P1 only
+3. Fix selected findings
+4. No implementation changes

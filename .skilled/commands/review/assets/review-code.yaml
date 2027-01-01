@@ -1,0 +1,32 @@
+# Workflow for /review:code. The router .skilled/commands/review/code.md resolves
+# the invocation and loads this file. One plain execution path, no modes.
+role: Code review command workflow
+purpose: Run a single-pass read-only code review through the review agent and show the report
+
+contract: .skilled/skills/sk-code/sk-code-review/references/review-contract.md
+report_checkers:
+  - .skilled/skills/sk-code/sk-code-review/scripts/check-review-final-line.js
+  - .skilled/skills/sk-code/sk-code-review/scripts/check-review-findings.js
+
+# The command starts one agent. OpenCode names the general-purpose agent
+# `general`; this command starts no general-purpose agent.
+agents:
+  - id: reviewer
+    agent: review
+    agent_file: .skilled/agents/review.md
+    access: read_only
+
+non_interactive: A run that nobody can answer, such as AI_SESSION_CHILD=1 or a print mode, asks nothing and follows the contract. No target stops the run with the reason.
+
+steps:
+  - id: resolve_target
+    do: Resolve the target in the order the contract fixes, what the user names, the uncommitted changes, then the commits of the current branch that the default branch lacks. Ask for the target only when none of these exists and only in a run that can ask.
+  - id: start_reviewer
+    agent: reviewer
+    do: Start the agent review once through the Task tool with the target, the diff command or file list and the contract path. The agent loads the skills, the command loads nothing heavy and never reviews inline.
+  - id: check_report
+    do: Run both report checkers on the returned report through stdin, check-review-final-line.js and check-review-findings.js under .skilled/skills/sk-code/sk-code-review/scripts/. A non-zero result goes back to the agent once with the failure.
+  - id: show_and_save
+    do: Show the report. Save it only as the contract says, to <spec-folder>/scratch/review-code-<YYYY-MM-DD>.md when the user named a spec folder or the session is bound to one, adding -2 or -3 when the name exists. Without a spec folder the report stays in the chat and nothing is written.
+  - id: next_steps
+    do: Offer the next-step choices from the presentation asset as plain text and start none of them. Never fix a finding.

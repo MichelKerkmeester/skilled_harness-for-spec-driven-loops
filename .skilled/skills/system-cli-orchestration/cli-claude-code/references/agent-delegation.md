@@ -1,6 +1,6 @@
 ---
 title: "Claude Code Agent Delegation Reference"
-description: "Reference for delegating tasks to 10 specialized Claude Code agents via the conductor/executor orchestration model."
+description: "Reference for delegating tasks to 12 specialized Claude Code agents via the conductor/executor orchestration model."
 trigger_phrases:
   - "claude code agent delegation"
   - "claude code agent flag routing"
@@ -9,7 +9,7 @@ trigger_phrases:
   - "conductor executor agent model"
 importance_tier: normal
 contextType: implementation
-version: 1.5.3.0
+version: 1.5.4.0
 ---
 
 # Claude Code Agent Delegation Reference
@@ -105,7 +105,8 @@ Each agent is defined in a `.md` file in `.claude/agents/` (the Claude Code runt
 ├── markdown.md         # Template-first markdown/documentation execution
 ├── orchestrate.md      # Multi-agent coordination
 ├── prompt-improver.md  # Dispatch-ready prompt packages (command-owned)
-└── review.md           # Code review, security audits
+├── review.md           # Code review, security audits
+└── review-design.md    # Read-only design review against the design sources
 ```
 
 There is no `handover.md`, `research.md`, `speckit.md`, or `write.md` in the current roster.
@@ -114,7 +115,7 @@ There is no `handover.md`, `research.md`, `speckit.md`, or `write.md` in the cur
 
 ## 3. CLAUDE CODE AGENT CATALOG
 
-### Agent Roster (11 Agents)
+### Agent Roster (12 Agents)
 
 | Agent | Permission Mode | Purpose | Use When |
 |-------|-----------------|---------|----------|
@@ -123,6 +124,7 @@ There is no `handover.md`, `research.md`, `speckit.md`, or `write.md` in the cur
 | `orchestrate` | `plan` (read-only) | Multi-agent coordination, complex workflow decomposition | Running multiple Claude Code agents for interconnected tasks |
 | `deep-research` | default | Evidence gathering, feasibility analysis, comparative technical investigation | Need current best practices, technical comparisons, or feasibility assessment. Command-owned by `/deep:research` for iterative loops; a single ad-hoc dispatch is fine for a one-shot comparison |
 | `review` | `plan` (read-only) | Code review, security audits, quality scoring, architecture review | Second opinion on generated code, architecture, or security posture |
+| `review-design` | `plan` (read-only) | Read-only design review against the design sources, severity-based findings | Second opinion on a screen, page or component against the repository's design sources |
 | `ai-council` | `plan` (planning) + scoped-write to `ai-council/**` | Multi-strategy planning, diverse reasoning strategies, scored rubric | Complex planning requiring multiple perspectives scored by quality dimensions |
 | `markdown` | default | Template-first documentation generation, README creation, guide writing, spec-folder scaffolding | Creating or updating technical documentation, guides, READMEs, or spec docs |
 | `code` | default | Application-code implementation via `sk-code` | Implementing an approved plan; orchestrator-only dispatch |

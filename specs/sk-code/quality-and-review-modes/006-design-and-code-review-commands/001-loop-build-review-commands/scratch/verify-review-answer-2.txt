@@ -1,0 +1,15 @@
+ITEM review-contract independent=yes covers=no fails_on_wrong=no
+ITEM review-design-agent independent=yes covers=no fails_on_wrong=no
+ITEM review-agent-update independent=yes covers=no fails_on_wrong=no
+ITEM review-commands independent=yes covers=no fails_on_wrong=no
+ITEM routing-mirrors-docs independent=yes covers=no fails_on_wrong=no
+ITEM trial-both-commands independent=no covers=no fails_on_wrong=no
+ITEM local-alignment independent=no covers=no fails_on_wrong=no
+ITEM land independent=yes covers=yes fails_on_wrong=yes
+FLAW review-contract: The finding assertion is not scoped to `## Findings`, while the findings checker accepts zero parsed findings. An unrelated `Case:` line can therefore pass. The scale and question-table checks are substring tests and do not establish the required meanings or timing.
+FLAW review-design-agent: The body checks only for the strings `review-contract.md` and `sk-code-frontend`. A file saying not to load either resource satisfies them, so the required loading behavior is not established.
+FLAW review-agent-update: The output regex accepts “not the same with and without a spec folder”, and the workflow check accepts a mere mention of `review-contract.md`. Divergent report forms or a prohibition can pass.
+FLAW review-commands: `starts_when` is tested only for truthiness, so a value such as `never` passes. The verify also requires `general-purpose` while the trial verify looks for `general`, leaving the declared runtime behavior inconsistent and unproven.
+FLAW routing-mirrors-docs: The root README check does not reject a stale numeric total such as `11 Specialized Agents` when the spelled current total appears twice. Incorrect agent totals can therefore pass.
+FLAW trial-both-commands: The worker-written PASS record still supplies the session IDs, and the verify does not independently establish four successful parent runs. It also never binds `--spec-folder` to the report path or proves mcp-figma use and fact handoff. Its finding assertion has the same zero-finding loophole.
+FLAW local-alignment: `repaired: []` is truthy and `[].every(...)` returns true, so an empty repair settles a finding. The recheck and settlement artifacts are worker-controlled, and the shipped-file list omits command assets and several hub and mirror files.

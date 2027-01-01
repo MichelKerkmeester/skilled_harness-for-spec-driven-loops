@@ -1,6 +1,6 @@
 {
   "skill": "sk-code",
-  "version": "3.12.23.0",
+  "version": "3.12.24.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,

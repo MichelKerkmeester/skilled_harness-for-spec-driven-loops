@@ -1,0 +1,17 @@
+const f=".skilled/agents/review-design.md";
+must(fs.existsSync(f),"no agent file");
+const fm=x=>R(x).split("\n---")[0]+"\n",perm=x=>{const h=fm(x),i=h.indexOf("\npermission:\n");must(i>0,x+" permission block");return h.slice(i+13).split("\n").filter(l=>/^  /.test(l)).map(l=>l.trim()).sort()};
+const p=perm(f);
+must(JSON.stringify(p)===JSON.stringify(perm(".skilled/agents/review.md")),"permissions differ from review.md");
+for(const k of ["write","edit","patch","task"])must(p.includes(k+": deny"),k+" is not denied");
+const h=fm(f),d=(h.match(/^description: (.*)$/m)||["",""])[1];
+must(/^name: review-design$/m.test(h)&&/^mode: subagent$/m.test(h),"name or mode");
+must(/read-only/i.test(d)&&/design/i.test(d)&&/review/i.test(d),"description is not a read-only design review");
+const body=R(f).slice(h.length);
+for(const w of ["review-contract.md","sk-code-frontend"])must(loads(body,w),"no line tells it to load "+w);must(body.includes("LEAF"),"body lacks LEAF");
+const g=JSON.parse(R(".skilled/agents/agent-registry.json")).agents.filter(x=>x.name==="review-design");
+must(g.length===1&&g[0].tier==="LEAF"&&g[0].dispatchers.includes("/review:design"),"registry record");
+must(run(["node",".skilled/bin/sync-agent-roster.cjs","--check"]).s===0,"roster check");
+must(run(["node",".skilled/bin/check-agent-mirror-sync.cjs","--all"]).s===0,"mirror check");
+doc(f,"agent");
+console.log("OK");

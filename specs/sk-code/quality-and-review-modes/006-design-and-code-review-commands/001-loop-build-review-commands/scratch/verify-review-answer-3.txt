@@ -1,0 +1,11 @@
+ITEM review-contract independent=yes covers=yes fails_on_wrong=yes
+ITEM review-design-agent independent=yes covers=yes fails_on_wrong=yes
+ITEM review-agent-update independent=yes covers=yes fails_on_wrong=yes
+ITEM review-commands independent=yes covers=yes fails_on_wrong=yes
+ITEM routing-mirrors-docs independent=yes covers=no fails_on_wrong=no
+ITEM trial-both-commands independent=yes covers=no fails_on_wrong=no
+ITEM local-alignment independent=no covers=no fails_on_wrong=no
+ITEM land independent=yes covers=yes fails_on_wrong=yes
+FLAW routing-mirrors-docs: The README checks require selected current-total substrings and ban only 11. A wrong numeric summary such as 13 Specialized Agents, or the split-line 11 specialized/agents diagram, can remain while the verifier exits 0.
+FLAW trial-both-commands: Contract loading and mcp-figma use are inferred from substrings in serialized tool calls. A grep for either name passes without reading the contract or calling Figma, and question calls inside the Figma child are not rejected.
+FLAW local-alignment: The run directory, scope, settlements and stored timestamp are worker-controlled, while critic and lane coverage are checked only by existence. The fresh recheck consumes those same inputs, edit ordering uses the stored timestamp, and ok() does not tie repaired paths to the finding file, so incomplete alignment work can exit 0.

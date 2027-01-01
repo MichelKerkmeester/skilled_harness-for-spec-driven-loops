@@ -1,0 +1,15 @@
+ITEM review-contract independent=yes covers=no fails_on_wrong=no
+ITEM review-design-agent independent=yes covers=no fails_on_wrong=no
+ITEM review-agent-update independent=yes covers=no fails_on_wrong=no
+ITEM review-commands independent=yes covers=no fails_on_wrong=no
+ITEM routing-mirrors-docs independent=yes covers=no fails_on_wrong=no
+ITEM trial-both-commands independent=no covers=no fails_on_wrong=no
+ITEM local-alignment independent=no covers=no fails_on_wrong=no
+ITEM land independent=yes covers=yes fails_on_wrong=yes
+FLAW review-contract: The check requires only a nonempty file and the substring P0, so it does not verify both review contracts, the full severity scale, the report form, or what each command asks, and those omissions still exit 0.
+FLAW review-design-agent: The rg checks are not limited to frontmatter or a parsed registry entry, and nothing establishes that the file is a read-only LEAF design reviewer, so a wrong-role file or deny strings outside frontmatter can pass.
+FLAW review-agent-update: The only behavioral check is a review-contract substring, and no check compares or runs reports with and without a spec folder, so a reference-only edit with divergent report forms passes.
+FLAW review-commands: The verify checks file presence and one mcp-figma substring but never proves a second-agent Figma read in design or absence of Figma work in code, so both behavioral requirements can be wrong while it exits 0.
+FLAW routing-mirrors-docs: The check does not enumerate every command or agent surface or validate root README counts, and several runtime mirrors are tested only for existence, so stale counts, omitted docs, and empty or wrong mirror content can pass.
+FLAW trial-both-commands: The verify trusts four PASS lines in a worker-written record and never runs the commands or checks their four real exit statuses, so a fabricated or stale record passes without the required trials.
+FLAW local-alignment: The verify trusts three worker-written files and two report headers, and does not prove one whole-change run, that it was last before landing, or that findings were repaired, so incomplete or fabricated alignment work passes.

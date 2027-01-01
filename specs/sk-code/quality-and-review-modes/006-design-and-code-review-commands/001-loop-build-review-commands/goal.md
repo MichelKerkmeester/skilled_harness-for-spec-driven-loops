@@ -84,6 +84,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Loop contract | Drafted | goal.md and loop.md stand in this packet. No work row exists. |
+| Verify repair | In progress | The verifies and their evidence bars stand in loop.md, their sources in scratch/verify-src. |
 
 ### Deviations and findings
 

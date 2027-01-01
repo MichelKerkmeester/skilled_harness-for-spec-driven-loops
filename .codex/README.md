@@ -81,8 +81,8 @@ node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mi
 node .skilled/bin/install-codex-hooks.mjs --check
 ```
 
-- The agent check prints `[codex-agent-sync] PASS: 11 agents are in sync.`
-- The prompt check prints `[codex-prompt-sync] PASS: 46 prompts are in sync.`
+- The agent check prints `[codex-agent-sync] PASS: 12 agents are in sync.`
+- The prompt check prints `[codex-prompt-sync] PASS: 54 prompts are in sync.`
 - The hook registration check prints `[hook-registration-sync] PASS:` and then `4 registration files match the 36-hook registry` and `22 Pi extensions resolve`.
 - The mirror check ends with `[runtime-mirror-sync] PASS: 260 mirrors across 10 trees are in sync.`
 - The installer check prints `install-codex-hooks: OK` and the path to `~/.codex/hooks.json`.

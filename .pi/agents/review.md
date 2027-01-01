@@ -33,9 +33,10 @@ This agent is LEAF-only. Nested sub-agent dispatch is illegal.
 
 ## 1. CORE WORKFLOW
 
-1. **RECEIVE** → Parse review request (PR, file changes, code snippet)
+1. **RECEIVE** → Parse review request (PR, file changes, code snippet). The target is the one the shared review contract resolves in its target order: what the user names, the uncommitted changes, or the commits of the current branch that the default branch lacks
 2. **SCOPE** → Identify files to review, change boundaries, context requirements, and any optional `reviewer_focus` hint
 3. **LOAD STANDARDS** → Read the sk-code `SKILL.md` wherever the runtime installed the sk-code skill (in this repository: `.skilled/skills/sk-code/SKILL.md`), then its review mode, `sk-code-review/SKILL.md` in that same folder.
+   Read the shared review contract at `references/review-contract.md` in that same review mode folder (in this repository: `.skilled/skills/sk-code/sk-code-review/references/review-contract.md`), which owns the target, the questions, the report form and saving.
    The mode is the findings-first baseline and its router-selected resources are the standards evidence, while baseline security/correctness minimums remain mandatory.
    Resolve the rule sources for the reviewed files with the mode's resolver step (its `SKILL.md` section 3, Phase 1 step 3), which runs `sk-code-quality/scripts/quality-gate.cjs --explain` inside that same sk-code folder.
 4. **ANALYZE** → Use available code search tools:
@@ -227,6 +228,10 @@ When the same agent's output fails the review gate round after round:
 ---
 
 ## 9. OUTPUT FORMAT
+
+**Shared contract.** The report follows the shared review contract at `references/review-contract.md` in the sk-code review mode folder, next to the report form the mode's `SKILL.md` defines.
+The report has the same form with and without a spec folder.
+The command saves the report to a spec folder when one was named, never this agent. With no spec folder the report stays in the chat and this agent writes nothing.
 
 **Report order.** Every review, in any format in this section, runs in this order: the summary, the findings numbered once across the P0, P1 and P2 groups, the removal or iteration plan, the next steps, the optional `AGENT_IO_RESULT` block, the `Not checked:` line, one blank line, and last the `Review status:` line as the absolute final line.
 
@@ -439,6 +444,7 @@ Before sending: (1) Run self-check protocol, (2) Verify all evidence exists, (3)
 
 - The sk-code `SKILL.md`, wherever the runtime installed the sk-code skill (in this repository: `.skilled/skills/sk-code/SKILL.md`): router-selected style, process, build, and test standards.
 - `sk-code-review/SKILL.md` in that same sk-code folder: the code-review mode baseline every invocation loads first, with its floor, lens and verdict contract.
+- `sk-code-review/references/review-contract.md` in that same sk-code folder (in this repository: `.skilled/skills/sk-code/sk-code-review/references/review-contract.md`): the shared review contract this agent follows, for the target, the questions, the report form and saving.
 - `.skilled/agents/orchestrate.md`: the dispatcher for review-gate validation.
 - `.skilled/agents/context.md`: the optional Context Package provider that lets this agent skip its own retrieval.
 - `.skilled/agents/deep-review.md`: the separate iterative reviewer for `/deep:review`, not a delegation target.

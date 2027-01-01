@@ -74,7 +74,8 @@ Steps 1-4 and 9-10 run linear; step 5 (CWB CHECK) branches to parallel or sequen
 | 8 | Debugging when `failure_count >= 3` — workflow surfaces a prompted offer; user opts in via the runtime's delegation tool. Never auto-dispatched. | `@debug` | LEAF | Code analysis tools | `"debug"` |
 | 9 | UI values and behavior, measuring a live surface into a Style Reference, charts and diagrams | `@design` | LEAF | `sk-code` frontend visual references, `sk-design` | `"design"` |
 | 10 | Prompt creation and improvement, including dispatch-ready CLI prompts | `@prompt-improver` | LEAF | `sk-prompt` | `"prompt-improver"` |
-| 11 | External CLI execution — ONLY when the user names an executor; never auto-selected | `cli-<mode>` via the `system-cli-orchestration` hub | LEAF | `system-cli-orchestration` → the named `cli-X` packet | n/a (external process) |
+| 11 | Design review of a screen, page, component or change | `@review-design` | LEAF | `sk-code` review contract and core doctrine, `sk-code-frontend` references through its router | `"review-design"` |
+| 12 | External CLI execution — ONLY when the user names an executor; never auto-selected | `cli-<mode>` via the `system-cli-orchestration` hub | LEAF | `system-cli-orchestration` → the named `cli-X` packet | n/a (external process) |
 <!-- END GENERATED: routing-table -->
 
 ### Nesting Depth Protocol (NDP)
@@ -87,7 +88,7 @@ This orchestrator enforces **single-hop delegation**. Nested sub-agent dispatch 
 | Tier | Dispatch Authority | Who |
 | --- | --- | --- |
 | **ORCHESTRATOR** | Can dispatch LEAF agents | Top-level orchestrator only |
-| **LEAF** | MUST NOT dispatch any sub-agents | @context, @deep-research, @ai-council, @markdown, @review, @deep-review, @code, @debug, @design, @prompt-improver |
+| **LEAF** | MUST NOT dispatch any sub-agents | @context, @deep-research, @ai-council, @markdown, @review, @deep-review, @code, @debug, @design, @prompt-improver, @review-design |
 <!-- END GENERATED: tier-table -->
 
 The AI Council is a LEAF when another agent dispatches it, and may dispatch council seats only when the operator invokes it directly.
@@ -169,6 +170,7 @@ Before every sub-agent dispatch, compare the selected route, loaded agent defini
 | @debug | `.skilled/agents/debug.md` | Isolated by design (no conversation context) |
 | @design | `.skilled/agents/design.md` | Write-capable LEAF; decides UI values and measures a live surface into a Style Reference |
 | @prompt-improver | `.skilled/agents/prompt-improver.md` | Read-only LEAF; returns a structured prompt package and never executes it |
+| @review-design | `.skilled/agents/review-design.md` | Read-only LEAF that judges each subject by the reference or design source that owns it, with the verdict following severity |
 <!-- END GENERATED: agent-files -->
 
 > **Note**: ALL exploration tasks route through `@context` exclusively. @context executes retrieval directly (no nested sub-agent dispatch).

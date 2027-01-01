@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "The code skill of each project is a flat surface skill",
     "created_at": "2027-01-01T16:05:04Z",
-    "last_save_at": "2027-01-01T18:25:26.904Z",
+    "last_save_at": "2027-01-01T20:16:11.009Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -53,13 +53,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dbb584dcf7598906c07de52a0c7fdd657bec0c618e322c83f8753e99be22fbb9",
+    "source_fingerprint": "sha256:7c54fc56dae3f417477fdcd3400bc2e746112671ef318d01a95c854835a37d78",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "683d69eb1bc829d885737897de4f14c8221a97a989bfba3708d05bd4684082d5",
       "plan.md": "df2ee25b438a4073a0639948aa55a2d81679076b715439d91f058a2ec2e0ab21",
       "tasks.md": "3a3f29662f4a53953f1aec013c5482b9441d553c0d02001b7fbb0cf9317b4541",
-      "implementation-summary.md": "16779ec9fad8fc3faf9d05439b78a8ffee1e4d9b57f767cfa55932c0f68c67e3"
+      "implementation-summary.md": "30e9c8dc098a197b6958612b1438050f6389a7e558483751ed2796c1317a7c03"
     },
     "last_active_child_id": null,
     "last_active_at": null

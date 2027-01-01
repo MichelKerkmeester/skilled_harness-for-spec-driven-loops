@@ -47,8 +47,8 @@
     "entities": [],
     "causal_summary": "There is a review agent and no command that starts it outside the orchestrator and the ship or workflow paths",
     "created_at": "2027-01-01T18:20:49Z",
-    "last_save_at": "2027-01-01T19:02:08.745Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2027-01-01T20:20:49.579Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -57,13 +57,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f39cf43ac9586c8271cd900c9f633c17b335326bfefb04607b9bb35234f83dea",
+    "source_fingerprint": "sha256:cecdb36686d5272fc3e0519e71fecc77f265f9fd2dee83b5019d05a82b078f35",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "33e5489abcc705f6cb60d2d1b598875ba846a2a4c73a003cd6b69f0888d9cea1",
+      "spec.md": "e33f3962d4091b7270045d5b925ab3c333b99712310532bf4d8b25a217afcbf4",
       "plan.md": "7bed0c0367dab5f4b114318b67c2c6c359afcb704f00b522f2ad10163af5293a",
-      "tasks.md": "7d4ea1f66d7a702295e325151139d5b196dc7f578886adedf4188001e0029200",
-      "implementation-summary.md": "e3f3457f8476855bfbf7da1362fe9ac50bcde33cc63dd9b91a21c38e3fb20f4d"
+      "tasks.md": "467bb4139a4958dce91b73ba62c56b32f02e55434620f7b28b6de724c0ec2d6b",
+      "implementation-summary.md": "2b137d12417381d0aaa6aa4382722786c5202b828cb072ab509a3aeec1f8095a"
     },
     "last_active_child_id": null,
     "last_active_at": null

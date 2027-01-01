@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The code skills of the transcriber app and HolyArrs are parent hubs now. A request for app work routes to sk-code-app and a request to improve a screen routes to sk-code-frontend, which is a pinned copy of the Skilled source at commit 01946d214265d281aacbba4d8f40eb8df0d811f1. Both hubs are committed on the branch worktrees/001-sk-code-hub in a git worktree of each repository. Neither repository is pushed."
+description: "The code skills of the transcriber app and HolyArrs are parent hubs now. A request for app work routes to sk-code-app and a request to improve a screen routes to sk-code-frontend, which is a pinned copy of the Skilled source at commit 01946d214265d281aacbba4d8f40eb8df0d811f1. Both hubs are pushed: the transcriber hub to main and the HolyArrs hub to sofa-time."
 trigger_phrases:
   - "project code hubs implementation summary"
 importance_tier: "normal"
@@ -84,7 +84,7 @@ You gain design guidance inside each project repository. Before this phase each 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The work ran in a git worktree in each repository on the branch worktrees/001-sk-code-hub, per the operator decision of 2027-01-01. The transcriber hub is committed as b4f298fab64701d1d36949cc09db57293b38bc28 with 126 files changed. The HolyArrs hub is committed as 82b17171c68122f87b35283b7aa452c8e95c993d. Neither commit is pushed and no push of either repository is approved.
+The work ran in a git worktree in each repository on the branch worktrees/001-sk-code-hub, per the operator decision of 2027-01-01. The transcriber hub is committed as b4f298fab64701d1d36949cc09db57293b38bc28 with 126 files changed. The HolyArrs hub is committed as 82b17171c68122f87b35283b7aa452c8e95c993d. Both are pushed since: the transcriber hub as 57c11fa0fae3b0abdc40f0e6dc5d405272a83c00 on main and the HolyArrs hub unchanged on sofa-time.
 
 The repin script passes its 9 test cases on macOS and in a Linux container (node:22-bookworm). In both hubs `--check` exits 0, one changed byte gives exit 1, a plain run then refuses with exit 1 and after restoring `--check` exits 0. The parent skill check ran on a copy of each hub under its skill name: exit 0 and 0 warnings for both hubs. validate_skill_package.py --strict passed for both hubs. In the transcriber repository test_design_skill_router.py ran 7 tests with exit 0 and `swift test --filter DesignSkillRouterTests` passed 8 tests with exit 0. All hub documents outside sk-code-frontend pass validate_document.py. In the HolyArrs repository fork/check-skills.sh sk-code--holyarrs passed 7 of 7. Its citation check read 74 files with 1594 tags and the lead opened 16 random tags that all matched. The scan for private details on the staged change was clean.
 
@@ -138,7 +138,7 @@ In the transcriber clone the pre-commit checks were skipped because that clone i
 2. **The transcriber surface probe detect-workspace-surface.cjs prints null.** It prints null on the old flat skill in the main checkout too, so this phase did not cause it.
 3. **The pre-commit checks were skipped in the transcriber clone.** That clone is not marked as trusted. The lead ran the hub checks by hand first.
 4. **A new Skilled version of sk-code-frontend reaches a hub only when someone runs the repin script.**
-5. **Neither hub commit is pushed.** Both sit on the branch worktrees/001-sk-code-hub in their own worktree. No push of either repository is approved.
+5. **The transcriber hub has two commit hashes.** It was committed as b4f298fab64701d1d36949cc09db57293b38bc28 in its worktree and landed on main as 57c11fa0fae3b0abdc40f0e6dc5d405272a83c00.
 <!-- /ANCHOR:limitations -->
 
 ---

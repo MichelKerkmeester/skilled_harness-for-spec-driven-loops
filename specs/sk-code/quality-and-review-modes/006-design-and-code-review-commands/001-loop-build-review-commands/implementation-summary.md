@@ -8,16 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands"
-    last_updated_at: "2027-01-01T18:20:49Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialize continuity block"
-    next_safe_action: "Replace template defaults on first save"
+    last_updated_at: "2027-01-01T20:20:49Z"
+    last_updated_by: "generate-context"
+    recent_action: "Repaired the verify commands in loop.md and sent them for a new read"
+    next_safe_action: "Run the pin once the new read passes, then start review-contract"
+    packet_purpose: "Purpose: This phase plans one loop that builds a /review command family with /review:design and /review:code, and proves both with a real trial."
     blockers: []
-    key_files: []
+    key_files:
+      - "loop.md"
+      - "goal.md"
+      - "spec.md"
+      - "tasks.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-loop-build-review-commands"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "bb7c64bf-2928-4177-9d48-00bc92f0370d"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2027-01-01T20:20:49Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 0
     open_questions: []
     answered_questions: []

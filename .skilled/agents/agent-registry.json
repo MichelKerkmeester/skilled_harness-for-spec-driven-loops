@@ -69,7 +69,8 @@
       "priority": 5,
       "dispatchers": [
         "orchestrate",
-        "/speckit:*"
+        "/speckit:*",
+        "/review:code"
       ],
       "taskType": "Code review / security",
       "skills": "`sk-code` code-review mode (findings-first baseline + router-selected surface evidence)",
@@ -152,6 +153,19 @@
       "summary": "prompt-engineering specialist, framework selection and CLEAR validation"
     },
     {
+      "name": "review-design",
+      "tier": "LEAF",
+      "priority": 11,
+      "dispatchers": [
+        "/review:design",
+        "orchestrate"
+      ],
+      "taskType": "Design review of a screen, page, component or change",
+      "skills": "`sk-code` review contract and core doctrine, `sk-code-frontend` references through its router",
+      "notes": "Read-only LEAF that judges each subject by the reference or design source that owns it, with the verdict following severity",
+      "summary": "read-only design-review specialist, severity-based findings against the contract and the design sources"
+    },
+    {
       "name": "orchestrate",
       "tier": "ORCHESTRATOR",
       "priority": null,
@@ -172,7 +186,7 @@
   ],
   "routingExtras": [
     {
-      "priority": 11,
+      "priority": 12,
       "taskType": "External CLI execution — ONLY when the user names an executor; never auto-selected",
       "agent": "`cli-<mode>` via the `system-cli-orchestration` hub",
       "tier": "LEAF",

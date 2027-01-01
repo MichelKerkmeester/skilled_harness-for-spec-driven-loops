@@ -18,7 +18,7 @@ trigger_phrases:
 
 Commands are invoked as slash commands (e.g., `/create:feature-catalog`, `/deep:review`, `/prompt:improve`, `/speckit:save`, `/speckit:plan`). Each command is a markdown file with YAML frontmatter that defines its description, argument hints, and allowed tools.
 
-Commands are organized into seven groups:
+Commands are organized into eight groups:
 
 | Group | Path | Commands | Purpose |
 |-------|------|----------|---------|
@@ -28,6 +28,7 @@ Commands are organized into seven groups:
 | **doctor** | `commands/doctor/` | 18 | Setup overview, problem-to-command routing, spec-kit retrieval, skill advisor, deep-loop, runtime-mirror, sk-code setup, CI workflow switches, skill format check, git hook and standards, MCP, release-update, project-repo symlink check, link and unlink, ordered install guide, vendored-tree overlay status, apply and re-pin, root instruction-file check and embed, bot definition check, and environment-switch diagnostics |
 | **design** | `commands/design/` | 4 | Style Reference extraction, standalone charts, diagrams and progress boards |
 | **prompt** | `commands/prompt/` | 1 | Prompt engineering surface (`/prompt:improve`) via sk-prompt |
+| **review** | `commands/review/` | 2 | Single-pass read-only design and code review workflows |
 | **speckit** | `commands/speckit/` | 8 | Spec folder workflows (plan, implement, resume and complete), context save (save), lexical search (search), the manual trigger for the session handover loop (handoff) and a single-round AI council (ai-council) |
 
 One OpenCode-only command lives outside this tree: `/goal-opencode` manages the passive session goal via the `opencode-goal` plugin, so it is authored in `.opencode/commands/goal-opencode.md`, beside that directory's links to these groups. The prompt-improvement surface lives in the `prompt` group as `prompt/improve.md` (invoked `/prompt:improve`).
@@ -97,6 +98,10 @@ command/
 │   ├── diagram.md            # Create an HTML/SVG diagram or a validated ASCII flowchart
 │   ├── board.md              # Put a progress board online as a private artifact
 │   └── assets/                # Auto/confirm/presentation workflow assets
+├── review/                   # Single-pass read-only review commands
+│   ├── design.md             # Run a single-pass read-only design review
+│   ├── code.md               # Run a single-pass read-only code review
+│   └── assets/               # Presentation and workflow assets
 └── speckit/                  # Spec folder workflow, continuity write and retrieval commands
     ├── ai-council.md         # Single-round AI council on a planning question
     ├── complete.md           # Full end-to-end workflow
@@ -191,6 +196,15 @@ Extract a measured Style Reference from a live site using the `sk-design-md-gene
 | Diagram | `/design:diagram <target.html\|target.md> [description\|--import <src>]` | Create an HTML/SVG diagram, an ASCII/markdown flowchart, or a draw.io/Mermaid redraw |
 | Board | `/design:board <packet folder>` | Put the progress board of a packet online as a private artifact |
 
+### Review Commands
+
+Run a single-pass read-only review. A review changes nothing, so each command writes nothing except an optional saved report.
+
+| Command | Invocation | Purpose |
+|---------|------------|---------|
+| Design | `/review:design [target] [--spec-folder=PATH] [--figma=URL] [--source=PATH]` | Run a single-pass read-only design review with the review-design agent |
+| Code | `/review:code [target] [--spec-folder=PATH]` | Run a single-pass read-only code review with the review agent |
+
 ### Root Commands
 
 Root commands have no group prefix.
@@ -219,7 +233,7 @@ Structured workflows for the spec folder development lifecycle, plus packet cont
 
 ## 5. INSTRUCTIONS
 
-1. Choose the command group that matches your intent: `bots`, `create`, `deep`, `design`, `doctor`, `prompt` or `speckit`.
+1. Choose the command group that matches your intent: `bots`, `create`, `deep`, `design`, `doctor`, `prompt`, `review` or `speckit`.
 2. Use the canonical slash-command form `/<group>:<command>` unless the command is a root utility such as `/goal-opencode`.
 3. Prefer the unified commands over historical split commands.
 4. When a command supports `:auto` and `:confirm`, pick the mode that matches how much checkpointing you want.

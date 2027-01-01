@@ -2,7 +2,7 @@
 name: sk-code-review
 description: "Stack-agnostic code-review for sk-code: findings-first severity, security/correctness minimums, and surface evidence."
 allowed-tools: [Read, Bash, Grep, Glob, Write]
-version: 1.9.22.0
+version: 1.10.0.0
 metadata:
   family: sk-code
 ---
@@ -262,6 +262,7 @@ The `Write` entry in this file's `allowed-tools` exists for that cache file alon
 - [review-ux-single-pass.md](./references/review-ux-single-pass.md) - Interactive single-pass review flow, presentation modes, and PR/pre-commit behavior.
 - [quick-reference.md](./references/quick-reference.md) - Lightweight index for routing between shared doctrine and single-pass UX guidance.
 - [pr-state-dedup.md](./references/pr-state-dedup.md) - Content-hash deduplication for unchanged pull-request reviews.
+- [review-contract.md](./references/review-contract.md) - The contract the /review:design and /review:code commands and the review and review-design agents share: target, questions, the form of a design finding, outside facts and saving.
 - [security-checklist.md](./assets/security-checklist.md) - Mandatory security and reliability checks.
 - [code-quality-checklist.md](./assets/code-quality-checklist.md) - Correctness, performance, KISS, and DRY checks.
 - [solid-checklist.md](./assets/solid-checklist.md) - SOLID (SRP/OCP/LSP/ISP/DIP) and architecture assessment prompts.

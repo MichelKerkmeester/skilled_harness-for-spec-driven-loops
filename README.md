@@ -31,7 +31,7 @@ It runs in Claude Code, Codex, OpenCode, Pi Agent and Mistral Vibe, so you keep 
 - **CLI Orchestration** - hand a task to another AI CLI and bill it to that tool's plan, with any provider and model you have set up
 - **Gate System** - the agent checks five things before it acts, so it starts from what you already know and asks where the record of a change belongs
 - **14 On-Demand Skills** - eight parent hubs with 44 modes, plus standalone skills for specs, git and prompts
-- **11 Specialized Agents** - focused roles for building, reviewing, research, docs, design and orchestration
+- **12 Specialized Agents** - focused roles for building, reviewing, research, docs, design and orchestration
 - **26 Shared Hooks** - guards for secrets, git and quality, written once and shared by all five runtimes
 - **18 Doctor Commands** - install Skilled in your own project, check that it works and keep it current
 - **Code Mode MCP** - outside tools such as Figma, GitHub and Notion through one interface, without filling the context window
@@ -126,7 +126,7 @@ Three building blocks carry the whole system:
 
 3. **The right specialist for each job**
 
-   Eleven agents and fourteen skills, loaded only when a task needs them. You describe the work and the gates pick who does it.
+   Twelve agents and fourteen skills, loaded only when a task needs them. You describe the work and the gates pick who does it.
 
 From request to documented result:
 
@@ -161,7 +161,7 @@ From request to documented result:
                  ▼                             ▼
          ┌───────────────┐          ┌──────────────────┐
          │ AGENT NETWORK │          │  SKILLS LIBRARY  │
-         │ 11 specialized│◄────────►│ 14 domain skills │
+         │ 12 specialized│◄────────►│ 14 domain skills │
          │ agents        │          │ loaded on demand │
          └───────┬───────┘          └────────┬─────────┘
                  │                           │
@@ -604,11 +604,12 @@ Pi also loads eight community packages, among them a question tool, a todo list,
 
 ## 8. 🤖 AGENTS
 
-Eleven agents each own one job. The agent you talk to calls them when a task fits, and you can call one by name.
+Twelve agents each own one job. The agent you talk to calls them when a task fits, and you can call one by name.
 
 - **`@orchestrate`** splits big work into parts, hands each part to a specialist and merges the results. Call it for a multi-step feature
 - **`@code`** writes and fixes code and proves it works before it says done
 - **`@review`** reviews code without touching it and ranks findings by severity. Call it before a merge
+- **`@review-design`** reviews a design without touching it and ranks findings by severity against the design sources
 - **`@debug`** takes a fresh look at a bug after three failed attempts, starting from a clean handoff
 - **`@context`** finds what is already known before anyone starts over
 - **`@deep-research`** runs one pass of a `/deep:research` loop
@@ -622,7 +623,7 @@ Eleven agents each own one job. The agent you talk to calls them when a task fit
 
 ## 9. 💻 COMMANDS
 
-Fifty commands ship in seven groups. You rarely need to type one, because the advisor starts the right workflow from plain words. They are here for when you want a specific one.
+Fifty-three commands ship in eight groups. You rarely need to type one, because the advisor starts the right workflow from plain words. They are here for when you want a specific one.
 
 **Spec Kit (8).** `/speckit:complete`, `/speckit:plan`, `/speckit:implement`, `/speckit:resume`, `/speckit:save`, `/speckit:search`, `/speckit:handoff` and `/speckit:ai-council`. Carry a feature from idea to shipped, with a record, as [Everyday Workflows](#5--everyday-workflows) describes.
 
@@ -630,7 +631,9 @@ Fifty commands ship in seven groups. You rarely need to type one, because the ad
 
 **Deep (3).** `/deep:loop` builds any loop you describe. `/deep:research` and `/deep:review` run the ready-made research and review loops.
 
-**Design (3).** `/design:extract` measures a live site into a style reference. `/design:chart` builds a chart, and `/design:diagram` draws a diagram.
+**Design (4).** `/design:extract` measures a live site into a style reference. `/design:chart` builds a chart. `/design:diagram` draws a diagram. `/design:board` puts a progress board online.
+
+**Review (2).** `/review:design` runs a single-pass read-only design review. `/review:code` runs a single-pass read-only code review.
 
 **Prompt (1).** `/prompt:improve` turns a rough prompt into a structured one.
 

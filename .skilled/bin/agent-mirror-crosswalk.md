@@ -13,7 +13,7 @@ version: 1.17.0.0
 
 # Agent Mirror Crosswalk
 
-Five runtime trees ship the same eleven agents: `.skilled/agents/`, `.claude/agents/`,
+Five runtime trees ship the same twelve agents: `.skilled/agents/`, `.claude/agents/`,
 `.codex/agents/`, `.pi/agents/` and `.vibe/agents/`. OpenCode reads `.opencode/agents/` instead, a
 directory link onto `.skilled/agents/`, so it sees the source files themselves. Each tree speaks a
 different dialect, so a declaration made once lands five different ways — or does not land at
@@ -98,7 +98,7 @@ emitted (even empty) so a Pi loader can never fall back to its full built-in too
 
 **The `.codex` boundary.** The Codex generator owns the translation: `deriveSandboxMode()` grants
 `workspace-write` when the frontmatter grants `write`, `edit` or `bash`, and `read-only` otherwise.
-Its per-agent settings table pins the boundary for the eleven shipped agents and for two effort
+Its per-agent settings table pins the boundary for the twelve shipped agents and for two effort
 tiers, and a new agent falls through to the derivation. `sandbox_mode` is coarser than the
 permission map: it confines what the agent may touch, not which tools it may call.
 
@@ -156,7 +156,7 @@ Four files in the Claude tree declare a model: `context.md`, `markdown.md` and t
 `Explore.md` override declare `model: haiku`, and `prompt-improver.md` declares `model: sonnet`,
 because the `sk-prompt` Model Eligibility table denies Opus and Fable on every route. No other
 agent file in `.skilled`, `.claude`, `.pi` or `.vibe` declares a model. `.codex` pins one on all
-eleven: `model = "gpt-6-luna"` with `model_reasoning_effort`, `high` for most, `low` for `context`
+twelve: `model = "gpt-6-luna"` with `model_reasoning_effort`, `high` for most, `low` for `context`
 and `medium` for `markdown`, alongside `sandbox_mode`.
 
 `Explore.md` is not a roster agent. Claude Code resolves a subagent by exact name and lets a

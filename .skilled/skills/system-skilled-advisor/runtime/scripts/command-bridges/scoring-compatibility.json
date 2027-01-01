@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "metadataBridgedHubs": [
+    "sk-code",
     "system-skilled-bots"
   ],
   "typescript": [

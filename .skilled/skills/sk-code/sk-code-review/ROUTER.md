@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-code-review routing"
 importance_tier: normal
 contextType: general
-version: 1.0.3.0
+version: 1.0.4.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -22,7 +22,7 @@ link that points here; this file holds the declaration a reader parses to decide
 
 - **Reach**: requests that ask for code review, PR review, merge readiness, an audit, a security review, request changes or findings over a diff.
 - **Vocabulary**: `review`, `code review`, `pr review`, `audit`, `security review`, `request changes`, `findings`, `blocking issues` and `merge readiness`.
-- **Resource families**: the `references/` doctrine, which starts at `references/review-core.md` and adds the single-pass UX flow, the lightweight index and the PR-state dedup rules, plus the `assets/` checklists and templates for security, correctness and quality, SOLID, dead-code removal, test quality and fix completeness.
+- **Resource families**: the `references/` doctrine, which starts at `references/review-core.md` and adds the single-pass UX flow, the lightweight index, the PR-state dedup rules and the shared command contract, plus the `assets/` checklists and templates for security, correctness and quality, SOLID, dead-code removal, test quality and fix completeness.
 
 The router answers one question: given a request, which skill-local resources load, in what order, and
 what happens when nothing matches. Every path below stays inside this skill folder, and no resource other than `DEFAULT_RESOURCE`
@@ -77,6 +77,7 @@ INTENT_SIGNALS = {
     "CORE": {"weight": 2, "keywords": ["review doctrine", "review standards", "review baseline", "single pass", "single-pass", "interactive review", "one-pass review"]},
     "COMPLETENESS": {"weight": 3, "keywords": ["fix completeness", "incomplete fix", "partial fix", "complete the fix", "all call sites", "leftover", "half-done"]},
     "PR_STATE": {"weight": 3, "keywords": ["pr state", "pull request state", "dedup", "deduplicate", "duplicate finding", "already flagged", "prior comment", "repeated finding"]},
+    "CONTRACT": {"weight": 3, "keywords": ["review contract", "review command", "design review command", "code review command"]},
     "SETUP": {"weight": 2, "keywords": ["quick reference", "review setup", "how to review", "review workflow", "review cheat sheet"]},
 }
 
@@ -91,6 +92,7 @@ RESOURCE_MAP = {
     "CORE": ["references/review-core.md", "references/review-ux-single-pass.md"],
     "COMPLETENESS": ["assets/fix-completeness-checklist.md"],
     "PR_STATE": ["references/pr-state-dedup.md"],
+    "CONTRACT": ["references/review-contract.md"],
     "SETUP": ["references/quick-reference.md"],
 }
 

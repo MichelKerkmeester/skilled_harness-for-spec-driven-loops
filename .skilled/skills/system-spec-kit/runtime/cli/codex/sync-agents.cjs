@@ -49,6 +49,7 @@ const HISTORICAL_SETTINGS = Object.freeze({
   orchestrate: { sandboxMode: 'workspace-write', ...DEFAULT_SETTINGS },
   'prompt-improver': { sandboxMode: 'read-only', ...DEFAULT_SETTINGS },
   review: { sandboxMode: 'read-only', ...DEFAULT_SETTINGS },
+  'review-design': { sandboxMode: 'read-only', ...DEFAULT_SETTINGS },
 });
 
 // ───────────────────────────────────────────────────────────────────

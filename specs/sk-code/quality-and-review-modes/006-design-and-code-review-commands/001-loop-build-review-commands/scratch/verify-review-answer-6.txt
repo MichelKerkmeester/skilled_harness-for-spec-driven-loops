@@ -1,0 +1,13 @@
+ITEM review-contract independent=yes covers=yes fails_on_wrong=yes
+ITEM review-design-agent independent=yes covers=yes fails_on_wrong=yes
+ITEM review-agent-update independent=yes covers=yes fails_on_wrong=yes
+ITEM review-commands independent=yes covers=no fails_on_wrong=no
+ITEM routing-mirrors-docs independent=yes covers=no fails_on_wrong=no
+ITEM trial-both-commands independent=yes covers=no fails_on_wrong=no
+ITEM local-alignment independent=no covers=no fails_on_wrong=no
+ITEM land independent=yes covers=no fails_on_wrong=no
+FLAW review-commands: `families.review` is tested only for truthiness. An empty object makes `generate-command-routers.cjs` enumerate zero review routers, so the router check can pass without checking either command.
+FLAW routing-mirrors-docs: The runtime README checks reject only the stale total `11 agents`, allowing other incorrect totals to pass. The advisor bridge checks are substring checks rather than checks of actual bridge entries.
+FLAW trial-both-commands: Mutation checks omit shell, bash and task tools. The Figma check accepts any Figma-named tool, and the saved report is never compared with the reviewer's returned report.
+FLAW local-alignment: Aggregation trusts copied `scope.json` and `battery.json` before fresh ones are resolved. Start time comes from `meta.json` outside the hash chain, while `settled.json` and status files remain trusted inputs. It also does not check successful lane and critic completion, and repaired-file mtimes are compared with the earliest session start rather than run completion.
+FLAW land: `git cat-file -e` proves only that three paths exist on `origin/main`, not that their contents are the reviewed versions. Empty, stale or different files pass.

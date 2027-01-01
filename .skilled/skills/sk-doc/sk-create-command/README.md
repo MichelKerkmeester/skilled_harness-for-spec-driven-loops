@@ -4,7 +4,7 @@ description: "Turns a repeatable workflow into a validated OpenCode slash comman
 trigger_phrases:
   - "create command"
   - "slash command"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # create-command
@@ -229,7 +229,7 @@ The manual playbook runs six scenarios in three categories, and a run counts onl
 | [`assets/command-template.md`](./assets/command-template.md) | Type templates, gate patterns and the validation checklist |
 | [`assets/command-router-template.md`](./assets/command-router-template.md) | Canonical numbered router skeleton with the variant call-outs |
 | [`assets/command-presentation-template.md`](./assets/command-presentation-template.md) | Presentation asset skeleton for a split command family |
-| [`assets/command-contract.json`](./assets/command-contract.json) | The machine contract for the six router-shaped command families |
+| [`assets/command-contract.json`](./assets/command-contract.json) | The machine contract for the seven router-shaped command families |
 | [`assets/command-contract.schema.json`](./assets/command-contract.schema.json) | Schema the contract validates against |
 | [`references/README.md`](./references/README.md) | Route map for the overflow references |
 | [`references/worked-example.md`](./references/worked-example.md) | The file contract plus a full router and presentation pair |

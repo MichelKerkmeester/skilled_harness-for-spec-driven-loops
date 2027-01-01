@@ -8,7 +8,7 @@ trigger_phrases:
   - "pull request"
   - "security review"
   - "code-review"
-version: 1.7.20.0
+version: 1.7.21.0
 ---
 
 # sk-code-review mode
@@ -257,6 +257,7 @@ The packet ships the checks that prove the review and its docs still agree.
 | [`references/review-ux-single-pass.md`](./references/review-ux-single-pass.md) | Single-pass report flow and the next-step prompt |
 | [`references/pr-state-dedup.md`](./references/pr-state-dedup.md) | The dedup gate: signature, cache format and retention |
 | [`references/quick-reference.md`](./references/quick-reference.md) | Index across the reference files |
+| [`references/review-contract.md`](./references/review-contract.md) | The contract the /review:design and /review:code commands and the review and review-design agents share: target, questions, design findings, outside facts and saving |
 | [`../shared/references/universal/rule-overrides.md`](../shared/references/universal/rule-overrides.md) | The shared override format, ids, floor and precedence |
 | [`assets/security-checklist.md`](./assets/security-checklist.md) | Security and reliability checks |
 | [`assets/code-quality-checklist.md`](./assets/code-quality-checklist.md) | Correctness, performance, boundaries, KISS and DRY checks |

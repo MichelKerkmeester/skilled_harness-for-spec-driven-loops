@@ -8,7 +8,7 @@ trigger_phrases:
   - "which review checklist to load"
 importance_tier: normal
 contextType: general
-version: 1.5.3.0
+version: 1.5.4.0
 ---
 
 # Code Review Quick Reference
@@ -28,6 +28,7 @@ Route review consumers to the correct reference file based on their intent. This
 Use this file as an entry index, not as the primary source of review rules. Load the specific reference that matches your mode:
 - **Both modes** (single-pass and deep review): Load `review-core.md`
 - **Interactive single-pass only**: Also load `review-ux-single-pass.md`
+- **The /review commands and the review agents**: Also load `review-contract.md`
 - **Deep review only**: Core doctrine is loaded via the `@deep-review` agent contract
 
 ---
@@ -39,6 +40,7 @@ Use this file as an entry index, not as the primary source of review rules. Load
 | [review-core.md](./review-core.md) | Shared doctrine: severity, evidence, findings schema, baseline+surface precedence, floor and default lens ids, rule overrides and the `Rule sources:` line | `@review`, `@deep-review` |
 | [review-ux-single-pass.md](./review-ux-single-pass.md) | Interactive UX: report flow, next-step prompts, PR/pre-commit guidance | `@review` only |
 | [pr-state-dedup.md](./pr-state-dedup.md) | PR-state gate: signature computation, cache format, pathspec scope, retention and skip behavior | `@review` |
+| [review-contract.md](./review-contract.md) | Shared command and agent contract: target order, the questions each command asks, design sources, the form of a design finding, Figma facts and saving | `/review:design`, `/review:code`, `@review`, `@review-design` |
 
 ---
 

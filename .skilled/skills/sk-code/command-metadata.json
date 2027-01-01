@@ -1,0 +1,56 @@
+[
+  {
+    "command": "/review:design",
+    "ownerMode": "sk-code-review",
+    "description": "Run a single-pass read-only design review with the review-design agent and show the report.",
+    "argumentHint": "[target] [--spec-folder=PATH] [--figma=URL] [--source=PATH]",
+    "mutating": "add-only",
+    "gate3_location": "the optional saved review report in the spec folder the user names with --spec-folder, or nothing when no folder is named",
+    "userIntent": {
+      "job": "I want a single-pass read-only design review of a screen, page or component against the design sources of the repository, without a long loop.",
+      "ownedSignals": [
+        "review the design of this page",
+        "design review of this screen",
+        "check this UI against the design system"
+      ],
+      "notOwned": [
+        "a multi-pass loop review, which belongs to /deep:review"
+      ]
+    },
+    "choreography": [
+      {
+        "order": 1,
+        "skill": "sk-code-review",
+        "resource": ".skilled/commands/review/design.md",
+        "action": "run the one command file as written: resolve the target, find the design sources, start the review-design agent once and show the report"
+      }
+    ]
+  },
+  {
+    "command": "/review:code",
+    "ownerMode": "sk-code-review",
+    "description": "Run a single-pass read-only code review with the review agent and show the report.",
+    "argumentHint": "[target] [--spec-folder=PATH]",
+    "mutating": "add-only",
+    "gate3_location": "the optional saved review report in the spec folder the user names with --spec-folder, or nothing when no folder is named",
+    "userIntent": {
+      "job": "I want a single-pass read-only code review of my changes or a diff, without a long loop.",
+      "ownedSignals": [
+        "review my changes",
+        "code review of this diff",
+        "review this PR"
+      ],
+      "notOwned": [
+        "a multi-pass loop review, which belongs to /deep:review"
+      ]
+    },
+    "choreography": [
+      {
+        "order": 1,
+        "skill": "sk-code-review",
+        "resource": ".skilled/commands/review/code.md",
+        "action": "run the one command file as written: resolve the target, start the review agent once and show the report"
+      }
+    ]
+  }
+]

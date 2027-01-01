@@ -91,7 +91,7 @@ node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-prompts-pi.cjs --check
 node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs --check
 ```
 
-The agents check prints `[pi-agent-sync] PASS: 11 agents are in sync.` The prompts check prints `[pi-prompt-sync] PASS: 46 prompts are in sync.` The extensions check prints `[hook-registration-sync] PASS: 4 registration files match the 36-hook registry; 22 Pi extensions resolve.` Each exits 0.
+The agents check prints `[pi-agent-sync] PASS: 12 agents are in sync.` The prompts check prints `[pi-prompt-sync] PASS: 54 prompts are in sync.` The extensions check prints `[hook-registration-sync] PASS: 4 registration files match the 36-hook registry; 22 Pi extensions resolve.` Each exits 0.
 
 The [runtime mirrors check](./prompts/doctor-runtime-mirrors.md) (`/doctor-runtime-mirrors`) runs the mirror, generator and roster checks for every runtime at once and writes nothing. It does not run the hook-registration check, so run that from the shell.
 

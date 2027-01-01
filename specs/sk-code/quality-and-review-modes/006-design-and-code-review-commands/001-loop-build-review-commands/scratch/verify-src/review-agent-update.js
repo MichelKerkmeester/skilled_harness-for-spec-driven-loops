@@ -1,0 +1,11 @@
+const f=".skilled/agents/review.md",t=R(f);
+const sec=n=>{const i=t.search(new RegExp("^## \\d+\\. "+n,"m"));must(i>=0,"no section "+n);const s=t.slice(i+3),j=s.search(/^## /m);return j<0?s:s.slice(0,j)};
+must(loads(sec("CORE WORKFLOW"),"review-contract.md"),"no workflow line loads the contract");
+const o=sec("OUTPUT FORMAT");
+must(o.includes("review-contract.md")&&o.includes("The report has the same form with and without a spec folder."),"the output section does not bind one form with and without a spec folder");
+const g=JSON.parse(R(".skilled/agents/agent-registry.json")).agents.find(x=>x.name==="review");
+must(g.dispatchers.includes("/review:code"),"registry dispatcher");
+must(run(["node",".skilled/bin/sync-agent-roster.cjs","--check"]).s===0,"roster check");
+must(run(["node",".skilled/bin/check-agent-mirror-sync.cjs","--all"]).s===0,"mirror check");
+doc(f,"agent");
+console.log("OK");

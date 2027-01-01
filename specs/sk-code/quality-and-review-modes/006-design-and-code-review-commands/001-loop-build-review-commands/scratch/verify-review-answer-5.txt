@@ -1,0 +1,9 @@
+ITEM review-contract independent=yes covers=yes fails_on_wrong=yes
+ITEM review-design-agent independent=yes covers=yes fails_on_wrong=yes
+ITEM review-agent-update independent=yes covers=yes fails_on_wrong=yes
+ITEM review-commands independent=yes covers=yes fails_on_wrong=yes
+ITEM routing-mirrors-docs independent=yes covers=yes fails_on_wrong=yes
+ITEM trial-both-commands independent=yes covers=yes fails_on_wrong=yes
+ITEM local-alignment independent=no covers=no fails_on_wrong=no
+ITEM land independent=yes covers=yes fails_on_wrong=yes
+FLAW local-alignment: The fresh scope and battery checks do not authenticate the alignment run. The verify still trusts a worker-selected directory for the scope, lane and critic statuses, coverage lists and timestamp, and trusts worker-written settled.json. No executor or runtime log proves that four separate reviewers and a critic ran, so fabricated or incomplete alignment can exit 0.

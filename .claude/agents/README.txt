@@ -30,3 +30,4 @@ Agents:
   orchestrate:      senior multi-agent orchestration, decomposition, delegation and synthesis
   prompt-improver:  prompt-engineering specialist, framework selection and CLEAR validation
   review:           read-only code-review specialist, pattern validation and quality scoring
+  review-design:    read-only design-review specialist, severity-based findings against the contract and the design sources

@@ -1,0 +1,33 @@
+# /review:design Presentation Contract
+
+Presentation source of truth for `/review:design`. The router owns target resolution and asset loading. The workflow YAML owns execution. This file owns the visible questions and result displays.
+
+## 1. STARTUP PRESENTATION
+
+There are no modes and no mode question. The plain command runs.
+
+Ask only what the shared review contract allows, and only when its condition holds. Two questions are allowed, and when both are open they go in one prompt:
+
+- The target, when the contract finds none: "What should be reviewed? Reply with files, a folder, a screen or a page."
+- The design source, when the search finds none or two sources disagree: "Which design source should the review follow? Reply with one of the found sources or a path."
+
+In a run that nobody can answer, such as AI_SESSION_CHILD=1 or a print mode, ask nothing. No target stops the run with the reason. An open design source is reviewed without it and named on the Not checked line.
+
+## 2. RESULT DISPLAY
+
+Show the report exactly as the agent returned it, once both checker scripts pass on it. When the Figma reader could not read, the summary carries the line `Figma: NOT RUN (<reason>)` and the rest of the report stands. End the turn with:
+
+STATUS=OK REVIEW="<one-line summary of the verdict>"
+
+When a checker fails, send the report back to the agent once with the failure. When it still fails, show the failure and end with:
+
+STATUS=FAIL ERROR="<message>"
+
+## 3. NEXT-STEP SUGGESTIONS
+
+After the report, offer these choices as plain text and start none of them:
+
+1. Fix all findings
+2. Fix P0 and P1 only
+3. Fix selected findings
+4. No implementation changes
