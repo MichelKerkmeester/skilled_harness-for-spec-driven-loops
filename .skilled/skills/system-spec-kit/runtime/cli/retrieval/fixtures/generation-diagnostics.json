@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 30,
-    "missing-frontmatter": 6497,
-    "ok": 22922,
+    "missing-frontmatter": 6496,
+    "ok": 22896,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31023,
+  "documentsScanned": 30996,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "f403d46f6dfa923cee457bd217a28b635414df39ecec336d595ba0a950119a80",
+  "manifestHash": "a0803aa0c14e9ed07e1bfa03439793618a3eb39df78e1838b8e3df2cd925f7ad",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50494,
+      "ok": 50462,
       "prose-sentence": 24,
       "single-token": 153,
       "stop-word-only": 1,
@@ -38971,12 +38971,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/research.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": "specs/system-skilled-doctor/001-skill-and-overlay-build/005-barter-parity/research/research.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -51972,14 +51966,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/commands/001-command-contract-reconciliation/scratch",
       "reason": "excluded directory"
     },
@@ -61912,62 +61898,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/deep-research-audit-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/deep-research-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/deltas",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/dispatch-receipts",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/evidence",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/iterations",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/locks-and-fencing-v1",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/prompts",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/002-macbook-test-signal/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/003-log-event-source/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/004-nas-router-receiver/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/005-night-watch/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/019-home-defender-bots/006-macbook-real-logins/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/scratch",
       "reason": "excluded directory"
     },
@@ -65729,14 +65659,6 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {
