@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 30,
-    "missing-frontmatter": 6495,
-    "ok": 22882,
+    "missing-frontmatter": 6496,
+    "ok": 22895,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 30981,
+  "documentsScanned": 30995,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "fef865f7d7fd4fee8baac4929f6af31056fcb748ffd3864ea066d8d5b1d0f128",
+  "manifestHash": "0b681645a9280ffcb564a367c60969396bf0a74c2756a4708d1e6eaab58c97bc",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50435,
+      "ok": 50458,
       "prose-sentence": 24,
       "single-token": 153,
       "stop-word-only": 1,
@@ -3220,6 +3220,12 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/changes/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -55681,6 +55687,10 @@
     },
     {
       "path": "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/loop-artifact/001-progress-board/018-cheap-updates/scratch",
       "reason": "excluded directory"
     },
     {

@@ -38,7 +38,7 @@
       "store"
     ],
     "importance_tier": "important",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "001-dual-layout-tooling/tasks.md",
@@ -48,16 +48,16 @@
     "entities": [],
     "causal_summary": "Skilled holds 681 catalog files for 651 features",
     "created_at": "2026-12-31T12:20:46Z",
-    "last_save_at": "2027-01-01T10:10:03.531Z",
+    "last_save_at": "2027-01-01T10:38:06.129Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:418c09f6b9bdc14eb1a91675bbbc265704a337112dc3527da1e9151148e1021f",
+    "source_fingerprint": "sha256:8f735033c815f18cfde42509ac970ea6d88399246ca847fdabd75dfb35d916d0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3b1e605868b632483965db145ee56499e194fd0704cd5658435af08421f366fa"
+      "spec.md": "e063a29e84c7400ec7be510527633b3b2756f91ab29addc31f9fc4d8795c0993"
     },
     "last_active_child_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog",
     "last_active_at": "2026-12-31T16:04:23.358Z"

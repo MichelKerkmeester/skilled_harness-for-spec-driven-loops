@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2027-01-01 |
 | **Branch** | `main`, built in a numbered worktree |
 | **Parent Spec** | ../spec.md |

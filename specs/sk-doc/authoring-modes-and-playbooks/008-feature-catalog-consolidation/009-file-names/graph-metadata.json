@@ -33,7 +33,7 @@
       "only"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "Only `feature-catalog.md` had a fixed name",
     "created_at": "2026-12-31T15:28:21Z",
-    "last_save_at": "2027-01-01T10:10:41.522Z",
+    "last_save_at": "2027-01-01T10:38:06.265Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,13 +54,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3c23a6e95d32918a666102e7592fd655527c74bcb4fb965624ee07212a60d5a5",
+    "source_fingerprint": "sha256:842bf33893a878b8347f70a408498046d8c6249f6d8317397ef509e876b2cf28",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b62b8741c3bc97061811b723e0f6f6a07cfac25bb0163325f2441ed0f30f7088",
-      "plan.md": "e766f8e2cd05990efd832928976014928df3fd031d20c463d541f87b22640ab0",
-      "tasks.md": "031386f494b22cb133f8157f9d1ea0f1c43ec6b0318a96364c6fba56002ecabe",
-      "implementation-summary.md": "c34186f2420771bb9d33736d9a6176ef3de443c10747ebdd7ce6eb00ad53fcc8"
+      "spec.md": "c623aca2945ec137ea7a8a4cc320b71082ad34f43f70d460ffe4da895841349c",
+      "plan.md": "e8cb4bd188635383f364a7fcaa59e8f1ff04d0cb4b1987fabfcfb152f01afe40",
+      "tasks.md": "aebb34dabf66dde2066ea473fd4bd3cc067ad0d72c0af65e84f3b29d004ea17a",
+      "implementation-summary.md": "b07c968f70783c53406b8d4df4819b0437259c24e649e46b602e06de15f8ae80"
     },
     "last_active_child_id": null,
     "last_active_at": null

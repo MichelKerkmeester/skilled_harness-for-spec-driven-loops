@@ -1,5 +1,5 @@
 {
-  "corpusHash": "1e386a42baa9436f875e210cc788e239e4f0e672bf0bb4847af2bc2202700443",
+  "corpusHash": "03f52a920bbca8d19f99e15d22ee041c1167ff22d21352697ed22edaa18e636a",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -21,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 30981,
+  "includedPathCount": 30995,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -1616,6 +1616,7 @@
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/card/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/line/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/README.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/changes/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/chart/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/lanes/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/lead/README.md",
@@ -1631,6 +1632,7 @@
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/tokens/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.0.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.1.0.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.10.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.2.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.3.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.4.0.md",
@@ -6058,6 +6060,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.24.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.25.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.26.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.27.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.5.0.md",
@@ -6077,6 +6080,7 @@
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.3.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.4.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.5.0.md",
+    ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.6.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/advisor-loop-offer-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-missing-situation-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-verify-review-gate.md",
@@ -13464,6 +13468,16 @@
     "specs/sk-design/loop-artifact/001-progress-board/016-readable-design-system/plan.md",
     "specs/sk-design/loop-artifact/001-progress-board/016-readable-design-system/spec.md",
     "specs/sk-design/loop-artifact/001-progress-board/016-readable-design-system/tasks.md",
+    "specs/sk-design/loop-artifact/001-progress-board/017-before-and-after-page/goal.md",
+    "specs/sk-design/loop-artifact/001-progress-board/017-before-and-after-page/implementation-summary.md",
+    "specs/sk-design/loop-artifact/001-progress-board/017-before-and-after-page/plan.md",
+    "specs/sk-design/loop-artifact/001-progress-board/017-before-and-after-page/spec.md",
+    "specs/sk-design/loop-artifact/001-progress-board/017-before-and-after-page/tasks.md",
+    "specs/sk-design/loop-artifact/001-progress-board/018-cheap-updates/goal.md",
+    "specs/sk-design/loop-artifact/001-progress-board/018-cheap-updates/implementation-summary.md",
+    "specs/sk-design/loop-artifact/001-progress-board/018-cheap-updates/plan.md",
+    "specs/sk-design/loop-artifact/001-progress-board/018-cheap-updates/spec.md",
+    "specs/sk-design/loop-artifact/001-progress-board/018-cheap-updates/tasks.md",
     "specs/sk-design/loop-artifact/001-progress-board/goal.md",
     "specs/sk-design/loop-artifact/001-progress-board/spec.md",
     "specs/sk-design/md-generator/002-md-generator-as-mode/acceptance-criteria.md",
@@ -31006,7 +31020,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "fef865f7d7fd4fee8baac4929f6af31056fcb748ffd3864ea066d8d5b1d0f128",
+  "manifestHash": "0b681645a9280ffcb564a367c60969396bf0a74c2756a4708d1e6eaab58c97bc",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -36454,6 +36468,10 @@
     },
     {
       "path": "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/loop-artifact/001-progress-board/018-cheap-updates/scratch",
       "reason": "excluded directory"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "fef865f7d7fd4fee8baac4929f6af31056fcb748ffd3864ea066d8d5b1d0f128",
+  "manifestHash": "0b681645a9280ffcb564a367c60969396bf0a74c2756a4708d1e6eaab58c97bc",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -16768,6 +16768,21 @@
     "before after template": [
       "before-after template"
     ],
+    "before and after page": [
+      "before and after page"
+    ],
+    "before and after page goal": [
+      "before and after page goal"
+    ],
+    "before and after page implementation summary": [
+      "before and after page implementation summary"
+    ],
+    "before and after page plan": [
+      "before and after page plan"
+    ],
+    "before and after page tasks": [
+      "before and after page tasks"
+    ],
     "before image manifest": [
       "before-image manifest"
     ],
@@ -17973,6 +17988,9 @@
     ],
     "board assets": [
       "board assets"
+    ],
+    "board before and after": [
+      "board before and after"
     ],
     "board build refused": [
       "board build refused"
@@ -23775,6 +23793,21 @@
     ],
     "cheap unclear changes tasks": [
       "cheap unclear changes tasks"
+    ],
+    "cheap updates": [
+      "cheap updates"
+    ],
+    "cheap updates goal": [
+      "cheap updates goal"
+    ],
+    "cheap updates implementation summary": [
+      "cheap updates implementation summary"
+    ],
+    "cheap updates plan": [
+      "cheap updates plan"
+    ],
+    "cheap updates tasks": [
+      "cheap updates tasks"
     ],
     "cheaper to just do it": [
       "cheaper to just do it"
@@ -40280,6 +40313,9 @@
     "deep loop 1 0 5 0": [
       "deep-loop 1.0.5.0"
     ],
+    "deep loop 1 0 6 0": [
+      "deep-loop 1.0.6.0"
+    ],
     "deep loop agent state jsonl bypass": [
       "deep-loop agent state jsonl bypass"
     ],
@@ -40372,6 +40408,9 @@
     ],
     "deep loop blocked stop": [
       "deep loop blocked stop"
+    ],
+    "deep loop board notes": [
+      "deep-loop board notes"
     ],
     "deep loop boundary receipts": [
       "deep-loop boundary receipts"
@@ -41516,6 +41555,9 @@
     ],
     "deep loop v1 0 5 0": [
       "deep-loop v1.0.5.0"
+    ],
+    "deep loop v1 0 6 0": [
+      "deep-loop v1.0.6.0"
     ],
     "deep loop version drift fixture plan": [
       "deep-loop version drift fixture plan"
@@ -91032,6 +91074,9 @@
     "phase 17 architecture map": [
       "phase 17 architecture map"
     ],
+    "phase 17 before and after page": [
+      "phase 17 before and after page"
+    ],
     "phase 17 bot wide bypass": [
       "phase 17 bot wide bypass"
     ],
@@ -91112,6 +91157,9 @@
     ],
     "phase 18 channel setup": [
       "phase 18 channel setup"
+    ],
+    "phase 18 cheap updates": [
+      "phase 18 cheap updates"
     ],
     "phase 18 cli vitest shards": [
       "phase 18 cli vitest shards"
@@ -98902,6 +98950,9 @@
     ],
     "progress board answers": [
       "progress board answers"
+    ],
+    "progress board before and after": [
+      "progress board before and after"
     ],
     "progress board build loop": [
       "progress board build loop"
@@ -125288,6 +125339,9 @@
     "sk design loop artifact 1 0 1 0": [
       "sk-design-loop-artifact 1.0.1.0"
     ],
+    "sk design loop artifact 1 0 10 0": [
+      "sk-design-loop-artifact 1.0.10.0"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "sk-design-loop-artifact 1.0.2.0"
     ],
@@ -125332,6 +125386,9 @@
     ],
     "sk design loop artifact v1 0 1 0": [
       "sk-design-loop-artifact v1.0.1.0"
+    ],
+    "sk design loop artifact v1 0 10 0": [
+      "sk-design-loop-artifact v1.0.10.0"
     ],
     "sk design loop artifact v1 0 2 0": [
       "sk-design-loop-artifact v1.0.2.0"
@@ -137991,6 +138048,9 @@
     "system deep loop 2 3 26 0": [
       "system-deep-loop 2.3.26.0"
     ],
+    "system deep loop 2 3 27 0": [
+      "system-deep-loop 2.3.27.0"
+    ],
     "system deep loop 2 3 3 0": [
       "system-deep-loop 2.3.3.0"
     ],
@@ -138020,6 +138080,9 @@
     ],
     "system deep loop archive renumber": [
       "system-deep-loop archive renumber"
+    ],
+    "system deep loop board notes": [
+      "system-deep-loop board notes"
     ],
     "system deep loop broad review": [
       "system-deep-loop broad review"
@@ -138365,6 +138428,9 @@
     ],
     "system deep loop v2 3 26 0": [
       "system-deep-loop v2.3.26.0"
+    ],
+    "system deep loop v2 3 27 0": [
+      "system-deep-loop v2.3.27.0"
     ],
     "system deep loop v2 3 3 0": [
       "system-deep-loop v2.3.3.0"
@@ -151783,6 +151849,9 @@
     ],
     "write back spokes": [
       "write back spokes"
+    ],
+    "write before and after": [
+      "write before and after"
     ],
     "write boundary adr": [
       "write boundary adr"

@@ -38,8 +38,8 @@ One script renames the files and rewrites the paths. The rule lands in Skilled f
 - [x] Phases 1 to 8 are on Skilled main
 
 ### Definition of Done
-- [ ] Every catalog passes the validator with the name rule
-- [ ] Every row in `acceptance-criteria.md` is Met
+- [x] Every catalog passes the validator with the name rule
+- [x] Every row in `acceptance-criteria.md` is Met
 <!-- /ANCHOR:quality-gates -->
 
 ---

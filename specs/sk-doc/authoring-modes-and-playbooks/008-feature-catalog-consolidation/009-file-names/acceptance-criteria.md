@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-009-file-names"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 009-file-names
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2027-01-01
 <!-- /ANCHOR:metadata -->
 
@@ -51,10 +51,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the files are renamed, When the gates run, Then no line, phrase, code block or link of a catalog is lost | pending | Unmet | - | - |
-| AC-002 | REQ-002 | Given the files are renamed, When the gates run, Then a detail file with any other name fails the validator | pending | Unmet | - | - |
-| AC-003 | REQ-003 | Given the files are renamed, When the gates run, Then the own checks of each system pass before its change lands | pending | Unmet | - | - |
-| AC-004 | REQ-004 | Given the files are renamed, When the gates run, Then each public repository and its Barter copy hold the same names | pending | Unmet | - | - |
+| AC-001 | REQ-001 | Given the files are renamed, When the gates run, Then no line, phrase, code block or link of a catalog is lost | `../scratch/same.py` prints 0 differences for nine repositories, the link checks find 0 broken links | Met | - | 6b91c36aa1b |
+| AC-002 | REQ-002 | Given the files are renamed, When the gates run, Then a detail file with any other name fails the validator | three refused cases in `test_validate_catalog_package.py` | Met | - | 6b91c36aa1b |
+| AC-003 | REQ-003 | Given the files are renamed, When the gates run, Then the own checks of each system pass before its change lands | the own checks of each system passed before its push | Met | - | 6b91c36aa1b |
+| AC-004 | REQ-004 | Given the files are renamed, When the gates run, Then each public repository and its Barter copy hold the same names | a tree comparison of each copy with its public repository | Met | - | 6b91c36aa1b |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The other systems are not renamed yet.
+Every criterion is met.
 <!-- /ANCHOR:closure -->

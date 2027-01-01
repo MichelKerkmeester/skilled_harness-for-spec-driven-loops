@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/009-file-names"
     last_updated_at: "2027-01-01T11:00:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Renamed the files in Skilled"
-    next_safe_action: "Rename the files in the other systems"
+    recent_action: "Closed the phase"
+    next_safe_action: "None, the phase is closed"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "feature-catalog-close"
       parent_session_id: null
-    completion_pct: 50
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 009-file-names |
-| **Completed** | In progress |
+| **Completed** | 2027-01-01 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -52,6 +52,7 @@ Skilled names its catalog files by one rule, and the validator refuses any other
 | File | Action | Purpose |
 |------|--------|---------|
 | 80 detail files in `.skilled/skills/` | Renamed | One rule for every name |
+| 88 detail files in the six other systems | Renamed | The same rule |
 | `validate_catalog_package.py`, `consolidate_catalog.py` | Modified | Check and write the names |
 | `check_authored_name_kebab.py` | Modified | Accept the double hyphen for catalog files only |
 <!-- /ANCHOR:what-built -->
@@ -83,6 +84,8 @@ One script resolved each path on disk before it changed a name. Ten places it co
 | Check | Result |
 |-------|--------|
 | `gate.sh` and `gate2.sh` | passed before the landing |
+| `same.py` on nine repositories | 0 differences |
+| Vocabulary test in CI | red on ae9eb4877b8, fixed in 6b91c36aa1b |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -90,5 +93,6 @@ One script resolved each path on disk before it changed a name. Ten places it co
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. The other systems follow in the next landings.
+1. The Moneybird job skill-health is red on 3a7e952, because that commit changes three SKILL.md files without a `Regression-Test:` trailer. Every other step of the job passed, and the next push gets its own range.
+2. Changelogs, specs and run reports keep the old names, because they record the past.
 <!-- /ANCHOR:limitations -->

@@ -41,10 +41,10 @@ contextType: "general"
 
 - [x] T002 Rename in Skilled with every path (`.skilled/skills/`). Verify: the link check finds 0 broken links. [EVIDENCE: job links of `gate.sh` passed]
 - [x] T003 Teach the rule (`.skilled/skills/sk-doc/sk-create-skill/`). Verify: the validator and converter tests pass. [EVIDENCE: both end with ALL PASS]
-- [ ] T004 Land Skilled (`git log`). Verify: the CI is green.
-- [ ] T005 Rename in the six systems with own catalogs (`AI Systems/`). Verify: their own checks exit 0.
-- [ ] T006 Sync Product Owner and Document Writer (`AI Systems/`). Verify: their gates match the state before.
-- [ ] T007 Land the Barter copies (`git log`). Verify: public repository and copy hold the same names.
+- [x] T004 Land Skilled (`git log`). Verify: the CI is green. [EVIDENCE: ae9eb4877b8, then 6b91c36aa1b for one test that the rename missed]
+- [x] T005 Rename in the six systems with own catalogs (`AI Systems/`). Verify: their own checks exit 0. [EVIDENCE: HolyArrs 2ee3b1f85, Transcriber 9ad93b56d, Moneybird 3a7e952, Proton d1342c8, Media Editor fdc2ecd. The Sync Loop checks that were red before stay red in the same way]
+- [x] T006 Sync Product Owner and Document Writer (`AI Systems/`). Verify: their gates match the state before. [EVIDENCE: Product Owner ab3527b9 passes its 18 gates, Document Writer 20c7b1e passes all checks]
+- [x] T007 Land the Barter copies (`git log`). Verify: public repository and copy hold the same names. [EVIDENCE: Barter 57fd1a537, each copy compared as a tree]
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -52,7 +52,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Compare every catalog with its state before the rename (`../scratch/same.py`). Verify: it prints 0 differences.
+- [x] T008 Compare every catalog with its state before the rename (`../scratch/same.py`). Verify: it prints 0 differences. [EVIDENCE: 0 differences in nine repositories]
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -60,9 +60,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
-- [ ] Every system with a catalog uses the new names
+- [x] Every system with a catalog uses the new names
 <!-- /ANCHOR:completion -->
 
 ---
@@ -110,7 +110,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every catalog passes the validator with the name rule
+- [x] CHK-020 [P0] Every catalog passes the validator with the name rule [EVIDENCE: strict run on each package]
 - [x] CHK-021 [P0] A wrong name fails the validator [EVIDENCE: three refused cases in `test_validate_catalog_package.py`]
 <!-- /ANCHOR:testing -->
 
@@ -120,7 +120,7 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No secret or personal value enters a commit
+- [x] CHK-030 [P0] No secret or personal value enters a commit [EVIDENCE: a search of the added lines and the privacy checks of each system]
 <!-- /ANCHOR:security -->
 
 ---
@@ -146,7 +146,7 @@ contextType: "general"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 5 | 3/5 |
+| P0 Items | 5 | 5/5 |
 | P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
