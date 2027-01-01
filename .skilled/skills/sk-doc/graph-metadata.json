@@ -374,7 +374,9 @@
     "readme for the runtime folder",
     "sync doc for the",
     "reply rule",
-    "rule card"
+    "rule card",
+    "mcp promotion",
+    "mcp bake-off"
   ],
   "derived": {
     "trigger_phrases": [
@@ -874,6 +876,8 @@
     "readme for the runtime folder",
     "sync doc for the",
     "reply rule",
-    "rule card"
+    "rule card",
+    "mcp promotion",
+    "mcp bake-off"
   ]
 }
