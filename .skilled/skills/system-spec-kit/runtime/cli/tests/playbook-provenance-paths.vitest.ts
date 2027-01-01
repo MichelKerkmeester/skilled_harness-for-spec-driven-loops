@@ -28,6 +28,8 @@ const FORM = /^Provenance: (?:manual only - .+|(\S+\.(?:vitest\.ts|test\.mjs|tes
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
     const full = path.join(dir, entry);
+    // z_benchmark holds run reports, which are results and name no suite of their own.
+    if (entry === 'z_benchmark') continue;
     if (statSync(full).isDirectory()) walk(full, out);
     else if (entry.endsWith('.md')) out.push(full);
   }

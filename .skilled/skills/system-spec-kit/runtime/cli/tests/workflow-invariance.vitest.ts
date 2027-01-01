@@ -27,6 +27,8 @@ function walk(startPath: string, predicate: (filePath: string) => boolean, resul
   // Scanner-scope guard: never descend into vendored node_modules. Those trees are gitignored
   // dependency code, not our public surface, and otherwise yield spurious dependency-README hits.
   if (startPath.split(/[\\/]/u).includes('node_modules')) return results;
+  // Run reports are frozen results of past runs, not text this skill publishes.
+  if (path.basename(startPath) === 'z_benchmark') return results;
   const stat = fs.statSync(startPath);
   if (stat.isFile()) {
     if (predicate(startPath)) results.push(startPath);
