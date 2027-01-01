@@ -12,7 +12,16 @@ Thin router for a single-pass design review. It resolves the target, finds the d
 
 Do not review inline. The workflow asset owns the steps and the agent dispatch, and the agents load the skills. Load the presentation contract before showing any question, result or next-step text. If `.skilled/agents/review-design.md` is missing in the runtime, stop and say which file is missing.
 
-Inputs: `$ARGUMENTS` with an optional target, an optional `--spec-folder=PATH`, an optional `--figma=URL` and an optional `--source=PATH` for a named design source. The target is optional because the shared review contract resolves it, so there is no input gate for a required argument.
+Inputs: an optional target, an optional `--spec-folder=PATH`, an optional `--figma=URL` and an optional `--source=PATH` for a named design source. The target is optional because the shared review contract resolves it, so there is no input gate for a required argument.
+
+The user typed these arguments after the command, and they are the real input of this run, not an example: `$ARGUMENTS`.
+Empty backticks mean the user typed nothing.
+
+1. Before any other step, bind each input from that text and keep it for the whole run.
+2. target = the text that is no flag, used as given. Only when there is none does the shared review contract resolve the target.
+3. spec_folder = the value of `--spec-folder`. When it is set the report is saved there.
+4. figma = the value of `--figma`. When it is set the Figma reader is started before the reviewer.
+5. source = the value of `--source`.
 
 A run that nobody can answer, such as AI_SESSION_CHILD=1 or a print mode, asks nothing and follows the contract.
 

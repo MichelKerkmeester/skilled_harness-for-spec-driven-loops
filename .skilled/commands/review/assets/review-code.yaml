@@ -19,14 +19,16 @@ agents:
 non_interactive: A run that nobody can answer, such as AI_SESSION_CHILD=1 or a print mode, asks nothing and follows the contract. No target stops the run with the reason.
 
 steps:
+  - id: bind_inputs
+    do: Read the typed arguments the router labels, bind target and spec_folder, and state the bound values in one line before any other tool call, with "none" for one that was not typed.
   - id: resolve_target
     do: Resolve the target in the order the contract fixes, what the user names, the uncommitted changes, then the commits of the current branch that the default branch lacks. Ask for the target only when none of these exists and only in a run that can ask.
   - id: start_reviewer
     agent: reviewer
     do: Start the agent review once through the Task tool with the target, the diff command or file list and the contract path. The agent loads the skills, the command loads nothing heavy and never reviews inline.
   - id: check_report
-    do: Run both report checkers on the returned report through stdin, check-review-final-line.js and check-review-findings.js under .skilled/skills/sk-code/sk-code-review/scripts/. A non-zero result goes back to the agent once with the failure.
+    do: Run both report checkers on the returned report through stdin, check-review-final-line.js and check-review-findings.js under .skilled/skills/sk-code/sk-code-review/scripts/. The report goes into each checker through a here-document on stdin and no file is written for it, not under /tmp either. A non-zero result goes back to the agent once with the failure.
   - id: show_and_save
-    do: Show the report. Save it only as the contract says, to <spec-folder>/scratch/review-code-<YYYY-MM-DD>.md when the user named a spec folder or the session is bound to one, adding -2 or -3 when the name exists. Without a spec folder the report stays in the chat and nothing is written.
+    do: Show the report. Save it only as the contract says, to <spec-folder>/scratch/review-code-<YYYY-MM-DD>.md when the bound spec_folder is set or the session is bound to one, adding -2 or -3 when the name exists. Save the report with one call of the Write tool and never through the shell. Without a spec folder the report stays in the chat and nothing is written.
   - id: next_steps
     do: Offer the next-step choices from the presentation asset as plain text and start none of them. Never fix a finding.
