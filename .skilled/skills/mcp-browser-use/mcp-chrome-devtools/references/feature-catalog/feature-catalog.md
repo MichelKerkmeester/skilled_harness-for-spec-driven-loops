@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: Feature Catalog"
 description: "Unified feature inventory for the mcp-chrome-devtools skill: the bdg CLI (primary, 300+ CDP methods across 53 domains) and the Chrome DevTools MCP via Code Mode (fallback, 29 exposed tools, dual isolated instances plus a live instance in the user's own Chrome)."
-version: 1.0.14.0
+version: 1.0.15.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -78,7 +78,7 @@ The mcp-chrome-devtools skill routes browser debugging between the bdg CLI and t
 | [Page management](features--mcp-parallel-instances.md#page-management) | Opens, switches and closes tabs within one MCP instance with `new_page`, `select_page` and `close_page`. |
 | [Context isolation](features--mcp-parallel-instances.md#context-isolation) | Gives each isolated manual its own browser process and cookie storage with `--isolated=true`, so instances never share state. |
 | [Session cleanup](features--mcp-parallel-instances.md#session-cleanup) | Wraps Code Mode browser calls in `try/finally` so `close_page` always runs and no browser process leaks. |
-| [Live instance](features--mcp-parallel-instances.md#live-instance) | Attaches `chrome_devtools_live` to the Chrome you already have open for signed-in work in background tabs it opens and closes itself. |
+| [Live instance](features--mcp-parallel-instances.md#live-instance) | Attaches `chrome_devtools_live` to the Chrome you already have open for signed-in work in background tabs it opens and closes. |
 | [Headless instance](features--mcp-parallel-instances.md#headless-instance) | Drives the headless signed-in browser on port 9333 through `chrome_devtools_headless`, so signed-in work runs with no window. |
 | [Lighthouse and performance trace](features--mcp-parallel-instances.md#lighthouse-and-performance-trace) | Scores accessibility, SEO and best practices with `lighthouse_audit` and measures Core Web Vitals with the trace tools, MCP lane only. |
 

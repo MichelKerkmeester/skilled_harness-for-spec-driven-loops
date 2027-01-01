@@ -1,7 +1,7 @@
 ---
 title: "deep-research: Convergence"
 description: "Feature catalog for the convergence category of the deep-research skill."
-version: 1.14.10.0
+version: 1.14.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -71,9 +71,9 @@ Read this to understand when the loop decides it has gathered enough evidence. T
 | `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Document | Defines hard stops, weighted signals, the stop-score threshold and status handling. |
 | `.skilled/skills/system-deep-loop/deep-research/references/state/state-format.md` | Document | Defines the `convergenceSignals` payload written into iteration records. |
 | `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Document | Places the statistical vote inside the live loop order before guard evaluation. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/composite-convergence-stop-behavior.md` | Playbook | Tries weighted convergence stop behavior. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/insight-status-prevents-false-stuck.md` | Playbook | Tries that `insight` status prevents false stuck classification. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/thought-status-convergence-handling.md` | Playbook | Tries that `thought` iterations are excluded from convergence math. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/composite-convergence-stop-behavior.md` | Playbook | Verifies weighted convergence stop behavior. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/insight-status-prevents-false-stuck.md` | Playbook | Verifies that `insight` status prevents false stuck classification. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/thought-status-convergence-handling.md` | Playbook | Verifies that `thought` iterations are excluded from convergence math. |
 
 ### Related
 
@@ -104,7 +104,7 @@ Use this to keep the loop from ending after a shallow early signal. It sets a mi
 | `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json` | Config | Defines the anti-convergence defaults and locked config fields. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Config | Writes the floor into the config and emits floor events. convergence.cjs enforces the floor before a STOP. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-convergence-floor.vitest.ts` | Test | Verifies config shape, floor behavior and backward-compatible missing-field handling. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/anti-convergence-floor.md` | Playbook | Tries the operator-visible floor and `convergenceMode` contract. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/anti-convergence-floor.md` | Playbook | Verifies the operator-visible floor and `convergenceMode` contract. |
 
 ### Related
 
@@ -137,9 +137,9 @@ Use this when research circles without new findings. It counts consecutive no-pr
 | `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Document | Defines stuck counting, failure-mode classification and recovery strategy selection. |
 | `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Document | Places stuck recovery in the live loop state machine. |
 | `.skilled/agents/deep-research.md` | Document | Defines recovery-mode behavior for the iteration agent when the dispatcher marks a run as recovery. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/stuck-recovery-widens-focus-and-continues.md` | Playbook | Tries that stuck recovery changes the approach and continues on renewed progress. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/insight-status-prevents-false-stuck.md` | Playbook | Tries that `insight` resets the stuck counter. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/thought-status-convergence-handling.md` | Playbook | Tries that `thought` does not increase the stuck counter. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/stuck-recovery-widens-focus-and-continues.md` | Playbook | Verifies that stuck recovery changes the approach and continues on renewed progress. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/insight-status-prevents-false-stuck.md` | Playbook | Verifies that `insight` resets the stuck counter. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/thought-status-convergence-handling.md` | Playbook | Verifies that `thought` does not increase the stuck counter. |
 
 ### Related
 
@@ -184,10 +184,10 @@ Read this to know what must pass before research may stop. The guards sit after 
 | `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Document | Defines when the guards run and how blocked-stop events are persisted. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Config | Runs convergence.cjs with `--record-blocked-stop` on a live run and persists `blocked_stop` events. A dry run passes `--read-only` instead, so it appends no blocked-stop row, persists no snapshot and writes no observability event. It also logs failed guard names. Confirm mode adds approval gates. |
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Code | Surfaces blocked-stop history and recovery hints into strategy and dashboard outputs. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/quality-guard-source-diversity.md` | Playbook | Tries the source-diversity guard blocking weakly sourced stops. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/quality-guard-focus-alignment.md` | Playbook | Tries the focus-alignment guard catching drift from the original charter. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/quality-guard-no-single-weak-source.md` | Playbook | Tries that tentative single-source answers cannot close the loop. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/convergence-passes-guard-fails-override.md` | Playbook | Tries that a guard failure turns a stop nomination into BLOCKED and records the blocked_stop row. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/quality-guard-source-diversity.md` | Playbook | Verifies the source-diversity guard blocking weakly sourced stops. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/quality-guard-focus-alignment.md` | Playbook | Verifies the focus-alignment guard catching drift from the original charter. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/quality-guard-no-single-weak-source.md` | Playbook | Verifies that tentative single-source answers cannot close the loop. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/convergence-passes-guard-fails-override.md` | Playbook | Verifies that a guard failure turns a stop nomination into BLOCKED and records the blocked_stop row. |
 
 ### Related
 
@@ -205,7 +205,7 @@ Read this to see how graph events change the stop decision. The loop can ask whe
 - It extends the default stop logic with structural evidence from coverage-graph nodes and edges.
 - When iteration records carry `graphEvents`, or finding rows reach a run that has a question graph, the iteration graph upsert derives FINDING, SOURCE and CITES evidence plus an ANSWERS edge for each answered question that matches a QUESTION node.
 - The workflow then runs convergence.cjs, which evaluates the coverage graph and computes the stop decision.
-- It writes a `graph_convergence` event into the JSONL log.
+- The workflow writes a `graph_convergence` event into the JSONL log.
 - The live graph signals include component count, isolated nodes, edge density and answer coverage.
 - Those signals become part of the legal-stop evaluation instead of living only in notes.
 - The reducer consumes the newest `graph_convergence` event and surfaces its verdict in the synchronized packet outputs.
@@ -224,8 +224,8 @@ Read this to see how graph events change the stop decision. The loop can ask whe
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Code | Reads the latest graph event and exposes graph score, decision and blockers. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs` | Code | Produces the graph convergence verdict that the workflow records and the reducer consumes. |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/graph-aware-stop.vitest.ts` | Test | Verifies graph convergence events reach the reducer and dashboard correctly. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/graph-convergence-signals.md` | Playbook | Tries that graph convergence signals are derived and exposed correctly. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/graph-aware-stop-gate.md` | Playbook | Tries graph-aware stop gates blocking or allowing synthesis. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/graph-convergence-signals.md` | Playbook | Verifies that graph convergence signals are derived and exposed correctly. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/graph-aware-stop-gate.md` | Playbook | Verifies graph-aware stop gates blocking or allowing synthesis. |
 
 ### Related
 
@@ -261,7 +261,7 @@ Read this to understand the opt-in pivot mode. It changes what happens after an 
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/divergent-pivot.ts` | Code | Owns the mechanics-only pivot transaction, event vocabulary, quorum, agreement and artifact layout. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs` | Code | Validates the four-value convergence-mode enum without translating STOP decisions. |
 | `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Document | Defines the operator-facing convergence-mode and cost contract. |
-| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/divergent-convergence-mode.md` | Playbook | Tries eligibility, hard boundaries, continuation and existing-mode isolation. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/divergent-convergence-mode.md` | Playbook | Verifies eligibility, hard boundaries, continuation and existing-mode isolation. |
 
 ### Related
 

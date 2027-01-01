@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Memory lifecycle and maintenance"
 description: "Feature catalog for spec-doc quality and metadata, lifecycle and maintenance."
-version: 1.6.5.0
+version: 1.6.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -55,10 +55,6 @@ The validator fail-closes malformed frontmatter continuity blocks, merge legalit
 - `POST_SAVE_FINGERPRINT` confirms the rendered output matches the expected post-save fingerprint and did not drift during write promotion.
 
 The validator is wired into the save pipeline and the dedicated regression suite, so structural failures are caught before canonical continuity writes can land.
-
-### Limits
-
-- Its former memory-save caller is gone.
 
 ### Source
 
@@ -168,7 +164,6 @@ The review catches problems before they become permanent in the index, such as g
 ### Limits
 
 - Findings are advisory, not blocking. The save has already landed when the review runs.
-- HIGH findings must be patched by hand.
 
 ### Source
 
@@ -193,7 +188,7 @@ Use this to run `/speckit:plan`, `/speckit:implement` and `/speckit:complete` un
 
 ### How it works
 
-`:autopilot`, `:unattended` and `--unattended` form the command envelope. This is distinct from `:auto`. `:auto` removes ordinary confirmation prompts, while autopilot is the unattended lifecycle contract where a failure must leave a machine-readable result and preserve the working branch. The envelope preserves the working branch and keeps the mandatory gates intact.
+`:autopilot`, `:unattended` and `--unattended` form the command envelope. This is distinct from `:auto`. `:auto` removes ordinary confirmation prompts, while autopilot is the unattended lifecycle contract where a failure must leave a machine-readable result and preserve the working branch.
 
 #### Router contract
 
@@ -267,7 +262,7 @@ Each subsystem keeps its own YAML workflow under `assets/doctor-<target>.yaml`. 
 - A router that owns one route takes no positional target, and `/doctor:speckit` answers a target another router now owns with a moved-target notice.
 - The old `/doctor:speckit <target>` forms for deep-loop, the advisor targets and runtime-mirrors now live on their owning router. `/doctor:speckit` names the new command for a moved target and stops. There are no shim aliases, and Skill Advisor lexical routing absorbs the historical trigger phrases.
 - The `--target=<name>` flag is preserved as a compatibility alias. argv-positional is the documented primary form.
-- The route manifest is the single source of truth for target metadata: YAML asset, setup variables, allowed flags, mutation class, MCP tools and Skill Advisor trigger phrases. It is also the single source for which subsystems a route may reach, and retired subsystems are removed from it rather than left declared.
+- The route manifest is the single source of truth for target metadata: YAML asset, setup variables, allowed flags, mutation class, MCP tools and Skill Advisor trigger phrases.
 - Per-target workflow YAMLs in `assets/` remain stable and self-sufficient.
 
 #### CI assertion

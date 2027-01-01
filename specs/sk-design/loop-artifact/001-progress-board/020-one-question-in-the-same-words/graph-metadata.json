@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "one question in the same words",
+      "phase 20 one question in the same words",
+      "one question in the same words plan",
+      "one question in the same words tasks",
+      "one question in the same words goal",
+      "one question in the same words implementation summary"
+    ],
+    "key_topics": [
+      "one",
+      "question",
+      "same",
+      "words",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "rerun",
+      "scenarios"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/commands/design/board.md",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/generate-context-board-refresh.vitest.ts",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "A rerun of the 13 scenarios of the mode passed 6",
+    "created_at": "2027-01-01T14:08:20.288Z",
+    "last_save_at": "2027-01-01T14:28:51.048Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4daf8bf782123848b5a634faab88341e156717bb16fc04b3ac04ed430b9b83f2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4b72ec108569128621dfbbc7dbf14dc8209b98ab88839c5f91eb1fe284a86882",
+      "plan.md": "590a5bcef702adf2d196b1f403597c46db7e688303cab5d5481e9c9b8769667b",
+      "tasks.md": "8cb224d83072b1dc3338807175c82ad38755ead6ba349a8bda25681f021ffd21",
+      "implementation-summary.md": "abe8efb759c3c2d5201f7089badcc37652f909185155588c8b75cb6f3d7fe076"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

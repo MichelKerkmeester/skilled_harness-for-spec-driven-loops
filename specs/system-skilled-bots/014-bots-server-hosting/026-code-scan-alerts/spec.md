@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 26: code-scan-alerts"
-description: "The code scan of the public bots repository lists 29 open alerts. 25 are fixed in code and 4 false alarms are closed with a reason."
+description: "The code scan of the public bots repository lists 29 open alerts. 25 are fixed in code and the false alarms are closed with a reason."
 trigger_phrases:
   - "code scan alerts"
   - "phase 26 code scan alerts"
@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2027-01-01 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -72,8 +72,8 @@ $ gh api 'repos/MichelKerkmeester/skilled_app_autonomous-cloud-bots/code-scannin
 ## 3. SCOPE
 
 ### In Scope
-- Fix the 25 alerts that code can improve
-- Prove the 4 false alarms from the code and close them on GitHub with a reason
+- Fix the alerts that code can improve
+- Prove the false alarms from the code and close them on GitHub with a reason
 - Publish the fixed copy through the export
 
 ### Out of Scope

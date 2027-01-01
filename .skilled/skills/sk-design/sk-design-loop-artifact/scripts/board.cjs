@@ -287,12 +287,18 @@ function missingNotes(notes) {
 
 function cmdAsk(args, place) {
   const starting = args.starting;
-  if (starting && starting !== 'loop' && starting !== 'parent-goal') {
-    throw store.refusal(2, 'ask takes --starting loop or parent-goal; run ' + repair('ask --starting loop', args.packet));
+  if (starting && !['loop', 'parent-goal', 'request'].includes(starting)) {
+    throw store.refusal(2, 'ask takes --starting loop, parent-goal or request; run ' + repair('ask --starting loop', args.packet));
   }
   const { ask, reason } = place ? store.shouldAsk(place, { starting }) : store.askBeforePacket(args.packet, { starting });
   console.log('ask: ' + ask);
   console.log('reason: ' + reason);
+  // A session words the question itself unless the words stand in what it reads right before asking.
+  if (ask) {
+    console.log('question: Do you want a progress board for this work?');
+    console.log('choices: Live page and local files | Local files only | No board');
+    console.log('Ask exactly this question with exactly these choices, in no other words. Only a typed /design:board needs no question.');
+  }
 }
 
 // Resolve an include folder to a path relative to the repository. The shared check

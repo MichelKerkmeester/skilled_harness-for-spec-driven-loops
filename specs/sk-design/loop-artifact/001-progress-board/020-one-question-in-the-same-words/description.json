@@ -1,0 +1,22 @@
+{
+  "specFolder": "sk-design/loop-artifact/001-progress-board/020-one-question-in-the-same-words",
+  "description": "A request for a board in plain words asks one question, in the words the tool prints",
+  "keywords": [
+    "board",
+    "question",
+    "plain words",
+    "ask",
+    "scenario"
+  ],
+  "lastUpdated": "2027-01-01T14:20:00.000Z",
+  "specId": "020",
+  "folderSlug": "one-question-in-the-same-words",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

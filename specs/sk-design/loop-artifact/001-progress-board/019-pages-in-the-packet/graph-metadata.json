@@ -49,7 +49,7 @@
     "entities": [],
     "causal_summary": "The pages of every board stood in the root of the `specs` folder, under names that carry the whole packet path",
     "created_at": "2027-01-01T12:21:50.104Z",
-    "last_save_at": "2027-01-01T12:24:59.756Z",
+    "last_save_at": "2027-01-01T14:08:20.430Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +59,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:586a2a6916e6193381c10ba24d523d44077231e4ef89a96e7f5563533f6a8232",
+    "source_fingerprint": "sha256:54024b9001f3499c1a05f45dd68d09ef486d73ce0a4b2065c20657107cd792f2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9ba89bb22f623d3ca756f673dcb784429ffa5b4f39d054c1e81e8993629dc5e4",
+      "spec.md": "083959be1b4592682a451ce9cba371a283607b7a4f7762b3be44715f0671c1d5",
       "plan.md": "f4fcf455a7292bfc4dc679d2a38395d9366b07250aae099d6f6d06ceab1ddb2c",
       "tasks.md": "540f7dc66ec7662424fb6b53d6169175a8c1f706495896b4d8554aa863744400",
-      "implementation-summary.md": "2968c0ebf70e8b40424b43e214f2ed160651bfc3294d6d75042b28817243979a"
+      "implementation-summary.md": "cb371808bec31f0ba88891fc672823f9288faa5b6c8aae4cc1ae01b17c6b2fa6"
     },
     "last_active_child_id": null,
     "last_active_at": null

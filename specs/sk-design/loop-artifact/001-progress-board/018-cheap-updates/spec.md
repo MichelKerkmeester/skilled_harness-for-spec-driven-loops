@@ -24,7 +24,7 @@ contextType: "general"
 | **Created** | 2027-01-01 |
 | **Branch** | `worktrees/830-progress-board` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 18 of 19 |
+| **Phase** | 18 of 20 |
 | **Predecessor** | 017-before-and-after-page |
 | **Successor** | 019-pages-in-the-packet |
 | **Handoff Criteria** | An unchanged board ends after one call, and every caller follows the new setup |

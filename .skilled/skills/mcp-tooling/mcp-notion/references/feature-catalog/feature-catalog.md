@@ -2,7 +2,7 @@
 title: "mcp-notion: Feature Catalog"
 description: "Current-state capability inventory for the mcp-notion mode — 24 official Notion MCP tools across 6 domains, 5 direct-API gap fills, and the Notion knowledge layer the mode encodes."
 last_updated: "2026-08-21"
-version: 0.1.7.0
+version: 0.1.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -19,7 +19,7 @@ trigger_phrases:
 
 ## Overview
 
-mcp-notion works with a Notion workspace through the official Notion MCP server and direct Notion REST calls. Use it from Code Mode to create, read, update and search Notion pages, blocks, data sources, comments and users.
+mcp-notion works with a Notion workspace through the official Notion MCP server and direct Notion REST calls. Use it from Code Mode to create, read and update Notion pages, blocks and data sources, to add and read comments, to list users and to search shared pages and data sources by title.
 
 | Category | Features | Details |
 |---|---|---|

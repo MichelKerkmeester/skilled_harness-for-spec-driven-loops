@@ -50,7 +50,7 @@
     "entities": [],
     "causal_summary": "An agent could not see from `show` whether the live page was current or which version stood online",
     "created_at": "2027-01-01T10:30:27.373Z",
-    "last_save_at": "2027-01-01T12:21:50.368Z",
+    "last_save_at": "2027-01-01T14:08:20.589Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,10 +60,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dc5b98c8bc258f403963133dd59adcadc4feca10ffdc830b295229d1a62b024d",
+    "source_fingerprint": "sha256:e2ab2beb7c0e953ccdfaaa289dcfb3989968fa47f3578f7e7fa9939ef3f0dcc0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c975c7b8c371d27a09dc54a154dc22e375fd53e24d2cb6190c81deddc974124b",
+      "spec.md": "64b9cd72f2201d69d0e98a9936031c99a2aadd3ce18721abbfcb346dd9c97096",
       "plan.md": "a314c1377b27b2ec448086cc49dedb0fe4547a4bd08fded24bf9990e05353a7d",
       "tasks.md": "ee0e1bc244fe64ea20b323cb9dffe6c75ced244343ae03d6516310a5fee43614",
       "implementation-summary.md": "8efce7aa0c88f47f27fd1985597089e5f66756f10f52b15f5bacdd60e7725be8"

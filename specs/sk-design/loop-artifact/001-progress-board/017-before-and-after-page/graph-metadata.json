@@ -49,7 +49,7 @@
     "entities": [],
     "causal_summary": "The five views say what is done, running and open",
     "created_at": "2027-01-01T09:23:48.037Z",
-    "last_save_at": "2027-01-01T12:21:50.280Z",
+    "last_save_at": "2027-01-01T14:08:20.781Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,10 +59,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e02792968e991c05119130acbec30133b6fe4083d126842501be26a038dc6a54",
+    "source_fingerprint": "sha256:a02d4b2e6f67a342c9ac93c3d1ceea21a0c5589dc2100e4e8412d53e17980c07",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "695d848cae3cca6cc99ffa278bdb5ae1659b26d0c70f6ca5b4858a80337a5bcf",
+      "spec.md": "77adba3bdefb518f822118b5f54b81c1af0cd7fef9e7463ebca327eb0c1f2c4e",
       "plan.md": "0d08f699f64d61bf1e353d68b7c7dba6501c250cbf96a19803a16ded3ade8efc",
       "tasks.md": "eef9b63da4e05a1570a2fce0d862c29bd695fc43097731cc1474620e09cab44f",
       "implementation-summary.md": "10d747b88d71a519c725618c5152ac6c6255fd1c4a9bf7deb2adbb41717018a1"

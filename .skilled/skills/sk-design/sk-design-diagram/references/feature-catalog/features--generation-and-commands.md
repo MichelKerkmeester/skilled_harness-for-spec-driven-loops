@@ -1,7 +1,7 @@
 ---
 title: "sk-design-diagram: Generation and commands"
 description: "Feature catalog for diagram generation and command and hub integration."
-version: 1.2.6.0
+version: 1.2.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -75,7 +75,8 @@ The rules of thumb are stable:
 #### Resource loading
 
 - The router loads `references/foundations/style-guide.md` on every diagram.
-- For generate requests it loads the matching `references/types/type-*.md` convention before drawing, plus the import or export reference for those shapes.
+- For generate requests it loads the matching `references/types/type-*.md` convention before drawing.
+- For import and export requests it loads the import or export reference.
 - Primitives and assets load only on demand.
 - Every path is guarded and loaded only if it exists, so a missing reference simply does not load and the route falls back to the nearest guidance already loaded.
 
@@ -198,7 +199,7 @@ All source methods follow the same flow:
 #### Source methods and edge cases
 
 - URL onboarding asks the user for the site and lets the calling AI session's own tools fetch it. The packet declares no network-fetch tool.
-- It then prefers CSS custom properties, rendered `getComputedStyle` samples or a screenshot color histogram.
+- URL onboarding then prefers CSS custom properties, rendered `getComputedStyle` samples or a screenshot color histogram.
 - Skill and folder onboarding glob for CSS custom properties, Style Dictionary / Figma token JSON, Markdown token tables and inline `<style>` blocks, then map variable names to roles by name heuristic.
 
 ### Limits

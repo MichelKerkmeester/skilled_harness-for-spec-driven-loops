@@ -1,7 +1,7 @@
 ---
 title: "mcp-refero: Screens flows and styles"
 description: "Feature catalog for screens, flows and styles."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -166,7 +166,7 @@ No test.
 
 ## refero_get_screen_image
 
-Fetch the raw screenshot of one screen when the text metadata cannot answer. It is read-only.
+Fetch the raw screenshot of one screen only when the text metadata cannot answer. It is read-only.
 
 ### How it works
 
@@ -185,7 +185,7 @@ Fetch the raw screenshot of one screen when the text metadata cannot answer. It 
 
 - It is never cached or copied into this repo.
 - Reproducing it in a design is a quality and licensing failure.
-- It never takes `response_format`. This is the one text-format exclusion in the eight-tool surface.
+- This tool never takes `response_format`. This is the one text-format exclusion in the eight-tool surface.
 - `image_size` belongs to this tool only. Passing it to [refero_get_screen](#refero_get_screen) is deprecated-surface drift.
 
 ### Source

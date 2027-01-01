@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Commands contract and routing"
 description: "Feature catalog for command surface, loop contract and routing."
-version: 1.0.5.0
+version: 1.0.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -193,7 +193,7 @@ Read this to know what the operator sees during setup and close. The presentatio
 #### Approval and round display
 
 - In `:confirm`, the approval display shows the drafted `Loop:` row, the complete `loop.md` and the approve, edit or cancel question.
-- When a verify review ran, it also shows the verdict with the reviewer and model.
+- When a verify review ran, the approval display also shows the verdict with the reviewer and model.
 - It shows one line per mutating item with its `independent`, `covers` and `fails_on_wrong` answers and flaw.
 - It shows one line per entry in the row's `flaws` list.
 - A rebind approval shows the same verdict lines for the review of the edited contract.

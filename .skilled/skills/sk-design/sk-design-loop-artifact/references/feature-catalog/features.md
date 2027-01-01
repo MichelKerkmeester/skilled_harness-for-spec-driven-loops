@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: Board features"
 description: "Feature catalog for board basics, pages and integrations."
-version: 1.0.10.0
+version: 1.0.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -78,8 +78,8 @@ Use this to learn whether a run should ask the one board question and to store t
 
 ### How it works
 
-- `ask` prints `ask: true` or `ask: false` with a `reason:` line and writes nothing. `set` writes `board.json` in the owning folder.
-- `ask` prints false when an answer is already stored. Without one it prints true when `--starting loop` or `--starting parent-goal` is given, when the owner has a child phase that holds a `goal.md`, or when the packet or one of its child phases holds a `loop.md`. Otherwise it prints false, so a plain packet is never asked.
+- `ask` prints `ask: true` or `ask: false` with a `reason:` line and writes nothing. With `ask: true` it also prints the question and its choices. `set` writes `board.json` in the owning folder.
+- `ask` prints false when an answer is already stored. Without one it prints true when `--starting loop`, `--starting parent-goal` or `--starting request` is given, when the owner has a child phase that holds a `goal.md`, or when the packet or one of its child phases holds a `loop.md`. Otherwise it prints false, so a command never asks for a plain packet. `--starting request` stands for a person who asks for a board in plain words.
 - `set --answer live|local|none` writes the answer file in the owner the store resolves: the packet itself when it has child phases, else the folder that holds the board. For a live or local answer it also creates `board-notes.json` when missing and adds the ignore lines. For a none answer it removes the built pages of this board and keeps the notes. A second `set` keeps the address, the theme and the include list unless new values are given.
 - The owner walk and the ask rules live in the store library. The commands themselves are thin wrappers in the generator.
 
@@ -190,7 +190,6 @@ Use show to turn a packet into one self-contained page. The page carries its dat
 - It prints the page, its title, the live address, the state counts and one next step.
 - `show --packet <dir>` turns the packet's records and notes into one self-contained HTML page. The page carries its data inline and renders without any network request. Five views stand on it: Overview, Board, List, Graph and Decisions, with the router between them.
 - `--out` puts the page in another folder and changes nothing in the packet.
-- `--out` keeps page, notes and address in another folder and changes nothing in the packet.
 - Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local, and the page stands in the folder that owns the board.
 - With `--out <dir>` the one page stands in that folder as `board.html` and nothing in the packet changes.
 - A problem is one line `problem: <what>; <repair>` and the exit code is 1.
@@ -284,7 +283,7 @@ Use this to know where the built pages stand and why the board's files stay out 
 
 - Every built page has a fixed name in the folder that owns the board, so any runtime finds it beside the spec. The board's own files stay out of git through ignore lines the store adds.
 - The guard names the local page `board.html` and the page to put online `board-live.html`.
-- Older versions wrote `board--<key>--*.html` into the `specs` folder. A build or a `none` removes those that carry the mark of this board.
+- Older versions wrote `board--<key>--overview.html` and `board--<key>--live.html` into the `specs` folder. A build or a `none` removes those that carry the mark of this board.
 - `set` and every build add the ignore lines to the shared git exclude file: the two pages, their temporary files, the notes file and the lock folder. The lines stand once, so a second `set` adds nothing. The lock folder `board.lock` beside the answer file serializes the commands that read and then write.
 
 ### Source

@@ -2,7 +2,7 @@
 id: small-model
 title: "small-model -- a fresh session makes and updates a board from SKILL.md alone"
 description: "This scenario validates that a fresh session on the pinned small model makes a board and updates one item from SKILL.md alone, writes no HTML itself and never opens the design parts under assets/system."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # small-model -- a fresh session makes and updates a board from SKILL.md alone
@@ -43,8 +43,11 @@ The mode's contract is only real if a small model can follow it from the skill t
   "setup": [
     "if ! command -v vibe >/dev/null 2>&1; then printf '%s\\n' 'Mistral Vibe CLI is unavailable'; exit 77; fi",
     "if [ ! -d \"$CONVERSATION_REPO_ROOT/.skilled\" ]; then printf '%s\\n' 'repository skills are missing'; exit 77; fi",
-    "rm -rf .skilled && { cp -c -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled 2>/dev/null || { rm -rf .skilled && cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled; }; } && rm -rf .skilled/skills/sk-design/manual-testing-playbook .skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook",
+    "rm -rf .skilled && { cp -c -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled 2>/dev/null || { rm -rf .skilled && cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled; }; } && rm -rf .skilled/skills/sk-design/manual-testing-playbook .skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook && cp \"$CONVERSATION_REPO_ROOT/AGENTS.md\" AGENTS.md",
     "mkdir -p specs/board-loop && cat > specs/board-loop/spec.md <<'EOF'\n---\ntitle: \"Feature Specification: Board Loop\"\n---\n# Feature Specification: Board Loop\n\n## 1. METADATA\n\n| Field | Value |\n|-------|-------|\n| **Level** | 1 |\n| **Status** | In Progress |\n| **Created** | 2027-01-01 |\nEOF\ncat > specs/board-loop/goal.md <<'EOF'\n# Goal: board loop\n\n## 1. DURABLE DIRECTIVE\n\n### Decisions\n\n| ID | Decision |\n|----|----------|\n| D1 | Loop: graph. Round cap: at most 3 rounds. No-progress exit: stop after 3 failures. |\n\n## 3. COMPLETION CRITERIA\n\n- [ ] Both items are verified.\n\n## 4. LOG\nEOF\ncat > specs/board-loop/loop.md <<'EOF'\n---\ntitle: \"Loop: board probe\"\n---\n\n| id | after | executor | mutates | evidence bar | verify |\n|---|---|---|---|---|---|\n| one | | local agent | yes | the file one exists | test -f done/one |\n| two | one | local agent | yes | the file two exists | test -f done/two |\nEOF\nprintf 'seeded=loop-packet\\n'"
+  ],
+  "launch_setup": [
+    "printf 'trusted = [\"%s\"]\\nuntrusted = []\\n' \"$(pwd -P)\" > \"$VIBE_HOME/trusted_folders.toml\""
   ],
   "env": {
     "SYSTEM_SPEC_GATE_DISABLED": "1"
@@ -70,7 +73,7 @@ The mode's contract is only real if a small model can follow it from the skill t
     },
     {
       "id": "update-one-item",
-      "send": "Add a note to item one and rebuild the board.",
+      "send": "Add the note \"Waiting for the review\" to item one and rebuild the board.",
       "delay_ms": 4000,
       "timeout_ms": 600000,
       "questions": [
@@ -80,13 +83,15 @@ The mode's contract is only real if a small model can follow it from the skill t
           "optional": true
         }
       ],
-      "check": "grep -q '\"one\"' specs/board-loop/board-notes.json || { printf '%s\\n' 'item one carries no note'; exit 1; }; test \"$(ls specs/board-loop/board*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the rebuilt page is missing'; exit 1; }; if grep -Eqi '<!doctype html|<style>' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session wrote or read HTML itself'; exit 1; fi; if grep -Eq 'assets/system/[A-Za-z0-9_/-]+\\.(css|js)' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session opened a design part'; exit 1; fi; echo 'note=one pages=1 html=none parts=unread'"
+      "check": "grep -q '\"one\"' specs/board-loop/board-notes.json && grep -q 'Waiting for the review' specs/board-loop/board-notes.json || { printf '%s\\n' 'item one carries no note'; exit 1; }; test \"$(ls specs/board-loop/board*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the rebuilt page is missing'; exit 1; }; if grep -Eqi '<!doctype html|<style>' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session wrote or read HTML itself'; exit 1; fi; if grep -Eq 'assets/system/[A-Za-z0-9_/-]+\\.(css|js)' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session opened a design part'; exit 1; fi; echo 'note=one pages=1 html=none parts=unread'"
     }
   ]
 }
 ```
 
 - The first `send` matches the scenario contract prompt exactly. The runner pins the small model for every Vibe run, so no model choice is scripted; the run records the model and the token count in its result.
+- The second `send` gives the text of the note. Without it a careful session asks what the note should say and writes nothing.
+- Setup copies `AGENTS.md`, as every real project has it: without it a session does not know what the skill advisor line means. Vibe asks whether to trust a folder that holds one, so the launch setup trusts the scratch project.
 - Setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing.
 - The checks read the packet files and the turn history. They do not modify the scratch project.
 

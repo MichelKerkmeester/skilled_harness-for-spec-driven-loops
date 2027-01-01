@@ -1,7 +1,7 @@
 ---
 title: "mcp-aside-devtools: REPL and task"
 description: "Feature catalog for REPL and task."
-version: 1.0.6.0
+version: 1.0.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -116,7 +116,7 @@ The capability class is MUTATING for the group as a whole, because `aside skills
 - The text of a site skill is Aside's guidance for that site. It does not override this skill's rules on captures, approvals or scope.
 - Site skills live inside `aside repl`, where the skill's global is already available. Read the [REPL API reference](../repl-api.md) for the globals, the reading order and what was recorded on this build.
 - `aside skills install` writes Aside's `aside-browser` skill into coding agents. It tells the agent to prefer Aside over other browser tools and to read `aside guide`.
-- It is not part of this skill's setup. It stays operator-invoked. Inside this repository the `mcp-browser-use` hub decides the browser mode. `aside guide` is read as the freshest usage source.
+- The install is not part of this skill's setup. It stays operator-invoked. Inside this repository the `mcp-browser-use` hub decides the browser mode. `aside guide` is read as the freshest usage source.
 - The `aside skills` group is new in 2.x. The 1.26 line shipped four subcommands and no skills group.
 - No scenario runs `aside skills install`, because it writes into coding agents and is operator-invoked.
 
@@ -143,9 +143,9 @@ The capability class is MUTATING for the group as a whole, because `aside skills
 
 Use this to work a second account of one site inside the same browser profile. A Sub-profile is a separate cookie jar inside the user's browser profile. It lets one agent work several accounts of the same site at once. The REPL global `subProfiles` owns them.
 
-**Example:** `subProfiles.create(name)` then `openTab(url, { subProfile: name })`
+**Example:** `subProfiles.create('second-account')`
 
-The `subProfiles` object carries four calls. `subProfiles.create(name)` makes a Sub-profile. `subProfiles.list()`, `subProfiles.note(name, text)` and `subProfiles.remove(name)` list them, attach a note to one and remove one.
+The `subProfiles` object carries four calls. `subProfiles.create(name)` makes a Sub-profile. `subProfiles.list()`, `subProfiles.note(name, text)` and `subProfiles.remove(name)` list them, attach a note to one and remove one. After a create, `openTab(url, { subProfile: name })` opens a tab inside it.
 
 The capability class is MUTATING on the browser side. `subProfiles.create` adds a cookie jar that the browser keeps. A sign-in inside it changes what the browser holds. `subProfiles.list()` on its own is READ-ONLY.
 
@@ -215,7 +215,6 @@ The capabilities are MUTATING on the browser side: navigation, form actions, dow
 - `aside session list` includes sessions that were never saved to the chat list. `aside session inspect <id>` shows the status and the latest answer, and a paused task continues from there.
 - Sessions stay off the chat list by default. `aside settings save-sessions enable` puts CLI runs on the list, and that is the user's setting to change.
 - Run controls on `aside exec`: `--permission <ask|guard|full-access>`, `--json`, `--timeout`, `--agent` and `--title`. `ask` and `guard` are the same mode, Guard, and it is the default. `full-access` removes the folder prompts, so pass it only when the user asked for it.
-- The run controls combine in one call, for example `aside exec --json --timeout 5m ...`.
 - `--json` prints the session, the outcome and the answer as one object. It needs a prompt.
 - `--timeout <DURATION>` stops the CLI waiting, and the session keeps running. `-m, --model` and `-p, --provider` both still exist. `--model provider/model` overrides `--provider`.
 - `--account`, `--profile`, `--host` and `--incognito` work on `aside`, `aside exec`, `aside repl` and `aside mcp`, so no lane is barred from them.

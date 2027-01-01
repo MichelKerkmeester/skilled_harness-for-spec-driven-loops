@@ -35,7 +35,7 @@ describe('generate-context board refresh after save', () => {
   });
 
   const pages = (packetDir: string): string[] =>
-    fsSync.readdirSync(path.resolve(packetDir, '../..')).filter((name) => name.endsWith('.html'));
+    fsSync.readdirSync(packetDir).filter((name) => name.endsWith('.html'));
 
   it('builds the page of a packet with a stored yes', () => {
     const packetDir = makeTempPacket(JSON.stringify({ answer: 'local' }));

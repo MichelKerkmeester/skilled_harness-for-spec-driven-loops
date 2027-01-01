@@ -1,7 +1,7 @@
 ---
-title: "mcp-click-up: OFFICIAL CLICKUP MCP: Low priority (30 tools), MCP docs and files"
+title: "mcp-click-up: Official ClickUp MCP: Low priority (30 tools), MCP docs and files"
 description: "Feature catalog for the official ClickUp MCP: low priority (30 tools) category of the mcp-click-up skill."
-version: 1.1.6.0
+version: 1.1.7.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -48,7 +48,7 @@ trigger_phrases:
   - "operator schema"
 ---
 
-# mcp-click-up: OFFICIAL CLICKUP MCP: Low priority (30 tools), MCP docs and files
+# mcp-click-up: Official ClickUp MCP: Low priority (30 tools), MCP docs and files
 
 [All features](feature-catalog.md) · [clickup_list_document_pages](#clickup_list_document_pages) · [clickup_get_document_pages](#clickup_get_document_pages) · [clickup_create_document_page](#clickup_create_document_page) · [clickup_update_document_page](#clickup_update_document_page) · [clickup_get_custom_fields](#clickup_get_custom_fields) · [clickup_list_document_page_attachments](#clickup_list_document_page_attachments) · [clickup_download_document_page_attachment](#clickup_download_document_page_attachment) · [clickup_attach_task_file](#clickup_attach_task_file) · [clickup_request_attachment_upload](#clickup_request_attachment_upload) · [clickup_download_task_attachment](#clickup_download_task_attachment) · [clickup_create_task_comment](#clickup_create_task_comment) · [clickup_get_task_time_in_status](#clickup_get_task_time_in_status) · [clickup_get_bulk_tasks_time_in_status](#clickup_get_bulk_tasks_time_in_status) · [clickup_get_operators](#clickup_get_operators) · [clickup_execute_operator](#clickup_execute_operator) · [clickup_get_schema](#clickup_get_schema)
 

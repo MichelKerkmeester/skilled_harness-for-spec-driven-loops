@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 26: code-scan-alerts"
-description: "Small fixes at the flagged lines, three new tests, one export and four closed false alarms."
+description: "Small fixes at the flagged lines, three new tests, one export and closed false alarms."
 trigger_phrases:
   - "code scan alerts plan"
 importance_tier: "normal"
@@ -26,7 +26,7 @@ contextType: "general"
 | **Testing** | vitest and the Node test runner |
 
 ### Overview
-Each alert is fixed at its own line in Skilled. The export carries the fixes to the public repository, where a new scan closes the alerts. Four alerts name code that is right as it is, and those are closed by hand.
+Each alert is fixed at its own line in Skilled. The export carries the fixes to the public repository, where a new scan closes the alerts. Alerts that name code which is right as it is are closed by hand.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -40,9 +40,9 @@ Each alert is fixed at its own line in Skilled. The export carries the fixes to 
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The command of Measured Behavior in `spec.md` prints 0
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] The command of Measured Behavior in `spec.md` prints 0
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -67,7 +67,7 @@ Skilled main feeds the export, the export feeds the public repository and its Co
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
 
-Setup reads the 29 alerts. Implementation fixes 25 of them. Verification runs the suites, publishes the copy and reads the alert list. The task state is in `tasks.md`.
+Setup reads the 29 alerts. Implementation fixes the ones code can improve. Verification runs the suites, publishes the copy and reads the alert list. The task state is in `tasks.md`.
 <!-- /ANCHOR:phases -->
 
 ---

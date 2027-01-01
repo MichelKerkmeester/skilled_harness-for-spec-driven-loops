@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: MCP parallel instances"
 description: "Feature catalog for MCP parallel instances."
-version: 1.0.8.0
+version: 1.0.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -197,9 +197,9 @@ Use this for signed-in work in the Chrome you already have open, such as the Cli
 
 ## Headless instance
 
-Use this for signed-in work that must not touch any screen. `chrome_devtools_headless` connects to the headless signed-in browser that the hub script `mcp-browser-use/shared/scripts/headless-profile.sh` starts, instead of launching its own. The isolated manuals stay the default for work that needs no login.
+Use this for signed-in work that must not touch any screen. `chrome_devtools_headless` runs `chrome-devtools-mcp --browserUrl http://127.0.0.1:9333`. It connects to the headless signed-in browser that the hub script `mcp-browser-use/shared/scripts/headless-profile.sh` starts, instead of launching its own. The isolated manuals stay the default for work that needs no login.
 
-**Example:** `chrome-devtools-mcp --browserUrl http://127.0.0.1:9333`
+**Example:** `bash .skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh start --browser aside --json`
 
 ### How it works
 - The script starts the browser with `--headless=new` and a loopback debug port. It prints the `browserUrl` this manual connects to.

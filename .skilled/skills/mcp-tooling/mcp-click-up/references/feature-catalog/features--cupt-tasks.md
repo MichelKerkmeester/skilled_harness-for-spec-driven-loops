@@ -1,7 +1,7 @@
 ---
 title: "mcp-click-up: Cupt tasks"
 description: "Feature catalog for cupt task listing & filtering, cupt task details, cupt task completion, cupt notes & comments, cupt attachments and cupt tag management."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -316,9 +316,9 @@ Use this to keep already-processed work out of agent queues.
 
 ### How it works
 
-- Run `cupt list --no-tag <name>` to exclude tasks carrying the specified tag.
+- Run `cupt list --no-tag <name>` to exclude tasks carrying the specified tag, for example `--no-tag processed`.
 - It runs client-side.
-- Combine it with the server-side `--tag` filter to narrow the result set before filtering, for example `--no-tag processed`.
+- Combine it with the server-side `--tag` filter to narrow the result set before filtering.
 
 ### Source
 
@@ -623,7 +623,7 @@ No test.
 
 ## Show offline
 
-Use this when the network is slow, rate-limited or unavailable.
+Use this in rate-limited or network-restricted scenarios.
 
 ### How it works
 

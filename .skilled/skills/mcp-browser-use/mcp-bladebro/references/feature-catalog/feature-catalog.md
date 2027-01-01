@@ -2,7 +2,7 @@
 title: "mcp-bladebro: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the mcp-bladebro mode: the CLI and MCP transports, the agent browser, the real-browser lanes, install and health, and the limits and safety gates."
 last_updated: "2026-12-26"
-version: 1.0.10.0
+version: 1.0.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -68,7 +68,7 @@ mcp-bladebro drives a Chromium-family browser through the Bladebro CLI or the `b
 | [Pinned install and digest check](features--install-and-safety.md#pinned-install-and-digest-check) | Installs Bladebro at the pinned 4.8.2 release with lifecycle scripts off and checks the native binary and launcher digests before first use. |
 | [Health diagnostics](features--install-and-safety.md#health-diagnostics) | Reports the data root, browser and release state of an install and adds pin, digest, MCP handshake and manual checks, all read-only. |
 | [Automatic update](features--install-and-safety.md#automatic-update) | Moves an existing npm install to the newest release after digest, signature and local page test checks and restores the old version on failure. |
-| [Teardown and rollback](features--install-and-safety.md#teardown-and-rollback) | Resets the real-browser lane, stops the daemon and uninstalls the package and data root after an operator yes. |
+| [Teardown and rollback](features--install-and-safety.md#teardown-and-rollback) | Resets the real-browser lane, stops the daemon and, after an operator yes, uninstalls the package and data root. |
 
 ---
 
@@ -76,7 +76,7 @@ mcp-bladebro drives a Chromium-family browser through the Bladebro CLI or the `b
 
 | Feature | What it does |
 |---|---|
-| [Capability gaps and handoffs](features--install-and-safety.md#capability-gaps-and-handoffs) | Lists what Bladebro cannot do and the sibling mode that covers each gap. |
+| [Capability gaps and handoffs](features--install-and-safety.md#capability-gaps-and-handoffs) | Lists what Bladebro cannot do and the sibling modes that cover the routed gaps. |
 | [Consent gates and blocked verdicts](features--install-and-safety.md#consent-gates-and-blocked-verdicts) | Gates real-browser lanes, stealth runs and installs behind an operator yes and ends the task on a blocked verdict without a retry. |
 
 ---

@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Runs, run control and results"
 description: "Feature catalog for the runs category of the skilled-bot-execution skill."
-version: 1.0.6.0
+version: 1.0.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -78,7 +78,7 @@ Look here for what one run leaves behind. Every run writes one record under the 
 
 ## Run control and recovery
 
-A run that went wrong used to be found by its process id and ended by hand, and a row said "failed" without saying why. These pieces let an operator end a run with one command, let the queue wait out a provider that is down, and put the reason on every row.
+A run that went wrong used to be found by its process id and ended by hand, a provider outage counted as a crash, and a row said "failed" without saying why. These pieces let an operator end a run with one command, let the queue wait out a provider that is down, and put the reason on every row.
 
 ### How it works
 
@@ -137,7 +137,7 @@ A run that went wrong used to be found by its process id and ended by hand, and 
 
 - `bots stop <bot>` writes `<lease>.stop.json` naming each live run.
 - The run's control timer reads it once a second and aborts the dispatch, which ends the child's process group, SIGTERM then SIGKILL after the grace.
-- The stop records `stopped-by-operator`, class `operator`, with `by <name>` as detail.
+- The run records `stopped-by-operator`, class `operator`, with `by <name>` as detail.
 - A bot may declare `stall_minutes: <n>`. A run whose child has written nothing to stdout or stderr for that long is ended the same way and recorded as `stalled`, class `environment`.
 - A `cli-pi` run prints its steps while it works. With `live_steps: false` the growth of its session file counts as output instead, from the moment the run's own entries stand there.
 - A `cli-mistral-vibe` run is judged only while it records its steps.

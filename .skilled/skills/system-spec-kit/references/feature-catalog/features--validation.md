@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, validation"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 2.1.6.0
+version: 2.1.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -293,7 +293,7 @@ Use this when spec documents need a validation pass with cleanup. The `progressi
 
 ## Spec validation rule engine
 
-Use this to validate a spec folder. `validate.sh` is the authoritative completion gate behind Spec Kit's documentation quality gates. It resolves arguments and the set of folders to validate, then hands every rule decision to the compiled orchestrator at `runtime/lib/validation/orchestrator.ts`. The orchestrator detects the target spec level, runs the rules and aggregates the result into terminal-friendly output or JSON.
+Use this to validate a spec folder. The spec validation rule engine is the executable validation surface behind Spec Kit's documentation quality gates. `validate.sh` is its front-end. It resolves arguments and the set of folders to validate, then hands every rule decision to the compiled orchestrator at `runtime/lib/validation/orchestrator.ts`. The orchestrator detects the target spec level, runs the rules and aggregates the result into terminal-friendly output or JSON.
 
 **Example:** `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh .skilled/skills/system-spec-kit/runtime/cli/test-fixtures/063-template-compliant-level3 --json`
 
@@ -310,7 +310,7 @@ Use this to validate a spec folder. `validate.sh` is the authoritative completio
 #### Rule inventory and selection
 
 - Rule inventory lives in `runtime/cli/lib/validator-registry.json`, which carries each rule's id, aliases, script path, severity and category.
-- It loads configured or alphabetical rule scripts.
+- The orchestrator loads configured or alphabetical rule scripts.
 - The orchestrator implements the most common rules natively and shells out to the registry for the rest, so duplication is bounded to the handful implemented twice rather than all of them.
 - Rule selection is deterministic. By default every registry rule runs except those marked `skip`, plus the rules marked `strict_only` when `--strict` is passed.
 - Four registry rules run only under `--strict`: `CONTINUITY_FRESHNESS`, `EVIDENCE_STATE_FINGERPRINT`, `GENERATED_METADATA_INTEGRITY` and `GENERATED_METADATA_DRIFT`.

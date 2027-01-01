@@ -2,7 +2,7 @@
 title: "mcp-figma: Feature Catalog"
 description: "Unified capability inventory for the mcp-figma skill, covering figma-ds-cli connect/daemon, inspect, design-system extract/import, render/create, tokens/variables, export, a11y/analysis, and the optional Figma MCP via Code Mode, with each capability tagged read-only, mutating, or destructive."
 last_updated: "2026-06-14"
-version: 1.1.5.0
+version: 1.1.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -109,7 +109,7 @@ trigger_phrases:
 
 | Feature | What it does |
 |---|---|
-| [Export](features.md#export) | Write assets and code out of the document, such as screenshots, CSS, Tailwind, JSX and Storybook, always to an explicit output path. |
+| [Export](features.md#export) | Write assets and code out of the document, such as screenshots, CSS, Tailwind, JSX and Storybook, with an explicit output path when writing local files. |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "sk-code: Review calibration"
 description: "Feature catalog for the review calibration category of the sk-code skill."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -73,6 +73,10 @@ Use this to see which rules the sk-code-review mode applies to your files and wh
 
 ### How it works
 
+#### What changed
+
+- Before this, the review checklists applied this repository's house rules everywhere and nothing could switch one off. Now every rule section of the checklists opens with a `Rule:` line that cites its id, so a reviewer, a repository and a report all name the same rule.
+
 #### Floor and lens
 
 - The floor is four review ids (`review.severity`, `review.reach`, `review.security-minimums`, `review.correctness-minimums`) plus the `floor.*` ids of the universal standards. No source changes it.
@@ -103,7 +107,6 @@ For each rule and file, the highest level wins:
 
 #### The Rule sources line
 
-- Before this, the review checklists applied this repository's house rules everywhere and nothing could switch one off. Now every rule section of the checklists opens with a `Rule:` line that cites its id, so a reviewer, a repository and a report all name the same rule.
 - Every full review states its rules on one `Rule sources:` line directly under `Quality gate evidence`: the checklists read, then the `Overrides:`, `Refused:`, `Ignored:` and `Conflicts:` groups, with `none` for an empty group.
 - A private path prints as its declared label, so a report pasted into a tracked file does not name a private skill.
 - `check-review-final-line.js` checks the line's shape when it is present. It fails a second line, a missing group or a malformed entry.

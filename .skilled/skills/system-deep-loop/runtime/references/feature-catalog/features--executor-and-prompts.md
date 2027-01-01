@@ -1,7 +1,7 @@
 ---
 title: "runtime/: Executor and prompts"
 description: "Feature catalog for executor and prompt rendering."
-version: 1.4.12.0
+version: 1.4.13.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -441,7 +441,7 @@ This is the contract between the rendered research prompt pack, the research age
 - The read rules tell the leaf to find with `rg -n` first, read at most 80 lines around a hit with `sed -n`, never read a file of more than 300 lines whole, and not reread a file it already read unless it edited it or needs a range it has not seen.
 - The log rules tell the leaf to send test and gate output to a log file, print the failure count, then `tail -40` the log.
 - The reducer summary rule tells the leaf to read the reducer's summary in the strategy and dashboard files plus the last 50 rows of the state log (`tail -n 50`) instead of the whole log.
-- It keeps open questions verbatim. It consults the strategy's reducer-built SOURCES ALREADY READ section and never edits it.
+- The leaf keeps open questions verbatim. It consults the strategy's reducer-built SOURCES ALREADY READ section and never edits it.
 - The review pack carries the same two lines with the machine-owned FILES UNDER REVIEW table in that place, since review has no sources list.
 - The fan-out CLI output contract in `runtime/scripts/fanout-run.cjs` repeats them for detached executors, so native agents and CLI leaves read under the same budget.
 

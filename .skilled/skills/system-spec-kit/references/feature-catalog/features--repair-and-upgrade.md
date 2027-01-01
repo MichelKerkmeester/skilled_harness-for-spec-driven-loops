@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, repair and upgrade"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 1.6.4.0
+version: 1.6.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -96,7 +96,7 @@ No test.
 
 Use this when a Draft packet fails a strict validate only on facts the repository can recompute, such as a graph file that no longer matches an edited summary. The validator fixes those itself and saves the author a round.
 
-**Example:** `validate.sh --strict`
+**Example:** `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/zz-pb-repair/001-repair --strict`
 
 ### How it works
 
@@ -256,7 +256,7 @@ Use this to restore the scaffold values that a packet's documents lost. Each mod
 
 #### Flags and output
 
-- The lane CLI uses `--folder <packet>`, `--roots <dir>` and `--apply`. It also accepts `--lane-modes` and `--anchor-repair` to select a mode.
+- The lane CLI uses `--folder <packet>`, `--roots <dir>` and `--apply`. Without `--folder`, the run covers each packet. It also accepts `--lane-modes` and `--anchor-repair` to select a mode.
 - Unknown arguments exit with code 2. The removed `--mode` and `--json` flags get a message explaining what to do instead.
 - Without `--apply` it prints `would apply` and `refused` lines and writes nothing. With `--apply` it prints `applied` lines for each change.
 - When `--anchor-repair` and `--lane-modes` are both given, the anchor repair runs and the lane modes do not.

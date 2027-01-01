@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status: Feature Catalog"
 description: "Current-state inventory of the skilled-bot-status mode: reading what the bots did and need: the list, one bot's timeline, status, inbox, activity and the index behind them."
-version: 1.0.13.0
+version: 1.0.14.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -18,7 +18,7 @@ trigger_phrases:
 
 ## Overview
 
-This mode only reads the run records and needs-you items under the state root through one derived index that a rebuild can always restore. Use it to see what every bot did and what needs you.
+This mode only reads, drawing on the run records and needs-you items under the state root through one derived index that a rebuild can always restore. Use it to see what every bot did and what needs you.
 
 | Category | Features | Details |
 |---|---|---|
@@ -31,9 +31,9 @@ This mode only reads the run records and needs-you items under the state root th
 
 | Feature | What it does |
 |---|---|
-| [Status index](features.md#status-index) | Keeps a derived SQLite index of run records and needs-you items that a rebuild can always restore, with bounds on how long records are kept. |
-| [Status and inbox report](features.md#status-and-inbox-report) | Joins the status index, the install records and launchctl print into one report of every installed bot, its listeners, the inbox and the run history. |
-| [Bot list and timeline](features.md#bot-list-and-timeline) | Shows every bot once in its most urgent group, prints one bot's timeline in text or JSON and can follow a run's steps as they land. |
+| [Status index](features.md#status-index) | Keeps a derived SQLite index of run records and needs-you items that a rebuild can always restore, with retention as a count bound per identity and per bot. |
+| [Status and inbox report](features.md#status-and-inbox-report) | Joins the status index, the install records and launchctl print into one report of every installed bot, its listeners and the inbox. |
+| [Bot list and timeline](features.md#bot-list-and-timeline) | Shows every bot of this checkout once in its most urgent group, prints one bot's timeline in text or JSON and can follow a run's steps as they land. |
 | [Inbox joined read](features.md#inbox-joined-read) | Answers the inbox and several named reads in one process and prints one JSON document with a part per read. |
 
 ---

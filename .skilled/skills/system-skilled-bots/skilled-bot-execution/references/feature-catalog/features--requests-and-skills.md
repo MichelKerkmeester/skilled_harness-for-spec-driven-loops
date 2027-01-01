@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Requests and skills"
 description: "Feature catalog for requests and skills."
-version: 1.0.18.0
+version: 1.0.19.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -363,7 +363,7 @@ Use this when a bot repeats a procedure the repository already documents. The bo
 
 - `bots skill propose <run-id> [--name <skill-name>]` turns one finished run into a draft `SKILL.md` and a `proposal.json`.
 - The draft and the proposal sit under the identity's proposals folder in the state root.
-- It raises one needs-you item to answer with confirm or reject.
+- `bots skill propose` raises one needs-you item to answer with confirm or reject.
 - `--name` defaults to the run's bot id.
 - The draft is fixed text whose four frontmatter keys and five section headings are the skill validator's requirement, and every slot is filled from the run record.
 - The draft names its run by id and points the operator at `bots show <bot-id>`, which lists it, rather than at the run's absolute folder, so a committed skill carries no home path.

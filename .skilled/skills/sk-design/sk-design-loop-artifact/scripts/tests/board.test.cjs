@@ -268,6 +268,7 @@ case_('[ask] a stored answer is never asked again', async () => {
     let x = await board(r, packet, 'ask');
     assert.strictEqual(x.code, 0, x.err);
     assert.ok(/^ask: true$/m.test(x.out) && /^reason: \S/m.test(x.out), 'without an answer the board is offered: ' + JSON.stringify(x.out));
+    assert.ok(/^question: Do you want a progress board for this work\?$/m.test(x.out), 'the agreed words come with the yes to ask: ' + x.out);
     await board(r, packet, 'set', '--answer', 'local');
     x = await board(r, packet, 'ask');
     assert.ok(/^ask: false$/m.test(x.out) && /^reason: \S/m.test(x.out), 'a stored answer is not asked again: ' + JSON.stringify(x.out));
@@ -318,7 +319,7 @@ case_('[ask] the starting flag asks even for a plain packet', async () => {
   try {
     const r = await repo(dir, { 'specs/005-plain/spec.md': spec('Plain', 'Draft') });
     const packet = path.join(r, 'specs/005-plain');
-    for (const start of ['loop', 'parent-goal']) {
+    for (const start of ['loop', 'parent-goal', 'request']) {
       const x = await board(r, packet, 'ask', '--starting', start);
       assert.strictEqual(x.code, 0, x.err);
       assert.ok(/^ask: true$/m.test(x.out), start + ': ' + JSON.stringify(x.out));

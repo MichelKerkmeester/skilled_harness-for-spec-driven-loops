@@ -2,7 +2,7 @@
 title: "mcp-aside-devtools: Feature Catalog"
 description: "Unified capability inventory for the mcp-aside-devtools orchestrator on Aside 2.x: the task, repl, mcp, memory, install, troubleshoot and headless domains plus the DevTools-parity family, mapped over the agent-task CLI, the deterministic REPL and the registered Aside MCP manual, with the mutation class and the evidence status of each capability."
 last_updated: "2026-12-06"
-version: 1.1.7.0
+version: 1.1.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -50,7 +50,7 @@ mcp-aside-devtools lets a coding agent drive the user's signed-in Aside browser 
 |---|---|
 | [Task](features--repl-and-task.md#task) | Runs goal-driven multi-step browser tasks under the signed-in account with provider, model and permission controls. |
 | [Session control](features--repl-and-task.md#session-control) | Lists, inspects, resumes, steers, queues, stops, archives and deletes running or paused task sessions. |
-| [Remote hosts](features--repl-and-task.md#remote-hosts) | Chooses the machine a session runs on and signs the CLI in, through aside host commands and the --host flag. |
+| [Remote hosts](features--repl-and-task.md#remote-hosts) | Chooses the machine a session runs on through aside host commands and the --host flag and signs the CLI in with aside login. |
 
 ---
 
@@ -85,7 +85,7 @@ mcp-aside-devtools lets a coding agent drive the user's signed-in Aside browser 
 
 | Feature | What it does |
 |---|---|
-| [Troubleshoot](features--install-and-mcp.md#troubleshoot) | Classifies each aside failure by its real cause from a missing binary to an unbound profile and keeps recovery read-only and fail-closed. |
+| [Troubleshoot](features--install-and-mcp.md#troubleshoot) | Classifies each aside failure by its real cause from a missing binary to an unbound profile, stays read-only and lets absent capabilities fail closed. |
 
 ---
 
@@ -122,4 +122,4 @@ mcp-aside-devtools lets a coding agent drive the user's signed-in Aside browser 
 
 - Every lane needs the `aside` binary installed and signed in.
 - Browser lanes act on live pages under the signed-in account and stay read-only against this workspace, except for artifact writes the operator directs.
-- Each detail file marks which capabilities were recorded on `2.26.1206.512` and which were not run.
+- The detail files mark which capabilities were recorded on `2.26.1206.512` and which were not run.

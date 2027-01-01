@@ -1,0 +1,21 @@
+{
+  "specFolder": "system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet",
+  "description": "Second save of a packet directly under specs",
+  "keywords": [
+    "second",
+    "save",
+    "packet",
+    "directly",
+    "specs"
+  ],
+  "lastUpdated": "2027-01-01T14:53:59.440Z",
+  "specId": "011",
+  "folderSlug": "second-save-of-a-flat-packet",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

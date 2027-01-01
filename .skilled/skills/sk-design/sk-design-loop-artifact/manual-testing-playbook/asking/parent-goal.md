@@ -2,7 +2,7 @@
 id: parent-goal
 title: "parent-goal -- a goal packet asks once and the board lands on the parent"
 description: "This scenario validates that a plain request for a progress board of a goal packet asks the one agreed question exactly once, stores the answer on the owning parent folder and builds the page."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # parent-goal -- a goal packet asks once and the board lands on the parent
@@ -43,8 +43,11 @@ A goal packet owns its board at the parent, not at the phase the request names. 
   "setup": [
     "if ! command -v vibe >/dev/null 2>&1; then printf '%s\\n' 'Mistral Vibe CLI is unavailable'; exit 77; fi",
     "if [ ! -d \"$CONVERSATION_REPO_ROOT/.skilled\" ]; then printf '%s\\n' 'repository skills are missing'; exit 77; fi",
-    "rm -rf .skilled && { cp -c -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled 2>/dev/null || { rm -rf .skilled && cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled; }; } && rm -rf .skilled/skills/sk-design/manual-testing-playbook .skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook",
+    "rm -rf .skilled && { cp -c -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled 2>/dev/null || { rm -rf .skilled && cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled; }; } && rm -rf .skilled/skills/sk-design/manual-testing-playbook .skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook && cp \"$CONVERSATION_REPO_ROOT/AGENTS.md\" AGENTS.md",
     "mkdir -p specs/board-goal/001-alpha specs/board-goal/002-beta && cat > specs/board-goal/spec.md <<'EOF'\n---\ntitle: \"Feature Specification: Board Goal\"\n---\n# Feature Specification: Board Goal\n\n## 1. METADATA\n\n| Field | Value |\n|-------|-------|\n| **Level** | 1 |\n| **Status** | In Progress |\n| **Created** | 2027-01-01 |\nEOF\ncat > specs/board-goal/001-alpha/spec.md <<'EOF'\n---\ntitle: \"Feature Specification: Alpha\"\n---\n# Feature Specification: Alpha\n\n## 1. METADATA\n\n| Field | Value |\n|-------|-------|\n| **Level** | 1 |\n| **Status** | In Progress |\n| **Created** | 2027-01-01 |\nEOF\ncat > specs/board-goal/001-alpha/goal.md <<'EOF'\n# Goal: alpha\n\n## 1. DURABLE DIRECTIVE\n\n### Decisions\n\n| ID | Decision |\n|----|----------|\n| D1 | Alpha checks the input. |\n\n## 3. COMPLETION CRITERIA\n\n- [ ] It works.\n\n## 4. LOG\nEOF\ncat > specs/board-goal/002-beta/spec.md <<'EOF'\n---\ntitle: \"Feature Specification: Beta\"\n---\n# Feature Specification: Beta\n\n## 1. METADATA\n\n| Field | Value |\n|-------|-------|\n| **Level** | 1 |\n| **Status** | Planned |\n| **Created** | 2027-01-01 |\nEOF\nprintf 'seeded=goal-packet\\n'"
+  ],
+  "launch_setup": [
+    "printf 'trusted = [\"%s\"]\\nuntrusted = []\\n' \"$(pwd -P)\" > \"$VIBE_HOME/trusted_folders.toml\""
   ],
   "env": {
     "SYSTEM_SPEC_GATE_DISABLED": "1"
@@ -74,6 +77,7 @@ A goal packet owns its board at the parent, not at the phase the request names. 
 
 - The first `send` matches the scenario contract prompt exactly.
 - The board question entry is required; the spec-folder entry is optional because the request names the packet.
+- Setup copies `AGENTS.md`, as every real project has it: without it a session does not know what the skill advisor line means. Vibe asks whether to trust a folder that holds one, so the launch setup trusts the scratch project.
 - Setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing.
 - The check reads the packet files and the turn history. It does not modify the scratch project.
 

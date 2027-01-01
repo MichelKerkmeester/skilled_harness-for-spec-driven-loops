@@ -1,7 +1,7 @@
 ---
-title: "mcp-click-up: OFFICIAL CLICKUP MCP: Low priority (30 tools), MCP chat and people"
+title: "mcp-click-up: Official ClickUp MCP: Low priority (30 tools), MCP chat and people"
 description: "Feature catalog for the official ClickUp MCP: low priority (30 tools) category of the mcp-click-up skill."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -48,7 +48,7 @@ trigger_phrases:
   - "clickup timezone"
 ---
 
-# mcp-click-up: OFFICIAL CLICKUP MCP: Low priority (30 tools), MCP chat and people
+# mcp-click-up: Official ClickUp MCP: Low priority (30 tools), MCP chat and people
 
 [All features](feature-catalog.md) · [clickup_get_chat_channels](#clickup_get_chat_channels) · [clickup_send_chat_message](#clickup_send_chat_message) · [clickup_update_chat_message](#clickup_update_chat_message) · [clickup_react_to_chat_message](#clickup_react_to_chat_message) · [clickup_get_chat_channel_messages](#clickup_get_chat_channel_messages) · [clickup_get_chat_message_replies](#clickup_get_chat_message_replies) · [clickup_delete_chat_message](#clickup_delete_chat_message) · [clickup_create_reminder](#clickup_create_reminder) · [clickup_search_reminders](#clickup_search_reminders) · [clickup_update_reminder](#clickup_update_reminder) · [clickup_get_workspace_members](#clickup_get_workspace_members) · [clickup_find_member_by_name](#clickup_find_member_by_name) · [clickup_resolve_assignees](#clickup_resolve_assignees) · [clickup_get_user](#clickup_get_user)
 

@@ -2,7 +2,7 @@
 title: "sk-code: Feature Catalog"
 description: "Current-state inventory for the sk-code hub, covering its two-axis registry-driven routing, the compiled-routing fast path, the quality gate and its repository config, the rule overrides a repository can set, the sk-code and CI doctors, review reach calibration and the review floor, lens and agent verdict."
 last_updated: "2026-12-16"
-version: 1.0.23.0
+version: 1.0.24.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -26,7 +26,7 @@ trigger_phrases:
 
 ## Overview
 
-sk-code routes each code prompt to the workflow mode and the read-only surface evidence packets that fit it instead of implementing or debugging code itself. The skill advisor sends every code-related prompt to it.
+sk-code routes each code prompt to the workflow modes and surface packets that fit it instead of implementing or debugging code itself. The skill advisor sends every code-related prompt to it.
 
 | Category | Features | Details |
 |---|---|---|
@@ -42,7 +42,7 @@ sk-code routes each code prompt to the workflow mode and the read-only surface e
 
 | Feature | What it does |
 |---|---|
-| [Two-Axis Registry-Driven Routing](features--routing.md#two-axis-registry-driven-routing) | Routes each code prompt to a workflow mode and bundles read-only surface evidence packets from a declarative registry. |
+| [Two-Axis Registry-Driven Routing](features--routing.md#two-axis-registry-driven-routing) | Resolves a code prompt to a workflow mode with surface packets or to a surface alone from a declarative registry. |
 
 ---
 
@@ -68,7 +68,7 @@ sk-code routes each code prompt to the workflow mode and the read-only surface e
 
 | Feature | What it does |
 |---|---|
-| [sk-code Setup And Quality Doctor](features--quality-gate-and-doctor.md#sk-code-setup-and-quality-doctor) | `/doctor:sk-code` runs a read-only nine-leg setup battery by default, and its quality target shows, checks and once creates the repository quality config. |
+| [sk-code Setup And Quality Doctor](features--quality-gate-and-doctor.md#sk-code-setup-and-quality-doctor) | `/doctor:sk-code` runs a read-only nine-leg setup by default, and its quality target shows, checks and once creates the quality config only after approval. |
 | [CI Workflow Doctor And Switches](features--quality-gate-and-doctor.md#ci-workflow-doctor-and-switches) | `/doctor:ci` reports every GitHub Actions workflow with its switch state, scaffolds a new workflow and toggles one CI switch after approval. |
 
 ---

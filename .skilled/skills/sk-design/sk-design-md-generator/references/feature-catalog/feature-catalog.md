@@ -2,7 +2,7 @@
 title: "md-generator: Feature Catalog"
 description: "Unified capability inventory for the md-generator skill, covering extraction, clustering, v3 Style Reference DESIGN.md writing, validation, reporting, and per-feature detection across a three-phase pipeline."
 last_updated: "2026-06-26"
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -88,7 +88,7 @@ md-generator captures a live website's real, measured CSS and turns it into a v3
 
 | Feature | What it does |
 |---|---|
-| [Report and preview](features--write-and-validate.md#report-and-preview) | Renders an HTML report, a visual preview and a fidelity proof from a DESIGN.md and tokens.json pair for human review and team handoff. |
+| [Report and preview](features--write-and-validate.md#report-and-preview) | Renders an HTML report, a visual preview and a fidelity proof from tokens.json for human review and team handoff. |
 
 ---
 
@@ -104,7 +104,7 @@ md-generator captures a live website's real, measured CSS and turns it into a v3
 
 | Feature | What it does |
 |---|---|
-| [Interaction Capture](features--extraction.md#interaction-capture) | Captures hover, focus, active and disabled states of page elements and folds the style diffs into the component variants in tokens.json. |
+| [Interaction Capture](features--extraction.md#interaction-capture) | Captures hover, focus, active and disabled states of page elements and records style diffs that the cluster phase folds into component variants in tokens.json. |
 
 ---
 

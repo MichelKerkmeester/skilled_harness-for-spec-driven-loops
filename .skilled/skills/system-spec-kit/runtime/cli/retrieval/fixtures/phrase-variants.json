@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3085ec2ed28fddfef75af2325306304fdb76a71c3d1cd54c9eeffd73b91a9540",
+  "manifestHash": "3213c86c3cff24403f38cd42313236fa77224242d6eba5457a7e5cef5197968c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -31180,6 +31180,18 @@
     ],
     "code reviews say what they skipped": [
       "code reviews say what they skipped"
+    ],
+    "code scan alerts": [
+      "code scan alerts"
+    ],
+    "code scan alerts implementation summary": [
+      "code scan alerts implementation summary"
+    ],
+    "code scan alerts plan": [
+      "code scan alerts plan"
+    ],
+    "code scan alerts tasks": [
+      "code scan alerts tasks"
     ],
     "code sk code remediation": [
       "code sk-code remediation"
@@ -84622,6 +84634,21 @@
     "one question at the first save": [
       "one question at the first save"
     ],
+    "one question in the same words": [
+      "one question in the same words"
+    ],
+    "one question in the same words goal": [
+      "one question in the same words goal"
+    ],
+    "one question in the same words implementation summary": [
+      "one question in the same words implementation summary"
+    ],
+    "one question in the same words plan": [
+      "one question in the same words plan"
+    ],
+    "one question in the same words tasks": [
+      "one question in the same words tasks"
+    ],
     "one question rule interactive runs": [
       "one-question rule interactive runs"
     ],
@@ -91924,6 +91951,9 @@
     "phase 20 key map delta tasks": [
       "phase 20 key map delta tasks"
     ],
+    "phase 20 one question in the same words": [
+      "phase 20 one question in the same words"
+    ],
     "phase 20 operator approved closeout": [
       "phase 20 operator approved closeout"
     ],
@@ -92187,6 +92217,9 @@
     ],
     "phase 26 closeout run identity": [
       "phase 26 closeout run identity"
+    ],
+    "phase 26 code scan alerts": [
+      "phase 26 code scan alerts"
     ],
     "phase 26 goal rebind shared core and opencode": [
       "phase 26 goal rebind shared core and opencode"
@@ -117113,6 +117146,21 @@
     "second rewrite pass every subject normalized": [
       "second rewrite pass every subject normalized"
     ],
+    "second save of a flat packet": [
+      "second save of a flat packet"
+    ],
+    "second save of a flat packet implementation summary": [
+      "second save of a flat packet implementation summary"
+    ],
+    "second save of a flat packet plan": [
+      "second save of a flat packet plan"
+    ],
+    "second save of a flat packet tasks": [
+      "second save of a flat packet tasks"
+    ],
+    "second save of a packet directly under specs": [
+      "second save of a packet directly under specs"
+    ],
     "secondary factors override": [
       "secondary factors override"
     ],
@@ -125586,6 +125634,9 @@
     "sk design loop artifact 1 0 12 0": [
       "sk-design-loop-artifact 1.0.12.0"
     ],
+    "sk design loop artifact 1 0 13 0": [
+      "sk-design-loop-artifact 1.0.13.0"
+    ],
     "sk design loop artifact 1 0 2 0": [
       "sk-design-loop-artifact 1.0.2.0"
     ],
@@ -125609,6 +125660,9 @@
     ],
     "sk design loop artifact 1 0 9 0": [
       "sk-design-loop-artifact 1.0.9.0"
+    ],
+    "sk design loop artifact board question": [
+      "sk-design-loop-artifact board question"
     ],
     "sk design loop artifact catalog file names": [
       "sk-design-loop-artifact catalog file names"
@@ -125642,6 +125696,9 @@
     ],
     "sk design loop artifact v1 0 12 0": [
       "sk-design-loop-artifact v1.0.12.0"
+    ],
+    "sk design loop artifact v1 0 13 0": [
+      "sk-design-loop-artifact v1.0.13.0"
     ],
     "sk design loop artifact v1 0 2 0": [
       "sk-design-loop-artifact v1.0.2.0"
@@ -140587,6 +140644,9 @@
     "system spec kit 2 19 18 0": [
       "system-spec-kit 2.19.18.0"
     ],
+    "system spec kit 2 19 19 0": [
+      "system-spec-kit 2.19.19.0"
+    ],
     "system spec kit 2 19 2 0": [
       "system-spec-kit 2.19.2.0"
     ],
@@ -140856,6 +140916,9 @@
     ],
     "system spec kit runtime tests validation": [
       "system-spec-kit runtime/tests/validation"
+    ],
+    "system spec kit second save flat packet": [
+      "system-spec-kit second save flat packet"
     ],
     "system spec kit shared duplicate emit": [
       "system-spec-kit shared duplicate emit"
@@ -141339,6 +141402,9 @@
     ],
     "system spec kit v2 19 18 0": [
       "system-spec-kit v2.19.18.0"
+    ],
+    "system spec kit v2 19 19 0": [
+      "system-spec-kit v2.19.19.0"
     ],
     "system spec kit v2 19 2 0": [
       "system-spec-kit v2.19.2.0"

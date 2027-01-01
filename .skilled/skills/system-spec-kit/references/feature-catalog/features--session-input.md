@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, session input"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 2.7.3.0
+version: 2.7.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -171,7 +171,7 @@ cd .skilled/skills/system-spec-kit/runtime/cli && npx vitest run --config ../../
 
 ## JSON-primary deprecation posture
 
-Save routine sessions with AI-composed JSON instead of runtime capture. `generate-context.js` prefers `--json` and `--stdin`, keeps positional JSON file input working on the same structured path, and archives the follow-up work that runtime capture made obsolete.
+Save routine sessions with AI-composed JSON instead of runtime capture. `generate-context.js` prefers `--json` and `--stdin`, keeps positional JSON file input working on the same structured path and archives the follow-up work that the JSON-primary posture made obsolete.
 
 ### How it works
 
@@ -291,7 +291,7 @@ Cut the token count before the system consolidates a spec folder. Large files st
 
 - Tree thinning is a pre-pipeline token-reduction step for spec-folder consolidation. `applyTreeThinning()` classifies files by token count, keeps larger files intact, uses content-as-summary for medium files and merges small files into parent-level summaries.
 - Files below the small-file threshold of `150` tokens are eligible for parent merges.
-- Those safeguards now matter directly to session-capturing memory-save quality as well as consolidation token control.
+- The bounds on aggressive merging now matter directly to session-capturing memory-save quality as well as consolidation token control.
 - Integration happens in `runtime/cli/core/workflow.ts` at Step 7.6, where rendered file changes are transformed into thinning inputs, processed through `applyTreeThinning()` and then applied back to the effective file set before downstream retrieval/scoring logic.
 
 ### Limits

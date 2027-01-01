@@ -1,7 +1,7 @@
 ---
 title: "sk-git: Workflows and remotes"
 description: "Feature catalog for workflow playbooks and remote platform integration."
-version: 1.1.4.0
+version: 1.1.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -129,7 +129,7 @@ Use this to turn a set of changes into one or more well-formed commits. It keeps
 - A cherry-pick drops the copied id and mints a fresh one, because the picked commit keeps its own.
 - The `commit-msg` hook whitelists both keys, refuses an id that is not exactly seven digits and refuses an id that already belongs to another commit.
 - Its duplicate scan excludes `HEAD`, so an amend never collides with itself. It passes over a commit with the same author email and author date, which is the copy a rebase leaves behind.
-- Reading a commit back needs no new tooling, because `git log` already reads the trailer paragraph. The same queries are written down in `references/quick-reference.md`. Three queries cover the common cases:
+- Reading a commit back needs no new tooling, because `git log` already reads the trailer paragraph. The identifier queries also live in `references/quick-reference.md`. Three queries cover the common cases:
 
 ```bash
 # Commits for one packet

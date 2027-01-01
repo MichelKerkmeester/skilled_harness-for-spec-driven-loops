@@ -1,7 +1,7 @@
 ---
 title: "runtime/: Fanout results and recovery"
 description: "Feature catalog for fan-out."
-version: 1.9.5.0
+version: 1.9.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -179,7 +179,7 @@ After a fan-out run each lineage holds its own registry and state log under `{ar
 #### Attribution file
 
 - Both modes write `{artifact_dir}/fanout-attribution.md`: a per-lineage Markdown table with label, kind, model, iterations, convergence score, salvaged event count and verdict.
-- A merge handed the merged registry also prints a corroboration section with the cluster count, the finding count with its corroborated count, the uncorroborated count and the five clusters holding the most lineages, each printing its key, count and lineages. That list appears only when a cluster exists.
+- A merge handed the merged registry also prints a corroboration section with the cluster count, the finding count with its corroborated count, the uncorroborated count and, when a cluster exists, the five clusters holding the most lineages, each printing its key, count and lineages.
 - The section then lists the near-miss candidates the rule left apart, reading `none recorded` when there are none. For a review merge it adds a severity disagreement section with the kept severity and every lineage's call. A caller that passes no registry keeps the per-lineage table alone.
 
 #### CLI and exit codes
@@ -233,7 +233,7 @@ body fields: <loop>=<n> of <n> findings carry a body field
 merge undecidable: <n>
 ```
 
-- Each `merge decisions:` line counts what the merge's own collapse does to those pairs under each deduplication setting.
+- Each `merge decisions:` line, one per class and loop, counts what the merge's own collapse does to those pairs under each deduplication setting. `title rule:` and `body fields:` print once per loop.
 - `--write-pair-sheet <path>` writes one JSONL row per pair, at most the first 60 of each class in ascending SHA-256 of the pair key. Each row carries both findings' text, their lineages, the run path and an empty `label` for the operator to fill with `same` or `different`.
 - `--labels <file>` reads the filled sheet back. An unreadable file prints `cannot read labels: <reason>` and exits 2. A bad row prints `labels row <n>: ...` and exits 2. A pair key the census no longer sees is dropped from the gate count and the baseline.
 - The label gate then prints one line. `stop: fewer than 40 labeled pairs` or `stop: fewer than 10 labeled cross-body pairs` when the sample is too small. `no headroom` when the merge's own decisions are already right on more than nine pairs in ten. `open: <n> labeled pairs` otherwise. A gate stop is a completed run at exit 0.
@@ -405,7 +405,7 @@ Keeps a fixed-rate fan-out schedule honest when a slot overruns. Missed slots ar
 
 ## Fan-out stall watchdog
 
-Watches pending lag in a fan-out and acts when a worker hangs. It aborts and requeues the lineage once lag crosses the configured ceiling. Opt-in. It belongs to the fan-out group and is catalogued as F044 in the `runtime/` inventory.
+Watches pending lag in a fan-out and acts when a worker hangs. It aborts and requeues lineages once lag crosses the configured ceiling. Opt-in. It belongs to the fan-out group and is catalogued as F044 in the `runtime/` inventory.
 
 ### How it works
 

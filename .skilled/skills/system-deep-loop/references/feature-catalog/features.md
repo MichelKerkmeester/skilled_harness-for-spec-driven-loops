@@ -1,7 +1,7 @@
 ---
 title: "system-deep-loop: Deep-loop mode routing"
 description: "Feature catalog for the deep-loop mode routing category of the system-deep-loop skill."
-version: 1.0.7.0
+version: 1.0.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -74,7 +74,7 @@ Use this to see how the hub turns a deep-loop request into a packet. `mode-regis
 
 ## Loop Mode (/deep:loop)
 
-Use this to run a bounded, verified loop of work. The /deep:loop command routes the loop to a packet-owned contract and runner. The `deep-loop/` packet keeps the `Loop:` decision in `goal.md`, the item table in `loop.md` and the append-only `loop-state.jsonl` log together.
+Use this to run a bounded, verified loop of work. The /deep:loop command routes the loop to a packet-owned contract and runner. The mode keeps the `Loop:` decision in `goal.md`, the item table in `loop.md` and the append-only `loop-state.jsonl` log beside the packet that owns the work.
 
 ### How it works
 
@@ -316,7 +316,7 @@ Use this to see how the hub resolves a mode before the registry-driven classific
 - The front door is a thin, promoted delegate. It resolves `.skilled/bin/lib/compiled-routing/014-runtime-engine/lib/resolve.cjs` and calls `resolveRoute(hubId, taskText)`, which authorizes a compiled decision only when BOTH the tri-state runtime flag permits it AND `system-deep-loop`'s promoted activation manifest (`.skilled/bin/lib/compiled-routing/013-live-activation/activation/system-deep-loop/manifest.json`) reports `servingAuthority: "compiled"`.
 - Any other combination, or any error while resolving, prints the legacy sentinel `{"servingAuthority":"legacy"}` and `system-deep-loop` routes unchanged.
 - The compiled front door resolves and `system-deep-loop` follows the returned decision directly. The promoted manifest already reports `servingAuthority: "compiled"` and `shadowOnly: false`.
-- `system-deep-loop` is one of the seven activated hubs in the per-hub default-on cohort, so with the flag unset compiled routing serves by default, and `SPECKIT_COMPILED_ROUTING=0` is the only way to withhold it.
+- `system-deep-loop` is a member of the per-hub default-on cohort, so with the flag unset compiled routing serves by default, and `SPECKIT_COMPILED_ROUTING=0` is the only way to withhold it.
 - Compiled routing is verified byte-identical to legacy on every scenario (`compiledRouting.subVerdict: 'compiled-serving'`), so this is a transparent implementation swap, not a behavior change.
 
 #### Tri-State Flag

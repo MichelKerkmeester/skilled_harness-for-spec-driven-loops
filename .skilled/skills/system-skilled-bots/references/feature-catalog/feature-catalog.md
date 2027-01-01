@@ -2,7 +2,7 @@
 title: "system-skilled-bots: Feature Catalog"
 description: "Current-state inventory of what serves every mode of the bots hub: the shared foundations, the hub routing, the terminal screen and the software factory, with a table that leads to the catalog of each mode."
 last_updated: "2026-12-30"
-version: 1.0.57.0
+version: 1.0.58.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -44,7 +44,7 @@ A bot is one `BOT.md` file under a repository's `bots/` folder and runs headless
 | [State layout](features--foundations.md#state-layout) | Keeps control files under a user-level state root outside every checkout and run evidence in the Skilled tree's gitignored state folder. |
 | [First-run setup](features--foundations.md#first-run-setup) | Takes a repository from nothing to a first bot with one command, with a check form that changes nothing and an undo. |
 | [Capability report](features--foundations.md#capability-report) | Joins each catalog feature's listed tests to a vitest report and a cargo test log and prints one row per feature. |
-| [CLI short help and verb aliases](features--foundations.md#cli-short-help-and-verb-aliases) | Shows the daily verbs first in the CLI help and keeps every replaced verb name working with one stderr notice. |
+| [CLI short help and verb aliases](features--foundations.md#cli-short-help-and-verb-aliases) | Shows the daily verbs first in the CLI help and keeps every replaced verb name working, with one stderr notice when a person types it. |
 
 ---
 
@@ -52,7 +52,7 @@ A bot is one `BOT.md` file under a repository's `bots/` folder and runs headless
 
 | Feature | What it does |
 |---|---|
-| [Five-mode hub routing](features--foundations.md#five-mode-hub-routing) | Routes a request to the create, run, schedule, status or cloud mode and defers when no mode is named. |
+| [Five-mode hub routing](features--foundations.md#five-mode-hub-routing) | Routes a request to the create, run, schedule, status or cloud mode and defers when a bot request names no mode. |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
-title: "mcp-click-up: OFFICIAL CLICKUP MCP: Medium priority (27 tools), MCP lists and folders"
+title: "mcp-click-up: Official ClickUp MCP: Medium priority (27 tools), MCP lists and folders"
 description: "Feature catalog for the official ClickUp MCP: medium priority (27 tools) category of the mcp-click-up skill."
-version: 1.1.4.0
+version: 1.1.5.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -34,7 +34,7 @@ trigger_phrases:
   - "update folder"
 ---
 
-# mcp-click-up: OFFICIAL CLICKUP MCP: Medium priority (27 tools), MCP lists and folders
+# mcp-click-up: Official ClickUp MCP: Medium priority (27 tools), MCP lists and folders
 
 [All features](feature-catalog.md) · [clickup_create_document](#clickup_create_document) · [clickup_create_list](#clickup_create_list) · [clickup_create_list_in_folder](#clickup_create_list_in_folder) · [clickup_get_list](#clickup_get_list) · [clickup_get_list_location](#clickup_get_list_location) · [clickup_update_list](#clickup_update_list) · [clickup_create_folder](#clickup_create_folder) · [clickup_get_folder](#clickup_get_folder) · [clickup_update_folder](#clickup_update_folder)
 
@@ -267,7 +267,7 @@ No test. Confirm the call with `tool_info()` before first use.
 
 ## clickup_get_folder
 
-Use this to get the details of a folder. Give its ID or its name, plus the space info.
+Use this to get the details of a folder. Give its ID, or its name plus the space info.
 
 ### How it works
 - Live name (2026-10-08): call it as `clickup_official.clickup_official_clickup_get_folder` in Code Mode.

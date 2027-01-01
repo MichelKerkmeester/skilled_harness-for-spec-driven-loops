@@ -5,7 +5,7 @@ trigger_phrases:
   - "routine layer"
 importance_tier: "normal"
 contextType: "general"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # skilled-bot-scheduling: Routines
@@ -34,7 +34,6 @@ Use this to write a bot's schedule and its definition of done in one block of BO
 - `continue` is the number of runs, from 1 to 10, queued in a row while the `until_check` still fails.
 - `does` is `act` or `tell`. `until` is the outcome in the author's words. `until_check` is the one command that measures it.
 - One source decides when a bot runs, so a routine beside a `trigger` key is refused `routine-trigger-conflict`.
-- The start that renders the trigger is the one the installer, slot accounting and status read.
 - Every other defect comes back as a named refusal rather than a throw, so the checker reports every bad file instead of stopping at the first.
 - The named refusals cover an unknown key, an empty `starts` list, a second start that is neither one more cron start nor the one event start beside a single cron start, a cron that is not the first start and a `does` value outside the two allowed ones.
 

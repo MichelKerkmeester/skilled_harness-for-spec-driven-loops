@@ -32,7 +32,7 @@
       "lists"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "The code scan of the public bots repository lists 29 open alerts, 9 of them in code that runs",
     "created_at": "2027-01-01T13:13:25Z",
-    "last_save_at": "2027-01-01T13:47:13.271Z",
+    "last_save_at": "2027-01-01T14:31:18.014Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,13 +62,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:abc4c9aa930bea37ffd9a3ceb73dd5a80798637b3c6ffd2ab23f40e9d6e29cd3",
+    "source_fingerprint": "sha256:77f17433c5b71087b76d572e8dd2a432cf81e28bcef980d8b1e732991a8e15cf",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "804d2e9261437e25fc433b9ed98019d27e65cb1472e3bb2ee5837391e038f34f",
-      "plan.md": "4978e6ddacaa95c4da6d4543eefaf2a9ed59812fb9f6004677d8a423a3d3ab66",
-      "tasks.md": "0797828f44e21a30de758b21586c711c9bae2eb1284d335335929a1fcbf78b33",
-      "implementation-summary.md": "6adc8ded0c90828fbc93856b40a77b42ad3809b4b06e8b12372b75e13ac67609"
+      "spec.md": "22d7f7e92f726114056d2f82ba82cbfc36dce2c92e6074ddbcf6656289f1d2bd",
+      "plan.md": "a301890825feaee8f1d32d89a17c58bca8a38851c7e712c2069b7383d3e7e88e",
+      "tasks.md": "48c6cac79fdbb9c7e3660a21cae305b9bfd3e3dc6eb385d3738c3dadcdf05e80",
+      "implementation-summary.md": "a36b28a73c1f2ec5b16da2a7e148e2b42c935feeb595773e0543da11c244a7e0"
     },
     "last_active_child_id": null,
     "last_active_at": null

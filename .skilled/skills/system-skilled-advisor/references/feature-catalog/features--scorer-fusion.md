@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: Scorer fusion"
 description: "Feature catalog for the scorer fusion category of the system-skilled-advisor skill."
-version: 1.0.10.0
+version: 1.0.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -350,11 +350,6 @@ Surface a runnable doctor command when a prompt describes a setup or health prob
 | `.skilled/skills/system-skilled-advisor/runtime/tests/doctor-brief-render.vitest.ts` | Test | Runnable line, second line and sanitizer |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/hooks/doctor-setup-hint.vitest.ts` | Test | Setup hint on and off |
 | [DOC-385](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-setup-onboarding.md) | Playbook | Tries this end to end: Doctor routing setup onboarding prompt |
-| [DOC-386](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-env-prompt.md) | Playbook | Tries this end to end: Doctor routing environment variables prompt |
-| [DOC-387](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-contested-second-line.md) | Playbook | Tries this end to end: Doctor routing contested prompt second line |
-| [DOC-388](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-python-typed-command.md) | Playbook | Tries this end to end: Doctor routing typed command in the Python fallback |
-| [DOC-389](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-setup-hint.md) | Playbook | Tries this end to end: Doctor routing setup hint on a no-match |
-| [DOC-390](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-no-hint-unrelated.md) | Playbook | Tries this end to end: Doctor routing no hint on an unrelated prompt |
 | [DOC-391](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-setup-run.md) | Playbook | Tries this end to end: Doctor setup umbrella run |
 | [DOC-411](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md) | Playbook | Tries this end to end: Doctor routing change-setting prompt |
 | [DOC-412](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-env-change-setting-conversation.md) | Playbook | Tries this end to end: Doctor env change setting conversation |

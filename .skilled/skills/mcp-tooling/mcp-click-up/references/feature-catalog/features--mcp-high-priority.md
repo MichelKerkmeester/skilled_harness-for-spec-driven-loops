@@ -1,7 +1,7 @@
 ---
-title: "mcp-click-up: OFFICIAL CLICKUP MCP: High priority (10 tools)"
+title: "mcp-click-up: Official ClickUp MCP: High priority (10 tools)"
 description: "Feature catalog for the official ClickUp MCP: high priority (10 tools) category of the mcp-click-up skill."
-version: 1.1.5.0
+version: 1.1.6.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -48,7 +48,7 @@ trigger_phrases:
   - "change task list"
 ---
 
-# mcp-click-up: OFFICIAL CLICKUP MCP: High priority (10 tools)
+# mcp-click-up: Official ClickUp MCP: High priority (10 tools)
 
 [All features](feature-catalog.md) · [clickup_create_task](#clickup_create_task) · [clickup_get_task](#clickup_get_task) · [clickup_update_task](#clickup_update_task) · [clickup_delete_task](#clickup_delete_task) · [clickup_filter_tasks](#clickup_filter_tasks) · [clickup_search](#clickup_search) · [clickup_get_workspace_hierarchy](#clickup_get_workspace_hierarchy) · [clickup_create_comment](#clickup_create_comment) · [clickup_get_task_comments](#clickup_get_task_comments) · [clickup_move_task](#clickup_move_task)
 

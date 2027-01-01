@@ -10,7 +10,7 @@ trigger_phrases:
   - "operational doctrine"
 importance_tier: "normal"
 contextType: "general"
-version: 0.1.6.0
+version: 0.1.7.0
 ---
 
 # mcp-notion: Backends and knowledge
@@ -25,7 +25,7 @@ Use this backend for headless Notion work in Code Mode. It is the only backend C
 
 ### How it works
 
-- The mode registers it as the `notion` manual in `.utcp_config.json`.
+- The backend is registered as the `notion` manual in `.utcp_config.json`.
 - The manual targets `npx @notionhq/notion-mcp-server` and authenticates with `NOTION_TOKEN`.
 - The launch command is `npx -y @notionhq/notion-mcp-server` and the server version is v2.5.1.
 - Tool names are hyphenated, such as `create-a-page` and `retrieve-a-page`.

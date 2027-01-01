@@ -124,6 +124,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 17 | 017-before-and-after-page/ | Overview tells in plain words how it worked before, what changed and how it works now. | Complete |
 | 18 | 018-cheap-updates/ | An unchanged board ends after one call, and no caller writes a note per item. | Complete |
 | 19 | 019-pages-in-the-packet/ | The page of a board stands in its spec folder, where every runtime finds it. | Complete |
+| 20 | 020-one-question-in-the-same-words/ | A request in plain words asks once, in the words the tool prints. | Complete |
 
 ### Phase Transition Rules
 
@@ -154,6 +155,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 016-readable-design-system | 017-before-and-after-page | Every folder shows itself and every view draws as before | The requirements of 016-readable-design-system |
 | 017-before-and-after-page | 018-cheap-updates | The operator approved the page | The log in the goal of 017-before-and-after-page |
 | 018-cheap-updates | 019-pages-in-the-packet | An unchanged board ends after one call | The requirements of 018-cheap-updates |
+| 019-pages-in-the-packet | 020-one-question-in-the-same-words | Every board has its page in its own spec folder | The requirements of 019-pages-in-the-packet |
 <!-- /ANCHOR:phase-map -->
 
 ---

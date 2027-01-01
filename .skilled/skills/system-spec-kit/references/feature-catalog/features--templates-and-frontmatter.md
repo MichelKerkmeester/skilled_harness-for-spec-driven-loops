@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, templates and frontmatter"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 2.7.3.0
+version: 2.7.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -240,6 +240,8 @@ The system has 4 components across references, agent definitions and the validat
 | `.skilled/skills/system-spec-kit/runtime/cli/utils/template-structure.js` | Code | Contract extraction CLI |
 | `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-compliance-contract-enforcement-blocks-non-compliant.md` | Playbook | Blocks a non-compliant document in strict validation |
 | `.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/template-compliance-contract-enforcement-produces-compliant.md` | Playbook | A compliant document passes strict validation on first write |
+
+No test.
 
 ### Related
 

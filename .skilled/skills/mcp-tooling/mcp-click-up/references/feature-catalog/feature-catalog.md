@@ -1,7 +1,7 @@
 ---
 title: "mcp-click-up: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the mcp-click-up skill: cupt CLI (v0.7.1+) and the official hosted ClickUp MCP (67 live tools)."
-version: 1.1.8.0
+version: 1.1.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -56,10 +56,10 @@ Use cupt for daily task operations and the hosted MCP for what cupt does not cov
 | [Filter today](features--cupt-tasks.md#filter-today) | Lists your tasks due today, counted from local midnight to local midnight. |
 | [Filter week](features--cupt-tasks.md#filter-week) | Lists your tasks due in a rolling 7-day window that starts at local midnight. |
 | [Filter overdue](features--cupt-tasks.md#filter-overdue) | Lists open tasks whose due date is before now, including tasks due earlier today. |
-| [Filter by tag](features--cupt-tasks.md#filter-by-tag) | Filters tasks by tag name on the server, with AND logic when you stack tags. |
+| [Filter by tag](features--cupt-tasks.md#filter-by-tag) | Filters tasks by tag name on the server, with client-side AND logic when you stack tags. |
 | [Exclude by tag](features--cupt-tasks.md#exclude-by-tag) | Drops tasks that carry a given tag from the results. |
 | [Filter by team](features--cupt-tasks.md#filter-by-team) | Filters tasks by team assignment on the client, with OR logic when you stack teams. |
-| [All tasks](features--cupt-tasks.md#all-tasks) | Expands the listing to every task in the workspace, whatever the assignee. |
+| [All tasks](features--cupt-tasks.md#all-tasks) | Expands the listing to all workspace tasks regardless of assignee, but the fetch is bounded and may truncate. |
 | [Mine only](features--cupt-tasks.md#mine-only) | Restricts the listing to your own assigned tasks. |
 | [Cap results](features--cupt-tasks.md#cap-results) | Limits the output to the first N rows after all filtering is done. |
 | [Verbose output](features--cupt-tasks.md#verbose-output) | Adds assignee, time estimate and time tracked columns to the task table. |
@@ -160,7 +160,7 @@ Use cupt for daily task operations and the hosted MCP for what cupt does not cov
 | [clickup_create_task](features--mcp-high-priority.md#clickup_create_task) | Create one task in a ClickUp list, with a markdown description, assignees, tags, dates and custom fields. |
 | [clickup_get_task](features--mcp-high-priority.md#clickup_get_task) | Read one task by ID, including custom IDs such as DEV-1234. |
 | [clickup_update_task](features--mcp-high-priority.md#clickup_update_task) | Change task fields such as name, status, priority, dates, assignees, type and custom fields. |
-| [clickup_delete_task](features--mcp-high-priority.md#clickup_delete_task) | Delete a task by ID permanently. |
+| [clickup_delete_task](features--mcp-high-priority.md#clickup_delete_task) | Delete a task by ID, a deletion that cannot be undone from the MCP. |
 | [clickup_filter_tasks](features--mcp-high-priority.md#clickup_filter_tasks) | List tasks that match field filters like tags, statuses, assignees, dates and custom fields. |
 | [clickup_search](features--mcp-high-priority.md#clickup_search) | Find anything in the workspace by keyword, across tasks, docs, dashboards, attachments, whiteboards, chats and forms. |
 | [clickup_get_workspace_hierarchy](features--mcp-high-priority.md#clickup_get_workspace_hierarchy) | Read the workspace structure of spaces, folders and lists, with paging and depth control. |

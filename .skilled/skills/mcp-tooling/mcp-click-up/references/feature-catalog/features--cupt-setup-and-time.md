@@ -1,7 +1,7 @@
 ---
 title: "mcp-click-up: Cupt setup and time"
 description: "Feature catalog for cupt authentication & configuration, cupt workspace discovery, cupt global flags and cupt time tracking."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -110,7 +110,7 @@ trigger_phrases:
 
 ## Interactive auth
 
-Use this to connect cupt to your ClickUp workspace for the first time. The wizard walks you through credential setup.
+Use this to connect cupt to your ClickUp workspace. The wizard walks you through credential setup.
 
 **Example:** `cupt auth`
 
@@ -244,7 +244,7 @@ Use this to confirm the defaults are set correctly before an agent workflow runs
 | File | Type | Role |
 |---|---|---|
 | `cupt/config.py` | Code | Config display |
-| `manual-testing-playbook/cupt-lifecycle/config-show.md` | Playbook | Runs the config display and checks the workspace ID and masked token |
+| `manual-testing-playbook/cupt-lifecycle/config-show.md` | Playbook | Runs the config display and checks the workspace ID |
 
 ### Related
 
@@ -273,7 +273,7 @@ Use this after long offline work or when cached data looks stale.
 | File | Type | Role |
 |---|---|---|
 | `cupt/config.py` | Code | Cache management |
-| `manual-testing-playbook/cupt-offline-and-cache/clear-cache.md` | Playbook | Clears the cache and checks that offline list returns empty |
+| `manual-testing-playbook/cupt-offline-and-cache/clear-cache.md` | Playbook | Clears the cache and checks that offline list fails or returns empty |
 
 ### Related
 

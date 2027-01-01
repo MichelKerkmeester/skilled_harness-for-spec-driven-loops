@@ -2142,9 +2142,16 @@ test('a directory named loop-state.jsonl is refused', (t) => {
 });
 
 test('a non-git packet binds the same through a symlinked directory and its real path', (t) => {
-  const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
-    ['inspect', '', 'local agent', 'no', 'finding is listed', 'true'],
-  ]));
+  // A packet outside a git repository runs its verify in the directory record is
+  // invoked from, so a relative verify cell would grade that directory and fail
+  // whenever the suite is started from a folder without .git. The cell names the
+  // packet's own goal.md by absolute path, which passes from any directory.
+  const packetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-contract-'));
+  t.after(() => fs.rmSync(packetDir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(packetDir, 'goal.md'), makeGoal('list', '3 rounds'), 'utf8');
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e ' + JSON.stringify(path.join(packetDir, 'goal.md'))],
+  ]), 'utf8');
   const linkPath = packetDir + '-link';
   fs.symlinkSync(packetDir, linkPath, 'dir');
   t.after(() => fs.unlinkSync(linkPath));

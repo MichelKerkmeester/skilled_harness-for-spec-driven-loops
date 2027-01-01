@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: Browsers and transport"
 description: "Feature catalog for real browser, agent browser and transport."
-version: 1.0.5.0
+version: 1.0.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -340,7 +340,7 @@ Change browser state with `act`, which targets a control by ref, selector, label
 - A control is targeted by ref (such as `e5`), selector, label, text or coordinates.
 - When several controls match equally, Bladebro returns the candidates and the caller picks by ref, a unique selector or a one-based `nth`.
 - Selector matching covers open shadow roots.
-- `act click "Learn more"` and `act click --text 'Learn more'` both work in 4.8.2, and `act click` by positional text and by `--text` both navigated once on example.com in the recorded run.
+- `act click "Learn more"` and `act click --text 'Learn more'` both work in 4.8.2.
 - The actions include navigate, click, type, fill, select, press, read, hover, scroll, wait, upload, download, pdf, eval, `collect`, `paginate` and `batch`.
 - `act eval` returns one `result:` line with the compact JSON of the returned value.
 
@@ -501,7 +501,6 @@ Run Bladebro through the `bladebro` CLI, the default transport, with a persisten
 - With `--json`, stdout holds one object with `ok`, `is_error` and `text`, plus `image_path` for a saved screenshot. Logs go to stderr.
 - Exit code 0 is success. Exit code 1 is a command that ran and failed. Exit code 2 is a usage error such as an unknown flag.
 - A failed command's text carries the page state for recovery.
-- The live macOS runs judged every CLI result by its exit code and its `ok` field.
 
 ### Source
 

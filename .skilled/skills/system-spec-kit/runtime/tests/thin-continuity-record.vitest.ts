@@ -81,6 +81,23 @@ describe('thin continuity record', () => {
     });
   });
 
+  it('accepts the name of a packet directly under specs and still refuses unsafe paths', () => {
+    const errorsFor = (packetPointer: string) => validateThinContinuityRecord({
+      packet_pointer: packetPointer,
+      last_updated_at: '2026-04-11T18:48:00+02:00',
+      last_updated_by: 'gate-c-worker',
+      recent_action: 'Saved the packet again',
+      next_safe_action: 'Review parity fixtures',
+      session_dedup: { fingerprint: VALID_FINGERPRINT, session_id: 'gate-c-session-001', parent_session_id: null },
+      completion_pct: 42,
+    }).errors.map((error) => error.code);
+
+    expect(errorsFor('001-board-loop')).toEqual([]);
+    for (const unsafe of ['..', '../other', '/absolute', 'back\\slash', 'UPPER']) {
+      expect(errorsFor(unsafe)).toContain('MEMORY_003');
+    }
+  });
+
   it('rejects malformed narrative recent_action content', () => {
     const result = validateThinContinuityRecord({
       packet_pointer: '026-graph-and-context-optimization/006-canonical-continuity-refactor',

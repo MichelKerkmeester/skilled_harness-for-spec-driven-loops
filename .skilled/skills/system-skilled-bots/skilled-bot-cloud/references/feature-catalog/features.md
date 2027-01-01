@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-cloud: Cloud agent work"
 description: "Feature catalog for the cloud agent work category of the skilled-bot-cloud skill."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -219,7 +219,7 @@ The check reads parts in a fixed order and prints one line per part.
 
 ## Fetch and remove
 
-Use this to pull a finished job's commits back to this Mac and to delete the job copy on the server when you are done. Fetch writes one git ref and remove names any work this Mac does not have before it deletes.
+Use this to pull a job's commits back to this Mac and to delete the job copy on the server when you are done. Fetch writes one git ref and remove names any work this Mac does not have before it deletes.
 
 ### How it works
 

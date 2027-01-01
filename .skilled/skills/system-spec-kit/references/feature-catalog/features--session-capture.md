@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, session capture"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 1.6.7.0
+version: 1.6.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -61,7 +61,7 @@ The shipped session-capture pipeline enforces the following behavior. These are 
 
 #### 3.9 Shared memory sufficiency gate
 
-- After normalization, `generate-context.js` evaluates one shared semantic sufficiency gate before it writes.
+- After normalization, `generate-context.js` evaluates one shared semantic sufficiency snapshot before it writes.
 - The save aborts with `INSUFFICIENT_CONTEXT_ABORT` when the content does not preserve enough durable evidence. Aligned but under-evidenced saves fail explicitly instead of indexing.
 - The sufficiency contract requires:
   - a specific title
@@ -159,7 +159,7 @@ The shipped session-capture pipeline enforces the following behavior. These are 
 
 #### Manual coverage map
 
-Manual coverage lives in `M-007` and explicitly covers:
+Manual coverage lives in `M-007` and is expected to explicitly cover:
 
 - Rich JSON-mode continuity-write success.
 - Thin JSON insufficiency detection and lower score behavior, including the documented snake_case JSON contract plus shipped structured-summary fields such as `toolCalls` and `exchanges`.
@@ -176,7 +176,7 @@ Manual coverage lives in `M-007` and explicitly covers:
 ### Limits
 
 - The save renders no memory file, no H1 heading and no frontmatter `trigger_phrases`. The caller's trigger phrases count as evidence in the sufficiency check.
-- No save runs the template contract in `memory-template-contract.ts`, because the save writes no such file.
+- No save runs the template contract in `memory-template-contract.ts`, because the save writes no such file. Only its own test uses it now.
 - The save does not call `determineValidationDisposition`. The dispositions `abort_write`, `write_skip_index` and `write_and_index` exist only for its tests. The save has no index step.
 - The save uses only the per-rule severity from the registry, which sets how much a failed rule lowers the quality score.
 - A failed rule never stops a save on its own. A failed V10 lowers the quality score by 0.01. V2 and V12 only lower the score because there is no index step.

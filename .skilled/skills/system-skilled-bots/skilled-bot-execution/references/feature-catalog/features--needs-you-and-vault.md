@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Needs you and vault"
 description: "Feature catalog for operator loop and vault."
-version: 1.0.24.0
+version: 1.0.25.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -27,7 +27,7 @@ trigger_phrases:
 
 ## Needs-you items
 
-Use this to see which bot runs are waiting for your decision. The bot's later runs stay held until you answer.
+Use this to see which bot runs are waiting for your decision. The bot's later runs stay held until you answer or the item expires.
 
 **Example:** `bots inbox`
 
@@ -225,7 +225,7 @@ Use this to answer a bot's question and let its parked run continue.
 - A drain that ends with requests still waiting exits 1 with `bots: <n> request(s) remain in the watched folder for the next pass`.
 - Both take-back forms are refused `bots: child-write-refused` with exit 2 inside a bot run.
 - Grant kind refusals: `pay`, `credentials`, `merge` and `deploy` exit 4 with `bots: grant-kind-always-asks`, and an unclear kind with `bots: grant-kind-too-wide`.
-- Grant question refusals exit 4 with `bots: grant-question-unclear`. A review item, a question that asks for an answer and an answered item exit 4 with `bots: grant-item-unsupported`.
+- Grant question refusals exit 4 with `bots: grant-question-unclear`. A review item, a question that asks for an answer and an answered item exit 4 with `bots: grant-item-unsupported`. So do a state folder inside the checkout or the temp folder and a bot with full access.
 - No `--expires` exits 4 with `bots: grant-expiry-required` and more than 24 hours with `bots: grant-expiry-over-cap`.
 - A chat giving a grant exits 4 with `bots: grant-terminal-only`. A bare NO beside it exits 4 with `bots: grant-answer-is-no`.
 - A second answer with another text or scope exits 4 with `bots: item-answered-differently: answered at <instant>`.

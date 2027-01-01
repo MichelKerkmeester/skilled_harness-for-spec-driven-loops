@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, lifecycle and decisions"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 1.6.6.0
+version: 1.6.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -149,13 +149,12 @@ Use this rule to surface a recorded decision that no task or doc picked up, so i
 - Any row other than `resolved` makes the rule a `warn` entry with one detail line per row, up to 10.
 - A record with more open rows gets one more line naming how many are not shown and the decision worklist command that lists them.
 - The helper prints the same verdicts as tab-separated `ROW` lines with a final `CHECKED` count, and exports `checkPacket` for a tool that imports it, as the decision worklist does.
-- Its git reads, of merge commits, commit objects and tracked files, run once per repository with the file-system monitor turned off.
+- Its git reads, of merge commits, commit objects and tracked files, run once per repository with the file-system monitor turned off, and a git that fails or is missing leaves those referents unresolved.
 
 ### Limits
 
 - The rule never reports a failure, and a helper that cannot run warns as well.
 - It is a warning, so an old record full of unlinked rows still leaves strict validation reporting `passed: true`.
-- A git that fails or is missing leaves those referents unresolved.
 - The check proves the referent exists, not that it carries the decision.
 
 ### Source
@@ -251,7 +250,7 @@ Read this node when you decide whether large or risky work stays in one spec fol
 
 ### Limits
 
-- A series parent is the one exception. It groups separate small packets that change the same artifact in the same track, and it qualifies without these thresholds. See `structure/phase-definitions.md` §2.
+- A series parent is the one exception to the phase thresholds. It groups separate small packets that change the same artifact in the same track, and it qualifies without them. See `structure/phase-definitions.md` §2.
 
 ### Source
 
@@ -318,7 +317,7 @@ These scripts move Spec Kit work through its operational lifecycle instead of tr
 
 - `archive.sh` archives or restores completed work with a completeness gate.
 - A folder goes into the `z_archive/` beside it: `specs/z_archive/` for a packet at the specs root, the track's own `specs/<track>/z_archive/` for a packet in a track, a declared sub-track's own `z_archive/` for a packet in that sub-track and the parent's own `z_archive/` for a phase.
-- Before archiving, it calls `calculate-completeness.sh --json` and enforces a default 90 percent minimum unless `--force` is used or the operator confirms archiving a less-complete spec.
+- Before archiving, the script calls `calculate-completeness.sh --json` and enforces a default 90 percent minimum unless `--force` is used or the operator confirms archiving a less-complete spec.
 - The script validates `NNN-name` folder naming and uses a copy-to-temp-then-rename flow before deleting the source folder.
 - A restore returns a folder to the home its archive sits in, under its own name when its number is free there.
 - When a live packet under another name already holds that number, the restore does not reuse it: the packet takes the number after the highest one used in that home, live or archived, and `archive.sh` hands the move to `relocate.mjs --from <archived> --to <new> --apply` so every record that names the packet follows the new number.

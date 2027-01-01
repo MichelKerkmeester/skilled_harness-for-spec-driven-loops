@@ -2,7 +2,7 @@
 title: "runtime/: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality source anchors for the runtime/ skill."
 importance_tier: "important"
-version: 1.4.31.0
+version: 1.4.32.0
 contextType: "general"
 trigger_phrases:
   - "runtime/ feature catalog"
@@ -42,7 +42,7 @@ The `runtime/` skill holds the shared libraries and direct `.cjs` scripts that r
 | [Fallback-router typed reroute](features--executor-and-prompts.md#fallback-router-typed-reroute) | Adds typed route metadata and trace fields, and checks the fallback graph before dispatch. |
 | [Research Claude config dir](features--executor-and-prompts.md#research-claude-config-dir) | Runs a research iteration on cli-claude-code under the configured Claude config dir and records that dir in the audit. |
 | [Landed iteration is not redispatched](features--executor-and-prompts.md#landed-iteration-is-not-redispatched) | Skips the one allowed redispatch when a verify failure means the iteration already landed. |
-| [Secret redaction](features--executor-and-prompts.md#secret-redaction) | Maps credential and identity shapes to the two masking tiers that write boundaries apply to stored model text. |
+| [Secret redaction](features--executor-and-prompts.md#secret-redaction) | Maps credential and identity shapes to two masking tiers, with write boundaries applying the credential tier to stored model text. |
 
 ---
 
