@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: Board features"
 description: "Feature catalog for board basics, pages and integrations."
-version: 1.0.10.0
+version: 1.0.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -78,8 +78,8 @@ Use this to learn whether a run should ask the one board question and to store t
 
 ### How it works
 
-- `ask` prints `ask: true` or `ask: false` with a `reason:` line and writes nothing. `set` writes `board.json` in the owning folder.
-- `ask` prints false when an answer is already stored. Without one it prints true when `--starting loop` or `--starting parent-goal` is given, when the owner has a child phase that holds a `goal.md`, or when the packet or one of its child phases holds a `loop.md`. Otherwise it prints false, so a plain packet is never asked.
+- `ask` prints `ask: true` or `ask: false` with a `reason:` line and writes nothing. With `ask: true` it also prints the question and its choices. `set` writes `board.json` in the owning folder.
+- `ask` prints false when an answer is already stored. Without one it prints true when `--starting loop`, `--starting parent-goal` or `--starting request` is given, when the owner has a child phase that holds a `goal.md`, or when the packet or one of its child phases holds a `loop.md`. Otherwise it prints false, so a command never asks for a plain packet. `--starting request` stands for a person who asks for a board in plain words.
 - `set --answer live|local|none` writes the answer file in the owner the store resolves: the packet itself when it has child phases, else the folder that holds the board. For a live or local answer it also creates `board-notes.json` when missing and adds the ignore lines. For a none answer it removes the built pages of this board and keeps the notes. A second `set` keeps the address, the theme and the include list unless new values are given.
 - The owner walk and the ask rules live in the store library. The commands themselves are thin wrappers in the generator.
 

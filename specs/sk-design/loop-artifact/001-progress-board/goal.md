@@ -58,7 +58,7 @@ Frozen choices. Changing one is an amendment.
 | D15 | Astra only when a pinned check needs it. |
 | D16 | From phase 010 on the page is the design in `010-board-redesign/scratch/designs/e-final/`: one page with Overview, Board, List, Graph and Decisions. |
 | D17 | The records give the whole board. Notes are optional. |
-| D18 | A typed `/design:board` is the yes of D2. A loop or a goal still asks once. |
+| D18 | Only a typed `/design:board` is the yes of D2. A loop, a goal and a request in plain words ask once. |
 | D19 | After the yes a loop item and a save build the board again. An agent only brings it online. |
 | D20 | A board costs an agent at most 3,000 tokens at any packet size. A test guards it. |
 | D21 | Mistral 5 Flash high through Vibe builds and reviews in the loop of phase 015. |
@@ -78,6 +78,7 @@ Frozen choices. Changing one is an amendment.
 | 017-before-and-after-page | `017-before-and-after-page/goal.md` |
 | 018-cheap-updates | `018-cheap-updates/goal.md` |
 | 019-pages-in-the-packet | `019-pages-in-the-packet/goal.md` |
+| 020-one-question-in-the-same-words | `020-one-question-in-the-same-words/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.

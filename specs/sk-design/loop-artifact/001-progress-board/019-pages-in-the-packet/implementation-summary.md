@@ -87,7 +87,8 @@ The lead did it in one session without workers.
 |-------|--------|
 | `board.test.cjs`, `guard.test.cjs`, `records.test.cjs` | PASS, 139 of 139 |
 | `loop.test.cjs`, the tests about the board | PASS, 12 of 12 |
-| `loop.test.cjs`, all tests | 226 of 227. `a non-git packet binds the same` failed in that run and once more alone. It then passed six of six with this change and six of six without it, so it is unstable and not caused here |
+| `loop.test.cjs`, all tests | 226 of 227. `a non-git packet binds the same` failed in that run and once more alone. The cause is the folder the suite was started from: the test fails whenever that folder has no `.git`. Phase 020 repaired it |
+| `generate-context-board-refresh.vitest.ts` | Not run in this phase, and red because of it: the test still looked for the page in `specs`. Phase 020 repaired it |
 | The loop rule taken out | The test about the scope turns red, so it guards the rule |
 | `validate.sh --strict` with both pages in this folder | PASS |
 | The playbook scenarios | Not run again. Their checks name the new place |

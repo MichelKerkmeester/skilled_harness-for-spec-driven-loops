@@ -2,7 +2,7 @@
 name: sk-design-loop-artifact
 description: "Progress board of a packet, loop or goal: one command reads its records and builds one page with five views."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.0.12.0
+version: 1.0.13.0
 metadata:
   packetKind: workflow
 ---
@@ -11,7 +11,7 @@ metadata:
 
 `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <folder>` builds the board of a packet and prints where it stands.
 
-Then do what its `next` line says. That makes a board and updates it. Notes are optional. No item owes one.
+Then do what its `next` line says. That makes a board and updates it. Asked for a board in plain words, run `ask --starting request` first. Notes are optional.
 
 Keyword triggers: `progress board`, `progress board for this loop`, `make a progress board`, `update the progress board`, `progress board of this packet`, `board for this loop`, `goal phases`.
 
@@ -33,7 +33,7 @@ Route here when the request names a progress board, goal phases or the board's l
 
 ## 3. HOW IT WORKS
 
-`show` reads the packet files, checks them and builds the board. Five views stand on one page: Overview, Board, List, Graph and Decisions. Overview also shows before and after. A lone packet is its own item. The page stands in the specs folder or the folder `--out` names.
+`show` reads the packet files, checks them and builds the board. Five views stand on one page: Overview, Board, List, Graph and Decisions. Overview also shows before and after. A lone packet is its own item. The page stands beside the spec or in the folder `--out` names.
 
 ---
 

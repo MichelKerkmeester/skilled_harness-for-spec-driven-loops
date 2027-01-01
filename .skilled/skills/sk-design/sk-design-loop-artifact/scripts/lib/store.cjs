@@ -417,7 +417,7 @@ function validAnswer(owner) {
 // The shared start of the ask rules: a stored answer or a starting flag decides.
 function askStart(place, starting) {
   if (place && validAnswer(place.owner)) return { ask: false, reason: 'an answer is stored in board.json' };
-  if (starting) return { ask: true, reason: 'the command was started with --starting ' + starting };
+  if (starting) return { ask: true, reason: 'asked with --starting ' + starting };
   return null;
 }
 

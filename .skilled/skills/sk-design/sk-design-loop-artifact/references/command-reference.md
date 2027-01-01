@@ -8,7 +8,7 @@ trigger_phrases:
   - "board build refused"
 importance_tier: normal
 contextType: reference
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Board Command Reference
@@ -43,7 +43,7 @@ node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <comman
 | Command | Options | What it does |
 |---|---|---|
 | `show` | `--out <dir>` | Reads, checks and builds, then prints the page, its title, the local page to open without an artifact tool, the live address and version, the state counts and one next step. When the live page is current it prints no page and says so. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out` the page, its notes, its address and its version stand in that folder and the packet does not change. Give the same `--out` to `note`, `story` and `published` |
-| `ask` | `--starting loop\|parent-goal` | Says whether to ask the board question. Writes nothing |
+| `ask` | `--starting loop\|parent-goal\|request` | Says whether to ask the board question, and prints its words. Writes nothing |
 | `set` | `--answer live\|local\|none`, `--include <dir>` (may repeat), `--track yes\|no` | Stores the answer. `--include` adds another packet to the board |
 | `note` | One form from the table below, `--out <dir>` | Writes one note. No item owes one |
 | `story` | `--out <dir>` | Prints the topics of the before and after, the done items no topic names, at most 40, and how to write them in one call |

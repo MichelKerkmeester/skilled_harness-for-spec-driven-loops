@@ -24,9 +24,9 @@ contextType: "general"
 | **Created** | 2027-01-01 |
 | **Branch** | `worktrees/830-progress-board` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 19 of 19 |
+| **Phase** | 19 of 20 |
 | **Predecessor** | 018-cheap-updates |
-| **Successor** | None |
+| **Successor** | 020-one-question-in-the-same-words |
 | **Handoff Criteria** | Every board has its page in its own spec folder, and no old page of it stays behind |
 <!-- /ANCHOR:metadata -->
 

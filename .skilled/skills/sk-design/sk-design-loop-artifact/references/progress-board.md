@@ -8,7 +8,7 @@ trigger_phrases:
   - "board handover line"
 importance_tier: normal
 contextType: reference
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Progress Board Rule
@@ -31,7 +31,7 @@ A run may start a board, or a session with one ends.
 
 ## 2. THE ONE COMMAND
 
-`board.cjs show --packet <dir>` reads, checks and builds, then prints the state and one next step with the command to run. It asks nothing. An unchanged live page ends there. A plain board needs no notes. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out <dir>` page, notes and address stand in that folder and the packet does not change. A problem is one line `problem: <what>; <repair>`.
+`board.cjs show --packet <dir>` reads, checks and builds, then prints the state and one next step with the command to run. It asks nothing. An unchanged live page ends there. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out <dir>` page, notes and address stand in that folder and the packet does not change. A problem is one line `problem: <what>; <repair>`.
 
 `/design:board` runs it and puts the page online with the artifact tool.
 
@@ -39,13 +39,13 @@ A run may start a board, or a session with one ends.
 
 ## 3. THE QUESTION AND THE ANSWERS
 
-A calling command may still ask, never reworded: "Do you want a progress board for this work?", with the choices A) Live page and local files, B) Local files only, C) No board. `board.cjs ask --packet <dir>` prints `ask: true` or `ask: false` with a reason. A stored answer is never asked again. A `--board` flag answers in advance.
+Only a typed `/design:board` is the yes. A loop, a goal and a request in plain words ask once, never reworded: "Do you want a progress board for this work?" `board.cjs ask --packet <dir>` prints `ask: true` with these words, or `ask: false`. A stored answer is never asked again. `--board` answers in advance.
 
 - **Live page and local files**: `set --answer live` keeps the local page and one live page at a single https address.
 - **Local files only**: `set --answer local` keeps the page and publishes nothing.
 - **No board**: `set --answer none` removes the built pages and keeps the notes.
 
-The local page is `board.html` in the folder that owns the board, for any runtime to open.
+The local page is `board.html` in the folder that owns the board.
 
 ---
 
