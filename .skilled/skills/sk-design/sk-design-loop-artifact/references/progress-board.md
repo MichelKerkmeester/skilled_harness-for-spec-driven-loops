@@ -8,7 +8,7 @@ trigger_phrases:
   - "board handover line"
 importance_tier: normal
 contextType: reference
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Progress Board Rule
@@ -21,7 +21,7 @@ How a board starts and how a session hands it over.
 
 ### Purpose
 
-One command makes a board of any packet, and every session that ends tells the next one where the board stands.
+One command makes a board of any packet, and every session that ends tells the next where it stands.
 
 ### When to Use
 
@@ -33,7 +33,7 @@ A run may start a board, or a session with one ends.
 
 `board.cjs show --packet <dir>` reads, checks and builds, then prints the state and one next step with the command to run. It asks nothing. An unchanged live page ends there. A plain board needs no notes. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out <dir>` page, notes and address stand in that folder and the packet does not change. A problem is one line `problem: <what>; <repair>`.
 
-`/design:board` runs this command and puts the page online with the artifact tool of the runtime.
+`/design:board` runs it and puts the page online with the artifact tool.
 
 ---
 
@@ -42,8 +42,10 @@ A run may start a board, or a session with one ends.
 A calling command may still ask, never reworded: "Do you want a progress board for this work?", with the choices A) Live page and local files, B) Local files only, C) No board. `board.cjs ask --packet <dir>` prints `ask: true` or `ask: false` with a reason. A stored answer is never asked again. A `--board` flag answers in advance.
 
 - **Live page and local files**: `set --answer live` keeps the local page and one live page at a single https address.
-- **Local files only**: `set --answer local` keeps the page in the specs folder and publishes nothing.
+- **Local files only**: `set --answer local` keeps the page and publishes nothing.
 - **No board**: `set --answer none` removes the built pages and keeps the notes.
+
+The local page is `board.html` in the folder that owns the board, for any runtime to open.
 
 ---
 
@@ -61,9 +63,9 @@ A board that fails or is missing changes no exit code and no word of a save.
 
 A run that leaves a board behind ends its handover note with one line:
 
-`Board: <packet>, <address or local>, <current or behind>`
+`Board: <packet>/board.html, <address or local>, <current or behind>`
 
-The address is the live page address, or the word local. Current or behind tells whether the live page matches the work now, as `board.cjs status --packet <dir>` reports.
+The word local stands for a board without an address. Current or behind is what `board.cjs status --packet <dir>` says of the live page.
 
 ---
 

@@ -15,7 +15,6 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const http = require('node:http');
 const { execFile } = require('node:child_process');
 
@@ -104,10 +103,10 @@ async function fixture(dir, files = {}) {
 // ---- The data of a built page, read out of its const D= line the way a browser reads it
 function pages(root) {
   const dir = path.join(root, 'specs');
-  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.startsWith('board--') && f.endsWith('.html')).sort() : [];
+  return fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).filter((f) => /^board(-live)?\.html$/.test(path.basename(f))).sort() : [];
 }
 function pageFile(root, tab) {
-  const f = pages(root).find((x) => x.endsWith('--' + tab + '.html'));
+  const f = pages(root).find((x) => path.basename(x) === (tab === 'live' ? 'board-live.html' : 'board.html'));
   return f ? path.join(root, 'specs', f) : null;
 }
 // ---- The notes file, read and written the way the board stores it
@@ -349,8 +348,8 @@ case_('[published] only a valid https address is stored, and no message shows it
     assert.strictEqual(b2.code, 0, b2.err);
     assert.ok(!b2.out.includes('querysecret'), 'the build line redacts the query: ' + b2.out);
     const lines = b2.out.trim().split('\n');
-    assert.ok(/ done, page \S+--overview\.html in /.test(lines[0]) && !/--live\.html/.test(lines[0]), 'the first line names the local page: ' + JSON.stringify(lines[0]));
-    assert.ok(/^publish: .*--live\.html/.test(lines[1] || ''), 'the live page has its own second line: ' + JSON.stringify(lines));
+    assert.ok(lines[0].endsWith(' done, page ' + P + '/board.html'), 'the first line names the local page: ' + JSON.stringify(lines[0]));
+    assert.ok(/^publish: .*\/board-live\.html/.test(lines[1] || ''), 'the live page has its own second line: ' + JSON.stringify(lines));
     const z = await board(r, packet, 'published', '--url', CRED_URL, '--replace');
     assert.notStrictEqual(z.code, 0, 'credentials in the new address are refused: ' + z.code);
     assert.ok(!z.err.includes('secretpw') && !z.out.includes('secretpw'), 'the refusal redacts them: ' + z.err);
@@ -424,15 +423,15 @@ case_('[tmp] a killed build leaves a temporary page that the next build removes'
     const root = fs.realpathSync(r);
     const names = guard.pageNames(store.findOwner(packet));
     const stale = [names.overview + '.tmp-999999', names.overview + '.tmp-12345'];
-    const foreign = path.join(root, 'specs', 'board--zz--overview.html.tmp-1');
+    const foreign = path.join(path.dirname(names.overview), 'board-sketch.html.tmp-1');
     for (const f of stale.concat([foreign])) fs.writeFileSync(f, 'left by a killed build\n');
     // The ignore lines cover the temporary names, so git never sees them
-    const rels = stale.concat([foreign]).map((f) => path.relative(root, f));
+    const rels = stale.map((f) => path.relative(root, f));
     const ig = await git(r, 'check-ignore', ...rels);
     assert.strictEqual(ig.code, 0, 'git ignores the temporary names: ' + ig.err);
     for (const n of rels) assert.ok(ig.out.includes(n), 'git ignores ' + n + ': ' + JSON.stringify(ig.out));
     const st = await git(r, 'status', '--porcelain', '-uall');
-    assert.ok(!/\.tmp-/.test(st.out), 'git status shows no temporary file: ' + JSON.stringify(st.out));
+    assert.ok(!/board\.html\.tmp-/.test(st.out), 'git status shows no temporary page: ' + JSON.stringify(st.out));
     const x = await board(r, packet, 'build');
     assert.strictEqual(x.code, 0, 'the next build runs: ' + x.err);
     for (const f of stale) assert.ok(!fs.existsSync(f), 'the stale temporary page is removed: ' + path.basename(f));
@@ -480,32 +479,11 @@ case_('[ownership] a foreign target is never touched and a refused build keeps t
     assert.strictEqual(fs.readFileSync(f, 'utf8'), good, 'the old overview stands');
     assert.ok(fs.statSync(live).isDirectory(), 'the directory is untouched');
     for (const [p, text] of stood) {
-      if (p === path.basename(live)) continue;
+      if (path.basename(p) === path.basename(live)) continue;
       assert.strictEqual(fs.readFileSync(path.join(r, 'specs', p), 'utf8'), text, 'the old ' + p + ' stands');
     }
-    const leftovers = fs.readdirSync(path.join(r, 'specs')).filter((n2) => n2.includes('.tmp-'));
+    const leftovers = fs.readdirSync(packet).filter((n2) => n2.includes('.tmp-'));
     assert.strictEqual(leftovers.length, 0, 'no temporary file stays: ' + leftovers.join());
-  } finally {
-    gone(dir);
-  }
-});
-// ---- Page names stay unique even when a folder looks like the added hash
-case_('[names] a last folder that looks like the added hash still gets its own hash', async () => {
-  const dir = space();
-  try {
-    const A = 'specs/a--b';
-    fs.mkdirSync(path.join(dir, 'repo', A), { recursive: true });
-    const h = crypto.createHash('sha256').update(fs.realpathSync(path.join(dir, 'repo', A))).digest('hex').slice(0, 8);
-    const B = 'specs/a/b/' + h;
-    const r = await repo(dir, { [A + '/spec.md']: spec('A', 'Draft'), [B + '/spec.md']: spec('B', 'Draft') });
-    for (const d of [A, B]) {
-      await board(r, path.join(r, d), 'set', '--answer', 'local');
-      const x = await board(r, path.join(r, d), 'build');
-      assert.strictEqual(x.code, 0, d + ' builds: ' + x.err);
-    }
-    const ps = pages(r);
-    assert.strictEqual(ps.length, 2, 'no packet overwrites another: ' + ps.join());
-    assert.strictEqual(new Set(ps).size, 2, 'every page name stands once: ' + ps.join());
   } finally {
     gone(dir);
   }
@@ -620,7 +598,7 @@ case_('[track] only the boolean true disables the ignore check, and git sees no 
     const z = await board(r, c, 'build');
     assert.strictEqual(z.code, 0, 'the cafe board builds: ' + z.err);
     const st = await git(r, 'status', '--porcelain', '-uall');
-    assert.ok(!/board--/.test(st.out), 'git sees no page: ' + JSON.stringify(st.out));
+    assert.ok(!/board(-live)?\.html/.test(st.out), 'git sees no page: ' + JSON.stringify(st.out));
   } finally {
     gone(dir);
   }
@@ -806,7 +784,7 @@ case_('[set] a page that cannot be removed is reported', async () => {
 const fs = require('node:fs');
 const unlink = fs.unlinkSync.bind(fs);
 fs.unlinkSync = (p) => {
-  if (String(p).includes('board--')) {
+  if (String(p).endsWith('board.html')) {
     const e = new Error('simulated permission failure');
     e.code = 'EACCES';
     throw e;

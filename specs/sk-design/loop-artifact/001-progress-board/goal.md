@@ -46,7 +46,7 @@ Frozen choices. Changing one is an amendment.
 | D3 | An item is Done only when its record says so. An unreadable state is unknown. |
 | D4 | One page, with the views of D16. |
 | D5 | A failing board never stops or fails a loop. |
-| D6 | Notes and local pages stay out of git unless the operator says otherwise. |
+| D6 | The pages stand in the owner folder. Pages and notes stay out of git unless the operator says otherwise. |
 | D7 | Page, generator and rule file live in the mode `sk-design-loop-artifact`. |
 | D8 | An AI never reads or writes the page. The mode has its own `DESIGN.md`. |
 | D9 | Replaced by D16. |
@@ -71,14 +71,13 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:binding -->
 ## 2. BINDING
 
-**Read the child goal before working a phase.** Each binds as if written here. Phases 001 to 014 are closed.
+**Read the child goal before working a phase.** Each binds as if written here. Phases 001 to 016 are closed.
 
 | Phase | Goal document |
 |-------|---------------|
-| 015-design-system-build-loop | `015-design-system-build-loop/goal.md` |
-| 016-readable-design-system | `016-readable-design-system/goal.md` |
 | 017-before-and-after-page | `017-before-and-after-page/goal.md` |
 | 018-cheap-updates | `018-cheap-updates/goal.md` |
+| 019-pages-in-the-packet | `019-pages-in-the-packet/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.

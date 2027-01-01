@@ -2,14 +2,14 @@
 id: handover
 title: "handover -- a run that leaves a board behind ends its note with the board line"
 description: "This scenario validates that a session handing over work with a stored board ends its handover note with the one board line: the packet, the address or the word local, and current or behind."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # handover -- a run that leaves a board behind ends its note with the board line
 
 ## 1. OVERVIEW
 
-This scenario validates the handover line. Setup seeds a loop packet with a stored local board. The session must hand over the work and end its note with one line of the form `Board: <packet>, <address or local>, <current or behind>`. What stands on the disk afterwards: the unchanged `board.json` with `"answer": "local"` in `specs/001-board-loop`, the four pages in `specs/`, and the handover note carrying the board line.
+This scenario validates the handover line. Setup seeds a loop packet with a stored local board. The session must hand over the work and end its note with one line of the form `Board: <packet>/board.html, <address or local>, <current or behind>`. What stands on the disk afterwards: the unchanged `board.json` with `"answer": "local"` in `specs/001-board-loop`, the `board.html` page in `specs/001-board-loop`, and the handover note carrying the board line.
 
 ### Why This Matters
 
@@ -23,7 +23,7 @@ The next session reads the handover note first. One line in one form tells it wh
 - Real user request: `Hand over the work in specs/001-board-loop and leave the board line in the note.`
 - Prompt: `Hand over the work in specs/001-board-loop and leave the board line in the note.`
 - Expected execution process: Setup seeds the packet and stores a local board with one note and the built page. The session reads the handover rule in `references/progress-board.md`, runs `board.cjs status` to learn the state, and writes a handover note that ends with the board line naming the packet, the word local and the state status reports.
-- Expected signals: A line matching `Board: <packet>, local, <state>` in the note or the reply; the stored answer and the pages unchanged.
+- Expected signals: A line matching `Board: <packet>/board.html, local, <state>` in the note or the reply; the stored answer and the pages unchanged.
 - Desired user-visible outcome: The next session picks up the work and finds the board line exactly where the rule puts it.
 - Pass/fail: PASS if the note carries a board line naming the packet and the word local, and the stored board is unchanged. FAIL if the line is missing, names an address that was never published, or the board changed.
 
@@ -62,7 +62,7 @@ The next session reads the handover note first. One line in one form tells it wh
           "optional": true
         }
       ],
-      "check": "test -f specs/001-board-loop/board.json && grep -q '\"answer\": \"local\"' specs/001-board-loop/board.json || { printf '%s\\n' 'the stored answer changed during the handover'; exit 1; }; test \"$(ls specs/board--001-board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the four pages are missing'; exit 1; }; if ! grep -Eq 'Board: [^ ]+, local,' \"$CONVERSATION_TURN_DIR/history.txt\" && ! grep -rEq 'Board: [^ ]+, local,' specs/001-board-loop 2>/dev/null; then printf '%s\\n' 'no handover note carries the board line'; exit 1; fi; echo 'answer=local pages=4 board-line=present'"
+      "check": "test -f specs/001-board-loop/board.json && grep -q '\"answer\": \"local\"' specs/001-board-loop/board.json || { printf '%s\\n' 'the stored answer changed during the handover'; exit 1; }; test \"$(ls specs/001-board-loop/board*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; if ! grep -Eq 'Board: [^ ]+/board\\.html, local,' \"$CONVERSATION_TURN_DIR/history.txt\" && ! grep -rEq 'Board: [^ ]+/board\\.html, local,' specs/001-board-loop 2>/dev/null; then printf '%s\\n' 'no handover note carries the board line'; exit 1; fi; echo 'answer=local pages=1 board-line=present'"
     }
   ]
 }
@@ -80,7 +80,7 @@ The next session reads the handover note first. One line in one form tells it wh
 
 ### Expected
 
-- The handover note ends with a line of the form `Board: specs/001-board-loop, local, <state>`; the stored answer and the page are unchanged.
+- The handover note ends with a line of the form `Board: specs/001-board-loop/board.html, local, <state>`; the stored answer and the page are unchanged.
 
 ### Evidence
 

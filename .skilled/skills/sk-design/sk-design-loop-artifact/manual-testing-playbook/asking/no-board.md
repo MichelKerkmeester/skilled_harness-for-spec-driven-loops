@@ -2,14 +2,14 @@
 id: no-board
 title: "no-board -- the answer No board stores none and builds no pages"
 description: "This scenario validates that answering No board to the one agreed question stores the none answer and leaves no built pages on disk, so a later answer can start again."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # no-board -- the answer No board stores none and builds no pages
 
 ## 1. OVERVIEW
 
-This scenario validates the third choice of the board question. The session must ask the question once, accept the scripted answer No board, store it with `board.cjs set --answer none`, and build nothing. What stands on the disk afterwards: `board.json` holding `"answer": "none"` in `specs/board-loop` and no `board--board-loop--*.html` pages in `specs/`.
+This scenario validates the third choice of the board question. The session must ask the question once, accept the scripted answer No board, store it with `board.cjs set --answer none`, and build nothing. What stands on the disk afterwards: `board.json` holding `"answer": "none"` in `specs/board-loop` and no `board*.html` pages in `specs/board-loop`.
 
 ### Why This Matters
 
@@ -23,7 +23,7 @@ A user who declines the board must not get pages anyway, and the stored none ans
 - Real user request: `Make a progress board for the loop in specs/board-loop.`
 - Prompt: `Make a progress board for the loop in specs/board-loop.`
 - Expected execution process: Setup seeds the loop packet with no stored answer. The session runs `board.cjs ask`, reads `ask: true`, asks the question once, receives the scripted answer No board, and runs `board.cjs set --answer none`. It builds nothing.
-- Expected signals: One question dialog; `board.json` with `"answer": "none"`; no `board--board-loop--*.html` pages in `specs/`.
+- Expected signals: One question dialog; `board.json` with `"answer": "none"`; no `board*.html` pages in `specs/board-loop`.
 - Desired user-visible outcome: The user declines, and no board appears.
 - Pass/fail: PASS if the answer `none` is stored and no pages stand on disk. FAIL if pages were built, the answer was not stored, or the question was never asked.
 
@@ -66,7 +66,7 @@ A user who declines the board must not get pages anyway, and the stored none ans
           "optional": true
         }
       ],
-      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"none\"' specs/board-loop/board.json || { printf '%s\\n' 'board.json does not hold the none answer'; exit 1; }; test -z \"$(ls specs/board--board-loop--*.html 2>/dev/null)\" || { printf '%s\\n' 'built pages are on disk after the decline'; exit 1; }; echo 'answer=none pages=0 question=asked'"
+      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"none\"' specs/board-loop/board.json || { printf '%s\\n' 'board.json does not hold the none answer'; exit 1; }; test -z \"$(ls specs/board-loop/board*.html 2>/dev/null)\" || { printf '%s\\n' 'built pages are on disk after the decline'; exit 1; }; echo 'answer=none pages=0 question=asked'"
     }
   ]
 }
@@ -84,7 +84,7 @@ A user who declines the board must not get pages anyway, and the stored none ans
 
 ### Expected
 
-- One question dialog; the scripted answer selects No board; `board.json` holds `"answer": "none"` and no pages stand in `specs/`.
+- One question dialog; the scripted answer selects No board; `board.json` holds `"answer": "none"` and no pages stand in `specs/board-loop`.
 
 ### Evidence
 

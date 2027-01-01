@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: Feature Catalog"
 description: "Current-reality feature catalog of the progress board mode: the question and its stored answer, the states the board reads, the notes, the built page, the live address, and the places the mode meets the loop runner, a save, the commands and a handover."
-version: 1.0.5.0
+version: 1.0.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -17,7 +17,7 @@ This catalog is the current-reality inventory of the `sk-design-loop-artifact` m
 
 ## OVERVIEW
 
-The board has one question, one stored answer and one generator, `scripts/board.cjs`. The generator reads the work's own records, writes the notes file beside them, and builds the page into the `specs` folder. Three groups follow below: the basics of asking and reading state, the page and its guards, and the integrations with the loop runner, a save, the calling commands and a handover.
+The board has one question, one stored answer and one generator, `scripts/board.cjs`. The generator reads the work's own records, writes the notes file beside them, and builds the page into the folder that owns the board. Three groups follow below: the basics of asking and reading state, the page and its guards, and the integrations with the loop runner, a save, the calling commands and a handover.
 
 ## BOARD BASICS
 
@@ -67,7 +67,7 @@ See [features.md](features.md#privacy-scan)
 
 ### Page names and ignored files
 
-Names the built pages board--key--overview.html and board--key--live.html in the specs folder and adds the ignore lines that keep the board's files out of git.
+Names the built pages board.html and board-live.html in the folder that owns the board and adds the ignore lines that keep the board's files out of git.
 
 See [features.md](features.md#page-names-and-ignored-files)
 

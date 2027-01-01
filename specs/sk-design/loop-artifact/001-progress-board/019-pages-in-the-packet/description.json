@@ -1,0 +1,22 @@
+{
+  "specFolder": "sk-design/loop-artifact/001-progress-board/019-pages-in-the-packet",
+  "description": "The page of a board stands beside its spec under a fixed name, and every runtime gets its path",
+  "keywords": [
+    "page",
+    "board",
+    "packet",
+    "spec folder",
+    "runtime"
+  ],
+  "lastUpdated": "2027-01-01T13:00:00.000Z",
+  "specId": "019",
+  "folderSlug": "pages-in-the-packet",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

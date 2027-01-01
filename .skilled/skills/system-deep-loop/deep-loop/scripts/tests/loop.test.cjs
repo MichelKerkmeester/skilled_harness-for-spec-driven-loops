@@ -4700,17 +4700,15 @@ function markerCallCount(markerPath) {
 }
 
 // A fake generator that also rebuilds a page, the way a real build changes the
-// board's own files in the live tree. The page stands directly in the folder
-// named specs above the packet, and its content moves with every call, so a
-// fingerprint that counts board files moves with it.
+// board's own files in the live tree. The page stands in the packet, and its
+// content moves with every call, so a fingerprint that counts board files moves with it.
 function writePageBoard(tree, markerPath) {
   const behavior = [
     "const fs = require('node:fs');",
     "const path = require('node:path');",
-    "let dir = process.argv[process.argv.indexOf('--packet') + 1];",
-    "while (path.basename(dir) !== 'specs' && path.dirname(dir) !== dir) dir = path.dirname(dir);",
+    "const dir = process.argv[process.argv.indexOf('--packet') + 1];",
     "const seen = fs.readFileSync(" + JSON.stringify(markerPath) + ", 'utf8').split('\\n').filter((line) => line.length > 0).length;",
-    "fs.writeFileSync(path.join(dir, 'board--probe--overview.html'), 'build ' + seen + '\\n');",
+    "fs.writeFileSync(path.join(dir, 'board.html'), 'build ' + seen + '\\n');",
   ].join('\n') + '\n';
   writeFakeBoard(tree, markerPath, behavior);
 }
@@ -5048,7 +5046,7 @@ test('a verified item whose scope holds the board pages stays verified after a r
   assert.equal(markerCallCount(marker), 2);
 
   // The refresh rebuilt the page, and the verified item must not read stale.
-  const page = path.join(repo.root, 'specs', 'board--probe--overview.html');
+  const page = path.join(repo.packetDir, 'board.html');
   assert.equal(fs.readFileSync(page, 'utf8'), 'build 2\n');
   const status = go('status');
   assert.equal(status.status, 0, status.stderr);

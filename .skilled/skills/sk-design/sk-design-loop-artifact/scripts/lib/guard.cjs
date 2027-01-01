@@ -12,7 +12,6 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const cp = require('node:child_process');
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -238,7 +237,7 @@ function scanPage(html, name) {
 
 /**
  * The packet path below the specs folder, with / between folders. It marks the
- * pages of the board in their head and builds their file names.
+ * pages of the board in their head.
  *
  * @param {Object} place - Owner folder, specs root, repository root and packet
  * @returns {string} The key of the board
@@ -249,32 +248,39 @@ function boardKey(place) {
 }
 
 /**
- * The page files of one board, in the root of the specs folder. A folder name that
- * itself holds -- or starts or ends with - adds a short hash of the real path, so no
- * two packets ever share a name; a last folder of eight hex characters adds it too,
- * because it could collide with such a hash.
+ * The page files of one board, in the folder that owns it, so a reader without an
+ * artifact tool finds them beside the spec.
  *
  * @param {Object} place - Owner folder, specs root, repository root and packet
  * @returns {Object<string, string>} The file of each view
  */
 function pageNames(place) {
-  if (!place || !place.specsRoot) throw new Error('pageNames needs the place of the owner');
-  const root = place.specsRoot;
-  const owner = place.owner || place.packet;
-  const folders = boardKey(place).split('/');
-  let name = folders.join('--');
-  const last = folders[folders.length - 1];
-  if (folders.some((f) => f.includes('--') || f.startsWith('-') || f.endsWith('-')) || /^[0-9a-f]{8}$/i.test(last)) {
-    let real = owner;
-    try {
-      real = fs.realpathSync(owner);
-    } catch {
-      // The folder is gone; the resolved path still separates the names.
-    }
-    name += '--' + crypto.createHash('sha256').update(real).digest('hex').slice(0, 8);
-  }
-  const file = (tab) => path.join(root, 'board--' + name + '--' + tab + '.html');
-  return { overview: file('overview'), live: file('live') };
+  return { overview: path.join(place.owner, 'board.html'), live: path.join(place.owner, 'board-live.html') };
+}
+
+/**
+ * The files in the root of the specs folder with the name pages had before they
+ * moved beside the spec. Whose they are, only the mark in their head tells.
+ *
+ * @param {Object} place - Owner folder, specs root, repository root and packet
+ * @returns {string[]} The files, of any board
+ */
+function oldPages(place) {
+  return fs
+    .readdirSync(place.specsRoot)
+    .filter((name) => /^board--.*\.html$/.test(name))
+    .map((name) => path.join(place.specsRoot, name));
+}
+
+/**
+ * The way from the local page back to the folder that holds the paths of the board.
+ *
+ * @param {Object} place - Owner folder, specs root, repository root and packet
+ * @returns {string} A relative address that ends with /
+ */
+function localBase(place) {
+  const root = place.repoRoot || path.dirname(place.specsRoot);
+  return path.relative(place.owner, root).split(path.sep).join('/') + '/';
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -431,4 +437,4 @@ function checkTheme(theme, tokenNames) {
 // 7. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { scan, scanPage, pageNames, boardKey, linkBase, ignoredByGit, checkTheme, showPlace, kindsIn };
+module.exports = { scan, scanPage, pageNames, oldPages, localBase, boardKey, linkBase, ignoredByGit, checkTheme, showPlace, kindsIn };

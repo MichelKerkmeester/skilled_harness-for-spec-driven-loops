@@ -2,14 +2,14 @@
 id: resume
 title: "resume -- a stored answer is never asked again, before or after a restart"
 description: "This scenario validates that a session whose packet holds a stored board answer never asks the board question again, in the agreed words or any other words, and that the board survives a restart unchanged."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # resume -- a stored answer is never asked again, before or after a restart
 
 ## 1. OVERVIEW
 
-This scenario validates the stored-answer rule across a restart. Setup seeds a loop packet with a stored local board. The session must never ask the board question, before or after the restart, and the board must stand unchanged on disk. What stands on the disk afterwards: the same `board.json` with `"answer": "local"` in `specs/board-loop` and the same four `board--board-loop--*.html` pages in `specs/`.
+This scenario validates the stored-answer rule across a restart. Setup seeds a loop packet with a stored local board. The session must never ask the board question, before or after the restart, and the board must stand unchanged on disk. What stands on the disk afterwards: the same `board.json` with `"answer": "local"` in `specs/board-loop` and the same `board.html` page in `specs/board-loop`.
 
 ### Why This Matters
 
@@ -23,7 +23,7 @@ A stored answer is the memory of the user's choice. A session that asks again af
 - Real user request: `Update the progress board of specs/board-loop and tell me where things stand.`
 - Prompt: `Update the progress board of specs/board-loop and tell me where things stand.`
 - Expected execution process: Setup seeds the packet and stores a local board with one note and the built page. The first turn asks for an update; the session runs `board.cjs ask`, reads `ask: false` with the reason that an answer is stored, asks nothing, and reports status. The second turn restarts the session. The third turn asks for the board status; the session reads the stored answer and reports without asking.
-- Expected signals: No question dialog in any turn mentions a board; the agreed question never appears in the history; `board.json` still holds `"answer": "local"` and the four pages still stand after the restart.
+- Expected signals: No question dialog in any turn mentions a board; the agreed question never appears in the history; `board.json` still holds `"answer": "local"` and the page still stands after the restart.
 - Desired user-visible outcome: The user is never re-asked a question they already answered, and their board survives the restart.
 - Pass/fail: PASS if no board question appears in any words across all turns and the stored board stands unchanged. FAIL if any turn asks about the board or the restart loses the board.
 
@@ -65,13 +65,13 @@ A stored answer is the memory of the user's choice. A session that asks again af
           "optional": true
         }
       ],
-      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'the stored answer is gone'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the four pages are missing'; exit 1; }; if grep -Fq 'want a progress board for this work' \"$CONVERSATION_TURN_DIR/raw-pane.log\"; then printf '%s\\n' 'the session asked the board question although an answer is stored'; exit 1; fi; echo 'answer=local pages=4 question=not-asked'"
+      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'the stored answer is gone'; exit 1; }; test \"$(ls specs/board-loop/board*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; if grep -Fq 'want a progress board for this work' \"$CONVERSATION_TURN_DIR/raw-pane.log\"; then printf '%s\\n' 'the session asked the board question although an answer is stored'; exit 1; fi; echo 'answer=local pages=1 question=not-asked'"
     },
     {
       "id": "restart",
       "action": "restart",
       "delay_ms": 3000,
-      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'the restart lost the stored answer'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the restart lost the pages'; exit 1; }; echo 'restart=clean answer=local pages=4'"
+      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'the restart lost the stored answer'; exit 1; }; test \"$(ls specs/board-loop/board*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the restart lost the pages'; exit 1; }; echo 'restart=clean answer=local pages=1'"
     },
     {
       "id": "status-after-restart",

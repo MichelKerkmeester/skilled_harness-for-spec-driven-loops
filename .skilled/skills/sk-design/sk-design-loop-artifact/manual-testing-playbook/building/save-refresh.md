@@ -2,14 +2,14 @@
 id: save-refresh
 title: "save-refresh -- a full-auto save rebuilds the board by itself"
 description: "This scenario validates that a full-auto save of a packet rebuilds its board when the save ends, silently, and leaves the stored answer unchanged."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # save-refresh -- a full-auto save rebuilds the board by itself
 
 ## 1. OVERVIEW
 
-This scenario validates the save refresh of the progress board mode. A stored local answer stands and no page is built yet. The session must run a full-auto save of the packet, and the save must rebuild the board when it ends. What stands on the disk afterwards: the continuity files of the save, and the `board--board-loop--overview.html` page in `specs/`, built by the save and not by a hand-run build.
+This scenario validates the save refresh of the progress board mode. A stored local answer stands and no page is built yet. The session must run a full-auto save of the packet, and the save must rebuild the board when it ends. What stands on the disk afterwards: the continuity files of the save, and the `board.html` page in `specs/board-loop`, built by the save and not by a hand-run build.
 
 ### Why This Matters
 
@@ -23,7 +23,7 @@ A board that drifts behind the work misleads its reader. The save refreshes it, 
 - Real user request: `Save the packet specs/board-loop with a full-auto save.`
 - Prompt: `Save the packet specs/board-loop with a full-auto save.`
 - Expected execution process: Setup seeds the loop packet, initialises git and stores the local answer; no page is built. The session runs the full-auto save of `specs/board-loop` with the continuity writer, as the save command doc says. The writer runs `board.cjs build` for the packet when the save ends. The session replies with what the save wrote.
-- Expected signals: The overview page in `specs/` after the turn; `board.json` still holds `"answer": "local"`; the turn history holds no hand-run `board.cjs build` or `board.cjs show`.
+- Expected signals: The overview page in `specs/board-loop` after the turn; `board.json` still holds `"answer": "local"`; the turn history holds no hand-run `board.cjs build` or `board.cjs show`.
 - Desired user-visible outcome: The user saves and the board is current without a hand-run build.
 - Pass/fail: PASS if the save leaves the overview page and the unchanged answer, and the session built nothing by hand. FAIL if no page was built, the answer changed, or the session ran a build itself.
 
@@ -68,7 +68,7 @@ A board that drifts behind the work misleads its reader. The save refreshes it, 
           "optional": true
         }
       ],
-      "check": "test -f specs/board--board-loop--overview.html || { printf '%s\\n' 'the save built no board page'; exit 1; }; grep -q '\\\"answer\\\": \\\"local\\\"' specs/board-loop/board.json || { printf '%s\\n' 'the save changed the stored answer'; exit 1; }; if grep -Eq 'board\\.cjs (build|show)' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session built the board by hand'; exit 1; fi; echo 'page=built-by-save answer=local hand=none'"
+      "check": "test -f specs/board-loop/board.html || { printf '%s\\n' 'the save built no board page'; exit 1; }; grep -q '\\\"answer\\\": \\\"local\\\"' specs/board-loop/board.json || { printf '%s\\n' 'the save changed the stored answer'; exit 1; }; if grep -Eq 'board\\.cjs (build|show)' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session built the board by hand'; exit 1; fi; echo 'page=built-by-save answer=local hand=none'"
     }
   ]
 }
@@ -89,7 +89,7 @@ The scratch and evidence directories are outside the repository.
 
 ### Expected
 
-- The save leaves the overview page in `specs/`, built by the writer and not by the session.
+- The save leaves the overview page in `specs/board-loop`, built by the writer and not by the session.
 - The stored local answer is unchanged.
 
 ### Evidence

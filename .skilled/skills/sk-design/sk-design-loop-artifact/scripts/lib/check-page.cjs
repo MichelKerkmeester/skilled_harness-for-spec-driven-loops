@@ -124,11 +124,9 @@ const short = (e) => String((e && e.message) || e).split('\n')[0].slice(0, 160);
 // 3. PAGE CHECKS
 // ─────────────────────────────────────────────────────────────────────────────
 
-// The tab name of a page file: the part after the last -- before .html.
+// The name of a page in a fault: its file without .html.
 function nameOf(file) {
-  const base = path.basename(file).replace(/\.html?$/i, '');
-  const at = base.lastIndexOf('--');
-  return at < 0 ? base : base.slice(at + 2);
+  return path.basename(file).replace(/\.html?$/i, '');
 }
 
 // Runs in the page. The faults of the static rules as a list of { rule, detail }.

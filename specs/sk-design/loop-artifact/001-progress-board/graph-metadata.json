@@ -21,7 +21,8 @@
     "sk-design/loop-artifact/001-progress-board/015-design-system-build-loop",
     "sk-design/loop-artifact/001-progress-board/016-readable-design-system",
     "sk-design/loop-artifact/001-progress-board/017-before-and-after-page",
-    "sk-design/loop-artifact/001-progress-board/018-cheap-updates"
+    "sk-design/loop-artifact/001-progress-board/018-cheap-updates",
+    "sk-design/loop-artifact/001-progress-board/019-pages-in-the-packet"
   ],
   "manual": {
     "depends_on": [],
@@ -66,25 +67,25 @@
       ".skilled/commands/speckit/plan.md",
       ".skilled/commands/speckit/handoff.md",
       "001-plan-and-page-design/plan.md",
-      "015-design-system-build-loop/goal.md",
-      "016-readable-design-system/goal.md",
       "017-before-and-after-page/goal.md",
-      "018-cheap-updates/goal.md"
+      "018-cheap-updates/goal.md",
+      "019-pages-in-the-packet/goal.md",
+      "009-review-progress-board-build/review/review-report.md"
     ],
     "entities": [],
     "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
     "created_at": "2026-12-30T19:56:59Z",
-    "last_save_at": "2027-01-01T10:31:53.622Z",
+    "last_save_at": "2027-01-01T12:23:10.712Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:fd8443304eac806ac11f79587867f6bd60c2a62f6afcbf040240e0fd44949326",
+    "source_fingerprint": "sha256:1af3a8bb5b165abdaf32b988d25ac81c5b5f79923ee195638abc0c58c7df7467",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "da10a2283516e0958ec6b726b446021415106aa164e4175acc6c5f92909648cd"
+      "spec.md": "2faea82a49a7003a08fa2defd368605481b97c2f5373ef1de9dcfe83715027b9"
     },
     "last_active_child_id": "sk-design/loop-artifact/001-progress-board/015-design-system-build-loop",
     "last_active_at": "2026-12-31T18:51:47.020Z"

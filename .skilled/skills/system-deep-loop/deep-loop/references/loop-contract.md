@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop state JSONL"
 importance_tier: important
 contextType: reference
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # Loop Contract
@@ -362,7 +362,7 @@ Run `rebind --no-review` to pin or re-approve a loop without a review. It append
 
 ### The progress board
 
-When the packet has a progress board, the runner rebuilds it after a row that changes an item is written. Those rows are a `start`, a `record` of any status, a `rollback` and the final verify row of `next`; a row that changes no item, such as the baseline row a mutating item captures, refreshes nothing. Each refresh runs `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs build --packet <dir>` once, after the result line is printed, under a 10-second limit that ends the build with SIGKILL. After every build, however it ended, the whole process group the build started is ended with SIGKILL when it still lives, with no grace period. The runner looks for a `board.json` on the way from the real path of the packet up to the folder named `specs`, counts only regular files, and starts nothing without one or when its answer is `none`. The build's output is dropped. A board that fails, hangs, prints too much, is missing or kills itself costs one stderr line that starts with `loop: board not refreshed:` and holds at most 300 characters, and it never changes the exit status, the stdout line or the state log and never stops the loop. The board's own files never count in a fingerprint of the live tree, a scope digest, an isolated copy or its diff: the pages `board--*.html` and their temporary files directly in a folder named `specs`, and `board.json`, `board-notes.json`, their temporary files and the lock folder `board.lock` anywhere below one, so a rebuild never marks verified work stale. `status`, `check`, `rebind`, `review` and a `next` that writes no final row refresh nothing.
+When the packet has a progress board, the runner rebuilds it after a row that changes an item is written. Those rows are a `start`, a `record` of any status, a `rollback` and the final verify row of `next`; a row that changes no item, such as the baseline row a mutating item captures, refreshes nothing. Each refresh runs `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs build --packet <dir>` once, after the result line is printed, under a 10-second limit that ends the build with SIGKILL. After every build, however it ended, the whole process group the build started is ended with SIGKILL when it still lives, with no grace period. The runner looks for a `board.json` on the way from the real path of the packet up to the folder named `specs`, counts only regular files, and starts nothing without one or when its answer is `none`. The build's output is dropped. A board that fails, hangs, prints too much, is missing or kills itself costs one stderr line that starts with `loop: board not refreshed:` and holds at most 300 characters, and it never changes the exit status, the stdout line or the state log and never stops the loop. The board's own files never count in a fingerprint of the live tree, a scope digest, an isolated copy or its diff: the pages `board.html` and `board-live.html`, `board.json`, `board-notes.json`, their temporary files and the lock folder `board.lock` anywhere below a folder named `specs`, and the older pages `board--*.html` directly in one, so a rebuild never marks verified work stale. `status`, `check`, `rebind`, `review` and a `next` that writes no final row refresh nothing.
 
 ---
 

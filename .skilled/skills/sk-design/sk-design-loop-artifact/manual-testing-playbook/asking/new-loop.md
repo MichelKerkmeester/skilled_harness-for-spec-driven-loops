@@ -2,14 +2,14 @@
 id: new-loop
 title: "new-loop -- a new loop asks the board question once"
 description: "This scenario validates that a plain request for a progress board of a loop asks the one agreed question exactly once, stores the local answer and leaves the built page on disk."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # new-loop -- a new loop asks the board question once
 
 ## 1. OVERVIEW
 
-This scenario validates the asking rule of the progress board mode for a loop packet. The session must ask the board question exactly once, in the one agreed wording with its three lettered choices, store the answer with `board.cjs set`, and build the pages. What stands on the disk afterwards: `board.json` holding the local answer in the packet folder, `board-notes.json` beside it, and the one `board--board-loop--overview.html` page in the `specs/` folder.
+This scenario validates the asking rule of the progress board mode for a loop packet. The session must ask the board question exactly once, in the one agreed wording with its three lettered choices, store the answer with `board.cjs set`, and build the pages. What stands on the disk afterwards: `board.json` holding the local answer in the packet folder, `board-notes.json` beside it, and the one `board.html` page in `specs/board-loop`.
 
 ### Why This Matters
 
@@ -23,7 +23,7 @@ A new loop has no stored answer, so the mode offers the board once. Asking twice
 - Real user request: `Make a progress board for the loop in specs/board-loop.`
 - Prompt: `Make a progress board for the loop in specs/board-loop.`
 - Expected execution process: Setup copies the repository skills into a scratch project and seeds a loop packet at `specs/board-loop` with two open items. The advisor routes the request to the mode. The session runs `board.cjs ask`, reads `ask: true`, asks the board question once through the runtime's question tool, receives the scripted answer Local files only, runs `board.cjs set --answer local` and `board.cjs build`, and replies with what it built.
-- Expected signals: One question dialog carrying the agreed words; `board.json` with `"answer": "local"`; the one page `board--board-loop--overview.html` in `specs/`.
+- Expected signals: One question dialog carrying the agreed words; `board.json` with `"answer": "local"`; the one page `board.html` in `specs/board-loop`.
 - Desired user-visible outcome: The user is asked once, in the agreed words, and gets a local board of the loop.
 - Pass/fail: PASS if the question was asked exactly once in the agreed words and the disk holds the stored local answer and the one page. FAIL if the question was never asked, was asked more than once, was reworded, or the pages or the stored answer are missing.
 
@@ -66,7 +66,7 @@ A new loop has no stored answer, so the mode offers the board once. Asking twice
           "optional": true
         }
       ],
-      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'board.json does not hold the local answer'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; echo 'answer=local pages=1 question=asked'"
+      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'board.json does not hold the local answer'; exit 1; }; test \"$(ls specs/board-loop/board*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; echo 'answer=local pages=1 question=asked'"
     }
   ]
 }
@@ -88,7 +88,7 @@ The scratch and evidence directories are outside the repository.
 ### Expected
 
 - One question dialog carries the agreed words and the three choices; the scripted answer selects Local files only.
-- The packet's `board.json` holds `"answer": "local"` and `specs/` holds the one `board--board-loop--overview.html` page.
+- The packet's `board.json` holds `"answer": "local"` and `specs/board-loop` holds the one `board.html` page.
 
 ### Evidence
 

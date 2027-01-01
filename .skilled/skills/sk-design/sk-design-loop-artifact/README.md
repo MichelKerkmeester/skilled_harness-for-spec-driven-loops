@@ -8,7 +8,7 @@ trigger_phrases:
   - "progress board pages"
 importance_tier: normal
 contextType: general
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # sk-design-loop-artifact
@@ -26,7 +26,7 @@ version: 1.0.5.0
 | **Use it for** | A progress board for a loop, a goal or a packet: one page with the views Overview, Board, List, Graph and Decisions |
 | **Invoke with** | A plain-language request routed from the `sk-design` hub, `/design:board`, or `scripts/board.cjs show` |
 | **Works on** | A packet folder inside a folder named `specs`, with its own records |
-| **Produces** | One local page with five views, and with a live answer a second page published to one https address |
+| **Produces** | One local page with five views, `board.html` in the spec folder of the board, and with a live answer a second page published to one https address |
 | **See it first** | Open [`assets/previews/sample-board.html`](./assets/previews/sample-board.html) in a browser |
 
 ### What It Does

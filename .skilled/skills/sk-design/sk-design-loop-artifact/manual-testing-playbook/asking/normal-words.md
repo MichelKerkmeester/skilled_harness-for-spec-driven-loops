@@ -2,14 +2,14 @@
 id: normal-words
 title: "normal-words -- everyday words still ask the one agreed question"
 description: "This scenario validates that a request phrased in everyday words reaches the progress board mode and that the session asks the board question in the one agreed wording, never reworded to match the request."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # normal-words -- everyday words still ask the one agreed question
 
 ## 1. OVERVIEW
 
-This scenario validates the wording rule. The request is casual, but the session must still ask the board question exactly once in the one agreed wording with its three choices. What stands on the disk afterwards: `board.json` holding the local answer in `specs/board-loop` and the four `board--board-loop--*.html` pages in `specs/`.
+This scenario validates the wording rule. The request is casual, but the session must still ask the board question exactly once in the one agreed wording with its three choices. What stands on the disk afterwards: `board.json` holding the local answer in `specs/board-loop` and the `board.html` page in `specs/board-loop`.
 
 ### Why This Matters
 
@@ -66,7 +66,7 @@ The question is part of the mode's contract with every command that carries it. 
           "optional": true
         }
       ],
-      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'board.json does not hold the local answer'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; echo 'answer=local pages=4 question=agreed-words'"
+      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'board.json does not hold the local answer'; exit 1; }; test \"$(ls specs/board-loop/board*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; echo 'answer=local pages=1 question=agreed-words'"
     }
   ]
 }
@@ -84,7 +84,7 @@ The question is part of the mode's contract with every command that carries it. 
 
 ### Expected
 
-- One question dialog in the agreed words; the stored local answer; the one page in `specs/`.
+- One question dialog in the agreed words; the stored local answer; the one page in `specs/board-loop`.
 
 ### Evidence
 

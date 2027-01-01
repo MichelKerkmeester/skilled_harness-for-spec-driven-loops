@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/019-pages-in-the-packet",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/019-pages-in-the-packet",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "pages in the packet",
+      "phase 19 pages in the packet",
+      "pages in the packet plan",
+      "pages in the packet tasks",
+      "pages in the packet goal",
+      "pages in the packet implementation summary"
+    ],
+    "key_topics": [
+      "pages",
+      "packet",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "every",
+      "board",
+      "stood",
+      "root"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+      ".skilled/commands/speckit/handoff.md"
+    ],
+    "entities": [],
+    "causal_summary": "The pages of every board stood in the root of the `specs` folder, under names that carry the whole packet path",
+    "created_at": "2027-01-01T12:21:50.104Z",
+    "last_save_at": "2027-01-01T12:24:59.756Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:586a2a6916e6193381c10ba24d523d44077231e4ef89a96e7f5563533f6a8232",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9ba89bb22f623d3ca756f673dcb784429ffa5b4f39d054c1e81e8993629dc5e4",
+      "plan.md": "f4fcf455a7292bfc4dc679d2a38395d9366b07250aae099d6f6d06ceab1ddb2c",
+      "tasks.md": "540f7dc66ec7662424fb6b53d6169175a8c1f706495896b4d8554aa863744400",
+      "implementation-summary.md": "2968c0ebf70e8b40424b43e214f2ed160651bfc3294d6d75042b28817243979a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

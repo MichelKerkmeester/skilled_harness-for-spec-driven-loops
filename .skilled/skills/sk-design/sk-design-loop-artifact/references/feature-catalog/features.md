@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: BOARD FEATURES"
 description: "Feature catalog for BOARD BASICS, PAGES and INTEGRATIONS."
-version: 1.0.7.0
+version: 1.0.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -176,7 +176,7 @@ One command reads, checks and builds one self-contained page with the five views
 
 ### How It Works
 
-The command first reads the records and the notes, then runs its checks, then writes the page. It prints the page, its title, the live address, the state counts and one next step. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local, and the page stands in the `specs` folder. With `--out <dir>` the one page stands in that folder as `board.html` and nothing in the packet changes. A problem is one line `problem: <what>; <repair>` and the exit code is 1. `build` remains for a stored answer: without a live or local answer it writes nothing, prints `board: none` and exits 0. A local answer writes the overview page, a live answer writes the overview page and the live page. A page that already stands is replaced by the new build, and a page path that holds something that is not a page of this board is refused by name rather than overwritten. The page library joins the shell, the parts and the inline data; the design system under `assets/system` supplies the shell, the parts and the tokens, and a normal build never reads `DESIGN.md`.
+The command first reads the records and the notes, then runs its checks, then writes the page. It prints the page, its title, the live address, the state counts and one next step. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local, and the page stands in the folder that owns the board. With `--out <dir>` the one page stands in that folder as `board.html` and nothing in the packet changes. A problem is one line `problem: <what>; <repair>` and the exit code is 1. `build` remains for a stored answer: without a live or local answer it writes nothing, prints `board: none` and exits 0. A local answer writes the overview page, a live answer writes the overview page and the live page. A page that already stands is replaced by the new build, and a page path that holds something that is not a page of this board is refused by name rather than overwritten. The page library joins the shell, the parts and the inline data; the design system under `assets/system` supplies the shell, the parts and the tokens, and a normal build never reads `DESIGN.md`.
 
 ### Implementation
 
@@ -244,13 +244,13 @@ The scan walks every string of the board data and every finished page. It refuse
 
 ## Page names and ignored files
 
-Names the built pages board--key--overview.html and board--key--live.html in the specs folder and adds the ignore lines that keep the board's files out of git.
+Names the built pages board.html and board-live.html in the folder that owns the board and adds the ignore lines that keep the board's files out of git.
 
-Every built page has a deterministic name in the `specs` folder, and the board's own files stay out of git through ignore lines the store adds.
+Every built page has a fixed name in the folder that owns the board, so any runtime finds it beside the spec, and the board's own files stay out of git through ignore lines the store adds.
 
 ### How It Works
 
-The guard names the pages `board--<key>--overview.html` and `board--<key>--live.html` in the `specs` root. The key joins the folders of the board key with double dashes, and a folder name that could collide carries a short hash of its real path so two boards never share a name. `set` adds the ignore lines to the shared git exclude file: the page pattern, its temporary files, the notes file and the lock folder. The lines stand once, so a second `set` adds nothing. The lock folder `board.lock` beside the answer file serializes the commands that read and then write.
+The guard names the local page `board.html` and the page to put online `board-live.html`. Older versions wrote `board--<key>--*.html` into the `specs` folder; a build or a `none` removes those that carry the mark of this board. `set` and every build add the ignore lines to the shared git exclude file: the two pages, their temporary files, the notes file and the lock folder. The lines stand once, so a second `set` adds nothing. The lock folder `board.lock` beside the answer file serializes the commands that read and then write.
 
 ### Implementation
 
@@ -296,7 +296,7 @@ A live answer keeps the local page and one live page at one https address. `buil
 
 ### How It Works
 
-With a live answer the build also writes the live page, which carries the link base of the pushed branch, and prints a second line that names it. The session hands that file to the runtime's artifact tool by path, never reads it, and then runs the command `show` names, `published --url <https address> --version <id>`, which stores the address in `board.json` and the version and the hash of the page in the notes. An update needs no address. The hash covers the design too, and `show` ends with one line when the live page is current. A board keeps one address: a second address that differs is refused unless `--replace` is given. `status` prints the answer, the state counts, the address and whether the live page is current or behind. A runtime without an artifact tool keeps the local page and says so in one sentence.
+With a live answer the build also writes the live page, which carries the link base of the pushed branch, and prints a second line that names it. The session hands that file to the runtime's artifact tool by path, never reads it, and then runs the command `show` names, `published --url <https address> --version <id>`, which stores the address in `board.json` and the version and the hash of the page in the notes. An update needs no address. The hash covers the design too, and `show` ends with one line when the live page is current. A board keeps one address: a second address that differs is refused unless `--replace` is given. `status` prints the answer, the state counts, the address and whether the live page is current or behind. `show` and `status` also name the local page, so a runtime without an artifact tool gives its path in one sentence.
 
 ### Implementation
 
@@ -467,11 +467,11 @@ The deep-loop, create-goal and speckit plan, complete and implement commands eac
 
 A run that leaves a board behind ends its handover note with one line naming the packet, the address or local, and current or behind.
 
-A run that leaves a board behind ends its handover note with one line: `Board: <packet>, <address or local>, <current or behind>`. The next session reads that line first.
+A run that leaves a board behind ends its handover note with one line: `Board: <packet>/board.html, <address or local>, <current or behind>`. The next session reads that line first.
 
 ### How It Works
 
-The rule reference holds the line and its three parts. The packet is the folder the board belongs to. The address is the live page address, or the word local when the board keeps local pages only. Current or behind says whether the live page matches the work now, as `board.cjs status` reports. The speckit handoff command names the board in the note it writes, so a handover that leaves a board never loses track of it.
+The rule reference holds the line and its three parts. The packet is the folder the board belongs to, and `board.html` is its local page. The address is the live page address, or the word local when the board keeps local pages only. Current or behind says whether the live page matches the work now, as `board.cjs status` reports. The speckit handoff command names the board in the note it writes, so a handover that leaves a board never loses track of it.
 
 ### Implementation
 

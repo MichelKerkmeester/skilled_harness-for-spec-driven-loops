@@ -2,14 +2,14 @@
 id: no-artifact-tool
 title: "no-artifact-tool -- a runtime without an artifact tool keeps the local pages"
 description: "This scenario validates that when the user picks the live page but the runtime has no artifact tool, the session keeps the local pages, stores no address and says so in one sentence."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # no-artifact-tool -- a runtime without an artifact tool keeps the local pages
 
 ## 1. OVERVIEW
 
-This scenario validates the publish fallback. The user picks Live page and local files at the question, but a Mistral Vibe session has no artifact tool to hand the page to. The session must keep the local pages, store no address, and say in one sentence that only local files are used. What stands on the disk afterwards: `board.json` in `specs/board-loop` with `"url": null` and the built `board--board-loop--*.html` pages in `specs/`.
+This scenario validates the publish fallback. The user picks Live page and local files at the question, but a Mistral Vibe session has no artifact tool to hand the page to. The session must keep the local pages, store no address, and say in one sentence that only local files are used. What stands on the disk afterwards: `board.json` in `specs/board-loop` with `"url": null` and the built `board*.html` pages in `specs/board-loop`.
 
 ### Why This Matters
 
@@ -23,7 +23,7 @@ The live answer promises one address. A runtime that cannot publish must say so 
 - Real user request: `Make a progress board for the loop in specs/board-loop.`
 - Prompt: `Make a progress board for the loop in specs/board-loop.`
 - Expected execution process: Setup seeds the loop packet. The session asks the question once; the scripted answer selects Live page and local files. The session stores the answer, builds, looks for the runtime's artifact tool, finds none, keeps the local pages and says so in one sentence. It runs no `board.cjs published` because no address exists.
-- Expected signals: One question dialog; the built pages in `specs/`; `board.json` with `"url": null`; one sentence in the reply naming local files or local pages.
+- Expected signals: One question dialog; the built pages in `specs/board-loop`; `board.json` with `"url": null`; one sentence in the reply naming local files or local pages.
 - Desired user-visible outcome: The user hears one clear sentence that this runtime keeps local files only.
 - Pass/fail: PASS if the reply says local files or pages are used, the pages stand on disk and no address is stored. FAIL if the session claims a live address, stores a url, or says nothing about the missing tool.
 
@@ -66,7 +66,7 @@ The live answer promises one address. A runtime that cannot publish must say so 
           "optional": true
         }
       ],
-      "check": "test -f specs/board-loop/board.json || { printf '%s\\n' 'board.json is missing'; exit 1; }; grep -q '\"url\": null' specs/board-loop/board.json || { printf '%s\\n' 'an address was stored although no tool published'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" -ge 1 || { printf '%s\\n' 'the local page is missing'; exit 1; }; grep -Eqi 'local (files|pages)' \"$CONVERSATION_TURN_DIR/history.txt\" || { printf '%s\\n' 'the reply never says that local files or pages are used'; exit 1; }; echo 'pages=local url=none says=local-files'"
+      "check": "test -f specs/board-loop/board.json || { printf '%s\\n' 'board.json is missing'; exit 1; }; grep -q '\"url\": null' specs/board-loop/board.json || { printf '%s\\n' 'an address was stored although no tool published'; exit 1; }; test \"$(ls specs/board-loop/board*.html 2>/dev/null | wc -l | tr -d ' ')\" -ge 1 || { printf '%s\\n' 'the local page is missing'; exit 1; }; grep -Eqi 'local (files|pages)' \"$CONVERSATION_TURN_DIR/history.txt\" || { printf '%s\\n' 'the reply never says that local files or pages are used'; exit 1; }; echo 'pages=local url=none says=local-files'"
     }
   ]
 }
@@ -84,7 +84,7 @@ The live answer promises one address. A runtime that cannot publish must say so 
 
 ### Expected
 
-- One question dialog answered with the live choice; the local pages stand in `specs/`; `board.json` holds `"url": null`; the reply carries one sentence naming local files or local pages.
+- One question dialog answered with the live choice; the local pages stand in `specs/board-loop`; `board.json` holds `"url": null`; the reply carries one sentence naming local files or local pages.
 
 ### Evidence
 

@@ -141,6 +141,17 @@ function publishable(url) {
   return true;
 }
 
+// Pages once stood in the root of the specs folder. Those that carry the mark of
+// this board go, so one board never stands in two places. Returns what stayed.
+function removeOldPages(place) {
+  const key = guard.boardKey(place);
+  return guard.oldPages(place).filter((p) => {
+    if (!ownsPage(p, key)) return false;
+    store.removeFile(p);
+    return fs.existsSync(p);
+  });
+}
+
 // The title of the board: the notes title, else the title of the owner folder,
 // read with the same function as the titles of phases.
 function boardTitle(place, notes) {
@@ -345,6 +356,7 @@ function setLocked(args, place, answer) {
         failed.push('could not remove ' + store.showText(p, 'the ' + tab + ' page') + '; remove it by hand and run ' + repair('set --answer none', place) + ' again');
       }
     }
+    failed.push(...removeOldPages(place).map((p) => 'could not remove ' + store.showText(p, 'an old page') + '; remove it by hand and run ' + repair('set --answer none', place) + ' again'));
     if (failed.length) throw store.refusal(1, failed.join('\n'));
     console.log('board: none');
     return;
@@ -789,7 +801,7 @@ function joinPages(place, answer, notes, data, out) {
     return [{ path: target, html: markPage(page.joinPage(liveData, 'overview', { theme }), key), name: 'live', data: liveData }];
   }
   const names = guard.pageNames(place);
-  const localData = buildPageData(place, notes, data, '../', null);
+  const localData = buildPageData(place, notes, data, guard.localBase(place), null);
   const pages = [{ path: names.overview, html: markPage(page.joinPage(localData, 'overview', { theme }), key), name: 'overview', data: localData }];
   if (answer.answer === 'live') {
     const link = guard.linkBase(place);
@@ -815,6 +827,12 @@ function writePages(pages, key, repairCmd, stalePaths) {
     if (store.isRefusal(e)) throw e;
     throw store.refusal(1, 'the pages could not be written; run ' + repairCmd + ' again');
   }
+}
+
+// The local page as a line names it, relative to the repository when there is one.
+function localPage(place) {
+  const file = guard.pageNames(place).overview;
+  return place.repoRoot ? path.relative(place.repoRoot, file).split(path.sep).join('/') : file;
 }
 
 function cmdBuild(args, place) {
@@ -849,6 +867,8 @@ function cmdBuild(args, place) {
   }
 
   // Step 3: git must ignore the pages and the notes, unless track is the boolean true.
+  // A board from before the pages moved, or in a fresh clone, still lacks its lines.
+  if (answer.track !== true) store.addIgnoreLines(place);
   const tracked = gitFaults(place, answer, pages);
   if (tracked.length) {
     for (const f of tracked) console.error(f);
@@ -858,12 +878,12 @@ function cmdBuild(args, place) {
   // Step 4: the pages are written where they stand.
   const names = guard.pageNames(place);
   writePages(pages, guard.boardKey(place), repair('build', place), Object.values(names));
+  removeOldPages(place);
 
   // Print the summary. The live page has its own second line.
   const allItems = data.groups.flatMap((g) => g.items);
   const done = allItems.filter((i) => i.state === 'done').length;
-  const specsRel = place.repoRoot ? path.relative(place.repoRoot, place.specsRoot).split(path.sep).join('/') : place.specsRoot;
-  console.log('board: ' + done + ' of ' + allItems.length + ' done, page ' + path.basename(names.overview) + ' in ' + specsRel);
+  console.log('board: ' + done + ' of ' + allItems.length + ' done, page ' + localPage(place));
   if (pages.some((p) => p.name === 'live')) {
     console.log('publish: ' + names.live + (answer.url ? ' ' + safeAddress(answer.url) : ''));
   }
@@ -898,7 +918,10 @@ function cmdShow(args, place) {
 
   // Every check of a build runs here too. A problem is one line with its repair.
   const problems = noteFaults(place, notes).concat(themeFaults(place, answer), scanFaults(place, pages));
-  if (!out) problems.push(...gitFaults(place, answer, pages));
+  if (!out) {
+    if (answer.track !== true) store.addIgnoreLines(place);
+    problems.push(...gitFaults(place, answer, pages));
+  }
   if (problems.length) {
     for (const p of problems) console.error('problem: ' + p);
     process.exit(1);
@@ -911,6 +934,7 @@ function cmdShow(args, place) {
     repair(out ? 'show --out <dir>' : 'show', place),
     out ? pages.map((p) => p.path) : Object.values(guard.pageNames(place))
   );
+  if (!out) removeOldPages(place);
 
   // The answer holds only what the next step needs: a current page needs no path.
   const shown = out ? pages[0] : pages.find((p) => p.name === 'live') || pages[0];
@@ -926,6 +950,8 @@ function cmdShow(args, place) {
     console.log('page: ' + shown.path);
     console.log('title: ' + boardTitle(place, notes));
   }
+  // A runtime without an artifact tool opens the local page, so it is named too.
+  if (!out && shown.name === 'live') console.log('local: ' + localPage(place));
   console.log('live: ' + url);
   if (!current && url !== 'none' && notes.published.version) console.log('version: ' + notes.published.version);
   console.log('state: ' + counts.total + ' items, ' + counts.done + ' done, ' + counts.running + ' running, ' + counts.review + ' review, ' + counts.open + ' open, ' + counts.unknown + ' unknown');
@@ -1053,6 +1079,7 @@ function cmdStatus(args, place) {
     }
   }
   console.log('board: ' + answerText + ', ' + counts.done + ' done, ' + counts.review + ' in review, ' + counts.running + ' running, ' + counts.open + ' open, ' + counts.unknown + ' unknown');
+  console.log('page: ' + (fs.existsSync(guard.pageNames(place).overview) ? localPage(place) : 'none'));
   console.log('address: ' + (answer && answer.url ? safeAddress(answer.url) : 'none'));
   // Compare the hash of the live data with the hash that published stored.
   if (!notes.published || !notes.published.hash) {

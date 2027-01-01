@@ -24,7 +24,7 @@ contextType: "general"
 | **Created** | 2027-01-01 |
 | **Branch** | `worktrees/830-progress-board` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 17 of 18 |
+| **Phase** | 17 of 19 |
 | **Predecessor** | 016-readable-design-system |
 | **Successor** | 018-cheap-updates |
 | **Handoff Criteria** | A topic written with one command stands on the page, and a board without one looks as before |

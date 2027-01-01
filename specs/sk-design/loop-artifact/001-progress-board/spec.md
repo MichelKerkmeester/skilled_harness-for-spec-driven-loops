@@ -123,6 +123,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 16 | 016-readable-design-system/ | Every folder of the design system shows itself by picture, in the Skilled code style. | Complete |
 | 17 | 017-before-and-after-page/ | Overview tells in plain words how it worked before, what changed and how it works now. | Complete |
 | 18 | 018-cheap-updates/ | An unchanged board ends after one call, and no caller writes a note per item. | Complete |
+| 19 | 019-pages-in-the-packet/ | The page of a board stands in its spec folder, where every runtime finds it. | Complete |
 
 ### Phase Transition Rules
 
@@ -152,6 +153,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 015-design-system-build-loop | 016-readable-design-system | The build is on main | `git log` of the mode |
 | 016-readable-design-system | 017-before-and-after-page | Every folder shows itself and every view draws as before | The requirements of 016-readable-design-system |
 | 017-before-and-after-page | 018-cheap-updates | The operator approved the page | The log in the goal of 017-before-and-after-page |
+| 018-cheap-updates | 019-pages-in-the-packet | An unchanged board ends after one call | The requirements of 018-cheap-updates |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -544,11 +544,12 @@ function addIgnoreLines(place) {
   }
   const excludePath = path.isAbsolute(exclude) ? exclude : path.resolve(place.owner, exclude);
   const toPosix = (p) => p.split(path.sep).join('/');
-  const specsRel = toPosix(path.relative(place.repoRoot, place.specsRoot));
   const ownerRel = toPosix(path.relative(place.repoRoot, place.owner));
   const lines = [
-    '/' + specsRel + '/board--*.html',
-    '/' + specsRel + '/board--*.html.tmp-*',
+    '/' + ownerRel + '/board.html',
+    '/' + ownerRel + '/board.html.tmp-*',
+    '/' + ownerRel + '/board-live.html',
+    '/' + ownerRel + '/board-live.html.tmp-*',
     '/' + ownerRel + '/board-notes.json',
     '/' + ownerRel + '/' + LOCK,
   ];

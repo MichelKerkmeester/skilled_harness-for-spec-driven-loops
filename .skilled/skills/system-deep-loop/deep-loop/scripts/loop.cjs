@@ -1036,9 +1036,9 @@ function gitHead(projectRoot) {
 
 // The board's own files never count in a digest of the tree: a rebuild that
 // follows a row would otherwise move every fingerprint and read as stale or
-// drifted work. The pages stand directly in a folder named specs, and the
-// state files, their temporary files and the lock folder anywhere below one.
-// Nothing else is excluded, so a digest recorded without board files keeps
+// drifted work. The pages, the state files, their temporary files and the lock
+// folder stand anywhere below a folder named specs. Pages of an older version
+// stand directly in that folder until the next build removes them. Nothing else is excluded, so a digest recorded without board files keeps
 // its value.
 function isBoardFile(relativePath) {
   const segments = String(relativePath).split('/');
@@ -1049,6 +1049,7 @@ function isBoardFile(relativePath) {
   if (name === 'board.json' || name === 'board-notes.json') return true;
   if (/^board(-notes)?\.json\.tmp-[^/]+$/.test(name)) return true;
   if (below.includes('board.lock')) return true;
+  if (/^board(-live)?\.html(\.tmp-[^/]+)?$/.test(name)) return true;
   return below.length === 1 && /^board--[^/]*\.html(\.tmp-[^/]+)?$/.test(name);
 }
 

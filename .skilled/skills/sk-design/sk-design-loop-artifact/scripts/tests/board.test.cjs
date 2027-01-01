@@ -131,10 +131,10 @@ async function repo(dir, files) {
 // ---- The data of a built page, read out of its const D= line the way a browser reads it
 function pages(root) {
   const dir = path.join(root, 'specs');
-  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.startsWith('board--') && f.endsWith('.html')).sort() : [];
+  return fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).filter((f) => /^board(-live)?\.html$/.test(path.basename(f))).sort() : [];
 }
 function pageFile(root, tab) {
-  const f = pages(root).find((x) => x.endsWith('--' + tab + '.html'));
+  const f = pages(root).find((x) => path.basename(x) === (tab === 'live' ? 'board-live.html' : 'board.html'));
   return f ? path.join(root, 'specs', f) : null;
 }
 function dataOf(file) {
@@ -179,7 +179,7 @@ function plantNote(owner, id, text) {
 async function statusCounts(root, packet) {
   const x = await board(root, packet, 'status');
   assert.strictEqual(x.code, 0, 'status exits 0: ' + x.err);
-  assert.strictEqual(x.out.trim().split('\n').filter(Boolean).length, 3, 'status prints three lines: ' + JSON.stringify(x.out));
+  assert.strictEqual(x.out.trim().split('\n').filter(Boolean).length, 4, 'status prints four lines: ' + JSON.stringify(x.out));
   const m = /(\d+) done, (\d+) in review, (\d+) running, (\d+) open, (\d+) unknown/.exec(x.out);
   assert.ok(m, 'status prints the counts: ' + JSON.stringify(x.out));
   return { done: +m[1], review: +m[2], running: +m[3], open: +m[4], unknown: +m[5] };
@@ -1000,29 +1000,31 @@ case_('[names] two packets with the same last name build two different pages', a
       assert.strictEqual(x.code, 0, x.err);
     }
     const ps = pages(r);
-    assert.strictEqual(ps.length, 2, ps.join());
-    assert.strictEqual(new Set(ps).size, 2, 'no packet overwrites another');
-    assert.ok(ps.includes('board--alpha--001-same--overview.html'), ps.join());
-    assert.ok(ps.includes('board--beta--001-same--overview.html'), ps.join());
+    assert.deepStrictEqual(ps, ['alpha/001-same/board.html', 'beta/001-same/board.html'], 'each page stands beside its spec');
   } finally {
     gone(dir);
   }
 });
 
-case_('[names] two folder paths that join to one name still build different pages', async () => {
+case_('[names] a build and a none take the page of this board out of the specs root', async () => {
   const dir = space();
   try {
-    const A = 'specs/a/x/001-same';
-    const B = 'specs/a--x/001-same';
-    const r = await repo(dir, { [A + '/spec.md']: spec('Same', 'Draft'), [B + '/spec.md']: spec('Same', 'Draft') });
-    for (const d of [A, B]) {
-      await board(r, path.join(r, d), 'set', '--answer', 'local');
-      const x = await board(r, path.join(r, d), 'build');
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    const mark = (key) => '<head><meta name="progress-board" content="' + key + '"></head>';
+    const own = path.join(r, 'specs', 'board--001-board--overview.html');
+    const other = path.join(r, 'specs', 'board--002-other--overview.html');
+    fs.writeFileSync(other, mark('002-other'));
+    await board(r, packet, 'set', '--answer', 'local');
+    // The board of an older version has none of the new ignore lines yet
+    fs.writeFileSync(path.join(r, '.git/info/exclude'), '/specs/board--*.html\n/' + P + '/board-notes.json\n');
+    for (const step of [['build'], ['set', '--answer', 'none']]) {
+      fs.writeFileSync(own, mark('001-board'));
+      const x = await board(r, packet, ...step);
       assert.strictEqual(x.code, 0, x.err);
+      assert.ok(!fs.existsSync(own), step[0] + ' removes the old page');
+      assert.ok(fs.existsSync(other), step[0] + ' leaves the page of another board');
     }
-    const ps = pages(r);
-    assert.strictEqual(ps.length, 2, ps.join());
-    assert.strictEqual(new Set(ps).size, 2, 'no two packets share a page name');
   } finally {
     gone(dir);
   }
@@ -1119,7 +1121,7 @@ case_('[ignore] a local build keeps pages and notes out of git status', async ()
     const ex = await git(r, 'rev-parse', '--git-path', 'info/exclude');
     const exFile = path.isAbsolute(ex.out.trim()) ? ex.out.trim() : path.join(r, ex.out.trim());
     const lines = fs.readFileSync(exFile, 'utf8').split('\n').filter((l) => /board/.test(l));
-    assert.ok(lines.some((l) => /board--/.test(l)) && lines.some((l) => /board-notes/.test(l)), 'the ignore lines stand: ' + lines.join());
+    assert.ok(lines.some((l) => /board\.html/.test(l)) && lines.some((l) => /board-notes/.test(l)), 'the ignore lines stand: ' + lines.join());
   } finally {
     gone(dir);
   }
@@ -1156,7 +1158,7 @@ case_('[ignore] a linked worktree writes its lines in the shared exclude file', 
     assert.strictEqual(st.out.trim(), '?? ' + P + '/board.json', 'the worktree stays clean: ' + JSON.stringify(st.out));
     const ex = await git(wt, 'rev-parse', '--git-path', 'info/exclude');
     const exFile = path.isAbsolute(ex.out.trim()) ? ex.out.trim() : path.join(wt, ex.out.trim());
-    assert.ok(/board--/.test(fs.readFileSync(exFile, 'utf8')), 'the shared exclude file holds the lines: ' + exFile);
+    assert.ok(/board\.html/.test(fs.readFileSync(exFile, 'utf8')), 'the shared exclude file holds the lines: ' + exFile);
   } finally {
     gone(dir);
   }
@@ -1172,7 +1174,7 @@ case_('[ignore] track yes leaves the pages visible to git', async () => {
     assert.strictEqual(b.code, 0, b.err);
     assert.strictEqual(pages(r).length, 1, pages(r).join());
     const st = await git(r, 'status', '--porcelain', '-uall');
-    assert.ok(/board--/.test(st.out), 'the pages are visible: ' + JSON.stringify(st.out));
+    assert.ok(/board\.html/.test(st.out), 'the pages are visible: ' + JSON.stringify(st.out));
   } finally {
     gone(dir);
   }
@@ -1218,7 +1220,7 @@ case_('[links] a pushed folder links and an unpushed folder shows its path as te
     assert.ok(item(live, '001') && !item(live, '001').nolink, 'the pushed folder links: ' + JSON.stringify(item(live, '001')));
     assert.strictEqual(item(live, '002') && item(live, '002').nolink, true, 'the unpushed folder shows its path as text: ' + JSON.stringify(item(live, '002')));
     const local = dataIn(r, 'overview');
-    assert.ok(local && local.base === '../', 'local pages use the relative base: ' + JSON.stringify(local && local.base));
+    assert.ok(local && local.base === '../../', 'local pages use the relative base: ' + JSON.stringify(local && local.base));
     assert.ok(!item(local, '001').nolink && !item(local, '002').nolink, 'local pages link both');
   } finally {
     gone(dir);
@@ -1268,7 +1270,7 @@ case_('[links] a board without a remote has no base', async () => {
     const live = dataIn(r, 'live');
     assert.ok(live && !live.base, 'no remote, no base: ' + JSON.stringify(live && live.base));
     const local = dataIn(r, 'overview');
-    assert.ok(local && local.base === '../', JSON.stringify(local && local.base));
+    assert.ok(local && local.base === '../../', JSON.stringify(local && local.base));
     const st = await board(r, packet, 'status');
     assert.ok(/^address: none$/m.test(st.out) && /^live page: none$/m.test(st.out), JSON.stringify(st.out));
   } finally {
@@ -1367,7 +1369,7 @@ case_('[publish] a live page behind the stored hash shows behind and current aga
     let b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
     let st = await board(r, packet, 'status');
-    assert.ok(/^address: none$/m.test(st.out) && /^live page: none$/m.test(st.out), JSON.stringify(st.out));
+    assert.ok(st.out.includes('\npage: ' + P + '/board.html\n') && /^address: none$/m.test(st.out) && /^live page: none$/m.test(st.out), JSON.stringify(st.out));
     const pub = await board(r, packet, 'published', '--url', PUB_ONE, '--version', 'v1');
     assert.strictEqual(pub.code, 0, pub.err);
     st = await board(r, packet, 'status');
@@ -1375,7 +1377,7 @@ case_('[publish] a live page behind the stored hash shows behind and current aga
     await board(r, packet, 'note', '--now', 'Something new');
     b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
-    assert.ok(/^publish: .*--live\.html/m.test(b.out) && b.out.includes(PUB_ONE), 'the build says where to publish: ' + JSON.stringify(b.out));
+    assert.ok(/^publish: .*\/board-live\.html/m.test(b.out) && b.out.includes(PUB_ONE), 'the build says where to publish: ' + JSON.stringify(b.out));
     st = await board(r, packet, 'status');
     assert.ok(/^live page: behind$/m.test(st.out), JSON.stringify(st.out));
     const again = await board(r, packet, 'published', '--url', PUB_ONE, '--version', 'v2');
@@ -1448,7 +1450,7 @@ case_('[check] check names the faults of a broken page or says not checked', asy
     let f = pageFile(r, 'overview');
     if (!f) {
       // No page was built, so plant one where the board would put it
-      f = path.join(r, 'specs', 'board--' + P.slice('specs/'.length).replace(/\//g, '--') + '--overview.html');
+      f = path.join(r, P, 'board.html');
       fs.writeFileSync(f, '<!doctype html><html><body>broken</body></html>');
     } else {
       const raw = fs.readFileSync(f, 'utf8');
@@ -1573,7 +1575,8 @@ case_('[show] without --out the answer becomes live and the build runs as today'
     assert.strictEqual(JSON.parse(fs.readFileSync(path.join(r, P, 'board.json'), 'utf8')).answer, 'live', 'the typed show is the yes');
     assert.ok(fs.existsSync(notesFile(path.join(r, P))), 'the notes file is created');
     assert.strictEqual(pages(r).length, 2, 'the build writes the local and the live page: ' + pages(r).join());
-    assert.ok(lines.page.endsWith('--live.html') && fs.existsSync(lines.page), 'the page to put online is the live page: ' + lines.page);
+    assert.ok(lines.page.endsWith('/board-live.html') && fs.existsSync(lines.page), 'the page to put online is the live page: ' + lines.page);
+    assert.strictEqual(lines.local, P + '/board.html', 'the page to open without an artifact tool is named');
     const pub = await board(r, packet, 'published', '--url', PUB_ONE);
     assert.strictEqual(pub.code, 0, pub.err);
     const again = showLines((await board(r, packet, 'show')).out);

@@ -8,7 +8,7 @@ trigger_phrases:
   - "board page behind"
 importance_tier: normal
 contextType: reference
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Publishing and Privacy
@@ -32,7 +32,7 @@ The owner keeps one address that always shows the newest board, and nothing priv
 ### Prerequisites
 
 - A stored answer `live`, set by the owner.
-- An artifact tool in the runtime. Without one, keep the local pages and say so in one sentence.
+- An artifact tool in the runtime. Without one, keep the local pages and give the path of `board.html` in one sentence.
 
 ---
 
@@ -75,7 +75,7 @@ The scan knows patterns, not meaning. A name, a salary or an unreleased plan pas
 
 ## 5. LINKS TO FOLDERS
 
-Local pages link to the folders beside them. The live page links to the pushed branch on the remote, and only for folders that stand there. A folder that is not pushed shows as plain text. The generator reads the local git records for this and never the network.
+The local page links to the folders of this checkout. The live page links to the pushed branch on the remote, and only for folders that stand there. A folder that is not pushed shows as plain text. The generator reads the local git records for this and never the network.
 
 ---
 
@@ -85,9 +85,9 @@ Local pages link to the folders beside them. The live page links to the pushed b
 |---|---|---|
 | `board.json`, the answer, address and theme | The owner folder | Yes, when you commit it |
 | `board-notes.json`, the notes | The owner folder | Ignored |
-| `board--<key>--overview.html` and `board--<key>--live.html`, the pages | The `specs` folder | Ignored |
+| `board.html`, the local page, and `board-live.html`, the page to put online | The owner folder | Ignored |
 
-`set` writes the ignore lines into the exclude file of the repository, which also works in a linked worktree. `set --track yes` turns off the check that the pages are ignored, for a project that wants to commit them.
+`set` and every build write the ignore lines into the exclude file of the repository, which also works in a linked worktree. `set --track yes` turns off the check that the pages are ignored, for a project that wants to commit them.
 
 ---
 

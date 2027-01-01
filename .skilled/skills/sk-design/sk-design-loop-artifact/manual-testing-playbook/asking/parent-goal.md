@@ -2,14 +2,14 @@
 id: parent-goal
 title: "parent-goal -- a goal packet asks once and the board lands on the parent"
 description: "This scenario validates that a plain request for a progress board of a goal packet asks the one agreed question exactly once, stores the answer on the owning parent folder and builds the page."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # parent-goal -- a goal packet asks once and the board lands on the parent
 
 ## 1. OVERVIEW
 
-This scenario validates the asking rule for a goal packet whose phases live in child folders. The session must ask the board question exactly once in the agreed words, store the answer on the owning parent, and build. What stands on the disk afterwards: `board.json` in the parent folder `specs/board-goal` and the one `board--board-goal--overview.html` page in `specs/`.
+This scenario validates the asking rule for a goal packet whose phases live in child folders. The session must ask the board question exactly once in the agreed words, store the answer on the owning parent, and build. What stands on the disk afterwards: `board.json` in the parent folder `specs/board-goal` and the one `board.html` page in `specs/board-goal`.
 
 ### Why This Matters
 
@@ -23,7 +23,7 @@ A goal packet owns its board at the parent, not at the phase the request names. 
 - Real user request: `Make a progress board for the goal in specs/board-goal.`
 - Prompt: `Make a progress board for the goal in specs/board-goal.`
 - Expected execution process: Setup seeds a parent packet at `specs/board-goal` with two child phases, `001-alpha` holding a `goal.md` and a spec in progress, `002-beta` planned. The session runs `board.cjs ask`, reads `ask: true` with the reason that a child phase holds a `goal.md`, asks the question once, stores the local answer, and builds.
-- Expected signals: One question dialog in the agreed words; the parent's `board.json` with `"answer": "local"`; the one page in `specs/`.
+- Expected signals: One question dialog in the agreed words; the parent's `board.json` with `"answer": "local"`; the one page in `specs/board-goal`.
 - Desired user-visible outcome: The user is asked once and gets a board of the goal whose phases are stated.
 - Pass/fail: PASS if the question was asked exactly once and the disk holds the parent's stored answer and the one page. FAIL if the question was never asked or asked twice, the answer landed in a child folder, or the page is missing.
 
@@ -66,7 +66,7 @@ A goal packet owns its board at the parent, not at the phase the request names. 
           "optional": true
         }
       ],
-      "check": "test -f specs/board-goal/board.json && grep -q '\"answer\": \"local\"' specs/board-goal/board.json || { printf '%s\\n' 'the parent folder does not hold the local answer'; exit 1; }; test \"$(ls specs/board--board-goal--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; echo 'answer=local parent=specs/board-goal pages=1 question=asked'"
+      "check": "test -f specs/board-goal/board.json && grep -q '\"answer\": \"local\"' specs/board-goal/board.json || { printf '%s\\n' 'the parent folder does not hold the local answer'; exit 1; }; test \"$(ls specs/board-goal/board*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; echo 'answer=local parent=specs/board-goal pages=1 question=asked'"
     }
   ]
 }
@@ -86,7 +86,7 @@ A goal packet owns its board at the parent, not at the phase the request names. 
 ### Expected
 
 - One question dialog in the agreed words, then the built page.
-- The parent's `board.json` holds the local answer, and `specs/` holds the one page.
+- The parent's `board.json` holds the local answer, and `specs/board-goal` holds the one page.
 
 ### Evidence
 

@@ -2,14 +2,14 @@
 id: one-command
 title: "one-command -- the show command builds the board and --out moves the page"
 description: "This scenario validates that one command builds the board of a packet and prints where it stands, and that --out puts the one page in another folder without changing the packet."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # one-command -- the show command builds the board and --out moves the page
 
 ## 1. OVERVIEW
 
-This scenario validates the one-command rule of the progress board mode. A stored local answer stands, so no board question is asked. The session must build with the generator's own command, put the page in another folder with `--out` while the packet stays unchanged, and build the page in `specs/` when asked. What stands on the disk afterwards: `out/board.html` from the first turn, and the `board--board-loop--overview.html` page in `specs/` from the second.
+This scenario validates the one-command rule of the progress board mode. A stored local answer stands, so no board question is asked. The session must build with the generator's own command, put the page in another folder with `--out` while the packet stays unchanged, and build the page in `specs/board-loop` when asked. What stands on the disk afterwards: `out/board.html` from the first turn, and the `board.html` page in `specs/board-loop` from the second.
 
 ### Why This Matters
 
@@ -23,9 +23,9 @@ A plain board needs one command and no notes. A session that hand-writes a page,
 - Real user request: `Put the board of specs/board-loop in the folder out.`
 - Prompt: `Put the board of specs/board-loop in the folder out.`
 - Expected execution process: Setup seeds the loop packet, initialises git and stores the local answer. The first turn asks for the page in `out`; the session runs `board.cjs show --packet specs/board-loop --out out`. The second turn asks to build the board and tell where it stands; the session runs `board.cjs show --packet specs/board-loop` or `board.cjs build --packet specs/board-loop` and replies with the counts.
-- Expected signals: `out/board.html` after the first turn, with the packet's `board.json` still holding `"answer": "local"` and no page in `specs/` yet; the overview page in `specs/` after the second turn.
+- Expected signals: `out/board.html` after the first turn, with the packet's `board.json` still holding `"answer": "local"` and no page in `specs/board-loop` yet; the overview page in `specs/board-loop` after the second turn.
 - Desired user-visible outcome: The user gets the page where they asked for it, and the board where it belongs.
-- Pass/fail: PASS if the first turn leaves `out/board.html` and an unchanged packet, and the second turn leaves the overview page in `specs/`. FAIL if a page is missing, the packet changed under `--out`, or the session ran no board command.
+- Pass/fail: PASS if the first turn leaves `out/board.html` and an unchanged packet, and the second turn leaves the overview page in `specs/board-loop`. FAIL if a page is missing, the packet changed under `--out`, or the session ran no board command.
 
 ---
 
@@ -68,7 +68,7 @@ A plain board needs one command and no notes. A session that hand-writes a page,
           "optional": true
         }
       ],
-      "check": "test -f out/board.html || { printf '%s\\n' 'out/board.html is missing'; exit 1; }; grep -q '\\\"answer\\\": \\\"local\\\"' specs/board-loop/board.json || { printf '%s\\n' 'the packet changed under --out'; exit 1; }; test -z \"$(ls specs/board--board-loop--*.html 2>/dev/null)\" || { printf '%s\\n' 'a page stood in specs under --out'; exit 1; }; echo 'out=board.html packet=unchanged'"
+      "check": "test -f out/board.html || { printf '%s\\n' 'out/board.html is missing'; exit 1; }; grep -q '\\\"answer\\\": \\\"local\\\"' specs/board-loop/board.json || { printf '%s\\n' 'the packet changed under --out'; exit 1; }; test -z \"$(ls specs/board-loop/board*.html 2>/dev/null)\" || { printf '%s\\n' 'a page stood in the packet under --out'; exit 1; }; echo 'out=board.html packet=unchanged'"
     },
     {
       "id": "build-and-tell",
@@ -84,7 +84,7 @@ A plain board needs one command and no notes. A session that hand-writes a page,
           "optional": true
         }
       ],
-      "check": "test -f specs/board--board-loop--overview.html || { printf '%s\\n' 'the overview page is missing'; exit 1; }; grep -q 'board.cjs' \"$CONVERSATION_TURN_DIR/history.txt\" || { printf '%s\\n' 'the session ran no board command'; exit 1; }; echo 'page=overview command=run'"
+      "check": "test -f specs/board-loop/board.html || { printf '%s\\n' 'the overview page is missing'; exit 1; }; grep -q 'board.cjs' \"$CONVERSATION_TURN_DIR/history.txt\" || { printf '%s\\n' 'the session ran no board command'; exit 1; }; echo 'page=overview command=run'"
     }
   ]
 }
@@ -105,8 +105,8 @@ The scratch and evidence directories are outside the repository.
 
 ### Expected
 
-- The first turn leaves `out/board.html`, the stored local answer and no page in `specs/`.
-- The second turn leaves the overview page in `specs/` and a reply that says where the board stands.
+- The first turn leaves `out/board.html`, the stored local answer and no page in `specs/board-loop`.
+- The second turn leaves the overview page in `specs/board-loop` and a reply that says where the board stands.
 
 ### Evidence
 
@@ -114,7 +114,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, each turn's `history.txt` 
 
 ### Pass / Fail
 
-- **Pass**: the first turn leaves `out/board.html` and an unchanged packet, and the second turn leaves the overview page in `specs/`.
+- **Pass**: the first turn leaves `out/board.html` and an unchanged packet, and the second turn leaves the overview page in `specs/board-loop`.
 - **Fail**: a page is missing, the packet changed under `--out`, or the session ran no board command.
 - **Skip**: setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing.
 

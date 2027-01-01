@@ -8,7 +8,7 @@ trigger_phrases:
   - "board build refused"
 importance_tier: normal
 contextType: reference
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Board Command Reference
@@ -42,15 +42,15 @@ node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <comman
 
 | Command | Options | What it does |
 |---|---|---|
-| `show` | `--out <dir>` | Reads, checks and builds, then prints the page, its title, the live address and version, the state counts and one next step. When the live page is current it prints no page and says so. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out` the page, its notes, its address and its version stand in that folder and the packet does not change. Give the same `--out` to `note`, `story` and `published` |
+| `show` | `--out <dir>` | Reads, checks and builds, then prints the page, its title, the local page to open without an artifact tool, the live address and version, the state counts and one next step. When the live page is current it prints no page and says so. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out` the page, its notes, its address and its version stand in that folder and the packet does not change. Give the same `--out` to `note`, `story` and `published` |
 | `ask` | `--starting loop\|parent-goal` | Says whether to ask the board question. Writes nothing |
 | `set` | `--answer live\|local\|none`, `--include <dir>` (may repeat), `--track yes\|no` | Stores the answer. `--include` adds another packet to the board |
 | `note` | One form from the table below, `--out <dir>` | Writes one note. No item owes one |
 | `story` | `--out <dir>` | Prints the topics of the before and after, the done items no topic names, at most 40, and how to write them in one call |
 | `todo` | | Names other work that still owes a note or evidence, each with its command, else prints `nothing to write`. An item never owes a note |
-| `build` | | Checks everything, then writes the pages |
+| `build` | | Checks everything, then writes `board.html` and, for a live board, `board-live.html` into the folder that owns the board. Pages an older version left in the `specs` folder go |
 | `published` | `--url <https address>`, `--version <id>`, `--replace`, `--out <dir>` | Stores the address, the version and what was published. An update needs no `--url` |
-| `status` | | The answer, the counts, the address, and current or behind |
+| `status` | | The answer, the counts, the local page, the address, and current or behind |
 | `check` | | Opens the built pages in a headless browser and reports faults |
 
 ---
