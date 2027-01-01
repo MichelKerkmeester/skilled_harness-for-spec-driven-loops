@@ -7,7 +7,7 @@ trigger_phrases:
   - "skill-advisor architectural deferrals"
 importance_tier: "normal"
 contextType: "general"
-version: 0.8.7.0
+version: 0.8.8.0
 ---
 
 # Deferred Decisions (Tier D)
@@ -151,7 +151,7 @@ None. Status quo. If a future sk-doc template revision broadens the canonical st
 
 ### Action already taken
 
-Gap-05 explanatory note added to feature-catalog/feature-catalog.md §1 documenting the intentional reservation. The note states the gap is preserved for spec-folder cross-reference stability.
+Gap-05 explanatory note added to feature-catalog/feature-catalog.md documenting the intentional reservation. The note states the gap is preserved for spec-folder cross-reference stability.
 
 ### Recommended action
 

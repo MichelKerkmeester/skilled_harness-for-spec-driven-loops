@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: CLI features"
 description: "Feature catalog for CLI bdg lifecycle, protocol discovery, DOM and screenshot, console and network, automation and performance and recovery and troubleshooting."
-version: 1.0.6.0
+version: 1.0.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -832,7 +832,7 @@ Fix `Failed to move to new namespace` on Linux, where the Chrome sandbox is rest
 |---|---|---|
 | `INSTALL-GUIDE.md` §4, §9 | Document | Sandbox security table and ordered fixes |
 | `references/troubleshooting.md` | Document | Platform-aware diagnostics |
-| `manual-testing-playbook/manual-testing-playbook.md` §2 | Document | Platform preconditions for all scenarios |
+| `manual-testing-playbook/manual-testing-playbook.md`, "Preconditions" | Document | Platform preconditions for all scenarios |
 
 No test.
 

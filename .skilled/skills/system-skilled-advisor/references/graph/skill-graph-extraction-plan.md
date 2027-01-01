@@ -7,7 +7,7 @@ trigger_phrases:
   - "skill graph migration status"
 importance_tier: "normal"
 contextType: "planning"
-version: 0.8.3.0
+version: 0.8.4.0
 ---
 
 # Skill Graph Library Extraction Status
@@ -81,7 +81,7 @@ No pending extraction work remains. The old cleanup reference is obsolete and SK
 The remaining work is purely documentation alignment, not code movement:
 
 - Update [SKILL.md](../../SKILL.md) to state that extraction is complete. ARCHITECTURE.md §1 plus §9 plus SKILL.md §4 RULES now describe `lib/skill-graph/` as package-local to system-skilled-advisor.
-- Remove the obsolete pending-cleanup reference from any operator or maintainer docs that still cite it. The future-work bullet is absent from ARCHITECTURE.md §9.
+- Remove the obsolete pending-cleanup reference from any operator or maintainer docs that still cite it. The future-work bullet is absent from ARCHITECTURE.md.
 - Preserve a migration note where helpful so operators reading historical context understand the prior location.
 
 No further refactor is planned for `lib/skill-graph/` itself. Future ownership changes would be tracked as a separate packet with its own ADR and migration plan.

@@ -241,6 +241,18 @@ def test_citation_of_an_unresolvable_file_is_clean():
     assert section_reference_findings("negative-section-reference-unknown-file.md") == []
 
 
+def test_citation_in_a_packet_names_the_skill_and_not_its_hub(tmp_path):
+    (tmp_path / ".skilled").mkdir()
+    (tmp_path / "SKILL.md").write_text("# Hub\n\n## 1. OVERVIEW\n")
+    guide = tmp_path / "packet" / "references" / "guide.md"
+    guide.parent.mkdir(parents=True)
+    (tmp_path / "packet" / "SKILL.md").write_text("# Packet\n\n## 1. OVERVIEW\n\n## 2. RULES\n")
+    guide.write_text("# Guide\n\nRead `SKILL.md` §2 first and `SKILL.md` §9 last.\n")
+    _rc, payload, _types = render_types(guide)
+    messages = [item["message"] for item in payload["warnings"] if item["type"] == "render_section_reference"]
+    assert messages == ['"`SKILL.md` §9" points at section 9, but SKILL.md has no section 9.']
+
+
 def test_citation_check_runs_for_a_type_without_shape_checks():
     assert section_reference_findings("reference-section-reference-missing.md", "playbook") == [
         '"§8 EXAMPLES" points at section 8, but this file has no section 8.',

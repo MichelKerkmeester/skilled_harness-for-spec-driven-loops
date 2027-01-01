@@ -1710,13 +1710,14 @@ def _resolve_reference_target(
     name: str,
     file_path: Optional[Path],
 ) -> Optional[Path]:
-    """The cited file, looked up beside the current one and then at the checkout root."""
+    """The cited file, looked up from the current folder upward to the checkout root."""
     if file_path is None:
         return None
-    bases = [file_path.parent]
     root = _checkout_root(file_path)
+    # Nearest first: inside a skill of a hub, `SKILL.md` names the skill and not the hub.
+    bases = [file_path.parent]
     if root is not None:
-        bases.append(root)
+        bases.extend(folder for folder in list(file_path.parents)[1:] if root == folder or root in folder.parents)
     for base in bases:
         candidate = base / name
         if candidate.is_file():

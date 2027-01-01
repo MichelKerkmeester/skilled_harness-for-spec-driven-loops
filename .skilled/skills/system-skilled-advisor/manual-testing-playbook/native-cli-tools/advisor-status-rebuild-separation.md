@@ -6,7 +6,7 @@ trigger_phrases:
   - "advisor_status diagnostic only"
   - "advisor_rebuild explicit repair"
   - "skill advisor stale rebuild"
-version: 0.8.2.0
+version: 0.8.3.0
 id: NC-006
 category: native_cli_tools
 stage: routing
@@ -25,7 +25,7 @@ Prompt: Manual validation that advisor_status is diagnostic-only and advisor_reb
 
 Validate the separation between `advisor_status` and `advisor_rebuild`. `advisor_status` must report stale, absent or unavailable state without repair side effects; `advisor_rebuild` must perform the rebuild only when explicitly called.
 
-> Absorbed from former SAD-004 on 2026-05-07. The disposable-workspace rebuild repair-path scenario originates in the prior SAD-004 doc. Cross-reference is in `manual-testing-playbook.md` §18.
+> Absorbed from former SAD-004 on 2026-05-07. The disposable-workspace rebuild repair-path scenario originates in the prior SAD-004 doc. Cross-reference is in `manual-testing-playbook.md`, "Legacy ID cross-reference".
 
 ---
 
