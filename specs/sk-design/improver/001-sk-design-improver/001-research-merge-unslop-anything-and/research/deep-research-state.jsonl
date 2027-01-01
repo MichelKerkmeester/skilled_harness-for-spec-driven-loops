@@ -1,0 +1,1 @@
+{"type":"event","event":"synthesis_complete","stem":"deep_research.synthesis_complete","lineageId":"2027-01-01T11:01:51.981Z","runId":"2027-01-01T11:01:51.981Z","answeredCount":11,"stopReason":"maxIterationsReached","totalIterations":10,"totalQuestions":11,"writes":{"completed":[],"uncertain":[]},"timestamp":"2027-01-01T11:20:36.851Z"}

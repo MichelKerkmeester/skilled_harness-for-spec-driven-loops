@@ -1,0 +1,716 @@
+{
+  "sessionId": "fanout-deepseek-flash-free-1798801325117-hrt8aq",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 5,
+    "answeredCount": 5,
+    "totalQuestions": 5,
+    "timestamp": "2027-01-01T11:16:32.224Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-ownership-what-should-sk-design-improver-own-and-how-should-it-settle-the-existi",
+      "inboxId": null,
+      "text": "Ownership: what should sk-design-improver own, and how should it settle the existing conflict with sk-code-frontend (web-visual-hierarchy.md H37-H39 and section 6 review pass), the design agent, and the completed 021-deprecate-fundamentals decision?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1,
+      "resolved": true
+    },
+    {
+      "id": "question-2-per-source-asset-disposition-for-each-reference-script-hook-and-check-in-unslop-",
+      "inboxId": null,
+      "text": "Per-source asset disposition: for each reference, script, hook and check in unslop-anything and apple-design-skill, should the mode adapt, learn from or skip it, and what licence treatment applies (including Apple guideline text not covered by MIT)?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "resolved": true
+    },
+    {
+      "id": "question-3-shared-layer-and-mode-connections-which-parts-belong-in-skilled-skills-sk-design",
+      "inboxId": null,
+      "text": "Shared layer and mode connections: which parts belong in .skilled/skills/sk-design/shared, how should chart, diagram, md-generator and loop-artifact modes connect, and how should the diagram tracked-capitals and chart CSS false-positive conflict be resolved?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3,
+      "resolved": true
+    },
+    {
+      "id": "question-4-tooling-build-vs-adopt-should-the-detector-detect-js-57-rules-wiring-record-reco",
+      "inboxId": null,
+      "text": "Tooling build vs adopt: should the detector (detect.js, 57 rules), wiring record (record.js) and contrast script (contrast.mjs) be taken as they are or replaced by something smaller, weighing size, maintenance, offline use and false positives?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4,
+      "resolved": true
+    },
+    {
+      "id": "question-5-mode-shape-and-falsifiable-evidence-what-are-the-mode-files-router-signals-comma",
+      "inboxId": null,
+      "text": "Mode shape and falsifiable evidence: what are the mode files, router signals, command and checks (following existing sk-design modes, mode-registry.json, hub-router.json and skill-hub-routing.md), and what small test could show the mode improves a real screen and fail if it does not?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5,
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-ownership-what-should-sk-design-improver-own-and-how-should-it-settle-the-existi",
+      "inboxId": null,
+      "text": "Ownership: what should sk-design-improver own, and how should it settle the existing conflict with sk-code-frontend (web-visual-hierarchy.md H37-H39 and section 6 review pass), the design agent, and the completed 021-deprecate-fundamentals decision?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1
+    },
+    {
+      "id": "question-2-per-source-asset-disposition-for-each-reference-script-hook-and-check-in-unslop-",
+      "inboxId": null,
+      "text": "Per-source asset disposition: for each reference, script, hook and check in unslop-anything and apple-design-skill, should the mode adapt, learn from or skip it, and what licence treatment applies (including Apple guideline text not covered by MIT)?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2
+    },
+    {
+      "id": "question-3-shared-layer-and-mode-connections-which-parts-belong-in-skilled-skills-sk-design",
+      "inboxId": null,
+      "text": "Shared layer and mode connections: which parts belong in .skilled/skills/sk-design/shared, how should chart, diagram, md-generator and loop-artifact modes connect, and how should the diagram tracked-capitals and chart CSS false-positive conflict be resolved?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3
+    },
+    {
+      "id": "question-4-tooling-build-vs-adopt-should-the-detector-detect-js-57-rules-wiring-record-reco",
+      "inboxId": null,
+      "text": "Tooling build vs adopt: should the detector (detect.js, 57 rules), wiring record (record.js) and contrast script (contrast.mjs) be taken as they are or replaced by something smaller, weighing size, maintenance, offline use and false positives?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4
+    },
+    {
+      "id": "question-5-mode-shape-and-falsifiable-evidence-what-are-the-mode-files-router-signals-comma",
+      "inboxId": null,
+      "text": "Mode shape and falsifiable evidence: what are the mode files, router signals, command and checks (following existing sk-design modes, mode-registry.json, hub-router.json and skill-hub-routing.md), and what small test could show the mode improves a real screen and fail if it does not?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-1-f1-owner-of-criteria-is-sk-code-frontend-web-visual-hierarchy-md-already-owns-sc",
+      "text": "**F1 (owner of criteria is sk-code-frontend).** `web-visual-hierarchy.md` already owns screen value rules (H37 concept screens, H38 register, H39 deliberate deviation) and the section 6 review pass, which \"names a file, a line, the criterion it violates and the fix\". `sk-design/SKILL.md:29` says \"Not here: deciding a value, reviewing a screen or building a component is `sk-code`.\" So sk-design-improver must not restate design criteria; it must own the audit-and-fix **procedure** (scoping screens, scoring, triage, report format, verify loop) and load criteria from existing owners. [SOURCE: .skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:510] [SOURCE: .skilled/skills/sk-design/SKILL.md:29]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-2-f2-021-settled-duplication-precedent-q001-deleted-sk-design-fundamentals-once-us",
+      "text": "**F2 (021 settled duplication precedent).** Q001 deleted `sk-design-fundamentals` once useful content moved to sk-code-frontend; Q002 folded non-screen guidance (slides/print/document, chart/diagram colour and type) inline into chart and diagram. The implementation summary says a design request now reaches \"one of three modes\" and \"one owner holds each rule\". A new improve mode is only consistent with 021 if it adds a workflow, not a fifth rule copy; adding it also requires updating the hub surfaces that still describe the mode set. [SOURCE: specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37] [SOURCE: specs/sk-design/hub-and-global/021-deprecate-fundamentals/002-retire-fundamentals/implementation-summary.md:57]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-3-f3-design-agent-four-path-split-skilled-agents-design-md-24-defines-four-paths-d",
+      "text": "**F3 (design agent four-path split).** `.skilled/agents/design.md:24` defines four paths: decide via sk-code-frontend references, measure via sk-design-md-generator, chart, diagram. An improve path does not exist; without an explicit wiring in the agent (and its `.claude` mirror), a design-agent screen-improvement request keeps landing on the decide path. [SOURCE: .skilled/agents/design.md:24]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-4-f4-settlement-proposal-make-sk-design-improver-an-orchestration-mode-with-two-en",
+      "text": "**F4 (settlement proposal).** Make sk-design-improver an orchestration mode with two entry lanes: `audit` (reads screen/code, loads sk-code-frontend criteria + measured tokens, emits prioritised findings with file, line, criterion, fix) and `fix` (applies and re-checks). Rewrite the SKILL.md \"Not here\" line to: deciding a value and the review criteria belong to sk-code-frontend; the screen-improvement workflow belongs to sk-design-improver. Leave H37-H39 and section 6 unchanged as the criteria source. [SOURCE: .skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279] [SOURCE: .skilled/skills/sk-design/SKILL.md:29]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-5-prior-art-reuse-the-archived-hallmark-study-concluded-adapt-don-t-replace-no-6th",
+      "text": "**Prior art reuse.** The archived Hallmark study concluded \"Adapt, don't replace ... No 6th mode, no new commands\" for that skill, but Hallmark's verbs mapped onto existing modes; these two skills add an audit-then-fix workflow with tooling, so a thin new mode is the candidate (to be tested against the \"does this fit an existing mode\" question in later iterations). [SOURCE: specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/implementation-summary.md:57]",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-2-2-apple-design-skill-mit-license-notice-md-line-8-says-the-fork-s-code-and-written",
+      "text": "**apple-design-skill**, MIT (LICENSE; NOTICE.md line 8 says the fork's code and written text are MIT): retain the MIT notice for any adapted code such as `contrast.mjs`. Apple's guideline text in `references/hig/` is excluded from MIT and must never be copied into this repository; paraphrase only if needed, and do not ship `hig-lookup.md` either.",
+      "addedAtIteration": 2,
+      "sources": []
+    },
+    {
+      "id": "finding-2-3-other-unslop-credits-impeccable-apache-2-0-hallmark-mit-unslop-cc-by-4-0-idnd-mi",
+      "text": "**Other unslop credits** (Impeccable Apache-2.0, Hallmark MIT, Unslop CC BY 4.0, idnd MIT) are ideas only per SKILL.md Credits (\"No text or code was copied\"); no additional licence obligation beyond crediting the source skill.",
+      "addedAtIteration": 2,
+      "sources": []
+    },
+    {
+      "id": "finding-2-1-unslop-anything-mit-copyright-c-2026-erkam-yaman-mit-permits-reuse-with-the-copy",
+      "text": "**unslop-anything**, MIT (Copyright (c) 2026 Erkam Yaman): MIT permits reuse with the copyright and permission notice retained. Any copied code (none planned beyond ideas) or substantial verbatim text must carry the licence text; for prose adaptations, rewrite in our words and record the source in a third-party notices file (precedent: `.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md`).",
+      "addedAtIteration": 2,
+      "sources": []
+    },
+    {
+      "id": "finding-3-1-f1-what-shared-is-for-skilled-skills-sk-design-shared-today-holds-only-scripts-r",
+      "text": "**F1 (what shared is for).** `.skilled/skills/sk-design/shared` today holds only `scripts/render-screenshots.cjs` and its `scripts/README.md`; its README frames it as cross-mode executable tooling (\"The renderer behind the screenshot sets in sk-design-chart and sk-design-diagram\"). It is not a knowledge base. Recommendation: keep shared for cross-mode tooling only. If the contrast checker is adopted (Q4), place it at `shared/scripts/check-contrast.mjs` only if more than one mode runs it; otherwise keep it in the improve mode. Do not move `anti-slop-principles.md` out of md-generator (churn and broken links); the improve mode links to it read-only. [SOURCE: .skilled/skills/sk-design/shared/scripts/README.md:15]",
+      "addedAtIteration": 3,
+      "sources": []
+    },
+    {
+      "id": "finding-3-2-f2-md-generator-connection-sk-design-md-generator-references-design-knowledge-al",
+      "text": "**F2 (md-generator connection).** `sk-design-md-generator/references/design-knowledge/` already owns the reading-side vocabulary: anti-slop-principles, register/register-card, numeric-design-laws, cognitive-laws, design-token-vocabulary, design-principles-digest. `anti-slop-principles.md` explicitly stays the reading side and defers \"avoiding a generic look while designing a screen\" to rule H39 in sk-code-frontend. Connection: sk-design-improver consumes these files read-only as criteria, calls md-generator to measure a screen into DESIGN.md when no measured reference exists, and never duplicates or rewrites the principles. [SOURCE: .skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:30]",
+      "addedAtIteration": 3,
+      "sources": []
+    },
+    {
+      "id": "finding-3-3-f3-chart-diagram-loop-artifact-connections-chart-and-diagram-already-accept-a-lo",
+      "text": "**F3 (chart / diagram / loop-artifact connections).** Chart and diagram already accept a local v3 `DESIGN.md` through their own `design-md-theming.md` (palette/role gates with provenance) and own their corpora and validators; loop-artifact owns its own `DESIGN.md` + `assets/system` tokens and its `BOARD_DESIGN` intent loads its `DESIGN.md`. Connection rule: sk-design-improver treats each mode's own rules as authoritative for that mode's artifacts and only shares the DESIGN.md contract (measured reference in, tokens out). It must not impose generic screen-audit rules on chart, diagram or board deliverables; when a chart/diagram needs improvement it defers to that mode's references, and when a board changes look it goes through loop-artifact's BOARD_DESIGN path. [SOURCE: .skilled/skills/sk-design/sk-design-chart/references/design-md-theming.md:24] [SOURCE: .skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:32]",
+      "addedAtIteration": 3,
+      "sources": []
+    },
+    {
+      "id": "finding-3-4-f4-conflict-resolution-the-unslop-tracked-caps-label-rule-flags-css-rules-that-p",
+      "text": "**F4 (conflict resolution).** The unslop `tracked-caps-label` rule flags CSS rules that pair `text-transform: uppercase` with letter-spacing (its own test expects `.eyebrow { text-transform: uppercase; letter-spacing: 0.1em; }` to report line 1). The diagram mode prescribes exactly that style (`eyebrow/tag = Geist Mono 7–8px uppercase tracked`, arrow labels and zone labels uppercase/tracked), which explains the 46 prescribed-capital hits among 85. The chart hit is a false positive on a CSS class whose exact name is UNKNOWN here. Resolution for sk-design-improver: scope tracked-caps to screen UI only, exclude chart/diagram/md-generator asset, template and style-reference directories by path, and keep a per-project waivers list keyed by rule id + path (adapted from unslop's chart `Accepted` exceptions) instead of editing the diagram style guide. [SOURCE: .skilled/skills/sk-design/sk-design-diagram/SKILL.md:89] [SOURCE: specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/src/test/page-tells.test.ts:21]",
+      "addedAtIteration": 3,
+      "sources": []
+    },
+    {
+      "id": "finding-4-1-f1-detect-js-do-not-adopt-size-and-scope-are-the-problem-17-074-lines-and-57-rul",
+      "text": "**F1 (detect.js: do not adopt).** Size and scope are the problem: 17,074 lines and 57 rules cover SwiftUI/UIKit/Compose/Android XML/RN/Dart/Flutter plus web, while sk-design is web/HTML/SVG; the recorded run on our own diagram skill gave 85 hits, 46 of them our own style guide's prescribed tracked capitals and one chart CSS false positive. It runs offline with no deps and has good ignore machinery, but carrying ~1 MB of third-party source and tracking upstream fixes is high maintenance for rules our modes do not need. Recommendation: write a smaller web-only static checker with a handful of high-signal deterministic rules (accessible names/alts, div/span click without keyboard, focus outline removed, text-transform/letter-spacing tracked caps scoped to screen UI with path excludes, color-contrast hook), plus the prose tells as manual checklist items. Keep its exit-code and ignore-list conventions (learn from them). [SOURCE: specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/detector.md:5]",
+      "addedAtIteration": 4,
+      "sources": []
+    },
+    {
+      "id": "finding-4-2-f2-record-js-cannot-adopt-as-is-rebuild-small-record-js-requires-detect-js-inter",
+      "text": "**F2 (record.js: cannot adopt as-is; rebuild small).** record.js requires detect.js internals (`walk`, `loadConfig`, `ignoredPath`, `stackForFile`, blanking and literal scanners), so it is not separable from the 975 KB detector. Its useful behavior is small and worth reimplementing standalone: snapshot seven kinds (link, field, handler, testid, id, route, file) and `--check` reports what went missing with kind/value/before/after/was and exit 2. A single-file script around those 7 regex extractors is enough; no detector dependency. [SOURCE: specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/record.js:5]",
+      "addedAtIteration": 4,
+      "sources": []
+    },
+    {
+      "id": "finding-4-3-f3-contrast-mjs-adapt-the-small-core-not-as-is-at-306-lines-10-5-kb-with-no-depe",
+      "text": "**F3 (contrast.mjs: adapt the small core, not as-is).** At 306 lines / 10.5 KB with no dependencies, built-in node tests and working WCAG math (parseColor, composite, luminance, contrastRatio), it is a reasonable code candidate, but the reusable part is only the colour/luminance/contrast math and the CSS custom-property block reader; the pair list, CSS variable names, markdown token-table parser and CLI text are Apple/Portuguese-specific, and its parser handles only hex/rgb/rgba (no hsl/oklch/named colours). Recommendation: adapt the small core into a generic contrast checker (accept `--fg`/`--bg`, scan a CSS file or HTML inline styles, or read declared token pairs), keep an MIT attribution notice, and keep node:test coverage of the math. Rewriting the ~20-line luminance formula directly is also acceptable; the MVP is far smaller than 306 lines once Apple-specific parts are dropped. [SOURCE: specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/scripts/contrast.mjs:3]",
+      "addedAtIteration": 4,
+      "sources": []
+    },
+    {
+      "id": "finding-4-4-f4-smallest-build-that-works-proposed-v1-checker-set-1-audit-cjs-declaring-its-o",
+      "text": "**F4 (smallest build that works).** Proposed v1 checker set: (1) `audit.cjs` declaring its own ~8 rules + waiver file (`rule-id` + `path`), exit 2 on findings, path exclusions for chart/diagram/md-generator assets; (2) `wiring-check.cjs` for seven wiring kinds; (3) `check-contrast.cjs` adaptive MIT core. All three are Node built-ins only, offline, each under ~200 lines. If a check needs a browser or live screen, mark it \"not checked\" in the report instead of adding Playwright/Chrome. The 57-rule detector and record.js stay out of the repo. [SOURCE: specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/detector.md:22]",
+      "addedAtIteration": 4,
+      "sources": []
+    },
+    {
+      "id": "finding-5-1-f1-mode-packet-create-skilled-skills-sk-design-sk-design-improver-with",
+      "text": "**F1 (mode packet).** Create `.skilled/skills/sk-design/sk-design-improver/` with:",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-10-f2-registration-surfaces-mode-registry-json-adds-an-entry-shaped-like-the-others",
+      "text": "**F2 (registration surfaces).** `mode-registry.json` adds an entry shaped like the others: `workflowMode: \"sk-design-improver\"`, `packetKind: \"workflow\"`, `backendKind` (existing workflow value, e.g. `template-scaffold`, or the registry-approved backend for scripted modes), `toolSurface` (Read/Write/Edit/Bash/Grep/Glob; Task forbidden; mutatesWorkspace true), `packet`/`packetSkillName: \"sk-design-improver\"`, `command: \"/design:improve\"`, narrow `aliases` (\"improve this screen\", \"audit this page\", \"design audit\", \"screen critique\", \"unslop\"), `advisorRouting.routingClass: \"metadata\"`. `hub-router.json` adds `routerSignals[\"sk-design-improver\"]` with a vocabulary class and resources `[\"sk-design-improver/SKILL.md\"]`, adds its keywords under `vocabularyClasses`, and appends it to `routerPolicy.tieBreak`; `ROUTER.md` adds an IMPROVE intent signal and resource map; `graph-metadata.json` adds only the new intent phrases (never bare `design`) and proof runs through `.skilled/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs`. [SOURCE: .skilled/skills/sk-design/mode-registry.json:167] [SOURCE: .skilled/skills/sk-design/hub-router.json:20]",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-11-f3-command-and-mirrors-add-skilled-commands-design-improve-md-same-five-part-sha",
+      "text": "**F3 (command and mirrors).** Add `.skilled/commands/design/improve.md` (same five-part shape as `board.md`: purpose, owned assets, execution targets, presentation boundary, instructions) and an entry in `command-metadata.json` (`command: \"/design:improve\"`, `ownerMode: \"sk-design-improver\"`, description, argumentHint, mutating, gate3_location, userIntent job/ownedSignals, choreography pointing at improve.md and skill `sk-design-improver`). Mirror the command to `.claude/commands/design/improve.md`, `.codex/prompts/design-improve.md`, `.pi/prompts/design-improve.md`, `.vibe/prompts/design-improve.md`; `.opencode/commands/design` is already a symlink to `.skilled/commands/design`, so no separate copy. Update the design agent path list (`.skilled/agents/design.md` and its mirrors) and version/changelog. [SOURCE: .skilled/skills/sk-design/command-metadata.json:129]",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-12-f4-checks-mode-local-checks-node-test-skilled-skills-sk-design-sk-design-improve",
+      "text": "**F4 (checks).** Mode-local checks: `node --test .skilled/skills/sk-design/sk-design-improver/scripts/tests/*.test.mjs`, audit fixture checks (including a fixture proving tracked-caps skips chart/diagram asset paths), contrast math tests, and wiring snapshot round-trip. Hub checks: parent-skill gate run with the explicit hub path, replay of both routing stages with `node .skilled/bin/compiled-route.cjs --hub sk-design` for one improve request and one out-of-domain phrase per new alias, `ci-router-vocabulary-reach.cjs` on the new phrases, and hub README verification commands. [SOURCE: .skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:1]",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-13-f5-current-evidence-is-weak-apple-design-skill-s-own-eval-runner-has-16-portugue",
+      "text": "**F5 (current evidence is weak).** apple-design-skill's own eval runner has 16 Portuguese prompt cases, three arms (none/upstream/merged), blind grading and a predeclared decision rule (merged must beat upstream and none on at least 11 of 16), but its README explicitly says it measures answers to prompts rather than real screens and does not measure triggering, and some grading (ranking, citations) is human-read. unslop-anything publishes author-run before/after examples (e.g. nine-loaves report starting at 14/24) that are code-only and state \"Nothing was rendered\". Neither shows a controlled improvement on a real screen. [SOURCE: specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:23] [SOURCE: specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/examples/opus-5.5/bakery/run1/report.md:10]",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-14-f6-proposed-small-test-that-can-fail-one-defective-real-screen-plus-one-healthy-",
+      "text": "**F6 (proposed small test that can fail).** One defective real screen plus one healthy control screen, snapshots frozen before the run. Run sk-design-improver's audit+fix path and a baseline without the mode. Pass requires all of:",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-7-changelog-v1-0-0-0-md-manual-testing-playbook",
+      "text": "`changelog/v1.0.0.0.md`, `manual-testing-playbook/`",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-4-readme-md-overview-quick-start-checks",
+      "text": "`README.md` (overview, quick start, checks)",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-5-references-tells-md-report-md-treatment-md-review-lenses-md-code-audit-md-web-ad",
+      "text": "`references/`: `tells.md`, `report.md`, `treatment.md`, `review-lenses.md`, `code-audit.md` (web-adapted, MIT-attributed prose)",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-3-router-md-stage-two-machine-router-intent-signals-resource-map",
+      "text": "`ROUTER.md` (stage-two machine router + intent signals/resource map)",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-6-scripts-audit-cjs-wiring-check-cjs-check-contrast-cjs-tests-readme-md",
+      "text": "`scripts/`: `audit.cjs`, `wiring-check.cjs`, `check-contrast.cjs`, `tests/`, `README.md`",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-2-skill-md-frontmatter-name-description-allowed-tools-read-write-edit-bash-grep-gl",
+      "text": "`SKILL.md` (frontmatter: name, description, `allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]`, version `1.0.0.0`, `metadata.packetKind: workflow`; body: when to use, routing, audit/fix workflow, severity/report format, rules)",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-16-blind-judgment-a-fresh-context-reviewer-who-did-not-write-the-edits-sees-before-",
+      "text": "blind judgment: a fresh-context reviewer who did not write the edits sees before/after screenshots plus a one-line product description, identifies which came after, and names at least two improvements tied to criteria (tie, wrong pick, or no named criteria = fail);",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-17-control-the-healthy-screen-is-reported-healthy-with-zero-invented-findings-and-r",
+      "text": "control: the healthy screen is reported healthy with zero invented findings and receives no changes (any edit or invented finding = fail).",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-15-deterministic-checks-audit-findings-on-the-defective-screen-drop-to-zero-critica",
+      "text": "deterministic checks: audit findings on the defective screen drop to zero Critical + zero new findings introduced; `check-contrast` passes every text pair; `wiring-check` reports zero missing links/fields/handlers/testids/ids/routes/files; diff touches only the screen's own files and keeps brand tokens unless an Ask-first change is listed;",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-9-hub-mode-tables-skill-md-readme-md-the-four-modes-description-json-and-leaf-mani",
+      "text": "Hub mode tables (`SKILL.md`, `README.md` \"The Four Modes\"), `description.json`, and `leaf-manifest.json` (regenerated) must name the new mode. [SOURCE: .skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:2]",
+      "addedAtIteration": 5,
+      "sources": []
+    },
+    {
+      "id": "finding-5-8-no-assets-or-design-md-needed-the-mode-emits-reports-and-edits-not-its-own-visua",
+      "text": "No `assets/` or `DESIGN.md` needed: the mode emits reports and edits, not its own visual artifact.",
+      "addedAtIteration": 5,
+      "sources": []
+    }
+  ],
+  "ruledOutDirections": [],
+  "sourceReadIndex": [],
+  "confirmedClaims": [
+    {
+      "findingId": "f-iter001-001",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:510-512",
+        ".skilled/skills/sk-design/SKILL.md:29-29"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "iteration": 1,
+      "refs": [
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/002-retire-fundamentals/implementation-summary.md:57-57",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37-38"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "iteration": 1,
+      "refs": [
+        ".skilled/agents/design.md:24-24"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279-279",
+        ".skilled/skills/sk-design/SKILL.md:29-29"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/LICENSE:1-3",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/tells.md:3-3"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:30-30"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:8-8",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/SKILL.md:151-151"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/LICENSE:1-3"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-001",
+      "iteration": 3,
+      "refs": [
+        ".skilled/skills/sk-design/shared/scripts/README.md:15-15"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "iteration": 3,
+      "refs": [
+        ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:30-30"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "iteration": 3,
+      "refs": [
+        ".skilled/skills/sk-design/sk-design-chart/references/design-md-theming.md:24-24",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:32-32"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "iteration": 3,
+      "refs": [
+        ".skilled/skills/sk-design/sk-design-diagram/SKILL.md:89-89",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/src/test/page-tells.test.ts:21-21"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-001",
+      "iteration": 4,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/detector.md:5-5"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "iteration": 4,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/record.js:5-6"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-003",
+      "iteration": 4,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/scripts/contrast.mjs:25-25",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/scripts/contrast.mjs:3-3"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-004",
+      "iteration": 4,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/detector.md:22-22"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-001",
+      "iteration": 5,
+      "refs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:2-7"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-002",
+      "iteration": 5,
+      "refs": [
+        ".skilled/skills/sk-design/hub-router.json:20-20",
+        ".skilled/skills/sk-design/mode-registry.json:167-167"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-003",
+      "iteration": 5,
+      "refs": [
+        ".skilled/skills/sk-design/command-metadata.json:129-129"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-004",
+      "iteration": 5,
+      "refs": [
+        ".skilled/skills/sk-design/SKILL.md:45-45"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-005",
+      "iteration": 5,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:23-23",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:27-27",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/examples/opus-5.5/bakery/run1/report.md:10-10"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-006",
+      "iteration": 5,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:38-38"
+      ],
+      "trustTier": "weak"
+    }
+  ],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "evidenceIntegrity": {
+    "citations": [],
+    "findings": [
+      {
+        "findingId": "f-iter001-001",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-002",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-003",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-004",
+        "iteration": 1,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-001",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-002",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-003",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-004",
+        "iteration": 2,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-001",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-002",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-003",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-004",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-001",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-002",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-003",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-004",
+        "iteration": 4,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-001",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-002",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-003",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-004",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-005",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-006",
+        "iteration": 5,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  },
+  "metrics": {
+    "iterationsCompleted": 5,
+    "openQuestions": 0,
+    "resolvedQuestions": 5,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 33,
+    "sourceFindings": 33,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.74,
+    "coverageBySources": {},
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Users/michelkerkmeester/MEGA/Development/Skilled/specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/research/lineages/deepseek-flash-free/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

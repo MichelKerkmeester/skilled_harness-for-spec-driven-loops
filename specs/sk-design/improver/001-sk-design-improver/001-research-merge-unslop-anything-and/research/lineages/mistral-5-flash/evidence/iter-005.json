@@ -1,0 +1,157 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 5,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "fc1c5235a445e1e282ae4a176d48c0292867f2373401ff50fc48cf1c7ca2f087",
+      "qualified_digest": "sha256:fc1c5235a445e1e282ae4a176d48c0292867f2373401ff50fc48cf1c7ca2f087",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "f38de861a308394e186d8121c3518f43efb2773579cbe6718702240836dc859d"
+    },
+    "files": {
+      "narrative": "140e16e73da025bd9c9410023384a545355ae81225e56c986d930b18212375e2",
+      "delta": "06b1e03391d3251c83a5394a9fc3e4f4e4867d5d84f44ad855751a8baf92de32"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "140e16e73da025bd9c9410023384a545355ae81225e56c986d930b18212375e2",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "06b1e03391d3251c83a5394a9fc3e4f4e4867d5d84f44ad855751a8baf92de32",
+      "evidenceDigests": [
+        "140e16e73da025bd9c9410023384a545355ae81225e56c986d930b18212375e2",
+        "06b1e03391d3251c83a5394a9fc3e4f4e4867d5d84f44ad855751a8baf92de32"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter005-001",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/examples/quizhub/README.md:9-9",
+      "excerptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter005-001",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/examples/quizhub/README.md:11-11",
+      "excerptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter005-002",
+      "ref": ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:58-60",
+      "excerptSha256": "dc633c9f48c2931522dbfc939c3c3af4fe974b0ba761a865a717d5fd3769b8f6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-002",
+      "ref": ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:120-121",
+      "excerptSha256": "1793e36ac5dd7b253d2c2642ef1195b2623d7ce738674b73799ce380abe0e0b5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-003",
+      "ref": "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:145-145",
+      "excerptSha256": "1ecf989eb5c89f59c0030ee6ff0e3af2c3a7c90a4879af68f8bfbdccfb7c6d4d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-003",
+      "ref": "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:160-160",
+      "excerptSha256": "095a8afdc0b922fc196bbc8ebb976fd7a68bb095b411910e13b620998dcc27b5",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter005-004",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:13-13",
+      "excerptSha256": "4da4d9147e66b814c5f17edf7a49e75b204a06c69a2d6207469ba29843325fcd",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-005",
+      "ref": ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:122-124",
+      "excerptSha256": "88ec06b167de7a31995966ee806b0c60adfe4ff5b028867cb7d038527865a157",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter005-006",
+      "ref": "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:145-145",
+      "excerptSha256": "1ecf989eb5c89f59c0030ee6ff0e3af2c3a7c90a4879af68f8bfbdccfb7c6d4d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-007",
+      "ref": ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:60-62",
+      "excerptSha256": "29ed20d6714715489968b7f89ab455544d94490349b878194558421dfad605a8",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-008",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:13-13",
+      "excerptSha256": "4da4d9147e66b814c5f17edf7a49e75b204a06c69a2d6207469ba29843325fcd",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter005-001",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-002",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-003",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-004",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-005",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-006",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-007",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-008",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

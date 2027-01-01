@@ -1,0 +1,162 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 3,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "bf51743c5b2d94475251e7edca70555109df2412a75f51c56fb6532318af012d",
+      "qualified_digest": "sha256:bf51743c5b2d94475251e7edca70555109df2412a75f51c56fb6532318af012d",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "21940a975fda83ff5e93aa324213c3a93ce2130f8d0e80762f766e905cf2bea9"
+    },
+    "files": {
+      "narrative": "d0c41d62326e19b1fa9d37501b7ed3c119ad5be53d2327582d5640a3d7950952",
+      "delta": "632952268661fc07e8759ed1641fcd4d8b8a72e17d0e900ee3ab0bbf78fe6546"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "d0c41d62326e19b1fa9d37501b7ed3c119ad5be53d2327582d5640a3d7950952",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "632952268661fc07e8759ed1641fcd4d8b8a72e17d0e900ee3ab0bbf78fe6546",
+      "evidenceDigests": [
+        "d0c41d62326e19b1fa9d37501b7ed3c119ad5be53d2327582d5640a3d7950952",
+        "632952268661fc07e8759ed1641fcd4d8b8a72e17d0e900ee3ab0bbf78fe6546"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter003-001",
+      "ref": ".skilled/skills/sk-design/shared/scripts/README.md:14-16",
+      "excerptSha256": "9bfd324bdb9525fdc921575d9aaf9634bf85aa48dbeaaafd54086e8c889e115c",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "ref": ".skilled/skills/sk-design/hub-router.json:routerPolicy",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:26-27",
+      "excerptSha256": "5a0967e97499669b29de24a68ea7275a06192796707a5bd48b52d4f4326fcd58",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:40-40",
+      "excerptSha256": "a661c651239a2e7e016e707f6626fe943b2655b9705cdd92e49e7d68d4f66bc3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9985",
+      "excerptSha256": "fb87b51336bfb82d2aa2602aa8827d967c3ab7a99c0917786d93afd1ddd74c0c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "ref": ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112-112",
+      "excerptSha256": "e30c62816f02525282442e674c3628f6f041996143e4ab99e30f5275927c7a52",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/SKILL.md:38-38",
+      "excerptSha256": "43afd41ef055e4494ccd9d39d31344dca8b1f90a3b7108f4115ff58c2df5f4e3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/SKILL.md:44-44",
+      "excerptSha256": "d30415b8fa09130f759f670e52d644e57faa957bb3fea0a68cbd48ece0e9993a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-006",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/SKILL.md:29-29",
+      "excerptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-007",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js:7797-7798",
+      "excerptSha256": "2ba2bec3bca0e4c1059340139df21c56769ce0de9b5af161677f26cfd2106973",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-007",
+      "ref": ".skilled/skills/sk-design/sk-design-chart/assets/templates/bar-list.html:82-82",
+      "excerptSha256": "8fde7ebca10901a3cdacefe02b0a5d8344245d9cff3512ffa315e5c100b3e98a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-008",
+      "ref": ".skilled/skills/sk-design/shared/scripts/README.md:14-16",
+      "excerptSha256": "9bfd324bdb9525fdc921575d9aaf9634bf85aa48dbeaaafd54086e8c889e115c",
+      "status": "quote_not_found"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter003-001",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-006",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-007",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-008",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

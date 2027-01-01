@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-design/improver/001-sk-design-improver/003-two-screen-test",
+  "description": "Phase 3: two-screen-test",
+  "keywords": [
+    "phase",
+    "two-screen-test"
+  ],
+  "lastUpdated": "2027-01-01T11:19:30.920Z",
+  "specId": "003",
+  "folderSlug": "two-screen-test",
+  "parentChain": [
+    "sk-design",
+    "improver",
+    "001-sk-design-improver"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

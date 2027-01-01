@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/improver/001-sk-design-improver/004-improve-and-retest",
+  "spec_folder": "sk-design/improver/001-sk-design-improver/004-improve-and-retest",
+  "parent_id": "sk-design/improver/001-sk-design-improver",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "improve and retest",
+      "phase 4 improve and retest",
+      "improve and retest plan",
+      "improve and retest tasks",
+      "004-improve-and-retest operator decisions",
+      "improve and retest implementation summary"
+    ],
+    "key_topics": [
+      "improve",
+      "retest",
+      "phase",
+      "plan",
+      "tasks",
+      "004-improve-and-retest",
+      "operator",
+      "decisions",
+      "implementation",
+      "summary",
+      "first",
+      "test"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "evidence/contract-about.md",
+      "evidence/r3-about1-report.md",
+      "evidence/r3-about2-report.md",
+      "evidence/r3-about3-report.md",
+      "evidence/contract-about-2.md",
+      "evidence/r4-about1-report.md",
+      "evidence/r4-about2-report.md",
+      "evidence/r4-about3-report.md",
+      "evidence/contract.md"
+    ],
+    "entities": [],
+    "causal_summary": "The first test failed points 1 and 4",
+    "created_at": "2027-01-01T14:36:03Z",
+    "last_save_at": "2027-01-01T16:53:15.921Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a8b76d01a479198704dc0312d927b6d8863c1c935113e8957965175a3547c847",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "09d09556f4e80aec23daada2bbec45b759832e0fe4f1b8ff65629679c77dd4ee",
+      "plan.md": "c901bf4307c2b53483f9baa8785add7e9911b284136f76375d0e8f2c1e93346c",
+      "tasks.md": "7b95fcb98989f3627d4ef97cf71f5f2c3c89732dfb05d7f01aaa170d2d4d1761",
+      "decision-record.md": "28e38c71b90f397d1e57db5f6cc10775e98ad7746c4d0e1f72273883f6e9eb8c",
+      "implementation-summary.md": "7906550065f50c8a0bc5bee523bcf0fe937eebc4f12fd019db1ba20b52a9f915"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

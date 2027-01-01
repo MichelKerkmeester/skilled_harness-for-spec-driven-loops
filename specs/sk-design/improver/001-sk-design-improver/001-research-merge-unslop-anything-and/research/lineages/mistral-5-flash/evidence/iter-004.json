@@ -1,0 +1,190 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 4,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "e6850c1f753f77c38feec1bcee38dbe3847953ed94c7b8c20f8b28f0c2cae51a",
+      "qualified_digest": "sha256:e6850c1f753f77c38feec1bcee38dbe3847953ed94c7b8c20f8b28f0c2cae51a",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "7bc2da25a8aa5540715c81ed87507646aaa1d0e94c3b778ab92b982d360dbf29"
+    },
+    "files": {
+      "narrative": "58d28b0a6a6a15b74490c408dca33e2653340dc671b5871b81052bc6e5e3e8fe",
+      "delta": "02e65d38cd6fa90cdcd18a87bfcf79d72b3fbf6e88f03758f095e2ef78b4b8fb"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "58d28b0a6a6a15b74490c408dca33e2653340dc671b5871b81052bc6e5e3e8fe",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "02e65d38cd6fa90cdcd18a87bfcf79d72b3fbf6e88f03758f095e2ef78b4b8fb",
+      "evidenceDigests": [
+        "58d28b0a6a6a15b74490c408dca33e2653340dc671b5871b81052bc6e5e3e8fe",
+        "02e65d38cd6fa90cdcd18a87bfcf79d72b3fbf6e88f03758f095e2ef78b4b8fb"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter004-001",
+      "ref": "wc -c over external scripts",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter004-001",
+      "ref": "wc -l over sk-design scripts",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js:9984-9984",
+      "excerptSha256": "2d625bb8f3c62af26f254f7cbffa74f8cb3a654dda478d43fc2f5325746dcfac",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/detector.md:5-5",
+      "excerptSha256": "53bd2043492232ecb1c86bc5365e00a6a5e129c0ddad6a92d6270c1936ccf8c8",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-003",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/README.md:48-48",
+      "excerptSha256": "87d28583caba6bc7f78fa644c994bac92687db0482d66e6803e7a0ff97924106",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-004",
+      "ref": ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112-112",
+      "excerptSha256": "e30c62816f02525282442e674c3628f6f041996143e4ab99e30f5275927c7a52",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-004",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js:9985-9985",
+      "excerptSha256": "2b7be8ba06e3e344105ae5d1601664884f789ae9ce56a4aea1de6342d0f6e721",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-005",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/scripts/contrast.mjs:13-13",
+      "excerptSha256": "1b880d410a7890882a1bdf4782cc0b0d7504b3955c2b3382312a1e750371cdff",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-005",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/SKILL.md:44-44",
+      "excerptSha256": "d30415b8fa09130f759f670e52d644e57faa957bb3fea0a68cbd48ece0e9993a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-006",
+      "ref": ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:55-55",
+      "excerptSha256": "31176ab952d52c26bef82eb54afe7485daf3ed4939d0a80fe3b767f0e5ad3f4c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-006",
+      "ref": ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:16-16",
+      "excerptSha256": "24b55e746d265b0d7287e277894a7da76a03cb4652589536efb0916d2a46c515",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-007",
+      "ref": ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:72-72",
+      "excerptSha256": "9efe55e0df6c05dc28758f36fe054f1f6670ced01fe2824d1f57cee4e00e7935",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-007",
+      "ref": ".skilled/skills/sk-design/command-metadata.json:19-20",
+      "excerptSha256": "3c48b402e7667f9e2fb326bbfbc1bfbdc877b30b4ed56cc4370a85fea23ad7a6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-008",
+      "ref": ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-46",
+      "excerptSha256": "67171f1f55d34a39f19ba8e0ff3d4f127e67d4984b16f4e8cff6d6f8061f8647",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-008",
+      "ref": ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:93-93",
+      "excerptSha256": "f402e5c8d07993a402edb1e397dd50d5da0e8db370881bfdf59822866d187fd8",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-009",
+      "ref": ".skilled/skills/sk-design/command-metadata.json:19-20",
+      "excerptSha256": "3c48b402e7667f9e2fb326bbfbc1bfbdc877b30b4ed56cc4370a85fea23ad7a6",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter004-001",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-003",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-004",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-005",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-006",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-007",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-008",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-009",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

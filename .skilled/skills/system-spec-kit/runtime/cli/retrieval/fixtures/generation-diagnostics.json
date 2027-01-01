@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 30,
-    "missing-frontmatter": 6496,
-    "ok": 22961,
+    "missing-frontmatter": 6523,
+    "ok": 22996,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31061,
+  "documentsScanned": 31123,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "3213c86c3cff24403f38cd42313236fa77224242d6eba5457a7e5cef5197968c",
+  "manifestHash": "ec655cd288250cd2a39ab0375d9c9d95a79353c4a02fb80e3cd46db4f0e0701d",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50603,
+      "ok": 50659,
       "prose-sentence": 24,
       "single-token": 158,
       "stop-word-only": 1,
@@ -2295,6 +2295,30 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/frontend-web.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/improve-screen.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/mobile-android.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/mobile-react-native.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/mobile-swift.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -32706,6 +32730,144 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/003-two-screen-test/evidence/judge1.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/003-two-screen-test/evidence/judge2.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/003-two-screen-test/evidence/judge3.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/003-two-screen-test/evidence/judge4.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/003-two-screen-test/evidence/judge5.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/003-two-screen-test/evidence/judge6.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/003-two-screen-test/evidence/measurements.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/contract-about-2.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/contract-about.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/contract.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/judge1.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/judge2.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/judge3.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/r3-about1-report.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/r3-about2-report.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/r3-about3-report.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/r4-about1-report.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/r4-about2-report.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/r4-about3-report.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/report-about-mode.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/report-shortcuts-code.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/report-shortcuts-mode-run-1.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/evidence/report-shortcuts-mode-run-2.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
       "path": "specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/reviews/generator.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -55627,6 +55789,54 @@
     },
     {
       "path": "specs/sk-design/hub-and-global/z_archive",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/002-build-improver-mode/research/taste-repos",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/002-build-improver-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/003-two-screen-test/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/004-improve-and-retest/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/005-move-into-frontend/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/001-sk-design-improver/006-project-code-hubs/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/improver/z_archive",
       "reason": "excluded directory"
     },
     {

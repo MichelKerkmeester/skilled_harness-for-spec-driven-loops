@@ -1,0 +1,19 @@
+{
+  "level": "sub-track",
+  "specFolder": "sk-design/improver",
+  "description": "The planned sk-design-improver mode of sk-design: research and build work on finding and repairing weak interface design.",
+  "keywords": [
+    "sk-design-improver",
+    "design-improvement",
+    "design-review",
+    "anti-slop"
+  ],
+  "lastUpdated": "2027-01-01T11:01:29.566Z",
+  "specId": "sk-design/improver",
+  "folderSlug": "improver",
+  "parentChain": [
+    "sk-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

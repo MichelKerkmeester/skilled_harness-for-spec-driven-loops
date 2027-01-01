@@ -1,0 +1,11 @@
+PREFER: B
+
+I compared each picture of A next to the same picture of B, region by region. I see one visible difference, present in three of the four pictures. I claim no other difference.
+
+Difference 1: vertical position of the empty state in the "Who you meet with" card. Visible in 1-window.png, 3-middle-enlarged.png and 4-page.png. In A, the line "No people in these meetings yet." and the "Open People" button sit low in the card, roughly vertically centered, with a large empty gap between the card title and the message. In B, the same text and button sit directly under the title, and the empty space collects at the bottom of the card. Text size, weight and color of these elements are identical in both. Criteria touched: reading order and space use. Every other card on the page starts its content directly under its title (the stats row, the Daily activity chart, Dictation streaks, Dictations by app, Meetings by type, Achievements), so B keeps one consistent top-down scan pattern and A breaks it in this one card. The gap in A visibly detaches the message from its title. B also places the empty state where a populated list of people would begin, so the content would not jump when data arrives, while A's centered block would have to move up.
+
+Picture 2-top-enlarged.png: no visible difference. The top bar, the Overview title and date, the four buttons, the headline, the subline, the Fold button, the chart line, the value labels, the axis labels and the week ranges match in size, weight, position and color.
+
+Picture 4-page.png, lower half: no visible difference. Dictation streaks, Dictations by app, Meetings by type, Achievements, Most-used words, All time, Curiosities and the sidebar match in both versions.
+
+Reason for the choice: the difference is small, but B wins on reading order and on consistency with the rest of the page, and it avoids a layout shift when the card fills with people. The honest counterpoint is space use: A distributes the whitespace evenly above and below the message, so its empty card looks more balanced on its own, while B leaves a visible void at the bottom of the card. I judge the consistent top-aligned scan pattern and the stable populated state to matter more on a scanning dashboard than the balanced empty card, so I prefer B.

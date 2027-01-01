@@ -1,0 +1,23 @@
+{
+  "executors": [
+    {
+      "kind": "cli-opencode",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "reasoningEffort": "high",
+      "label": "deepseek-flash-free",
+      "iterations": 5
+    },
+    {
+      "kind": "cli-mistral-vibe",
+      "model": "mistral-5-flash",
+      "label": "mistral-5-flash",
+      "iterations": 5
+    }
+  ],
+  "concurrency": 2,
+  "contextBudget": {
+    "compactAtTokens": 160000,
+    "toolOutputBytes": 16000,
+    "skipProjectContext": null
+  }
+}

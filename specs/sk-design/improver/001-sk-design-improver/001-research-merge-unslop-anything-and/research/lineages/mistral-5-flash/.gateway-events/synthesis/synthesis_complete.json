@@ -1,0 +1,1 @@
+{"stem":"deep_research.synthesis_complete","scope":{"runId":"fanout-mistral-5-flash-1798801325117-hrt8aq","lineageId":"fanout-mistral-5-flash-1798801325117-hrt8aq"},"data":{"totalIterations":5,"answeredCount":6,"totalQuestions":6,"stopReason":"maxIterationsReached","writes":{"completed":[],"uncertain":[]}}}

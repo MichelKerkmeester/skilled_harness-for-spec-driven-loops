@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/improver/001-sk-design-improver/005-move-into-frontend",
+  "spec_folder": "sk-design/improver/001-sk-design-improver/005-move-into-frontend",
+  "parent_id": "sk-design/improver/001-sk-design-improver",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "move into frontend",
+      "phase 5 move into frontend",
+      "move into frontend plan",
+      "move into frontend tasks",
+      "move into frontend implementation summary"
+    ],
+    "key_topics": [
+      "move",
+      "frontend",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "separate",
+      "mode",
+      "sk-design-improver",
+      "failed",
+      "about"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-code/sk-code-frontend/ROUTER.md",
+      ".skilled/skills/sk-code/ROUTER.md",
+      ".skilled/skills/sk-code/hub-router.json",
+      ".skilled/skills/sk-code/sk-code-frontend/SKILL.md",
+      ".skilled/skills/sk-code/SKILL.md",
+      ".skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/manual-testing-playbook.md",
+      ".skilled/bin/compiled-route.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "The separate mode sk-design-improver failed both About retests",
+    "created_at": "2027-01-01T16:05:02Z",
+    "last_save_at": "2027-01-01T16:53:07.128Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9ef27f9682857a78f297bf72306fe0603cbd18ddee574a5d47c2c3a13207e6b2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3c4cfb1ef8bf9f868d4f2bfd22861c3ee2b839056c64ce72ef8dc84a923959b2",
+      "plan.md": "631770e9300c9d8dd2d2566858467e8278ef631f74328458e38e534c05ef4b6f",
+      "tasks.md": "fe0714ffc6442ee3a62df977dd60b2686e186b37a713343ea3b66f02de23b890",
+      "implementation-summary.md": "4c6d3a755e615a938df593d18b6b6f0b309764d46a2db0bf21487bc00d53a7ab"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

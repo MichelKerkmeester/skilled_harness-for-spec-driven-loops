@@ -1,0 +1,23 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/improver/001-sk-design-improver/005-move-into-frontend",
+  "description": "Phase 5: move-into-frontend",
+  "keywords": [
+    "phase",
+    "move-into-frontend"
+  ],
+  "lastUpdated": "2027-01-01T16:53:07.128Z",
+  "specId": "005",
+  "folderSlug": "move-into-frontend",
+  "parentChain": [
+    "sk-design",
+    "improver",
+    "001-sk-design-improver"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "01-01-27_17-27__phase-5-is-written-and-sits-uncommitted-in-the.md",
+    "01-01-27_17-50__phase-5-is-committed-on-branch-worktrees-833-sk.md",
+    "01-01-27_17-53__phase-5-is-committed-on-branch-worktrees-833-sk.md"
+  ]
+}

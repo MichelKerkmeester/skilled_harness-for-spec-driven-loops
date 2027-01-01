@@ -1,0 +1,51 @@
+{
+  "run_id": "1798801325117-hrt8aq",
+  "loop_type": "research",
+  "spec_folder": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and",
+  "base_artifact_dir": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/research",
+  "total_cli_lineages": 2,
+  "orphaned_lineages": [],
+  "total": 2,
+  "succeeded": 2,
+  "failed": 0,
+  "all_failed": false,
+  "completed_with_containment_advisory": 0,
+  "concurrency": {
+    "configured": 2,
+    "observed_peak": 2,
+    "mean_in_flight": 2
+  },
+  "preempted": 0,
+  "gauges": {
+    "lag": 0,
+    "pending": 0,
+    "failed": 0
+  },
+  "failure_classes": {
+    "timeout": 0,
+    "exit": 0,
+    "salvage_miss": 0,
+    "artifact_miss": 0,
+    "projection_refusal": 0,
+    "unattributed_state_log": 0,
+    "needs_input": 0,
+    "quota": 0,
+    "rate_limit": 0
+  },
+  "lineages": [
+    {
+      "label": "deepseek-flash-free",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "mistral-5-flash",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    }
+  ]
+}

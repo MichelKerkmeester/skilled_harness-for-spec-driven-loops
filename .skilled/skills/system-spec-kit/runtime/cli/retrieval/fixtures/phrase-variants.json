@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3213c86c3cff24403f38cd42313236fa77224242d6eba5457a7e5cef5197968c",
+  "manifestHash": "ec655cd288250cd2a39ab0375d9c9d95a79353c4a02fb80e3cd46db4f0e0701d",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -478,6 +478,9 @@
     ],
     "002 automation reality supplemental research resource map": [
       "002-automation-reality-supplemental-research resource map"
+    ],
+    "002 build improver mode operator decisions": [
+      "002-build-improver-mode operator decisions"
     ],
     "002 causal graph channel routing changelog index": [
       "002-causal-graph-channel-routing changelog index"
@@ -1299,6 +1302,9 @@
     ],
     "004 implementation summary": [
       "004 implementation summary"
+    ],
+    "004 improve and retest operator decisions": [
+      "004-improve-and-retest operator decisions"
     ],
     "004 inline answer review": [
       "004-inline-answer review"
@@ -13242,6 +13248,12 @@
     "and or filter stacking": [
       "and or filter stacking"
     ],
+    "android design fix": [
+      "android design fix"
+    ],
+    "android screen looks generic": [
+      "android screen looks generic"
+    ],
     "angle driven review": [
       "angle driven review"
     ],
@@ -20232,6 +20244,18 @@
     ],
     "build freshness record tasks": [
       "build freshness record tasks"
+    ],
+    "build improver mode": [
+      "build improver mode"
+    ],
+    "build improver mode implementation summary": [
+      "build improver mode implementation summary"
+    ],
+    "build improver mode plan": [
+      "build improver mode plan"
+    ],
+    "build improver mode tasks": [
+      "build improver mode tasks"
     ],
     "build many questions": [
       "build many questions"
@@ -45259,6 +45283,9 @@
     "design slop test": [
       "design slop test"
     ],
+    "design smells to check on a screen": [
+      "design smells to check on a screen"
+    ],
     "design system build loop": [
       "design system build loop"
     ],
@@ -53231,6 +53258,9 @@
     "explore subagent haiku": [
       "explore subagent haiku"
     ],
+    "expo screen looks generic": [
+      "expo screen looks generic"
+    ],
     "export between cd and git": [
       "export between cd and git"
     ],
@@ -58464,6 +58494,9 @@
     "frontend disconnect logging": [
       "frontend disconnect logging"
     ],
+    "frontend improve screen and mobile review intents": [
+      "frontend improve screen and mobile review intents"
+    ],
     "frontend load rule": [
       "frontend load rule"
     ],
@@ -60127,6 +60160,9 @@
     ],
     "generic description": [
       "generic description"
+    ],
+    "generic design signs": [
+      "generic design signs"
     ],
     "generic loop degeneration monitor": [
       "generic loop degeneration monitor"
@@ -65637,6 +65673,9 @@
     "how to contribute guide": [
       "how to contribute guide"
     ],
+    "how to improve a screen that already exists": [
+      "how to improve a screen that already exists"
+    ],
     "html dialog and popover behavior": [
       "html dialog and popover behavior"
     ],
@@ -66840,6 +66879,21 @@
     "impression signal capture": [
       "impression signal capture"
     ],
+    "improve an existing screen": [
+      "improve an existing screen"
+    ],
+    "improve and retest": [
+      "improve and retest"
+    ],
+    "improve and retest implementation summary": [
+      "improve and retest implementation summary"
+    ],
+    "improve and retest plan": [
+      "improve and retest plan"
+    ],
+    "improve and retest tasks": [
+      "improve and retest tasks"
+    ],
     "improve code quality subskill": [
       "improve code-quality subskill"
     ],
@@ -67938,6 +67992,9 @@
     "invocation pattern column": [
       "invocation pattern column"
     ],
+    "ios screen looks generic": [
+      "ios screen looks generic"
+    ],
     "ipc bridge handshake exclusive lease": [
       "ipc bridge handshake exclusive lease"
     ],
@@ -68300,6 +68357,9 @@
     ],
     "jetbrains mono nerd font default": [
       "jetbrains mono nerd font default"
+    ],
+    "jetpack compose screen review": [
+      "jetpack compose screen review"
     ],
     "jina code activation": [
       "jina-code activation"
@@ -79477,6 +79537,9 @@
     "merge tasks and checklist": [
       "merge tasks and checklist"
     ],
+    "merge unslop anything and apple design skill": [
+      "merge unslop-anything and apple-design-skill"
+    ],
     "merged compat lacks thinkingformat": [
       "merged compat lacks thinkingFormat"
     ],
@@ -81584,6 +81647,18 @@
     "move goal opencode command into opencode only": [
       "move goal opencode command into opencode only"
     ],
+    "move into frontend": [
+      "move into frontend"
+    ],
+    "move into frontend implementation summary": [
+      "move into frontend implementation summary"
+    ],
+    "move into frontend plan": [
+      "move into frontend plan"
+    ],
+    "move into frontend tasks": [
+      "move into frontend tasks"
+    ],
     "move is not behavior change": [
       "move is not behavior change"
     ],
@@ -82117,6 +82192,9 @@
     ],
     "native first shim": [
       "native first shim"
+    ],
+    "native fit in react native": [
+      "native fit in react native"
     ],
     "native goal tools": [
       "native goal tools"
@@ -86512,6 +86590,9 @@
     "orchestrator versus test subject": [
       "orchestrator versus test subject"
     ],
+    "order of work for a screen improvement": [
+      "order of work for a screen improvement"
+    ],
     "order processing flow example": [
       "order processing flow example"
     ],
@@ -90298,6 +90379,9 @@
     "phase 1 research": [
       "phase 1 research"
     ],
+    "phase 1 research merge unslop anything": [
+      "phase 1 research merge unslop anything"
+    ],
     "phase 1 research pi bolt terminal design": [
       "phase 1 research pi bolt terminal design"
     ],
@@ -91543,6 +91627,9 @@
     "phase 2 budget check": [
       "phase 2 budget check"
     ],
+    "phase 2 build improver mode": [
+      "phase 2 build improver mode"
+    ],
     "phase 2 builtin runner": [
       "phase 2 builtin runner"
     ],
@@ -92656,6 +92743,9 @@
     "phase 3 trigger and job hygiene tasks": [
       "phase 3 trigger and job hygiene tasks"
     ],
+    "phase 3 two screen test": [
+      "phase 3 two screen test"
+    ],
     "phase 3 unread version fields": [
       "phase 3 unread version fields"
     ],
@@ -92940,6 +93030,9 @@
     ],
     "phase 4 hub router merge": [
       "phase 4 hub router merge"
+    ],
+    "phase 4 improve and retest": [
+      "phase 4 improve and retest"
     ],
     "phase 4 inline answer": [
       "phase 4 inline answer"
@@ -93331,6 +93424,9 @@
     "phase 5 memory": [
       "phase 5 memory"
     ],
+    "phase 5 move into frontend": [
+      "phase 5 move into frontend"
+    ],
     "phase 5 open ends": [
       "phase 5 open ends"
     ],
@@ -93711,6 +93807,9 @@
     ],
     "phase 6 plan": [
       "phase 6 plan"
+    ],
+    "phase 6 project code hubs": [
+      "phase 6 project code hubs"
     ],
     "phase 6 prose docs and changelogs": [
       "phase 6 prose docs and changelogs"
@@ -99432,6 +99531,18 @@
     "project agnostic stack stubs": [
       "Project-Agnostic Stack Stubs"
     ],
+    "project code hubs": [
+      "project code hubs"
+    ],
+    "project code hubs implementation summary": [
+      "project code hubs implementation summary"
+    ],
+    "project code hubs plan": [
+      "project code hubs plan"
+    ],
+    "project code hubs tasks": [
+      "project code hubs tasks"
+    ],
     "project context handoff": [
       "project context handoff"
     ],
@@ -101930,6 +102041,9 @@
     ],
     "react native in canonical sk code": [
       "react native in canonical sk-code"
+    ],
+    "react native screen review": [
+      "react native screen review"
     ],
     "react to chat message": [
       "react to chat message"
@@ -108752,6 +108866,18 @@
     ],
     "research memory redundancy follow on": [
       "research memory redundancy follow on"
+    ],
+    "research merge unslop anything and": [
+      "research merge unslop anything and"
+    ],
+    "research merge unslop anything and implementation summary": [
+      "research merge unslop anything and implementation summary"
+    ],
+    "research merge unslop anything and plan": [
+      "research merge unslop anything and plan"
+    ],
+    "research merge unslop anything and tasks": [
+      "research merge unslop anything and tasks"
     ],
     "research metadata backfill": [
       "research metadata backfill"
@@ -120564,6 +120690,9 @@
     "sk code 3 12 21 0": [
       "sk-code 3.12.21.0"
     ],
+    "sk code 3 12 22 0": [
+      "sk-code 3.12.22.0"
+    ],
     "sk code 3 12 3 0": [
       "sk-code 3.12.3.0"
     ],
@@ -121246,6 +121375,9 @@
     "sk code frontend 1 3 0 0": [
       "sk-code-frontend 1.3.0.0"
     ],
+    "sk code frontend 1 4 0 0": [
+      "sk-code-frontend 1.4.0.0"
+    ],
     "sk code frontend browser hub": [
       "sk-code-frontend browser hub"
     ],
@@ -121257,6 +121389,9 @@
     ],
     "sk code frontend plan": [
       "sk code frontend plan"
+    ],
+    "sk code frontend screen review intents": [
+      "sk-code frontend screen review intents"
     ],
     "sk code frontend surface packet": [
       "sk-code-frontend surface packet"
@@ -121293,6 +121428,9 @@
     ],
     "sk code frontend v1 3 0 0": [
       "sk-code-frontend v1.3.0.0"
+    ],
+    "sk code frontend v1 4 0 0": [
+      "sk-code-frontend v1.4.0.0"
     ],
     "sk code frontend value references": [
       "sk-code-frontend value references"
@@ -122972,6 +123110,9 @@
     ],
     "sk code v3 12 21 0": [
       "sk-code v3.12.21.0"
+    ],
+    "sk code v3 12 22 0": [
+      "sk-code v3.12.22.0"
     ],
     "sk code v3 12 3 0": [
       "sk-code v3.12.3.0"
@@ -125612,6 +125753,12 @@
     ],
     "sk design hub rules": [
       "sk-design hub rules"
+    ],
+    "sk design improver phase parent spec": [
+      "sk design improver phase parent spec"
+    ],
+    "sk design improver research": [
+      "sk-design-improver research"
     ],
     "sk design lane c baseline": [
       "sk-design Lane-C baseline"
@@ -137529,6 +137676,9 @@
     "swiftpm testing helper left running": [
       "swiftpm-testing-helper left running"
     ],
+    "swiftui screen review": [
+      "swiftui screen review"
+    ],
     "swimlane architecture diagram": [
       "swimlane architecture diagram"
     ],
@@ -145589,6 +145739,18 @@
     "two routing stages": [
       "two routing stages"
     ],
+    "two screen test": [
+      "two screen test"
+    ],
+    "two screen test implementation summary": [
+      "two screen test implementation summary"
+    ],
+    "two screen test plan": [
+      "two screen test plan"
+    ],
+    "two screen test tasks": [
+      "two screen test tasks"
+    ],
     "two stage replay evidence": [
       "two stage replay evidence"
     ],
@@ -145958,6 +146120,9 @@
     ],
     "ui reference search": [
       "ui reference search"
+    ],
+    "uikit design fix": [
+      "uikit design fix"
     ],
     "ultraspeed left the picker": [
       "ultraspeed left the picker"
@@ -151024,6 +151189,9 @@
     ],
     "what is running on the server": [
       "what is running on the server"
+    ],
+    "what makes a screen look like a template": [
+      "what makes a screen look like a template"
     ],
     "what only the operator can verify": [
       "what only the operator can verify"

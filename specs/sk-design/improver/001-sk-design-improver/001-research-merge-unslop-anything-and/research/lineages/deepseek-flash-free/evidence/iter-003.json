@@ -1,0 +1,108 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 3,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "07f5f583a1ae436d07c683732095d7902c1143e4b3739a04fddf5d5e2925e1e7",
+      "qualified_digest": "sha256:07f5f583a1ae436d07c683732095d7902c1143e4b3739a04fddf5d5e2925e1e7",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "935c4aec210d0a4e3ba1139694e2e87b59af4115ddba0e1e1ef4bf63082d8bbf"
+    },
+    "files": {
+      "narrative": "1697951aa87ae008e474cbdb3fd1956b5cbf120db7d67b404a234adde5e631ad",
+      "delta": "0dd251bfe4074de55c67b103e62239cf3a1ed3be43d679460aa6ce2b960183fc"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "1697951aa87ae008e474cbdb3fd1956b5cbf120db7d67b404a234adde5e631ad",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "0dd251bfe4074de55c67b103e62239cf3a1ed3be43d679460aa6ce2b960183fc",
+      "evidenceDigests": [
+        "1697951aa87ae008e474cbdb3fd1956b5cbf120db7d67b404a234adde5e631ad",
+        "0dd251bfe4074de55c67b103e62239cf3a1ed3be43d679460aa6ce2b960183fc"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter003-001",
+      "ref": ".skilled/skills/sk-design/shared/scripts/README.md:15-15",
+      "excerptSha256": "88d534a9aa0d49df0895e355bc0a1c7d54eb0f8fcbc80f2da3638c61c7a27511",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "ref": ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:30-30",
+      "excerptSha256": "23be3f516b935e1206c6fbb7070f27761152e4ee975f30a2004c9b9ba1497602",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": ".skilled/skills/sk-design/sk-design-chart/references/design-md-theming.md:24-24",
+      "excerptSha256": "7826035612c4f458222c14c257f844bf25a07ac150e002cd5adef225c681b5ef",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:32-32",
+      "excerptSha256": "fb6a4498d8001c36483ab26f0f0a8ef0114373cddd75d1467b99875894e86bd2",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "ref": ".skilled/skills/sk-design/sk-design-diagram/SKILL.md:89-89",
+      "excerptSha256": "bcf79d57f8bd94d29fd373d25c315728e65d3f754fd1092d158e9656ee91942a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/src/test/page-tells.test.ts:21-21",
+      "excerptSha256": "935e796a64cf97891e62f6babd0be1cca1d4a590ba9976ec31bd5ebee57efed9",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "opencode-json"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter003-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false,
+    "note": "static reading of sk-design modes and unslop detector source/tests"
+  }
+}

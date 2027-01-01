@@ -1,0 +1,233 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 2,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "24128357a99a92d8aa4544b409e3cbfecf86b4865a59c98a850659acdb2af9c3",
+      "qualified_digest": "sha256:24128357a99a92d8aa4544b409e3cbfecf86b4865a59c98a850659acdb2af9c3",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "4f30bb642f0ab64b192d191babe33fcae92008a7a0d30798fb208a8eebc2168a"
+    },
+    "files": {
+      "narrative": "a9abc5814aeb7108e8d2a53ab5524b67bb036bcf20711ede7b5e9efab182b069",
+      "delta": "0d3dea7a36ef6b2079db93d67c1ed34a16aead0337b39a71ffa34b541c3052a4"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "a9abc5814aeb7108e8d2a53ab5524b67bb036bcf20711ede7b5e9efab182b069",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "0d3dea7a36ef6b2079db93d67c1ed34a16aead0337b39a71ffa34b541c3052a4",
+      "evidenceDigests": [
+        "a9abc5814aeb7108e8d2a53ab5524b67bb036bcf20711ede7b5e9efab182b069",
+        "0d3dea7a36ef6b2079db93d67c1ed34a16aead0337b39a71ffa34b541c3052a4"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter002-001",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/LICENSE:1-3",
+      "excerptSha256": "db3e1a56a1d00d5cb318777a034f3d6c9a2c7346a45a50d92873d05dcb9289a3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/LICENSE:1-3",
+      "excerptSha256": "96f854ff9676ad5b4ba0de7b39f11a433873acc62aaea99ef9af6ccef340f84c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:30-30",
+      "excerptSha256": "f15a9e8c3d64bd10b3df0efe1af8fce6a1324b089c982098f2738919bf30e066",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/references/hig/layout.md:3-3",
+      "excerptSha256": "50ffdeec29c8717802ff1c52ce7394d1aa5b98a9e1ad42f4e9203d2575986e26",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/references/hig/layout.md:8-8",
+      "excerptSha256": "b30b848da3dea5f10a07e4df666dbe227616eb8b92f65eb70da8f4ee40dfc96b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/detector.md:5-5",
+      "excerptSha256": "53bd2043492232ecb1c86bc5365e00a6a5e129c0ddad6a92d6270c1936ccf8c8",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js:7267-7269",
+      "excerptSha256": "93501b01103c4050c8d9b472998f8133cab2010b650f96e704038b69fb78f014",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/record.js:18-19",
+      "excerptSha256": "fc05eee5a82136022d40fa4e5c6b7545d11fb8c563078bcc5633fa5e66af62ae",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/tells.md:3-3",
+      "excerptSha256": "94f52c869e41dc01a5df989f74449273df95ecf4c05fa8a0819e60d0f58844a6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:3-3",
+      "excerptSha256": "c216ab09b36cf58410bcba093d31c88a4dcad37034e710df6216b3e9122ed7b1",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:3-3",
+      "excerptSha256": "a97d47792fb386ad7760221b6b37f755ec2a96abf55517d94599035cf363ab6f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:8-8",
+      "excerptSha256": "0e2b0e67c762ecb5818cbcc94e89399fffc9be50d90dbd44ca0a29e76c934b1d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:19-19",
+      "excerptSha256": "2d442af9a6f2f241688c92dda690c2f320d5d0c32f7351ded11f22da45810a12",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:7-7",
+      "excerptSha256": "f40cf332356beda7c162bda5ab458fbb488adfc18639adc1106e94a984ee6ce1",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/scripts/contrast.mjs:3-3",
+      "excerptSha256": "0095b6f06806fab17b2018562ce48c99bc4318662740379f4477f74088f31180",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/scripts/contrast.mjs:13-13",
+      "excerptSha256": "1b880d410a7890882a1bdf4782cc0b0d7504b3955c2b3382312a1e750371cdff",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:3-3",
+      "excerptSha256": "b20b96a1d9e272337e3114170c5c838862d482481ac2c07adccfee06b1390fc2",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:7-7",
+      "excerptSha256": "f8b899bd9389732d747dbda9b249f047e9e74967f859a24bf79863d6e0863503",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:13-13",
+      "excerptSha256": "4da4d9147e66b814c5f17edf7a49e75b204a06c69a2d6207469ba29843325fcd",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:32-32",
+      "excerptSha256": "7a5dc93c3d0f974230102cde5d44450b265b06c8ea468465310103ada7718987",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:34-34",
+      "excerptSha256": "512bc988cb6b8079cb45b2c7539be8509ff72b295238b11681f990d7b845c840",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/README.md:48-48",
+      "excerptSha256": "87d28583caba6bc7f78fa644c994bac92687db0482d66e6803e7a0ff97924106",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter002-001",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

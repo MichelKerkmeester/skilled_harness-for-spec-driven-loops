@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/improver/001-sk-design-improver/003-two-screen-test",
+  "spec_folder": "sk-design/improver/001-sk-design-improver/003-two-screen-test",
+  "parent_id": "sk-design/improver/001-sk-design-improver",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "two screen test",
+      "phase 3 two screen test",
+      "two screen test plan",
+      "two screen test tasks",
+      "two screen test implementation summary"
+    ],
+    "key_topics": [
+      "two",
+      "screen",
+      "test",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "mode",
+      "proven",
+      "feature",
+      "specification"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The mode is built but not proven",
+    "created_at": "2027-01-01T11:19:30Z",
+    "last_save_at": "2027-01-01T14:13:27.378Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:685661542e909c28b600fe8b12758992214cf1b5246dd78abe30495d79534017",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6be2aeda99d5430bfbe3d244496887db2e8dc4c59939238b4e3e450978032d99",
+      "plan.md": "2ebf26a397772af77d1d0c15ebd34d30137a05fdf244eeadd8e786e846e4d533",
+      "tasks.md": "de0569be6395b8fcbb41c3a2be693858b9a329228e75d8a824eae5f10ece6c00",
+      "implementation-summary.md": "436ad9c1810cb543284d8a0019c48f853f9b5aa9e2e8f3e56b2d8546be8d1b50"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

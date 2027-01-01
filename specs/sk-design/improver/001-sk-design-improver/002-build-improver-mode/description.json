@@ -1,0 +1,26 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/improver/001-sk-design-improver/002-build-improver-mode",
+  "description": "Phase 2: build-improver-mode",
+  "keywords": [
+    "phase",
+    "build-improver-mode"
+  ],
+  "lastUpdated": "2027-01-01T14:24:22.082Z",
+  "specId": "002",
+  "folderSlug": "build-improver-mode",
+  "parentChain": [
+    "sk-design",
+    "improver",
+    "001-sk-design-improver"
+  ],
+  "memorySequence": 6,
+  "memoryNameHistory": [
+    "01-01-27_13-26__scope-decided-and-four-mistral-workers-write-the.md",
+    "01-01-27_13-40__created-the-worktree-833-sk-design-improver.md",
+    "01-01-27_14-01__collected-the-last-two-worker-results-installed.md",
+    "01-01-27_14-17__closed-the-last-open-routing-gate-ran-the-sk-code.md",
+    "01-01-27_14-53__closed-the-last-open-routing-gate-ran-the-sk-code.md",
+    "01-01-27_15-24__committed-the-improver-mode-locally-as.md"
+  ]
+}

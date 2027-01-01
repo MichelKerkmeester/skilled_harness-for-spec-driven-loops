@@ -1,0 +1,136 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 5,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "fca5018b5fdd8bb33acc60b1438e2832ce9240c15bf14fb217b0f1023db20bda",
+      "qualified_digest": "sha256:fca5018b5fdd8bb33acc60b1438e2832ce9240c15bf14fb217b0f1023db20bda",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "36256b0156cd72d84e9bd0cb66ff738140469e03e4ab764f3347e8c449dece1a"
+    },
+    "files": {
+      "narrative": "67b3dba7288c624ab691b34ce0e503b2fdd31479c1e4e7226f7330af98acce6d",
+      "delta": "79453c5816432333a1366ee033a3bd5e8564580d5c24968116d9723318457359"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "67b3dba7288c624ab691b34ce0e503b2fdd31479c1e4e7226f7330af98acce6d",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "79453c5816432333a1366ee033a3bd5e8564580d5c24968116d9723318457359",
+      "evidenceDigests": [
+        "67b3dba7288c624ab691b34ce0e503b2fdd31479c1e4e7226f7330af98acce6d",
+        "79453c5816432333a1366ee033a3bd5e8564580d5c24968116d9723318457359"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter005-001",
+      "ref": ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:2-7",
+      "excerptSha256": "838340b2f7a2cc7c79e2ea6da71561fa1fbcc91ba2f1e8669a05b25d313052b7",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-002",
+      "ref": ".skilled/skills/sk-design/mode-registry.json:167-167",
+      "excerptSha256": "6a44ba99f24f3f739d73b2c336e765397555f199e74bfdd458bd0b89443dcf37",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-002",
+      "ref": ".skilled/skills/sk-design/hub-router.json:20-20",
+      "excerptSha256": "65c6397dfba907bc7710e8a4ce4630ea36c397a7294a33273014cbcf6a5c877c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-003",
+      "ref": ".skilled/skills/sk-design/command-metadata.json:129-129",
+      "excerptSha256": "4cdb58ef7477a33473d568e7a6f2ed3febba71ed71a5c45575cd294fc3d553e1",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-004",
+      "ref": ".skilled/skills/sk-design/SKILL.md:45-45",
+      "excerptSha256": "058b25e003bcb8dc96c012445239592937783150c024940662953e3dbe68be1c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-005",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:23-23",
+      "excerptSha256": "9d22299114166f200ae764605f75f9d15ab02ea53412156fc77466c4dd2cd61a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-005",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:27-27",
+      "excerptSha256": "d13a2b6e330e0dafabc7936a02ceb014b63c5f38ad775b03a21659f509a489ee",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-005",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/examples/opus-5.5/bakery/run1/report.md:10-10",
+      "excerptSha256": "7f5560264b88770ffa4b7cd30fe3e8bb4adea6b2f60bb1a38214bb8e876514b7",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter005-006",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:38-38",
+      "excerptSha256": "2ae4908191f7f1de516e9680a31ecf1e8b51b55c9948ebea6726a92360849b1d",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "opencode-json"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter005-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-006",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false,
+    "note": "static inspection of mode packets, hub metadata, command files, and external eval/example artifacts"
+  }
+}

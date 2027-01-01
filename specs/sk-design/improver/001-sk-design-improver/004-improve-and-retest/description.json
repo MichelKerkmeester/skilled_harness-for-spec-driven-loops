@@ -1,0 +1,23 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/improver/001-sk-design-improver/004-improve-and-retest",
+  "description": "Phase 4: improve-and-retest",
+  "keywords": [
+    "phase",
+    "improve-and-retest"
+  ],
+  "lastUpdated": "2027-01-01T16:03:10.675Z",
+  "specId": "004",
+  "folderSlug": "improve-and-retest",
+  "parentChain": [
+    "sk-design",
+    "improver",
+    "001-sk-design-improver"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "01-01-27_16-24__five-workflow-changes-committed-as-d6b23b40a69-on.md",
+    "01-01-27_17-02__both-about-retests-failed-three-of-three-runs.md",
+    "01-01-27_17-03__improve-and-retest-of-the-sk-design-improver-both.md"
+  ]
+}

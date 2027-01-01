@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-design/improver/001-sk-design-improver/006-project-code-hubs",
+  "description": "Phase 6: project-code-hubs",
+  "keywords": [
+    "phase",
+    "project-code-hubs"
+  ],
+  "lastUpdated": "2027-01-01T16:05:04.911Z",
+  "specId": "006",
+  "folderSlug": "project-code-hubs",
+  "parentChain": [
+    "sk-design",
+    "improver",
+    "001-sk-design-improver"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

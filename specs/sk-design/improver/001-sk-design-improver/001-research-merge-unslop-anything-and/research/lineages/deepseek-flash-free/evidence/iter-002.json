@@ -1,0 +1,108 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 2,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "4ec5a5e5408f424fed1644ee7e018b04e57b024e8cd9d1149dccbd5ee2bca83f",
+      "qualified_digest": "sha256:4ec5a5e5408f424fed1644ee7e018b04e57b024e8cd9d1149dccbd5ee2bca83f",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "d4f4ed9fa542b56fe026194673c3199ba275c283a6f1bf6d694793a22b0ee0f5"
+    },
+    "files": {
+      "narrative": "fa80cd67d358aec5d830ca8a5af5e20d0edd929a51eb50c91c4b82797bab1649",
+      "delta": "c14b72ee26b9ef4f39a1351639e78d18ab37bcf3fe32ef089d1fedb9b72b9b4d"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "fa80cd67d358aec5d830ca8a5af5e20d0edd929a51eb50c91c4b82797bab1649",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "c14b72ee26b9ef4f39a1351639e78d18ab37bcf3fe32ef089d1fedb9b72b9b4d",
+      "evidenceDigests": [
+        "fa80cd67d358aec5d830ca8a5af5e20d0edd929a51eb50c91c4b82797bab1649",
+        "c14b72ee26b9ef4f39a1351639e78d18ab37bcf3fe32ef089d1fedb9b72b9b4d"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter002-001",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/LICENSE:1-3",
+      "excerptSha256": "db3e1a56a1d00d5cb318777a034f3d6c9a2c7346a45a50d92873d05dcb9289a3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/tells.md:3-3",
+      "excerptSha256": "94f52c869e41dc01a5df989f74449273df95ecf4c05fa8a0819e60d0f58844a6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:30-30",
+      "excerptSha256": "f15a9e8c3d64bd10b3df0efe1af8fce6a1324b089c982098f2738919bf30e066",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:8-8",
+      "excerptSha256": "0e2b0e67c762ecb5818cbcc94e89399fffc9be50d90dbd44ca0a29e76c934b1d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/SKILL.md:151-151",
+      "excerptSha256": "dfff435dea83d9e21bc3e2c0d57978ca24585bc27703c64a40f855c9c8499783",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/LICENSE:1-3",
+      "excerptSha256": "db3e1a56a1d00d5cb318777a034f3d6c9a2c7346a45a50d92873d05dcb9289a3",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "opencode-json"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter002-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false,
+    "note": "static reading of the two offline skill copies and repo attribution precedent"
+  }
+}

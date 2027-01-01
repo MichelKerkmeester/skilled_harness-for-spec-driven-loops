@@ -1,0 +1,114 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 1,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "ceb8eff3914dbdb1747df6cd7b745bbe06ae91c2d6911340e408eaab34f918d5",
+      "qualified_digest": "sha256:ceb8eff3914dbdb1747df6cd7b745bbe06ae91c2d6911340e408eaab34f918d5",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "2b09d5871e901da4ba37620552f7cdb609d2f10d4a131939901256558c90fab2"
+    },
+    "files": {
+      "narrative": "121e7a1e83b39f4d1ae50041177f5225c896b20183f2268752632dff09e60536",
+      "delta": "a77aef50027d86b8b5002d7358ff4e1f0c21505e70a6499af1dbde96213a8216"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "121e7a1e83b39f4d1ae50041177f5225c896b20183f2268752632dff09e60536",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "a77aef50027d86b8b5002d7358ff4e1f0c21505e70a6499af1dbde96213a8216",
+      "evidenceDigests": [
+        "121e7a1e83b39f4d1ae50041177f5225c896b20183f2268752632dff09e60536",
+        "a77aef50027d86b8b5002d7358ff4e1f0c21505e70a6499af1dbde96213a8216"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter001-001",
+      "ref": ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:510-512",
+      "excerptSha256": "cb98595678535de2cc834b90487f42c6fa07eefc99571956bf1206d93bf2bd77",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": ".skilled/skills/sk-design/SKILL.md:29-29",
+      "excerptSha256": "9038875316b38e69ffe0fc3997652bac927beb3cf27ff8212abf0112f52255a0",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": "specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37-38",
+      "excerptSha256": "9945d539baa34ce07e5b4822aea98bdfe6f4abfff6cac1000e224debdebf79e2",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": "specs/sk-design/hub-and-global/021-deprecate-fundamentals/002-retire-fundamentals/implementation-summary.md:57-57",
+      "excerptSha256": "5efc7189469d3452e8230200998897299f2f2a363d32f5c81451f66e7e96e1e5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": ".skilled/agents/design.md:24-24",
+      "excerptSha256": "f0c1a47c7beb137748bbec90ab432bc8bf785dda42d09de73892b48cbf84f7d3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "ref": ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279-279",
+      "excerptSha256": "99a51509fe79329991624a11ce09c238785ace178968c66828e3218f7b29006e",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "ref": ".skilled/skills/sk-design/SKILL.md:29-29",
+      "excerptSha256": "9038875316b38e69ffe0fc3997652bac927beb3cf27ff8212abf0112f52255a0",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "opencode-json"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter001-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false,
+    "note": "static reading of repo rules and the two offline skill copies; no external benchmark or private data"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and",
+  "spec_folder": "sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and",
+  "parent_id": "sk-design/improver/001-sk-design-improver",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "research merge unslop anything and",
+      "phase 1 research merge unslop anything",
+      "research merge unslop anything and plan",
+      "research merge unslop anything and tasks",
+      "research merge unslop anything and implementation summary",
+      "sk-design-improver research",
+      "merge unslop-anything and apple-design-skill"
+    ],
+    "key_topics": [
+      "research",
+      "merge",
+      "unslop",
+      "anything",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "sk-design-improver",
+      "unslop-anything",
+      "apple-design-skill"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "specs/sk-design/graph-metadata.json",
+      "research/findings-registry.json"
+    ],
+    "entities": [],
+    "causal_summary": "Two external skills each help an agent find and fix weak interface design",
+    "created_at": "2027-01-01T11:01:30Z",
+    "last_save_at": "2027-01-01T12:18:27.269Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:6399bb823484f6a4446f2da2f88aaf32796b8e48aad8719deeee3df8be380806",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f23f5e3db4f64addd53a8905f0cd1f7651beca44d368ba3b9c7ecf7079dca25c",
+      "plan.md": "ec58d8e5c03221a80fd99fc8cb900e7c024d391acd33c5d5f9bba703f37695d1",
+      "tasks.md": "2c366ebaf14577cbf49ee79dda2f6f75f68f746c8d315e7b97a2d4116868ae92",
+      "implementation-summary.md": "74dd24408ecf3b14893d874c4ecd6e469e15e9fda404f8c875dff056870b75a6",
+      "research/research.md": "30607d0ee42a85a5569ccaf2a043e86c5d1003dc0114e7ac8aa585ef2a3d35c5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

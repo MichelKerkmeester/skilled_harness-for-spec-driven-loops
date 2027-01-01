@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/improver",
+  "spec_folder": "sk-design/improver",
+  "parent_id": "sk-design",
+  "children_ids": [
+    "sk-design/improver/001-sk-design-improver"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [],
+    "key_topics": [
+      "sk-design/improver"
+    ],
+    "causal_summary": "Container folder for sk-design/improver."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and",
+  "description": "Phase 1: research-merge-unslop-anything-and",
+  "keywords": [
+    "phase",
+    "research-merge-unslop-anything-and"
+  ],
+  "lastUpdated": "2027-01-01T11:21:01.464Z",
+  "specId": "001",
+  "folderSlug": "research-merge-unslop-anything-and",
+  "parentChain": [
+    "sk-design",
+    "improver",
+    "001-sk-design-improver"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "01-01-27_12-21__deep-research-on-sk-design-improver-completed-see.md"
+  ]
+}

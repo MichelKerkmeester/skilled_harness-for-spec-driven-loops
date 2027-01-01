@@ -1,0 +1,2191 @@
+{
+  "sessionId": "fanout-mistral-5-flash-1798801325117-hrt8aq",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 5,
+    "answeredCount": 6,
+    "totalQuestions": 6,
+    "timestamp": "2027-01-01T11:16:57.249Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-a-ownership-what-should-sk-design-improver-own-and-how-does-that-fit-with-sk-cod",
+      "inboxId": null,
+      "text": "(a) Ownership: what should sk-design-improver own, and how does that fit with sk-code-frontend (.skilled/skills/sk-code/sk-code-frontend, references/web-visual-hierarchy.md rules H37 to H39 and section 6 review pass), the design agent (.skilled/agents/design.md) and the completed decision in specs/sk-design/hub-and-global/021-deprecate-fundamentals, given the sk-design SKILL.md still assigns deciding a value, reviewing a screen or building a component to sk-code? Propose how to settle that conflict.",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1,
+      "resolved": true
+    },
+    {
+      "id": "question-2-b-per-source-asset-in-both-repositories-each-reference-script-hook-and-check-ada",
+      "inboxId": null,
+      "text": "(b) Per source asset in both repositories (each reference, script, hook and check): adapt, learn from or skip, with the reason and the licence treatment, given apple-design-skill NOTICE.md says the MIT License does not cover Apple's guideline text so those pages must not be committed to this public repository.",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "resolved": true
+    },
+    {
+      "id": "question-3-c-which-parts-belong-in-skilled-skills-sk-design-shared-and-how-should-the-chart",
+      "inboxId": null,
+      "text": "(c) Which parts belong in .skilled/skills/sk-design/shared, and how should the chart, diagram, md-generator and loop-artifact modes connect to the new mode, including the overlap with sk-design-md-generator/references/design-knowledge/anti-slop-principles.md and the known detector conflict (85 minor hits on the diagram skill, 46 of them tracked capitals the diagram style guide prescribes, one false positive on a chart CSS class)?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3,
+      "resolved": true
+    },
+    {
+      "id": "question-4-d-should-the-detector-detect-js-57-rules-the-wiring-record-record-js-and-the-con",
+      "inboxId": null,
+      "text": "(d) Should the detector (detect.js, 57 rules), the wiring record (record.js) and the contrast script (contrast.mjs) be taken as they are or written smaller, weighing size, maintenance, offline use and false positives? Smallest build that works wins.",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4,
+      "resolved": true
+    },
+    {
+      "id": "question-5-e-what-are-the-files-of-the-mode-its-router-signals-its-command-and-its-checks-f",
+      "inboxId": null,
+      "text": "(e) What are the files of the mode, its router signals, its command and its checks, following the shape of the existing sk-design modes, mode-registry.json, hub-router.json and .skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4,
+      "resolved": true
+    },
+    {
+      "id": "question-6-f-what-evidence-would-show-that-the-mode-improves-a-real-screen-given-the-scores",
+      "inboxId": null,
+      "text": "(f) What evidence would show that the mode improves a real screen, given the scores and examples published by both repositories are self-reported or absent? Propose a small test that could fail, and read the earlier related research in specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research.",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5,
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-a-ownership-what-should-sk-design-improver-own-and-how-does-that-fit-with-sk-cod",
+      "inboxId": null,
+      "text": "(a) Ownership: what should sk-design-improver own, and how does that fit with sk-code-frontend (.skilled/skills/sk-code/sk-code-frontend, references/web-visual-hierarchy.md rules H37 to H39 and section 6 review pass), the design agent (.skilled/agents/design.md) and the completed decision in specs/sk-design/hub-and-global/021-deprecate-fundamentals, given the sk-design SKILL.md still assigns deciding a value, reviewing a screen or building a component to sk-code? Propose how to settle that conflict.",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1
+    },
+    {
+      "id": "question-2-b-per-source-asset-in-both-repositories-each-reference-script-hook-and-check-ada",
+      "inboxId": null,
+      "text": "(b) Per source asset in both repositories (each reference, script, hook and check): adapt, learn from or skip, with the reason and the licence treatment, given apple-design-skill NOTICE.md says the MIT License does not cover Apple's guideline text so those pages must not be committed to this public repository.",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2
+    },
+    {
+      "id": "question-3-c-which-parts-belong-in-skilled-skills-sk-design-shared-and-how-should-the-chart",
+      "inboxId": null,
+      "text": "(c) Which parts belong in .skilled/skills/sk-design/shared, and how should the chart, diagram, md-generator and loop-artifact modes connect to the new mode, including the overlap with sk-design-md-generator/references/design-knowledge/anti-slop-principles.md and the known detector conflict (85 minor hits on the diagram skill, 46 of them tracked capitals the diagram style guide prescribes, one false positive on a chart CSS class)?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3
+    },
+    {
+      "id": "question-4-d-should-the-detector-detect-js-57-rules-the-wiring-record-record-js-and-the-con",
+      "inboxId": null,
+      "text": "(d) Should the detector (detect.js, 57 rules), the wiring record (record.js) and the contrast script (contrast.mjs) be taken as they are or written smaller, weighing size, maintenance, offline use and false positives? Smallest build that works wins.",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4
+    },
+    {
+      "id": "question-5-e-what-are-the-files-of-the-mode-its-router-signals-its-command-and-its-checks-f",
+      "inboxId": null,
+      "text": "(e) What are the files of the mode, its router signals, its command and its checks, following the shape of the existing sk-design modes, mode-registry.json, hub-router.json and .skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4
+    },
+    {
+      "id": "question-6-f-what-evidence-would-show-that-the-mode-improves-a-real-screen-given-the-scores",
+      "inboxId": null,
+      "text": "(f) What evidence would show that the mode improves a real screen, given the scores and examples published by both repositories are self-reported or absent? Propose a small test that could fail, and read the earlier related research in specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research.",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-6-inference-based-on-findings-1-5-proposal-to-settle-the-conflict-by-deliverable-a",
+      "text": "[INFERENCE: based on findings 1-5] Proposal to settle the conflict by deliverable and artifact class: sk-design-improver owns design-quality improvement of design artifacts and of screens as pictures — a critique report, a revised artifact and before/after evidence, with detector-style checks scoped to rendered artifacts and mockups. sk-code keeps value decisions, the section 6 UI-code review pass and component builds. The sk-design SKILL.md line 29 exclusion should be amended to name the new lane so a screen-improvement request routes to the mode, while the mode's checks stay artifact-scoped and never UI-code-scoped, which is what keeps the duplicate ownership that 021 removed from being re-created.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/sk-design/SKILL.md:14,29",
+        ".skilled/agents/design.md:24,66-67,92",
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279-313,510-516",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md:67",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37-38"
+      ]
+    },
+    {
+      "id": "finding-1-3-sk-code-frontend-s-web-visual-hierarchy-md-already-carries-the-design-decision-r",
+      "text": "sk-code-frontend's web-visual-hierarchy.md already carries the design-decision rules H37 (concept screens), H38 (decide the register) and H39 (name the default, then deviate on purpose); H39's pitfall list is effectively an anti-slop smell list (cream page with serif headline and terracotta accent, near-black page with one acid accent and a gradient, glass/blur/glow as decoration), and H38/H39 already cross-reference the sk-design-md-generator register notes and anti-slop notes. [SOURCE: .skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279] [SOURCE: .skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:311]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/sk-design/SKILL.md:14,29",
+        ".skilled/agents/design.md:24,66-67,92",
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279-313,510-516",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md:67",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37-38"
+      ]
+    },
+    {
+      "id": "finding-1-5-the-completed-021-deprecate-fundamentals-decision-removed-sk-design-fundamentals",
+      "text": "The completed 021-deprecate-fundamentals decision removed sk-design-fundamentals because \"Two design surfaces owned the same rules\", and its operator decisions were Q001 delete sk-design-fundamentals and remove every route to it, and Q002 fold the slides, print and document guidance into chart and diagram instead of sk-code-frontend. [SOURCE: specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md:67] [SOURCE: specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/sk-design/SKILL.md:14,29",
+        ".skilled/agents/design.md:24,66-67,92",
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279-313,510-516",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md:67",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37-38"
+      ]
+    },
+    {
+      "id": "finding-1-2-the-design-agent-already-routes-wants-a-value-a-critique-or-a-change-to-an-inter",
+      "text": "The design agent already routes \"Wants a value, a critique, or a change to an interface\" to DECIDE -> sk-code-frontend visual references; its four paths are decide (sk-code-frontend), measure (sk-design-md-generator), chart and diagram. [SOURCE: .skilled/agents/design.md:66] [SOURCE: .skilled/agents/design.md:24]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/sk-design/SKILL.md:14,29",
+        ".skilled/agents/design.md:24,66-67,92",
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279-313,510-516",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md:67",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37-38"
+      ]
+    },
+    {
+      "id": "finding-1-4-the-section-6-review-pass-is-an-audit-over-ui-code-not-over-a-rendered-picture-a",
+      "text": "The section 6 review pass is an audit over UI code, not over a rendered picture: accessibility tables plus visual and component checks, each finding naming a file, a line, the criterion and the fix. It is owned by sk-code-frontend. [SOURCE: .skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:510]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/sk-design/SKILL.md:14,29",
+        ".skilled/agents/design.md:24,66-67,92",
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279-313,510-516",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md:67",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37-38"
+      ]
+    },
+    {
+      "id": "finding-1-1-the-sk-design-hub-today-owns-only-design-artifacts-a-measured-style-reference-a-",
+      "text": "The sk-design hub today owns only design artifacts — a measured Style Reference, a chart, a diagram, a progress board — and states \"Not here: deciding a value, reviewing a screen or building a component is `sk-code`.\" [SOURCE: .skilled/skills/sk-design/SKILL.md:29] [SOURCE: .skilled/skills/sk-design/SKILL.md:14]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/sk-design/SKILL.md:14,29",
+        ".skilled/agents/design.md:24,66-67,92",
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279-313,510-516",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md:67",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37-38"
+      ]
+    },
+    {
+      "id": "finding-2-8-apple-evals-is-a-ready-made-falsification-harness-cases-json-holds-16-prompts-in",
+      "text": "**apple evals/ is a ready-made falsification harness.** cases.json holds 16 prompts in Brazilian Portuguese, each with expected and forbidden behaviors; run_evals.py runs three arms (none, upstream, merged) in fresh conversations and grades answers blind, shuffled and unlabelled. Verdict: learn-from for question (f)'s evidence test; the three-arm blind-grading pattern transfers even though the Portuguese prompts do not. [SOURCE: external/apple-design-skill/evals/README.md:1-15]",
+      "addedAtIteration": 2,
+      "sources": [
+        "external/unslop-anything/LICENSE:1-8",
+        "external/unslop-anything/README.md:17, 48, 323-325",
+        "external/unslop-anything/package.json:2-3, 40",
+        "external/unslop-anything/docs/detector.md:1-18",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:1-45",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:1-30",
+        "external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/apple-design-skill/LICENSE:1-25",
+        "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+        "external/apple-design-skill/SKILL.md:1-60",
+        "external/apple-design-skill/references/hig/layout.md:1-12",
+        "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+        "external/apple-design-skill/scripts/contrast.mjs:1-30",
+        "external/apple-design-skill/evals/README.md:1-15",
+        "wc -l inventories over both repositories' reference and script files",
+        "rg rule/family/severity counts over detect.js"
+      ]
+    },
+    {
+      "id": "finding-2-7-apple-scripts-are-small-dependency-free-and-ci-ready-contrast-mjs-is-306-lines-w",
+      "text": "**apple scripts are small, dependency-free and CI-ready.** contrast.mjs is 306 lines: WCAG 2.x contrast checks for text pairs in light and dark mode plus a token-table check, no dependencies, exit code 1 on failure so it can run in CI, Node 18+. check-refs.mjs is 137 lines: verifies referenced paths exist and that each `file.md › Heading` citation points at a real heading. pull-hig.mjs is 798 lines and regenerates the references from Apple's site over the network. Verdict: adapt the contrast.mjs and check-refs.mjs patterns as smallest-build candidates for question (d); skip pull-hig.mjs, which is network-dependent and regenerates excluded text. [SOURCE: wc -l over external/apple-design-skill/scripts/*.mjs] [SOURCE: external/apple-design-skill/scripts/contrast.mjs:1-16]",
+      "addedAtIteration": 2,
+      "sources": [
+        "external/unslop-anything/LICENSE:1-8",
+        "external/unslop-anything/README.md:17, 48, 323-325",
+        "external/unslop-anything/package.json:2-3, 40",
+        "external/unslop-anything/docs/detector.md:1-18",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:1-45",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:1-30",
+        "external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/apple-design-skill/LICENSE:1-25",
+        "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+        "external/apple-design-skill/SKILL.md:1-60",
+        "external/apple-design-skill/references/hig/layout.md:1-12",
+        "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+        "external/apple-design-skill/scripts/contrast.mjs:1-30",
+        "external/apple-design-skill/evals/README.md:1-15",
+        "wc -l inventories over both repositories' reference and script files",
+        "rg rule/family/severity counts over detect.js"
+      ]
+    },
+    {
+      "id": "finding-2-6-apple-design-skill-splits-cleanly-into-fork-added-mit-clean-assets-and-upstream-",
+      "text": "**apple-design-skill splits cleanly into fork-added MIT-clean assets and upstream Apple-derived assets**, per NOTICE.md's own table. Fork-added and MIT-clean: references/tokens.md, references/web-build.md, references/pt-br-copy.md, assets/apple-style.css, assets/exemplo.html, scripts/contrast.mjs, scripts/check-refs.mjs, evals/. Upstream or Apple-derived: references/hig/ (124 files), references/hig-lookup.md, references/code-audit.md, references/heritage.md, references/cross-platform.md. Verdict: adapt the fork-added set; skip hig/ and hig-lookup.md outright; heritage.md and code-audit.md are derivative of Apple text and need a paraphrase review before any adapt. [SOURCE: external/apple-design-skill/NOTICE.md, \"What this fork adds\" table and \"Apple's text\" section]",
+      "addedAtIteration": 2,
+      "sources": [
+        "external/unslop-anything/LICENSE:1-8",
+        "external/unslop-anything/README.md:17, 48, 323-325",
+        "external/unslop-anything/package.json:2-3, 40",
+        "external/unslop-anything/docs/detector.md:1-18",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:1-45",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:1-30",
+        "external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/apple-design-skill/LICENSE:1-25",
+        "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+        "external/apple-design-skill/SKILL.md:1-60",
+        "external/apple-design-skill/references/hig/layout.md:1-12",
+        "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+        "external/apple-design-skill/scripts/contrast.mjs:1-30",
+        "external/apple-design-skill/evals/README.md:1-15",
+        "wc -l inventories over both repositories' reference and script files",
+        "rg rule/family/severity counts over detect.js"
+      ]
+    },
+    {
+      "id": "finding-2-1-licence-asymmetry-is-the-decisive-fact-unslop-anything-is-mit-copyright-c-2026-e",
+      "text": "**Licence asymmetry is the decisive fact.** unslop-anything is MIT, Copyright (c) 2026 Erkam Yaman, and its reference text is original writing, so the MIT License covers everything in that repository. apple-design-skill is MIT, Copyright (c) 2026 Peilin Wu, but NOTICE.md states that `references/hig/` contains Apple's guideline text reproduced from developer.apple.com and that \"The MIT License does not cover that text.\" Verdict: unslop assets are adapt-eligible with attribution; apple `references/hig/` pages are skip, they must not be committed to this public repository. [SOURCE: external/unslop-anything/LICENSE:1-3] [SOURCE: external/unslop-anything/README.md:323-325] [SOURCE: external/apple-design-skill/LICENSE:1-3] [SOURCE: external/apple-design-skill/NOTICE.md, \"Apple's text\" section]",
+      "addedAtIteration": 2,
+      "sources": [
+        "external/unslop-anything/LICENSE:1-8",
+        "external/unslop-anything/README.md:17, 48, 323-325",
+        "external/unslop-anything/package.json:2-3, 40",
+        "external/unslop-anything/docs/detector.md:1-18",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:1-45",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:1-30",
+        "external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/apple-design-skill/LICENSE:1-25",
+        "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+        "external/apple-design-skill/SKILL.md:1-60",
+        "external/apple-design-skill/references/hig/layout.md:1-12",
+        "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+        "external/apple-design-skill/scripts/contrast.mjs:1-30",
+        "external/apple-design-skill/evals/README.md:1-15",
+        "wc -l inventories over both repositories' reference and script files",
+        "rg rule/family/severity counts over detect.js"
+      ]
+    },
+    {
+      "id": "finding-2-10-maintenance-signal-from-unslop-anything-s-own-repository-it-maintains-a-rust-por",
+      "text": "**Maintenance signal from unslop-anything's own repository.** It maintains a Rust port of the detector (rust/ with Cargo.toml, DECISIONS.md, compat/) beside the JavaScript one, and its README markets a paid \"Deep Clean\" add-on beside the free MIT skill. Verdict: taking detect.js as-is imports a 17,074-line codebase that its own author maintains twice; this weighs toward a smaller build in question (d). [SOURCE: directory listing of external/unslop-anything/rust/] [SOURCE: external/unslop-anything/README.md:48]",
+      "addedAtIteration": 2,
+      "sources": [
+        "external/unslop-anything/LICENSE:1-8",
+        "external/unslop-anything/README.md:17, 48, 323-325",
+        "external/unslop-anything/package.json:2-3, 40",
+        "external/unslop-anything/docs/detector.md:1-18",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:1-45",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:1-30",
+        "external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/apple-design-skill/LICENSE:1-25",
+        "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+        "external/apple-design-skill/SKILL.md:1-60",
+        "external/apple-design-skill/references/hig/layout.md:1-12",
+        "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+        "external/apple-design-skill/scripts/contrast.mjs:1-30",
+        "external/apple-design-skill/evals/README.md:1-15",
+        "wc -l inventories over both repositories' reference and script files",
+        "rg rule/family/severity counts over detect.js"
+      ]
+    },
+    {
+      "id": "finding-2-9-the-compliant-pattern-already-exists-inside-apple-design-skill-its-plugin-direct",
+      "text": "**The compliant pattern already exists inside apple-design-skill.** Its plugin/ directory ships without Apple's guideline pages and without hig-lookup.md: \"The plugin does without that text: its reviews name Apple's pages and paraphrase them.\" NOTICE.md also states \"Whether publishing the full text is permitted is a question for a lawyer, not for this file.\" Verdict: sk-design-improver adopts the same pattern, cite Apple page names and paraphrase, never commit the text; the legal question is recorded as UNKNOWN and treated as no. [SOURCE: external/apple-design-skill/NOTICE.md, \"Apple's text\" section]",
+      "addedAtIteration": 2,
+      "sources": [
+        "external/unslop-anything/LICENSE:1-8",
+        "external/unslop-anything/README.md:17, 48, 323-325",
+        "external/unslop-anything/package.json:2-3, 40",
+        "external/unslop-anything/docs/detector.md:1-18",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:1-45",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:1-30",
+        "external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/apple-design-skill/LICENSE:1-25",
+        "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+        "external/apple-design-skill/SKILL.md:1-60",
+        "external/apple-design-skill/references/hig/layout.md:1-12",
+        "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+        "external/apple-design-skill/scripts/contrast.mjs:1-30",
+        "external/apple-design-skill/evals/README.md:1-15",
+        "wc -l inventories over both repositories' reference and script files",
+        "rg rule/family/severity counts over detect.js"
+      ]
+    },
+    {
+      "id": "finding-2-2-the-exclusion-is-verified-at-file-level-not-taken-on-trust-references-hig-layout",
+      "text": "**The exclusion is verified at file level, not taken on trust.** `references/hig/layout.md` lines 1-12 are verbatim Apple wording (\"A consistent layout that adapts across display sizes, orientations, and multitasking configurations helps people understand and enjoy your app or game on all their devices.\") with a source URL and Apple's last-change date in the header; `references/hig/` holds 124 files. [SOURCE: external/apple-design-skill/references/hig/layout.md:1-12] [SOURCE: directory listing of external/apple-design-skill/references/hig/, 124 entries]",
+      "addedAtIteration": 2,
+      "sources": [
+        "external/unslop-anything/LICENSE:1-8",
+        "external/unslop-anything/README.md:17, 48, 323-325",
+        "external/unslop-anything/package.json:2-3, 40",
+        "external/unslop-anything/docs/detector.md:1-18",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:1-45",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:1-30",
+        "external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/apple-design-skill/LICENSE:1-25",
+        "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+        "external/apple-design-skill/SKILL.md:1-60",
+        "external/apple-design-skill/references/hig/layout.md:1-12",
+        "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+        "external/apple-design-skill/scripts/contrast.mjs:1-30",
+        "external/apple-design-skill/evals/README.md:1-15",
+        "wc -l inventories over both repositories' reference and script files",
+        "rg rule/family/severity counts over detect.js"
+      ]
+    },
+    {
+      "id": "finding-2-3-the-unslop-detector-is-verified-at-exactly-57-rules-matching-the-dispatch-and-do",
+      "text": "**The unslop detector is verified at exactly 57 rules**, matching the dispatch and docs/detector.md (\"Fifty-seven rules ... No model, no network, no dependencies\"). Family distribution counted from the rules array at detect.js:7265: looks-generated 23, motion 8, copy 8, accessibility 7, native-fit 6, truthfulness 3, performance 1, interaction 1; severities 39 minor and 18 noticeable. The first rule, `slop-gradient`, carries a brand-asset exception (`isBrandAsset`), showing the rule format supports exceptions. Verdict: learn-from for the rule taxonomy and severity model; the take-as-is vs rewrite decision is deferred to iteration 4 (question d). [SOURCE: external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7269] [SOURCE: external/unslop-anything/docs/detector.md:3-5] [SOURCE: rg counts over detect.js: 57 `id:` fields, family and severity histograms]",
+      "addedAtIteration": 2,
+      "sources": [
+        "external/unslop-anything/LICENSE:1-8",
+        "external/unslop-anything/README.md:17, 48, 323-325",
+        "external/unslop-anything/package.json:2-3, 40",
+        "external/unslop-anything/docs/detector.md:1-18",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:1-45",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:1-30",
+        "external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/apple-design-skill/LICENSE:1-25",
+        "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+        "external/apple-design-skill/SKILL.md:1-60",
+        "external/apple-design-skill/references/hig/layout.md:1-12",
+        "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+        "external/apple-design-skill/scripts/contrast.mjs:1-30",
+        "external/apple-design-skill/evals/README.md:1-15",
+        "wc -l inventories over both repositories' reference and script files",
+        "rg rule/family/severity counts over detect.js"
+      ]
+    },
+    {
+      "id": "finding-2-5-unslop-reference-set-is-original-text-and-adapt-eligible-17-markdown-files-total",
+      "text": "**unslop reference set is original text and adapt-eligible.** 17 markdown files totalling about 1,248 lines plus an 81-line SKILL.md. `tells.md` maps each tell to detector rule ids in brackets (\"Where the detector can see it in code, its rule id is in brackets\"); the four style files (material-you, ios-native, monochrome, editorial) are original application guidance whose token tables name platform roles rather than quoting guideline text. Verdict: adapt tells.md structure and vocabulary.md; learn-from the style files; skip the \"Dr. Unslopovich\" persona, which conflicts with this repository's communication rules. [SOURCE: wc -l over external/unslop-anything/skills/unslop-anything/reference/] [SOURCE: external/unslop-anything/skills/unslop-anything/reference/tells.md:3] [SOURCE: external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25] [SOURCE: external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25] [SOURCE: external/unslop-anything/skills/unslop-anything/SKILL.md:1-45]",
+      "addedAtIteration": 2,
+      "sources": [
+        "external/unslop-anything/LICENSE:1-8",
+        "external/unslop-anything/README.md:17, 48, 323-325",
+        "external/unslop-anything/package.json:2-3, 40",
+        "external/unslop-anything/docs/detector.md:1-18",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:1-45",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:1-30",
+        "external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/apple-design-skill/LICENSE:1-25",
+        "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+        "external/apple-design-skill/SKILL.md:1-60",
+        "external/apple-design-skill/references/hig/layout.md:1-12",
+        "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+        "external/apple-design-skill/scripts/contrast.mjs:1-30",
+        "external/apple-design-skill/evals/README.md:1-15",
+        "wc -l inventories over both repositories' reference and script files",
+        "rg rule/family/severity counts over detect.js"
+      ]
+    },
+    {
+      "id": "finding-2-4-unslop-script-inventory-with-sizes-detect-js-17-074-lines-record-js-2-411-lines-",
+      "text": "**unslop script inventory with sizes.** detect.js 17,074 lines; record.js 2,411 lines, a wiring record that captures links, fields, handlers, test ids, ids, routes and files before a treatment and whose `--check` mode verifies nothing recorded went missing (default `.unslop-anything/wiring.json`); dom-probe.js 339 lines; hook.js 154 lines, a session hook that finds the project root via `.unslop-anything` directories. TypeScript sources live in `src/skills/unslop-anything/scripts/*.ts`; the `skills/` copies are built JavaScript. Verdict: record.js learn-from (the wiring-record concept transfers, the 2,411-line implementation does not); hook.js skip (this repository has its own hook system); dom-probe.js learn-from. [SOURCE: wc -l over external/unslop-anything/skills/unslop-anything/scripts/*.js] [SOURCE: external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22] [SOURCE: external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20]",
+      "addedAtIteration": 2,
+      "sources": [
+        "external/unslop-anything/LICENSE:1-8",
+        "external/unslop-anything/README.md:17, 48, 323-325",
+        "external/unslop-anything/package.json:2-3, 40",
+        "external/unslop-anything/docs/detector.md:1-18",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:1-45",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:1-30",
+        "external/unslop-anything/skills/unslop-anything/scripts/hook.js:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:1-25",
+        "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:1-25",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/apple-design-skill/LICENSE:1-25",
+        "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+        "external/apple-design-skill/SKILL.md:1-60",
+        "external/apple-design-skill/references/hig/layout.md:1-12",
+        "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+        "external/apple-design-skill/scripts/contrast.mjs:1-30",
+        "external/apple-design-skill/evals/README.md:1-15",
+        "wc -l inventories over both repositories' reference and script files",
+        "rg rule/family/severity counts over detect.js"
+      ]
+    },
+    {
+      "id": "finding-3-1-shared-already-exists-with-a-defined-role-packet-wide-jobs-skilled-skills-sk-des",
+      "text": "**`shared/` already exists with a defined role: packet-wide jobs.** `.skilled/skills/sk-design/shared/scripts/` holds one script, `render-screenshots.cjs`, plus a README stating \"This folder owns one job for the whole `sk-design` packet: turn each HTML form under an assets root into a PNG at the same relative path under a screenshot root.\" The chart mode calls it at a fixed window, the diagram mode with `--full-page`. Verdict: any script more than one mode needs (detector, contrast check, citation check) belongs in `shared/scripts/`; mode-specific references stay inside the mode. [SOURCE: .skilled/skills/sk-design/shared/scripts/README.md:14-20]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/sk-design/shared/scripts/README.md:1-30",
+        ".skilled/skills/sk-design/mode-registry.json (full parse)",
+        ".skilled/skills/sk-design/hub-router.json (full parse)",
+        ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:1-40",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:1-12, 112-113",
+        ".skilled/skills/sk-design/sk-design-chart/assets/templates/ (class and token surveys over bar-list.html, daily-range.html, box-plot.html and others)",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7795-7860, 8103-8125, 9981-10040, 15941-15975 (bounded windows)",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:24-44",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "rg rule-id list over detect.js (57 ids)"
+      ]
+    },
+    {
+      "id": "finding-3-8-connection-proposal-inference-the-improver-consumes-the-other-modes-artifacts-an",
+      "text": "**Connection proposal (inference): the improver consumes the other modes' artifacts and shares their checks.** md-generator extracts a Style Reference (reading side), chart and diagram produce HTML forms plus screenshots rendered by the shared `render-screenshots.cjs`, loop-artifact produces progress boards. The improver reviews those artifacts against the shared tell vocabulary and the shared scripts, and records accepted exceptions where a mode's own style guide prescribes what the detector flags. Placing the detector and the exceptions record in `shared/` lets every mode's output be checked with the same rules instead of each mode growing its own copy. [INFERENCE: based on findings 1, 2, 3 and 5]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/sk-design/shared/scripts/README.md:1-30",
+        ".skilled/skills/sk-design/mode-registry.json (full parse)",
+        ".skilled/skills/sk-design/hub-router.json (full parse)",
+        ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:1-40",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:1-12, 112-113",
+        ".skilled/skills/sk-design/sk-design-chart/assets/templates/ (class and token surveys over bar-list.html, daily-range.html, box-plot.html and others)",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7795-7860, 8103-8125, 9981-10040, 15941-15975 (bounded windows)",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:24-44",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "rg rule-id list over detect.js (57 ids)"
+      ]
+    },
+    {
+      "id": "finding-3-6-name-collision-warning-unslop-s-chart-is-not-sk-design-chart-unslop-s-chart-comm",
+      "text": "**Name collision warning: unslop's `chart` is not sk-design-chart.** unslop's `chart` command writes `.unslop-anything/chart.md`, the project's standing context (platforms, stack, top tasks, brand decisions, accepted exceptions). sk-design-chart is the data-chart mode behind `/design:chart` with aliases like \"create a chart\" and \"chart this data\". Verdict: the improver's project-context or exceptions file must not be named `chart.md` inside the sk-design packet; a distinct name (for example `design-context.md` or `accepted-exceptions.md`) avoids router confusion with the chart mode's aliases. [SOURCE: external/unslop-anything/skills/unslop-anything/SKILL.md:24-30] [SOURCE: .skilled/skills/sk-design/mode-registry.json, sk-design-chart aliases]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/sk-design/shared/scripts/README.md:1-30",
+        ".skilled/skills/sk-design/mode-registry.json (full parse)",
+        ".skilled/skills/sk-design/hub-router.json (full parse)",
+        ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:1-40",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:1-12, 112-113",
+        ".skilled/skills/sk-design/sk-design-chart/assets/templates/ (class and token surveys over bar-list.html, daily-range.html, box-plot.html and others)",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7795-7860, 8103-8125, 9981-10040, 15941-15975 (bounded windows)",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:24-44",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "rg rule-id list over detect.js (57 ids)"
+      ]
+    },
+    {
+      "id": "finding-3-3-the-anti-slop-overlap-is-a-three-way-split-by-side-not-a-duplication-md-generato",
+      "text": "**The anti-slop overlap is a three-way split by side, not a duplication.** md-generator's `anti-slop-principles.md` (59 lines) declares itself the reading side: \"For avoiding a generic look while designing a screen, see rule H39 in `sk-code-frontend`'s `references/web-visual-hierarchy.md`. This file stays the reading side.\" H39 is the designing side (owned by sk-code-frontend per iteration 1). unslop's `tells.md` is the critique side. The vocabularies already overlap in substance: anti-slop principle 5 \"Ornamental numbering is a smell. `01 / 02 / 03`\" matches unslop rule `decorative-numbering`, and \"Spend the free axis deliberately\" matches the `slop-gradient`/`default-accent` family. Verdict: the improver takes the critique side; the shared vocabulary (tell names, rule ids) should live in one shared design-knowledge file that extraction, critique and design all reference, so the same smell is named the same way on all three sides. [SOURCE: .skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:24-40] [SOURCE: external/unslop-anything/skills/unslop-anything/reference/tells.md:1-5] [SOURCE: external/unslop-anything/skills/unslop-anything/scripts/detect.js rule id list, 57 ids]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/sk-design/shared/scripts/README.md:1-30",
+        ".skilled/skills/sk-design/mode-registry.json (full parse)",
+        ".skilled/skills/sk-design/hub-router.json (full parse)",
+        ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:1-40",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:1-12, 112-113",
+        ".skilled/skills/sk-design/sk-design-chart/assets/templates/ (class and token surveys over bar-list.html, daily-range.html, box-plot.html and others)",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7795-7860, 8103-8125, 9981-10040, 15941-15975 (bounded windows)",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:24-44",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "rg rule-id list over detect.js (57 ids)"
+      ]
+    },
+    {
+      "id": "finding-3-7-the-chart-css-class-false-positive-could-not-be-pinned-exactly-unknown-candidate",
+      "text": "**The chart CSS class false positive could not be pinned exactly: UNKNOWN.** Candidates examined and eliminated with evidence: `off-grid-spacing` requires Tailwind bracket syntax like `mt-[13px]` (detect.js:15941-15956) and chart templates use plain CSS; `token-sprawl` fires at 9 or more corner radii or 7 or more font weights in one file, while `bar-list.html` defines 5 radius custom properties and 2 font weights; `status-dot` matches component patterns (MUI `Badge variant=\"dot\"` and equivalents, detect.js:8103 onward), not plain CSS classes; `tracked-caps-label` finds no `text-transform: uppercase` or `letter-spacing` anywhere in the chart templates; `default-font` exempts pairings (\"none when a second family is loaded too: a display face plus Inter for UI is a pairing\", detect.js:7795-7800) and all 29 chart templates set `font-family: CursorGothic, Inter, system-ui, ...` (for example bar-list.html:82). The exact class remains UNKNOWN pending an actual detector run, which this iteration did not perform. [SOURCE: external/unslop-anything/skills/unslop-anything/scripts/detect.js:7795-7800, 8103-8110, 15941-15956] [SOURCE: .skilled/skills/sk-design/sk-design-chart/assets/templates/bar-list.html:21, 82, 118]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/sk-design/shared/scripts/README.md:1-30",
+        ".skilled/skills/sk-design/mode-registry.json (full parse)",
+        ".skilled/skills/sk-design/hub-router.json (full parse)",
+        ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:1-40",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:1-12, 112-113",
+        ".skilled/skills/sk-design/sk-design-chart/assets/templates/ (class and token surveys over bar-list.html, daily-range.html, box-plot.html and others)",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7795-7860, 8103-8125, 9981-10040, 15941-15975 (bounded windows)",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:24-44",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "rg rule-id list over detect.js (57 ids)"
+      ]
+    },
+    {
+      "id": "finding-3-5-the-exception-mechanism-already-exists-upstream-and-resolves-the-conflict-withou",
+      "text": "**The exception mechanism already exists upstream and resolves the conflict without weakening the rule.** unslop SKILL.md step 1: the project chart records \"accepted exceptions, off limits, brand decisions. Do not re-flag anything it accepts\", and config.json files merge their `ignoreRules` and `ignorePaths` lists. Step 7: \"Verify every hit in context before reporting it: a hit is evidence, not a finding\", with exit code 2 meaning findings and exit code 1 meaning the scan checked nothing or not everything. Verdict: the improver adopts a project-level accepted-exceptions record so a prescribed style (the diagram eyebrow) is recorded once and never re-flagged, while the rule keeps firing on genuine generated eyebrows elsewhere. [SOURCE: external/unslop-anything/skills/unslop-anything/SKILL.md:38] [SOURCE: external/unslop-anything/skills/unslop-anything/SKILL.md:44]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/sk-design/shared/scripts/README.md:1-30",
+        ".skilled/skills/sk-design/mode-registry.json (full parse)",
+        ".skilled/skills/sk-design/hub-router.json (full parse)",
+        ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:1-40",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:1-12, 112-113",
+        ".skilled/skills/sk-design/sk-design-chart/assets/templates/ (class and token surveys over bar-list.html, daily-range.html, box-plot.html and others)",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7795-7860, 8103-8125, 9981-10040, 15941-15975 (bounded windows)",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:24-44",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "rg rule-id list over detect.js (57 ids)"
+      ]
+    },
+    {
+      "id": "finding-3-2-the-mode-registry-and-hub-router-have-a-fixed-shape-a-fifth-mode-must-match-mode",
+      "text": "**The mode registry and hub router have a fixed shape a fifth mode must match.** `mode-registry.json` lists four modes, each with `workflowMode`, `command` (`/design:extract`, `/design:diagram`, `/design:chart`, `/design:board`), `packetKind: \"workflow\"`, `backendKind` (`surface-router` for md-generator, `template-scaffold` for the other three) and `aliases`. `hub-router.json` adds `routerPolicy` (`defaultMode: null`, `ambiguityDelta: 1`, an ordered `tieBreak`, outcomes `single`/`orderedBundle`/`defer`) and `routerSignals` per mode (weight 4 for md-generator, 3 for the others, plus `classes` and `resources`). Verdict: sk-design-improver joins as a fifth entry in both files with its own command, aliases, weight and vocabulary class; detail deferred to question (e). [SOURCE: .skilled/skills/sk-design/mode-registry.json] [SOURCE: .skilled/skills/sk-design/hub-router.json]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/sk-design/shared/scripts/README.md:1-30",
+        ".skilled/skills/sk-design/mode-registry.json (full parse)",
+        ".skilled/skills/sk-design/hub-router.json (full parse)",
+        ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:1-40",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:1-12, 112-113",
+        ".skilled/skills/sk-design/sk-design-chart/assets/templates/ (class and token surveys over bar-list.html, daily-range.html, box-plot.html and others)",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7795-7860, 8103-8125, 9981-10040, 15941-15975 (bounded windows)",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:24-44",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "rg rule-id list over detect.js (57 ids)"
+      ]
+    },
+    {
+      "id": "finding-3-4-the-tracked-capitals-conflict-is-verified-at-both-ends-detect-js-rule-tracked-ca",
+      "text": "**The tracked-capitals conflict is verified at both ends.** detect.js rule `tracked-caps-label` (line 9981, family `looks-generated`, severity `minor`) carries the message \"Small label in tracked capitals, the eyebrow above every section.\" and fires on `uppercase` plus `tracking-*` class combinations. The diagram style guide prescribes exactly that pattern at `style-guide.md:112`: \"| `eyebrow` | Geist Mono | 7–8px | 500, tracked 0.18em, uppercase | Type tags, axis labels |\". This collision explains the 46 tracked-capital hits among the 85 minor hits on the diagram skill. The rule already carries contextual exceptions (table column headers per issue #500, large text at text-xl and up), which shows exceptions belong in rule context or project config, not in rule deletion. [SOURCE: external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9986] [SOURCE: .skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112-113]",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/sk-design/shared/scripts/README.md:1-30",
+        ".skilled/skills/sk-design/mode-registry.json (full parse)",
+        ".skilled/skills/sk-design/hub-router.json (full parse)",
+        ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:1-40",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:1-12, 112-113",
+        ".skilled/skills/sk-design/sk-design-chart/assets/templates/ (class and token surveys over bar-list.html, daily-range.html, box-plot.html and others)",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7795-7860, 8103-8125, 9981-10040, 15941-15975 (bounded windows)",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:24-44",
+        "external/unslop-anything/skills/unslop-anything/reference/tells.md:1-20",
+        "rg rule-id list over detect.js (57 ids)"
+      ]
+    },
+    {
+      "id": "finding-4-9-concrete-proposal-for-e-sk-design-improver-as-a-fifth-mode-command-design-improv",
+      "text": "**Concrete proposal for (e).** sk-design-improver as a fifth mode: command `/design:improve`; backendKind `surface-router` (it reads and mutates existing artifacts, like md-generator, not a template scaffold); advisorRouting routingClass `metadata`; aliases scoped to critique and improve intents (review this screen, critique this design, unslop, improve this page, design review), each replayed against out-of-domain phrases; userIntent.notOwned carries \"deciding what a value should be, which belongs to sk-code\", mirroring the /design:extract entry at command-metadata.json:19-20 and the iteration-1 ownership settlement; files follow finding 6 with references/ holding the tell vocabulary, report format and accepted-exceptions record, and the detector subset, contrast check and citation check living in shared/scripts/ per iteration 3; gate3_location = a critique report with before/after evidence in the directory the user names; checks per finding 8 plus the artifact checks (contrast, citations, detector subset). [INFERENCE: based on findings 6-8 and iteration 1] [SOURCE: .skilled/skills/sk-design/command-metadata.json:19-20]",
+      "addedAtIteration": 4,
+      "sources": [
+        "wc -c / wc -l over external scripts and .skilled/skills/sk-design scripts",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9986",
+        "external/unslop-anything/docs/detector.md:5",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:44",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/unslop-anything/README.md:48",
+        "external/apple-design-skill/scripts/contrast.mjs:1-16",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-30",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:36",
+        ".skilled/skills/sk-design/mode-registry.json",
+        ".skilled/skills/sk-design/hub-router.json",
+        ".skilled/skills/sk-design/command-metadata.json:1-30",
+        ".skilled/skills/sk-design/graph-metadata.json (head)",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-119",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112"
+      ]
+    },
+    {
+      "id": "finding-4-2-most-of-detect-js-s-rule-stacks-are-dead-weight-for-this-packet-rules-carry-a-st",
+      "text": "**Most of detect.js's rule stacks are dead weight for this packet.** Rules carry a `stacks` array (for example tracked-caps-label: `[\"js\", \"web\", \"css\", \"swift\", \"kotlin\", \"xml\", \"dart\"]`), and the 57 rules cover SwiftUI, UIKit, Compose, Flutter, React Native and server templates. The sk-design packet's artifacts are HTML templates, CSS and markdown (chart and diagram templates, DESIGN.md, progress boards), so the mobile and server-template stacks cannot fire on anything this packet produces. [SOURCE: external/unslop-anything/skills/unslop-anything/scripts/detect.js:9984] [SOURCE: external/unslop-anything/docs/detector.md:5]",
+      "addedAtIteration": 4,
+      "sources": [
+        "wc -c / wc -l over external scripts and .skilled/skills/sk-design scripts",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9986",
+        "external/unslop-anything/docs/detector.md:5",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:44",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/unslop-anything/README.md:48",
+        "external/apple-design-skill/scripts/contrast.mjs:1-16",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-30",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:36",
+        ".skilled/skills/sk-design/mode-registry.json",
+        ".skilled/skills/sk-design/hub-router.json",
+        ".skilled/skills/sk-design/command-metadata.json:1-30",
+        ".skilled/skills/sk-design/graph-metadata.json (head)",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-119",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112"
+      ]
+    },
+    {
+      "id": "finding-4-7-registration-is-multi-surface-and-registered-is-not-routed-a-new-mode-must-land-",
+      "text": "**Registration is multi-surface, and registered is not routed.** A new mode must land on: mode-registry.json (workflowMode, command, packetKind, backendKind, aliases, advisorRouting.routingClass), hub-router.json (routerSignals with weight, classes, resources; routerPolicy tieBreak; vocabularyClasses), command-metadata.json (command, ownerMode, description, argumentHint, mutating, gate3_location, ask_first, userIntent with job, ownedSignals, notOwned, choreography), the hub's graph-metadata.json vocabulary, the hub SKILL.md mode table, and the runtime command mirrors. skill-hub-routing.md:72: \"A green gate is not integration. The per-hub gate covers some surfaces and asserts only presence, never reachability.\" [SOURCE: .skilled/skills/sk-design/mode-registry.json] [SOURCE: .skilled/skills/sk-design/command-metadata.json:1-30] [SOURCE: .skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:62-72]",
+      "addedAtIteration": 4,
+      "sources": [
+        "wc -c / wc -l over external scripts and .skilled/skills/sk-design scripts",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9986",
+        "external/unslop-anything/docs/detector.md:5",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:44",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/unslop-anything/README.md:48",
+        "external/apple-design-skill/scripts/contrast.mjs:1-16",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-30",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:36",
+        ".skilled/skills/sk-design/mode-registry.json",
+        ".skilled/skills/sk-design/hub-router.json",
+        ".skilled/skills/sk-design/command-metadata.json:1-30",
+        ".skilled/skills/sk-design/graph-metadata.json (head)",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-119",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112"
+      ]
+    },
+    {
+      "id": "finding-4-8-routing-runs-in-two-stages-and-the-checks-replay-both-stage-1-the-advisor-scores",
+      "text": "**Routing runs in two stages, and the checks replay both.** Stage 1: the advisor scores the hub from its graph-metadata.json (skill-hub-routing.md:46). Stage 2: the hub's hub-router.json and root ROUTER.md pick the mode, then its leaves. A `metadata` mode's vocabulary reaches the advisor only through the hub's graph-metadata.json. The checks are: pass the hub path explicitly to the per-hub gate and read the subject line, replay a real request through both stages, and replay each new alias against a plausible out-of-domain phrase (skill-hub-routing.md:93). [SOURCE: .skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-55, 76-93]",
+      "addedAtIteration": 4,
+      "sources": [
+        "wc -c / wc -l over external scripts and .skilled/skills/sk-design scripts",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9986",
+        "external/unslop-anything/docs/detector.md:5",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:44",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/unslop-anything/README.md:48",
+        "external/apple-design-skill/scripts/contrast.mjs:1-16",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-30",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:36",
+        ".skilled/skills/sk-design/mode-registry.json",
+        ".skilled/skills/sk-design/hub-router.json",
+        ".skilled/skills/sk-design/command-metadata.json:1-30",
+        ".skilled/skills/sk-design/graph-metadata.json (head)",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-119",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112"
+      ]
+    },
+    {
+      "id": "finding-4-1-size-against-repository-norms-decides-most-of-question-d-detect-js-is-975-628-by",
+      "text": "**Size against repository norms decides most of question (d).** detect.js is 975,628 bytes and 17,074 lines, about 5x the largest script anywhere in the sk-design packet (sk-design-chart/scripts/check-corpus.cjs, 3,698 lines) and about 73x the shared-script norm (shared/scripts/render-screenshots.cjs, 238 lines). record.js is 141,292 bytes and 2,411 lines, inside the packet's range but at its top. contrast.mjs is 10,461 bytes and 306 lines, matching the shared-script norm. [SOURCE: wc -c and wc -l over external/unslop-anything/skills/unslop-anything/scripts/detect.js, record.js, external/apple-design-skill/scripts/contrast.mjs, .skilled/skills/sk-design/shared/scripts/render-screenshots.cjs, .skilled/skills/sk-design/sk-design-chart/scripts/check-corpus.cjs]",
+      "addedAtIteration": 4,
+      "sources": [
+        "wc -c / wc -l over external scripts and .skilled/skills/sk-design scripts",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9986",
+        "external/unslop-anything/docs/detector.md:5",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:44",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/unslop-anything/README.md:48",
+        "external/apple-design-skill/scripts/contrast.mjs:1-16",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-30",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:36",
+        ".skilled/skills/sk-design/mode-registry.json",
+        ".skilled/skills/sk-design/hub-router.json",
+        ".skilled/skills/sk-design/command-metadata.json:1-30",
+        ".skilled/skills/sk-design/graph-metadata.json (head)",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-119",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112"
+      ]
+    },
+    {
+      "id": "finding-4-3-taking-detect-js-as-is-imports-a-dual-maintained-codebase-unslop-anything-mainta",
+      "text": "**Taking detect.js as-is imports a dual-maintained codebase.** unslop-anything maintains a Rust port of the detector (rust/ with Cargo.toml, DECISIONS.md, compat/) beside the JavaScript one, and the sk-design packet has no Rust toolchain convention. [SOURCE: directory listing of external/unslop-anything/rust/] [SOURCE: external/unslop-anything/README.md:48]",
+      "addedAtIteration": 4,
+      "sources": [
+        "wc -c / wc -l over external scripts and .skilled/skills/sk-design scripts",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9986",
+        "external/unslop-anything/docs/detector.md:5",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:44",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/unslop-anything/README.md:48",
+        "external/apple-design-skill/scripts/contrast.mjs:1-16",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-30",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:36",
+        ".skilled/skills/sk-design/mode-registry.json",
+        ".skilled/skills/sk-design/hub-router.json",
+        ".skilled/skills/sk-design/command-metadata.json:1-30",
+        ".skilled/skills/sk-design/graph-metadata.json (head)",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-119",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112"
+      ]
+    },
+    {
+      "id": "finding-4-4-the-false-positive-cost-is-concrete-not-hypothetical-the-tracked-caps-label-rule",
+      "text": "**The false-positive cost is concrete, not hypothetical.** The tracked-caps-label rule fires on the diagram style guide's prescribed eyebrow (46 of the 85 minor hits, iteration 3 finding 4), which shows a general-purpose rule set collides with this packet's own prescribed styles; a smaller rule set chosen for this packet's artifact classes, plus an accepted-exceptions record, controls that cost. [SOURCE: .skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112] [SOURCE: external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9985]",
+      "addedAtIteration": 4,
+      "sources": [
+        "wc -c / wc -l over external scripts and .skilled/skills/sk-design scripts",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9986",
+        "external/unslop-anything/docs/detector.md:5",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:44",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/unslop-anything/README.md:48",
+        "external/apple-design-skill/scripts/contrast.mjs:1-16",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-30",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:36",
+        ".skilled/skills/sk-design/mode-registry.json",
+        ".skilled/skills/sk-design/hub-router.json",
+        ".skilled/skills/sk-design/command-metadata.json:1-30",
+        ".skilled/skills/sk-design/graph-metadata.json (head)",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-119",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112"
+      ]
+    },
+    {
+      "id": "finding-4-6-the-mode-file-shape-is-fixed-by-the-existing-modes-sk-design-loop-artifact-the-s",
+      "text": "**The mode file shape is fixed by the existing modes.** sk-design-loop-artifact, the smallest mode, carries SKILL.md (frontmatter with name, description, allowed-tools, version, metadata.packetKind; body with a one-line command, keyword triggers, WHEN TO USE, SMART ROUTING), ROUTER.md holding the machine router under `## MACHINE ROUTER`, plus README.md, references/, scripts/, assets/, changelog/, manual-testing-playbook/ and DESIGN.md. skill-hub-routing.md:55 states the split: \"A packet's `SKILL.md` keeps only short routing prose and a link to it, so a router edit belongs in the `ROUTER.md`, never in `SKILL.md`.\" [SOURCE: .skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-30] [SOURCE: .skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:36] [SOURCE: .skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:55]",
+      "addedAtIteration": 4,
+      "sources": [
+        "wc -c / wc -l over external scripts and .skilled/skills/sk-design scripts",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9986",
+        "external/unslop-anything/docs/detector.md:5",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:44",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/unslop-anything/README.md:48",
+        "external/apple-design-skill/scripts/contrast.mjs:1-16",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-30",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:36",
+        ".skilled/skills/sk-design/mode-registry.json",
+        ".skilled/skills/sk-design/hub-router.json",
+        ".skilled/skills/sk-design/command-metadata.json:1-30",
+        ".skilled/skills/sk-design/graph-metadata.json (head)",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-119",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112"
+      ]
+    },
+    {
+      "id": "finding-4-5-verdict-for-d-contrast-mjs-adapt-as-is-record-js-rewrite-smaller-detect-js-write",
+      "text": "**Verdict for (d): contrast.mjs adapt as-is, record.js rewrite smaller, detect.js write smaller.** contrast.mjs (306 lines, no dependencies, exit 1 on failure for CI, Node 18+) matches repository norms and its WCAG checks apply to any HTML artifact, so it transfers nearly whole. record.js's wiring concept (record links, fields, handlers, ids before a treatment; --check that nothing recorded went missing) is valuable for improving a screen without breaking it, but its 2,411 lines cover mobile stacks this packet does not produce; a rewrite scoped to HTML forms (links, buttons, form actions, ids) is a few hundred lines. detect.js should be written smaller: a no-dependency offline script in shared/scripts/ carrying the web/CSS subset of rules that match this packet's artifact classes (candidates: slop-gradient, default-accent, default-font, tracked-caps-label with its contextual exceptions, emoji-icon, decorative-numbering, edge-stripe, off-grid-spacing, em-dash, oops-error, buzzword-copy, img-no-alt, focus-removed, clickable-div), keeping the exit-code contract (2 = findings, 1 = error or unchecked, 0 = clean) and the triage rule \"a hit is evidence, not a finding\". Smallest build that works wins. [SOURCE: external/apple-design-skill/scripts/contrast.mjs:1-16] [SOURCE: external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22] [SOURCE: external/unslop-anything/skills/unslop-anything/SKILL.md:44] [INFERENCE: based on findings 1-4]",
+      "addedAtIteration": 4,
+      "sources": [
+        "wc -c / wc -l over external scripts and .skilled/skills/sk-design scripts",
+        "external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9986",
+        "external/unslop-anything/docs/detector.md:5",
+        "external/unslop-anything/skills/unslop-anything/scripts/record.js:11-22",
+        "external/unslop-anything/skills/unslop-anything/SKILL.md:44",
+        "external/unslop-anything/rust/ (directory listing)",
+        "external/unslop-anything/README.md:48",
+        "external/apple-design-skill/scripts/contrast.mjs:1-16",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-30",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md:36",
+        ".skilled/skills/sk-design/mode-registry.json",
+        ".skilled/skills/sk-design/hub-router.json",
+        ".skilled/skills/sk-design/command-metadata.json:1-30",
+        ".skilled/skills/sk-design/graph-metadata.json (head)",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-119",
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112"
+      ]
+    },
+    {
+      "id": "finding-5-7-a-clean-run-means-nothing-until-the-detector-is-demonstrated-on-a-known-instance",
+      "text": "**A clean run means nothing until the detector is demonstrated on a known instance.** evidence-and-proof.md:60-62: \"A search that found nothing: demonstrate the search on a known instance of what you claim is absent, or you have tested your pattern, not the claim.\" Applied here: before any \"the mode found no slop\" claim, the detector subset must fire on a fixture known to contain slop (for example a template with a purple gradient and an em-dash slogan), and the accepted-exceptions record must be shown to suppress exactly the prescribed-style hits and nothing else. [SOURCE: .skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:60-62]",
+      "addedAtIteration": 5,
+      "sources": [
+        "external/unslop-anything/docs/examples/quizhub/README.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/report.md:1-25",
+        "external/apple-design-skill/evals/README.md:1-15",
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:55-72, 120-135",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/spec.md:1-40",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:1-50, 141-178"
+      ]
+    },
+    {
+      "id": "finding-5-8-blind-grading-is-required-for-the-improvement-claim-itself-per-the-apple-evals-p",
+      "text": "**Blind grading is required for the improvement claim itself.** Per the apple evals pattern, before/after screens should be graded shuffled and unlabelled against a rubric derived from the shared tell vocabulary; the test fails if blind raters cannot distinguish treated from original above chance. UNKNOWN items: no independent evaluation exists for either source repository, so any claim that the merged mode improves a real screen remains UNKNOWN until this test runs; the rubric, rater count and sample size are UNKNOWN pending a first trial. [SOURCE: external/apple-design-skill/evals/README.md:13] [INFERENCE: based on findings 1, 4 and 5]",
+      "addedAtIteration": 5,
+      "sources": [
+        "external/unslop-anything/docs/examples/quizhub/README.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/report.md:1-25",
+        "external/apple-design-skill/evals/README.md:1-15",
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:55-72, 120-135",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/spec.md:1-40",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:1-50, 141-178"
+      ]
+    },
+    {
+      "id": "finding-5-1-both-repositories-published-evidence-is-self-reported-with-one-partial-exception",
+      "text": "**Both repositories' published evidence is self-reported, with one partial exception.** unslop's QuizHub example states \"We ran `/unslopovich treat the quiz setup screen` ... and changed nothing by hand. Score 10 to 18 out of 24. Detector findings on this screen 39 to 0.\" The skill scores its own work; no independent grader is named. It does disclose limitations (\"The sandbox blocked Firestore and Open Trivia DB, so the folders, tests and topics in the screenshots are sample data\") and publishes a replay protocol (\"Replaying the failure\" with browser captures at a stated viewport). apple-design-skill publishes no scores at all; its evals/ harness exists but no results are committed. [SOURCE: external/unslop-anything/docs/examples/quizhub/README.md:1-20] [SOURCE: external/apple-design-skill/evals/README.md:1-15]",
+      "addedAtIteration": 5,
+      "sources": [
+        "external/unslop-anything/docs/examples/quizhub/README.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/report.md:1-25",
+        "external/apple-design-skill/evals/README.md:1-15",
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:55-72, 120-135",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/spec.md:1-40",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:1-50, 141-178"
+      ]
+    },
+    {
+      "id": "finding-5-5-proposed-small-test-that-could-fail-a-fixture-based-before-after-run-on-real-pac",
+      "text": "**Proposed small test that could fail: a fixture-based before/after run on real packet artifacts.** Concretely: (a) pick three real artifacts the packet produces (one chart template, one diagram template, one DESIGN.md); (b) run the improver review on each and record the findings; (c) apply the treatment; (d) re-run the whole check set (detector subset, contrast check, citation check), not the subset being iterated on, and report the delta including what did not move; (e) grade before/after screens blind. [INFERENCE: based on findings 2 and 4]",
+      "addedAtIteration": 5,
+      "sources": [
+        "external/unslop-anything/docs/examples/quizhub/README.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/report.md:1-25",
+        "external/apple-design-skill/evals/README.md:1-15",
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:55-72, 120-135",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/spec.md:1-40",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:1-50, 141-178"
+      ]
+    },
+    {
+      "id": "finding-5-3-the-earlier-hallmark-research-already-answered-this-question-s-shape-for-a-third",
+      "text": "**The earlier Hallmark research already answered this question's shape for a third external skill.** Its Acceptance Gates are pass/fail conditions with fixtures: gate 3, \"Every new Audit tell has positive, clean, and legitimate-exception fixtures with registry/reference/playbook parity\"; gate 6, \"fabricated, missing-source, and estimated-token fixtures fail\". Its Eliminated Alternatives include \"Copy all 58 gates\", which parallels this lineage's question (d) smallest-build verdict, and its synthesis format (Executive Verdict, Reuse Matrix, Acceptance Gates, Eliminated Alternatives, Divergence Map) is a template this lineage's synthesis can follow. [SOURCE: specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:141-171]",
+      "addedAtIteration": 5,
+      "sources": [
+        "external/unslop-anything/docs/examples/quizhub/README.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/report.md:1-25",
+        "external/apple-design-skill/evals/README.md:1-15",
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:55-72, 120-135",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/spec.md:1-40",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:1-50, 141-178"
+      ]
+    },
+    {
+      "id": "finding-5-2-the-repository-s-evidence-doctrine-sets-the-bar-the-test-must-meet-evidence-and-",
+      "text": "**The repository's evidence doctrine sets the bar the test must meet.** evidence-and-proof.md:58: \"A receipt confirms only what could have contradicted it. If the claim being false would have left the receipt unchanged, the receipt is not an observation of that claim.\" And on comparisons: \"'No regressions' is a comparison, and a comparison needs a before ... Report the delta, including the parts that did not move ... An unmeasured performance claim is not a caveat, it is a fabrication.\" [SOURCE: .skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:58-62] [SOURCE: .skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:120-127]",
+      "addedAtIteration": 5,
+      "sources": [
+        "external/unslop-anything/docs/examples/quizhub/README.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/report.md:1-25",
+        "external/apple-design-skill/evals/README.md:1-15",
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:55-72, 120-135",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/spec.md:1-40",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:1-50, 141-178"
+      ]
+    },
+    {
+      "id": "finding-5-4-the-strongest-existing-harness-pattern-is-apple-s-evals-design-three-arms-none-u",
+      "text": "**The strongest existing harness pattern is apple's evals/ design.** Three arms (none, upstream, merged), a fresh conversation per arm, blind grading: \"The grader sees the three answers shuffled and labelled ... and never the arm names\", with expected and forbidden behaviors per case. Found in iteration 2; reused here as the blinding pattern. [SOURCE: external/apple-design-skill/evals/README.md:3-13]",
+      "addedAtIteration": 5,
+      "sources": [
+        "external/unslop-anything/docs/examples/quizhub/README.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/report.md:1-25",
+        "external/apple-design-skill/evals/README.md:1-15",
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:55-72, 120-135",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/spec.md:1-40",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:1-50, 141-178"
+      ]
+    },
+    {
+      "id": "finding-5-6-the-test-carries-explicit-failure-conditions-and-three-fixture-classes-following",
+      "text": "**The test carries explicit failure conditions and three fixture classes.** Following the Hallmark gate-3 pattern, every check needs positive, clean and legitimate-exception fixtures. The test FAILS if: the detector subset flags the packet's own prescribed styles (the tracked-caps eyebrow) without an accepted-exceptions entry; the contrast or citation check fails on a template that passed before the treatment; the review produces zero findings on a deliberately slopped fixture (positive control, the \"watch it fail first\" requirement); or findings appear on a clean fixture (negative control). [SOURCE: specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:143-146] [SOURCE: .skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:60-62]",
+      "addedAtIteration": 5,
+      "sources": [
+        "external/unslop-anything/docs/examples/quizhub/README.md:1-20",
+        "external/unslop-anything/skills/unslop-anything/reference/report.md:1-25",
+        "external/apple-design-skill/evals/README.md:1-15",
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:55-72, 120-135",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/spec.md:1-40",
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:1-50, 141-178"
+      ]
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-d22b28e4ecc4",
+      "text": "Having the new mode run the section 6 UI-code review pass itself: rejected because that pass is an audit over UI code owned by sk-code-frontend (web-visual-hierarchy.md:510); duplicating it would recreate the conflict.",
+      "contentHash": "d22b28e4ecc4",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-f8253ae9c4be",
+      "text": "None definitively eliminated this iteration; the H37-H39 and section 6 reads were productive, not dead ends.",
+      "contentHash": "f8253ae9c4be",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-7d5c15c638a6",
+      "text": "Ownership by folder location (put the mode under sk-code or under sk-design and let location decide): rejected because 021 already showed location-based ownership produced two surfaces owning the same rules (spec.md:67).",
+      "contentHash": "7d5c15c638a6",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-394021c87247",
+      "text": "Classifying assets by repository rather than by licence class: NOTICE.md's own table shows one repository mixes MIT-clean and Apple-derived files, so the classification must be per asset.",
+      "contentHash": "394021c87247",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-eb80b704d8b0",
+      "text": "None definitive. The heritage.md paraphrase-safety question is open, not eliminated.",
+      "contentHash": "eb80b704d8b0",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-7dd1a7c7e565",
+      "text": "Reading detect.js whole: banned by dispatch (976 KB); rule count and structure obtained with rg and an 80-line window at the rules array instead.",
+      "contentHash": "7dd1a7c7e565",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-58e615480204",
+      "text": "Treating the apple-design-skill MIT LICENSE file as covering references/hig/: contradicted by NOTICE.md and by the verbatim Apple wording verified in hig/layout.md.",
+      "contentHash": "58e615480204",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-5119c77c2cb4",
+      "text": "Deleting or weakening `tracked-caps-label` to silence the diagram hits: the rule is correct for generated web eyebrows; the diagram prescription is a deliberate style exception that the upstream accepted-exceptions mechanism already handles.",
+      "contentHash": "5119c77c2cb4",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-a8da0b08d3a2",
+      "text": "Pinning the exact chart CSS class false positive by static reading: five candidate rules eliminated with evidence; the remaining possibility needs an actual detector run. Recorded as UNKNOWN rather than guessed.",
+      "contentHash": "a8da0b08d3a2",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-7a24ddacb776",
+      "text": "Putting the detector inside one mode's scripts folder: the conflict spans chart and diagram, so the script belongs in `shared/scripts/` beside `render-screenshots.cjs`.",
+      "contentHash": "7a24ddacb776",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-6fdc99ba7dd5",
+      "text": "Running detect.js against the repository skills to pin the exact chart CSS class: not performed; the dispatch supplied the hit counts as known facts and executing the external 976 KB script was not needed for the classification.",
+      "contentHash": "6fdc99ba7dd5",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-57cf2e2cb313",
+      "text": "Treating anti-slop-principles.md as redundant with unslop's tells.md: they serve different sides (reading vs critique) and the overlap is vocabulary, not function.",
+      "contentHash": "57cf2e2cb313",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-885ffa67aea3",
+      "text": "Declaring the mode integrated after registry edits alone: skill-hub-routing.md:72 warns a green gate asserts presence, never reachability.",
+      "contentHash": "885ffa67aea3",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-3d3e8bdac366",
+      "text": "None definitive. The exact rule subset for the smaller detector is a proposal, not a verified list; it needs a trial run against the packet's own templates (question f's test can carry that).",
+      "contentHash": "3d3e8bdac366",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-5ae17a2e667e",
+      "text": "Putting router prose in the mode's SKILL.md: skill-hub-routing.md:55 assigns router edits to ROUTER.md.",
+      "contentHash": "5ae17a2e667e",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-800fad0e9c4c",
+      "text": "Taking detect.js as-is: 975,628 bytes is 5x the packet's largest script, most rule stacks cannot fire on this packet's artifacts, and the upstream author dual-maintains it in Rust.",
+      "contentHash": "800fad0e9c4c",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-46569874f038",
+      "text": "Taking record.js as-is: its 2,411 lines cover mobile wiring kinds this packet does not produce; the concept transfers, the implementation does not.",
+      "contentHash": "46569874f038",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-4deabdcb0af5",
+      "text": "Writing a new detector with network or model dependencies: both source repositories' scripts are no-dependency and offline, and the repository's own scripts follow that norm; offline use is a requirement, not a preference.",
+      "contentHash": "4deabdcb0af5",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-ce2b9a43cec1",
+      "text": "Adopting detector hit-count reduction (39 to 0) alone as the improvement measure: a detector can be silenced by deleting rules or by accepted exceptions, so hit count needs the positive-control demonstration of finding 7 beside it.",
+      "contentHash": "ce2b9a43cec1",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-17e86a46dc86",
+      "text": "Adopting unslop's self-assigned score scale (10 to 18 out of 24) as evidence: the skill scores its own work, which the evidence doctrine classifies as a receipt that could not have contradicted the claim.",
+      "contentHash": "17e86a46dc86",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-6edbe95caf9c",
+      "text": "Finding any independent, published evaluation of either source repository: none exists in either repository (unslop self-scores with disclosed limitations; apple publishes no results). Recorded as UNKNOWN rather than inferred.",
+      "contentHash": "6edbe95caf9c",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-4a598eaf79e0",
+      "text": "Publishing before/after screenshots without blinding: unblinded raters know which screen the mode treated, which is the exact bias the apple evals design removes.",
+      "contentHash": "4a598eaf79e0",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-04ec2211767b",
+      "text": "Reusing the Hallmark research's gates verbatim: its gates target Hallmark-specific assets (motion fields, MD-GENERATOR provenance); the pattern transfers, the gate texts do not.",
+      "contentHash": "04ec2211767b",
+      "addedAtIteration": 5
+    }
+  ],
+  "sourceReadIndex": [
+    {
+      "source": ".skilled/agents/design.md",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/SKILL.md",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/command-metadata.json",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/graph-metadata.json",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/graph-metadata.json (head)",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/hub-router.json",
+      "iterations": [
+        3,
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/hub-router.json (full parse)",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/mode-registry.json",
+      "iterations": [
+        3,
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/mode-registry.json (full parse)",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/shared/scripts/README.md",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/shared/scripts/render-screenshots.cjs",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/sk-design-chart/assets/templates/",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/sk-design-chart/assets/templates/ (class and token surveys over bar-list.html, daily-range.html, box-plot.html and others)",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/sk-design-chart/scripts/check-corpus.cjs",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md",
+      "iterations": [
+        3,
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "external/apple-design-skill/LICENSE",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/apple-design-skill/NOTICE.md (whole file, 60 lines)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/apple-design-skill/SKILL.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/apple-design-skill/evals/README.md",
+      "iterations": [
+        2,
+        5
+      ]
+    },
+    {
+      "source": "external/apple-design-skill/references/hig/ (directory listing, 124 files)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/apple-design-skill/references/hig/layout.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/apple-design-skill/scripts/contrast.mjs",
+      "iterations": [
+        2,
+        4
+      ]
+    },
+    {
+      "source": "external/unslop-anything/LICENSE",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/unslop-anything/README.md",
+      "iterations": [
+        2,
+        4
+      ]
+    },
+    {
+      "source": "external/unslop-anything/docs/detector.md",
+      "iterations": [
+        2,
+        4
+      ]
+    },
+    {
+      "source": "external/unslop-anything/docs/examples/quizhub/README.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "external/unslop-anything/package.json",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/unslop-anything/rust/ (directory listing)",
+      "iterations": [
+        2,
+        4
+      ]
+    },
+    {
+      "source": "external/unslop-anything/skills/unslop-anything/SKILL.md",
+      "iterations": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "source": "external/unslop-anything/skills/unslop-anything/reference/report.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/unslop-anything/skills/unslop-anything/reference/tells.md",
+      "iterations": [
+        2,
+        3
+      ]
+    },
+    {
+      "source": "external/unslop-anything/skills/unslop-anything/scripts/detect.js",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7265-7300 (window; file not read whole)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/unslop-anything/skills/unslop-anything/scripts/detect.js:7795-7860, 8103-8125, 9981-10040, 15941-15975 (bounded windows)",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "external/unslop-anything/skills/unslop-anything/scripts/hook.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "external/unslop-anything/skills/unslop-anything/scripts/record.js",
+      "iterations": [
+        2,
+        4
+      ]
+    },
+    {
+      "source": "rg rule-id list over detect.js (57 ids)",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "rg rule/family/severity counts over detect.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/spec.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/LICENSE",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/SKILL.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md",
+      "iterations": [
+        2,
+        5
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/references/hig/",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/references/hig/layout.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/scripts/contrast.mjs",
+      "iterations": [
+        2,
+        4
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/LICENSE",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/README.md",
+      "iterations": [
+        2,
+        4
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/detector.md",
+      "iterations": [
+        2,
+        4
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/examples/quizhub/README.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/package.json",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/rust/",
+      "iterations": [
+        2,
+        4
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/SKILL.md",
+      "iterations": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/report.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/tells.md",
+      "iterations": [
+        2,
+        3
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js",
+      "iterations": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/hook.js",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/record.js",
+      "iterations": [
+        2,
+        4
+      ]
+    },
+    {
+      "source": "wc -c / wc -l over external scripts and .skilled/skills/sk-design scripts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "wc -l inventories over both repositories' reference and script files",
+      "iterations": [
+        2
+      ]
+    }
+  ],
+  "confirmedClaims": [
+    {
+      "findingId": "f-iter001-001",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/sk-design/SKILL.md:14-14",
+        ".skilled/skills/sk-design/SKILL.md:29-29"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "iteration": 1,
+      "refs": [
+        ".skilled/agents/design.md:24-24",
+        ".skilled/agents/design.md:66-67"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:279-279",
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:311-311"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:510-513"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "iteration": 1,
+      "refs": [
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/decision-record.md:37-37",
+        "specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md:67-67"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/LICENSE:1-3",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:30-30",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/LICENSE:1-3"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/references/hig/layout.md:3-3",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/references/hig/layout.md:8-8"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/detector.md:5-5",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js:7267-7269"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/record.js:18-19"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/styles/ios-native.md:3-3",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/styles/material-you.md:3-3",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/reference/tells.md:3-3"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:19-19",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:7-7",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:8-8"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/scripts/contrast.mjs:13-13",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/scripts/contrast.mjs:3-3"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:13-13",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:3-3",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:7-7"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:32-32",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/NOTICE.md:34-34"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "iteration": 2,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/README.md:48-48"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "iteration": 3,
+      "refs": [
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112-112",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js:9981-9985"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "iteration": 3,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/SKILL.md:38-38",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/SKILL.md:44-44"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "iteration": 4,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/detector.md:5-5",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js:9984-9984"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-003",
+      "iteration": 4,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/README.md:48-48"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-004",
+      "iteration": 4,
+      "refs": [
+        ".skilled/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md:112-112",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js:9985-9985"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-005",
+      "iteration": 4,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/scripts/contrast.mjs:13-13",
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/SKILL.md:44-44"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-006",
+      "iteration": 4,
+      "refs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:16-16",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:55-55"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-007",
+      "iteration": 4,
+      "refs": [
+        ".skilled/skills/sk-design/command-metadata.json:19-20",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:72-72"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-008",
+      "iteration": 4,
+      "refs": [
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:46-46",
+        ".skilled/skills/sk-doc/sk-create-skill/references/parent-skill/skill-hub-routing.md:93-93"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-009",
+      "iteration": 4,
+      "refs": [
+        ".skilled/skills/sk-design/command-metadata.json:19-20"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-002",
+      "iteration": 5,
+      "refs": [
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:120-121",
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:58-60"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-004",
+      "iteration": 5,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:13-13"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-006",
+      "iteration": 5,
+      "refs": [
+        "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:145-145"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-007",
+      "iteration": 5,
+      "refs": [
+        ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:60-62"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-008",
+      "iteration": 5,
+      "refs": [
+        "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/apple-design-skill/evals/README.md:13-13"
+      ],
+      "trustTier": "weak"
+    }
+  ],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "evidenceIntegrity": {
+    "citations": [
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-001",
+        "ref": ".skilled/skills/sk-design/shared/scripts/README.md:14-16",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-003",
+        "ref": ".skilled/skills/sk-design/sk-design-md-generator/references/design-knowledge/anti-slop-principles.md:26-27",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-006",
+        "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/SKILL.md:29-29",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-007",
+        "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/skills/unslop-anything/scripts/detect.js:7797-7798",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-008",
+        "ref": ".skilled/skills/sk-design/shared/scripts/README.md:14-16",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 5,
+        "findingId": "f-iter005-001",
+        "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/examples/quizhub/README.md:9-9",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 5,
+        "findingId": "f-iter005-001",
+        "ref": "specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/external/unslop-anything/docs/examples/quizhub/README.md:11-11",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 5,
+        "findingId": "f-iter005-003",
+        "ref": "specs/sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research/research/lineages/sol-opencode/research.md:160-160",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 5,
+        "findingId": "f-iter005-005",
+        "ref": ".skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md:122-124",
+        "status": "quote_not_found"
+      }
+    ],
+    "findings": [
+      {
+        "findingId": "f-iter001-001",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-002",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-003",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-004",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-005",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-006",
+        "iteration": 1,
+        "oracleKind": "model_judgment",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-001",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-002",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-003",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-004",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-005",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-006",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-007",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-008",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-009",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-010",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-001",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-002",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-003",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-004",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-005",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-006",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-007",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-008",
+        "iteration": 3,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-001",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-002",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-003",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-004",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-005",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-006",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-007",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-008",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-009",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-001",
+        "iteration": 5,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-002",
+        "iteration": 5,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-003",
+        "iteration": 5,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-004",
+        "iteration": 5,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-005",
+        "iteration": 5,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-006",
+        "iteration": 5,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-007",
+        "iteration": 5,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-008",
+        "iteration": 5,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  },
+  "metrics": {
+    "iterationsCompleted": 5,
+    "openQuestions": 0,
+    "resolvedQuestions": 6,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 41,
+    "sourceFindings": 41,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.88,
+    "coverageBySources": {
+      "code": 42,
+      "other": 53
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Users/michelkerkmeester/MEGA/Development/Skilled/specs/sk-design/improver/001-sk-design-improver/001-research-merge-unslop-anything-and/research/lineages/mistral-5-flash/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

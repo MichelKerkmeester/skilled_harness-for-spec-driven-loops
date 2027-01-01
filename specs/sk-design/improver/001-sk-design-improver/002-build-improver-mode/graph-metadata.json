@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/improver/001-sk-design-improver/002-build-improver-mode",
+  "spec_folder": "sk-design/improver/001-sk-design-improver/002-build-improver-mode",
+  "parent_id": "sk-design/improver/001-sk-design-improver",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "build improver mode",
+      "phase 2 build improver mode",
+      "build improver mode plan",
+      "build improver mode tasks",
+      "002-build-improver-mode operator decisions",
+      "build improver mode implementation summary"
+    ],
+    "key_topics": [
+      "improver",
+      "mode",
+      "phase",
+      "plan",
+      "tasks",
+      "002-build-improver-mode",
+      "operator",
+      "decisions",
+      "implementation",
+      "summary",
+      "someone",
+      "asks"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-code/graph-metadata.json",
+      ".skilled/agents/design.md"
+    ],
+    "entities": [],
+    "causal_summary": "Someone who asks to make an existing web or mobile screen look less generic reaches `sk-code`, which has rules but no fixed way to diagnose, fix and check the screen",
+    "created_at": "2027-01-01T11:19:29Z",
+    "last_save_at": "2027-01-01T14:24:22.082Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:930d52ce6fe2fbe32293ef17862bbfe88050d29c9a9dee9171a2a2a6d862584e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9a87457b942d50348a4cfb64901559f51f62151df1ee2c132ae06028ef9a226b",
+      "plan.md": "30d04d1918326771f106ac3bc75b2443aa9565b3d2692df2d4159e8e5b40381f",
+      "tasks.md": "1ec9159813232a49c46b7be9bf550ce3a2234388e8dfe6ee1913280609d1d024",
+      "decision-record.md": "15cc5f7b12e25f72bbf62e4ea411bae9da17b39b569023233a1eab91556f77b3",
+      "implementation-summary.md": "134a5c724d6b996f178d5bb095fe401cc1523a8c9e9b021bf1a60d295ee0669f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

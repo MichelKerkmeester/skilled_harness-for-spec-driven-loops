@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/improver/001-sk-design-improver/006-project-code-hubs",
+  "spec_folder": "sk-design/improver/001-sk-design-improver/006-project-code-hubs",
+  "parent_id": "sk-design/improver/001-sk-design-improver",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "project code hubs",
+      "phase 6 project code hubs",
+      "project code hubs plan",
+      "project code hubs tasks",
+      "project code hubs implementation summary"
+    ],
+    "key_topics": [
+      "project",
+      "code",
+      "hubs",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "skill",
+      "flat",
+      "surface",
+      "feature"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The code skill of each project is a flat surface skill",
+    "created_at": "2027-01-01T16:05:04Z",
+    "last_save_at": "2027-01-01T16:44:39.215Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:928119ef00e6dca6bfe6dc8370a418788ba6885c7bda87407b3e62e5bb62fa6a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f2a8fcf4fd045b9b8cd0a888c835dc813ada4407a8270bc1dab9f527182014c3",
+      "plan.md": "0ff95cd0c69943e15d97acf5b39957eeca782a6b75258b242e0f0047469eb663",
+      "tasks.md": "759051cb80b6effecef10c7d5024502e31ef82ec1bbdfebee6d865c5cb349ccd",
+      "implementation-summary.md": "b9e5a9d05cd29e1146b23550f27da840335c0c2ce76b9e421675bc6b11419c14"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

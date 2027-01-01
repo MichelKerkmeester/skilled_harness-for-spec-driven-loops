@@ -1,0 +1,25 @@
+{
+  "specFolder": "sk-design/improver/001-sk-design-improver",
+  "description": "Merge unslop-anything and apple-design-skill into one new sk-design mode called sk-design-improver",
+  "keywords": [
+    "merge",
+    "unslop-anything",
+    "apple-design-skill",
+    "one",
+    "new",
+    "sk-design",
+    "mode",
+    "called",
+    "sk-design-improver"
+  ],
+  "lastUpdated": "2027-01-01T11:01:30.106Z",
+  "specId": "001",
+  "folderSlug": "sk-design-improver",
+  "parentChain": [
+    "sk-design",
+    "improver"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
