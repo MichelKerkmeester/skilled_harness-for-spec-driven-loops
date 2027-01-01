@@ -53,6 +53,12 @@ One command reads, checks and builds one self-contained page with the five views
 
 See [features.md](features.md#show-and-the-five-views)
 
+### Before and after
+
+Tells per topic how a thing worked before, what changed and how it works now, in plain words.
+
+See [board-features.md](board-features.md#before-and-after)
+
 ### Privacy scan
 
 Scans every string of the data and the finished pages for private data before anything is written and refuses with a repair hint.

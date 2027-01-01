@@ -64,12 +64,32 @@
 }
 .lgroup h2 button {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--s-9);
   width: 100%;
   min-height: var(--s-38);
-  padding: 0 var(--s-16);
+  padding: var(--s-10) var(--s-16);
   font-weight: var(--w-h);
+}
+
+/* A long title wraps and the head grows with it. The icons and the count stay on its first line. */
+.lgroup h2 svg {
+  display: block;
+  height: 1lh;
+}
+.lgroup h2 .name {
+  display: -webkit-box;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.lgroup h2 .mono {
+  flex: none;
+  line-height: calc(1.3 * var(--t-m));
+  white-space: nowrap;
 }
 .lgroup h2 button:focus-visible {
   outline-offset: -2px;

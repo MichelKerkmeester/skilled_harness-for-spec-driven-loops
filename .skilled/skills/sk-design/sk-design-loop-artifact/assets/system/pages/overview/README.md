@@ -31,6 +31,7 @@ Where the work stands, on one page.
 | Working now | Running items with their agents | [Line](../../molecules/line/README.md) |
 | Questions | What waits for an answer | [Line](../../molecules/line/README.md) |
 | Done last | Five items, newest first | [Line](../../molecules/line/README.md) |
+| Before and after | One box per topic, with its related specs. Left out without a topic | [Changes](../../organisms/changes/README.md) |
 
 ---
 

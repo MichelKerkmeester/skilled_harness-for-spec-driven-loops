@@ -238,7 +238,7 @@ function kindOf(value) {
 }
 
 const ANSWER_SHAPE = [['answer', 'text'], ['at', 'text'], ['url', 'text'], ['include', 'list'], ['theme', 'map']];
-const NOTES_SHAPE = [['title', 'text'], ['now', 'text'], ['purpose', 'text'], ['items', 'map'], ['other', 'list'], ['need', 'list'], ['made', 'list'], ['found', 'list'], ['published', 'map']];
+const NOTES_SHAPE = [['title', 'text'], ['now', 'text'], ['purpose', 'text'], ['items', 'map'], ['other', 'list'], ['need', 'list'], ['made', 'list'], ['found', 'list'], ['changes', 'list'], ['published', 'map']];
 
 // A stored file that is not valid JSON, or holds a key of the wrong kind, is
 // refused by name and never overwritten; a missing file reads as null.
@@ -297,7 +297,7 @@ function writeAnswer(owner, answer) {
  * @returns {Object} Notes without content
  */
 function emptyNotes() {
-  return { title: null, now: null, purpose: null, items: {}, other: [], need: [], made: [], found: [], published: { version: null, hash: null } };
+  return { title: null, now: null, purpose: null, items: {}, other: [], need: [], made: [], found: [], changes: [], published: { version: null, hash: null } };
 }
 
 const OTHER_STATES = ['open', 'running', 'review', 'done'];
@@ -317,7 +317,7 @@ function readNotes(owner) {
   };
   // List and map entries must be objects so no command crashes on them, and other
   // work holds one of four states, refused by position so no page looks a wrong state up.
-  for (const key of ['other', 'need', 'made', 'found']) {
+  for (const key of ['other', 'need', 'made', 'found', 'changes']) {
     const list = data[key];
     if (Array.isArray(list) && list.some((e) => !e || typeof e !== 'object' || Array.isArray(e))) bad('a ' + key + ' entry');
   }
@@ -345,6 +345,7 @@ function readNotes(owner) {
     need: Array.isArray(data.need) ? data.need : [],
     made: Array.isArray(data.made) ? data.made : [],
     found: Array.isArray(data.found) ? data.found : [],
+    changes: Array.isArray(data.changes) ? data.changes : [],
     published: { ...base.published, ...(data.published && typeof data.published === 'object' ? data.published : {}) },
   };
 }

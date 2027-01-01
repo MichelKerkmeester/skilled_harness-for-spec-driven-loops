@@ -47,7 +47,7 @@
     "entities": [],
     "causal_summary": "Nine folders have no README and the other eighteen have a few lines that do not show their picture",
     "created_at": "2026-12-31T16:22:45Z",
-    "last_save_at": "2027-01-01T00:25:17.942Z",
+    "last_save_at": "2027-01-01T09:23:47.863Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,10 +57,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a214e3aa40d32ae26d217a41c5961a5d5b77e474bb316dd3dab25496d0dc2522",
+    "source_fingerprint": "sha256:06bbf11bbf0e915323bfb475f9f9ecbdcec06cabbece00368c566a4cd087c74d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0bf87f3604a3a3b42d497ac31fe662eaa3ea63aba5ac67ae9f233e26df933e99",
+      "spec.md": "39ead368a9666d6ebd533b7bc1114b34a321d6ccaf4879c9bf783e2a3a84c5e5",
       "plan.md": "50e2e791e64a0eb3116dc6c0da4de564983ed189d6f7824b12ecd4fb504321e9",
       "tasks.md": "d9cbbf93384b96d8387efbfdf4daaf1aa6687874390497749ffa580cc0a82c36",
       "implementation-summary.md": "8f606a9b63766150e5104c69211930aacf8e2d58dad26c736290227dce05d31c"

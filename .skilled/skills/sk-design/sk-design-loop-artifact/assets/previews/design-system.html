@@ -581,10 +581,19 @@ border: 1px solid var(--gold-line);
 border-radius: var(--r-m);
 background: var(--gold-soft);
 }
-.page {
-margin-bottom: var(--s-14);
+.part {
+margin: var(--s-28) 0 var(--s-14);
+}
+.part:first-child {
+margin-top: 0;
+}
+.part h1 {
 font-size: var(--t-xl);
 font-weight: var(--w-h);
+}
+.part p {
+margin-top: var(--s-4);
+color: var(--ink-2);
 }
 .figs {
 display: grid;
@@ -983,6 +992,10 @@ margin-top: var(--s-8);
 display: grid;
 gap: var(--s-14);
 align-items: stretch;
+margin-bottom: var(--s-14);
+}
+.bento > .box {
+margin-bottom: 0;
 }
 .bento.a {
 grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -1125,6 +1138,73 @@ color: var(--ink-2);
 margin-left: auto;
 padding-left: var(--s-14);
 color: var(--ink);
+}
+.topic {
+padding: var(--s-4) 0 0;
+overflow: clip;
+}
+.topic h2 {
+font-size: var(--t-l);
+}
+.steps {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: var(--s-10);
+padding: var(--s-4) var(--s-18) var(--s-18);
+}
+.step {
+padding: var(--s-14) var(--s-16) var(--s-16);
+border: 1px solid var(--line);
+border-radius: var(--r-m);
+}
+.step h3 {
+display: flex;
+align-items: center;
+gap: var(--s-7);
+margin-bottom: var(--s-8);
+font-size: var(--t-s);
+}
+.step p {
+overflow-wrap: anywhere;
+}
+.step.before {
+border-color: transparent;
+background: var(--lane);
+}
+.step.after {
+border-color: var(--line-2);
+background: var(--surface-2);
+}
+.specs {
+display: flex;
+align-items: center;
+gap: var(--s-8) var(--s-12);
+padding: var(--s-10) var(--s-18);
+border-top: 1px solid var(--line);
+}
+.specs h3 {
+flex: none;
+font-size: var(--t-s);
+}
+.specs ul {
+display: flex;
+flex-wrap: wrap;
+gap: var(--s-6);
+min-width: 0;
+}
+.specs li {
+min-width: 0;
+}
+.spec {
+display: flex;
+align-items: center;
+gap: var(--s-7);
+max-width: 100%;
+min-height: var(--s-28);
+padding: 0 var(--s-10);
+border: 1px solid var(--line);
+border-radius: var(--r-s);
+font-size: var(--t-s);
 }
 .bar {
 position: sticky;
@@ -1315,12 +1395,30 @@ background: var(--surface-2);
 }
 .lgroup h2 button {
 display: flex;
-align-items: center;
+align-items: flex-start;
 gap: var(--s-9);
 width: 100%;
 min-height: var(--s-38);
-padding: 0 var(--s-16);
+padding: var(--s-10) var(--s-16);
 font-weight: var(--w-h);
+}
+.lgroup h2 svg {
+display: block;
+height: 1lh;
+}
+.lgroup h2 .name {
+display: -webkit-box;
+flex: 0 1 auto;
+min-width: 0;
+overflow: hidden;
+overflow-wrap: anywhere;
+-webkit-box-orient: vertical;
+-webkit-line-clamp: 3;
+}
+.lgroup h2 .mono {
+flex: none;
+line-height: calc(1.3 * var(--t-m));
+white-space: nowrap;
 }
 .lgroup h2 button:focus-visible {
 outline-offset: -2px;
@@ -1675,16 +1773,16 @@ border: 0;
 border-radius: 50%;
 background: var(--running);
 }
-.decisions .card {
-display: block;
-padding: 0;
+.questions {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--s-400)), 1fr));
+gap: var(--s-14);
 }
-.decisions .card .ask {
+.questions .box {
+margin: 0;
+}
+.questions .ask {
 border: 0;
-padding: var(--s-12);
-}
-.decisions .lane > p {
-margin-bottom: 0;
 }
 @media (hover: hover) {
 .btn:hover,
@@ -1693,6 +1791,7 @@ margin-bottom: 0;
 button.line:hover,
 .link:hover,
 .crow:hover,
+.spec:hover,
 .more:hover,
 button.fig:hover,
 .zoom button:hover,
@@ -1737,11 +1836,15 @@ stroke-dashoffset: -17;
 .lgroup h2 button,
 .lrow,
 .more,
+.spec,
 .zoom button {
 min-height: var(--s-40);
 }
 .search input {
 height: var(--s-38);
+}
+.lgroup h2 button {
+padding-block: var(--s-11);
 }
 .node-pill,
 .sq,
@@ -1808,7 +1911,7 @@ grid-row: 1;
 justify-self: end;
 margin: 0;
 text-align: right;
-max-width: var(--s-70);
+white-space: nowrap;
 }
 .sel {
 width: 100%;
@@ -1827,16 +1930,25 @@ min-height: var(--s-44);
 height: var(--s-42);
 }
 main {
-padding: var(--s-14) var(--s-16) var(--s-100);
+padding: var(--s-14) var(--s-16) var(--s-16);
+}
+main > :last-child {
+margin-bottom: 0;
+}
+body {
+display: flex;
+flex-direction: column;
+min-height: 100dvh;
+}
+.shell {
+flex: 1 0 auto;
 }
 .tabs {
-position: fixed;
+position: sticky;
 z-index: 5;
-inset: auto 0 0;
-display: grid;
-grid-template-columns: repeat(5, 1fr);
-gap: 2px;
-padding: var(--s-6) var(--s-6) calc(var(--s-6) + env(safe-area-inset-bottom));
+bottom: 0;
+display: flex;
+padding: var(--s-7) max(var(--s-8), 50vw - var(--s-300)) calc(var(--s-7) + env(safe-area-inset-bottom));
 border-top: 1px solid var(--line);
 background: var(--side);
 }
@@ -1844,25 +1956,47 @@ background: var(--side);
 position: relative;
 display: grid;
 justify-items: center;
-gap: var(--s-3);
-padding: var(--s-6) 0;
-border: 1px solid transparent;
+align-content: center;
+flex: 1 1 auto;
+gap: var(--s-4);
+min-height: var(--s-52);
 border-radius: var(--r-m);
 font-size: var(--t-xs);
-color: var(--ink-2);
+line-height: 1.2;
+color: var(--muted);
+}
+.tabs .nav-ic {
+box-sizing: content-box;
+width: var(--s-20);
+height: var(--s-20);
+padding: var(--s-4) var(--s-11);
+border-radius: var(--pill);
 }
 .tabs a[aria-current] {
-background: var(--accent-soft);
-border-color: var(--line);
 color: var(--ink);
 font-weight: var(--w-b);
 }
-.tabs .nav-ic {
-width: var(--s-18);
-height: var(--s-18);
+.tabs a[aria-current] .nav-ic {
+background: var(--track);
 }
 .tabs .n {
 display: none;
+}
+.steps {
+grid-template-columns: minmax(0, 1fr);
+gap: var(--s-8);
+padding: 0 var(--s-12) var(--s-12);
+}
+.topic > header {
+padding: var(--s-12) var(--s-14) var(--s-10);
+}
+.specs {
+flex-direction: column;
+align-items: flex-start;
+padding: var(--s-12) var(--s-14) var(--s-14);
+}
+.specs ul {
+max-width: 100%;
 }
 .next {
 margin-top: var(--s-12);
@@ -1929,7 +2063,7 @@ display: none;
 display: flex;
 gap: var(--s-10);
 margin: var(--s-14) -16px 0;
-padding: var(--s-3) var(--s-16) var(--s-10);
+padding: var(--s-3) var(--s-16) 0;
 scroll-snap-type: x mandatory;
 scroll-padding: var(--s-16);
 }
@@ -2114,7 +2248,7 @@ background: var(--ready);
 <script>
 'use strict';
 // D is the data of this board. The generator fills it in.
-const D={"sample":true,"title":"Photo archive","purpose":"Bring twenty years of family photos into one place that everybody can search.","now":"The import engine is almost ready. Search is half way.","at":"2027-03-19T17:10","kind":"loop and goals","groups":[{"id":"001","title":"Source audit","items":[{"id":"001/001","title":"List every photo source","state":"done","note":"Every rule has a check that failed first and passes now.","proof":"closed by its own records","at":"2027-03-10T10:20","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source","after":[],"agents":[],"files":["spec.md","tasks.md"],"parts":[{"title":"001-sources-listed","state":"done","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/001-sources-listed"},{"title":"002-sources-counted","state":"done","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/002-sources-counted"}]},{"id":"001/002","title":"Count duplicates","state":"done","note":"Three wrong dates were found and repaired on the way.","proof":"closed by its own records","at":"2027-03-11T11:20","path":"specs/archive/001-photo-archive/001-source-audit/002-count-duplicates","after":["001/001"],"agents":[],"files":[],"parts":[]},{"id":"001/003","title":"Record broken files","state":"done","note":"Works on all 12 test sources. The slowest one took four minutes.","proof":"closed by its own records","at":"2027-03-11T12:20","path":"specs/archive/001-photo-archive/001-source-audit/003-record-broken-files","after":["001/001"],"agents":[],"files":[],"parts":[]},{"id":"001/004","title":"Agree on folder names","state":"done","note":"The list is agreed and frozen.","proof":"closed by its own records","at":"2027-03-12T13:20","path":"specs/archive/001-photo-archive/001-source-audit/004-agree-on-folder-names","after":["001/002","001/003"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/001-source-audit"},{"id":"002","title":"Import engine","items":[{"id":"002/001","title":"Read camera metadata","state":"done","note":"The list is agreed and frozen.","proof":"verified by the loop","at":"2027-03-12T14:20","path":"specs/archive/001-photo-archive/002-import-engine/001-read-camera-metadata","after":["001/004"],"agents":[],"files":[],"parts":[]},{"id":"002/002","title":"Copy with a checksum","state":"done","note":"Every rule has a check that failed first and passes now.","proof":"verified by the loop","at":"2027-03-13T15:20","path":"specs/archive/001-photo-archive/002-import-engine/002-copy-with-a-checksum","after":["001/004"],"agents":[],"files":[],"parts":[]},{"id":"002/003","title":"Resume after a broken connection","state":"done","note":"Works on all 12 test sources. The slowest one took four minutes.","proof":"verified by the loop","at":"2027-03-13T16:20","path":"specs/archive/001-photo-archive/002-import-engine/003-resume-after-a-broken-connection","after":["002/002"],"agents":[],"files":[],"parts":[]},{"id":"002/004","title":"Skip exact duplicates","state":"review","note":"Built. A second reader checks the edge cases now.","flag":"stale","at":"2027-03-19T15:05","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates","after":["002/002"],"agents":[{"model":"DeepSeek Flash 1214","effort":"high","cli":"OpenCode","role":"Builds","on":true}],"files":["spec.md","spec.md","tasks.md"],"parts":[{"title":"001-duplicate-rules","state":"done","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/001-duplicate-rules"},{"title":"002-edge-cases","state":"review","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/002-edge-cases"},{"title":"003-performance","state":"open","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/003-performance"}]},{"id":"002/005","title":"Report what was skipped","state":"running","note":"The first half reads well. Old video files come next.","at":"2027-03-19T16:40","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped","after":["002/003"],"agents":[{"model":"Mistral 5 Flash","effort":"max","cli":"Vibe","role":"Builds","on":true},{"model":"Opus 5.6","effort":"medium","cli":"Claude Code","role":"Reviews","on":false}],"files":["spec.md"],"parts":[{"title":"001-report-shape","state":"done","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/001-report-shape"},{"title":"002-video-files","state":"running","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/002-video-files"}]},{"id":"002/006","title":"Keep the original dates when a camera clock was wrong for part of a trip","state":"open","note":"","path":"specs/archive/001-photo-archive/002-import-engine/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip","after":["002/001","002/005"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/002-import-engine"},{"id":"003","title":"Search","items":[{"id":"003/001","title":"Index names and dates","state":"done","note":"The list is agreed and frozen.","proof":"verified by the loop","at":"2027-03-15T11:20","path":"specs/archive/001-photo-archive/003-search/001-index-names-and-dates","after":["002/001"],"agents":[],"files":[],"parts":[]},{"id":"003/002","title":"Search by place","state":"review","note":"The check ran and one of its nine cases failed. The repair is under way.","flag":"failed","at":"2027-03-19T15:05","path":"specs/archive/001-photo-archive/003-search/002-search-by-place","after":["003/001"],"agents":[{"model":"DeepSeek Flash 1214","effort":"high","cli":"OpenCode","role":"Builds","on":true}],"files":["spec.md","tasks.md","acceptance-criteria.md"],"parts":[{"title":"001-place-index","state":"done","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/001-place-index"},{"title":"002-place-query","state":"done","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/002-place-query"},{"title":"003-failed-cases","state":"open","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/003-failed-cases"}]},{"id":"003/003","title":"Search by person","state":"running","note":"The first half reads well. Old video files come next.","at":"2027-03-19T16:40","path":"specs/archive/001-photo-archive/003-search/003-search-by-person","after":["003/001"],"agents":[{"model":"Mistral 5 Flash","effort":"high","cli":"Vibe","role":"Builds","on":false}],"files":["spec.md"],"parts":[{"title":"001-person-names","state":"done","path":"specs/archive/001-photo-archive/003-search/003-search-by-person/001-person-names"},{"title":"002-person-query","state":"running","path":"specs/archive/001-photo-archive/003-search/003-search-by-person/002-person-query"}]},{"id":"003/004","title":"Filter by camera","state":"open","note":"","path":"specs/archive/001-photo-archive/003-search/004-filter-by-camera","after":["003/001"],"agents":[],"files":[],"parts":[]},{"id":"003/005","title":"Show \u003cb>bold\u003c/b> text in a title safely","state":"open","note":"","path":"specs/archive/001-photo-archive/003-search/005-show-bold-text-in-a-title-safely","after":["003/002"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/003-search"},{"id":"004","title":"Albums","items":[{"id":"004/001","title":"Create an album","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/001-create-an-album","after":["002/003"],"agents":[],"files":[],"parts":[]},{"id":"004/002","title":"Share an album","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/002-share-an-album","after":["004/001"],"agents":[],"files":[],"parts":[]},{"id":"004/003","title":"Order photos by hand","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/003-order-photos-by-hand","after":["004/001"],"agents":[],"files":[],"parts":[]},{"id":"004/004","title":"Album cover","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/004-album-cover","after":["004/001"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/004-albums"},{"id":"005","title":"Phone app","items":[{"id":"005/001","title":"Sign in","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/001-sign-in","after":["001/004"],"agents":[],"files":[],"parts":[]},{"id":"005/002","title":"Browse the timeline","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/002-browse-the-timeline","after":["005/001"],"agents":[],"files":[],"parts":[]},{"id":"005/003","title":"Upload in the background","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/003-upload-in-the-background","after":["005/001","003/003"],"agents":[],"files":[],"parts":[]},{"id":"005/004","title":"Work without a connection","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/004-work-without-a-connection","after":["005/003"],"agents":[],"files":[],"parts":[]},{"id":"005/005","title":"Share from the phone","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/005-share-from-the-phone","after":["005/004"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/005-phone-app"},{"id":"006","title":"Printing","items":[{"id":"006/001","title":"Choose paper size","state":"unknown","reason":"the state file cannot be read","note":"The state file cannot be read.","path":"specs/archive/001-photo-archive/006-printing/001-choose-paper-size","after":["002/003"],"agents":[],"files":[],"parts":[]},{"id":"006/002","title":"Preview a page","state":"open","note":"","path":"specs/archive/001-photo-archive/006-printing/002-preview-a-page","after":["006/001"],"agents":[],"files":[],"parts":[]},{"id":"006/003","title":"Send to the print shop","state":"open","note":"","path":"specs/archive/001-photo-archive/006-printing/003-send-to-the-print-shop","after":["006/002","004/003"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/006-printing"},{"id":"007","title":"Release","items":[{"id":"007/001","title":"Write the user guide","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/001-write-the-user-guide","after":["005/005","006/003"],"agents":[],"files":[],"parts":[]},{"id":"007/002","title":"Test on old computers","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/002-test-on-old-computers","after":["007/001"],"agents":[],"files":[],"parts":[]},{"id":"007/003","title":"Publish version one","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/003-publish-version-one","after":["007/002"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/007-release"}],"other":[{"title":"Compare three storage services","kind":"Research","state":"done","note":"The cheapest one loses the original dates, so the second was chosen.","evidence":"storage-report.md"},{"title":"Buy a second disk","kind":"Set-up","state":"done","note":"Installed and tested with a full copy.","evidence":"receipt"},{"title":"Scan the paper albums","kind":"Side job","state":"running","note":"Two of nine albums are scanned."},{"title":"Tell the family how to join","kind":"Release","state":"open","note":"After version one."}],"need":[{"title":"Keep blurred photos?","group":"002 Import engine","detail":"About 1,900 photos are too blurred to use. They take 6 GB.","advice":"Keep them in a separate folder. Deleting cannot be undone."},{"title":"Who may see the albums?","group":"004 Albums","detail":"An album can be open to the whole family or by invitation.","advice":"By invitation, because opening up later is easy."}],"made":[{"group":"Storage","title":"One main copy at home","detail":"The second copy is on a disk in another house.","at":"2027-03-02"},{"group":"Storage","title":"Original files never change","detail":"Edits are stored beside the original.","at":"2027-03-03"},{"group":"Search","title":"No face recognition","detail":"People are named by hand.","at":"2027-03-05"},{"group":"Search","title":"Places come from the camera","detail":"Photos without a place stay without one.","at":"2027-03-08"},{"group":"Phone app","title":"iPhone first","detail":"Android follows after version one.","at":"2027-03-11"},{"group":"Way of working","title":"One item at a time","detail":"The next starts when the check of the last one passes.","at":"2027-03-01"}],"found":[{"title":"Two cameras used the same file names","detail":"The import now adds the date to the name."},{"title":"Some old videos have no sound","detail":"The originals have none either."}],"base":"https://github.com/example/photo-archive/tree/main/","events":[{"at":"2027-03-10T09:35","id":"001/001","to":"running"},{"at":"2027-03-10T10:20","id":"001/001","to":"done"},{"at":"2027-03-11T10:35","id":"001/002","to":"running"},{"at":"2027-03-11T11:20","id":"001/002","to":"done"},{"at":"2027-03-11T11:35","id":"001/003","to":"running"},{"at":"2027-03-11T12:20","id":"001/003","to":"done"},{"at":"2027-03-12T12:35","id":"001/004","to":"running"},{"at":"2027-03-12T13:20","id":"001/004","to":"done"},{"at":"2027-03-12T13:35","id":"002/001","to":"running"},{"at":"2027-03-12T14:20","id":"002/001","to":"done"},{"at":"2027-03-13T14:35","id":"002/002","to":"running"},{"at":"2027-03-13T15:20","id":"002/002","to":"done"},{"at":"2027-03-13T15:35","id":"002/003","to":"running"},{"at":"2027-03-13T16:20","id":"002/003","to":"done"},{"at":"2027-03-15T10:35","id":"003/001","to":"running"},{"at":"2027-03-15T11:20","id":"003/001","to":"done"},{"at":"2027-03-19T11:55","id":"002/004","to":"running"},{"at":"2027-03-19T11:55","id":"003/002","to":"running"},{"at":"2027-03-19T14:45","id":"002/004","to":"review"},{"at":"2027-03-19T14:45","id":"003/002","to":"review"},{"at":"2027-03-19T15:05","id":"002/004","to":"trouble","why":"stale"},{"at":"2027-03-19T15:05","id":"003/002","to":"trouble","why":"failed"},{"at":"2027-03-19T16:40","id":"002/005","to":"running"},{"at":"2027-03-19T16:40","id":"003/003","to":"running"}]};
+const D={"sample":true,"title":"Photo archive","purpose":"Bring twenty years of family photos into one place that everybody can search.","now":"The import engine is almost ready. Search is half way.","at":"2027-03-19T17:10","kind":"loop and goals","groups":[{"id":"001","title":"Source audit","items":[{"id":"001/001","title":"List every photo source","state":"done","note":"Every rule has a check that failed first and passes now.","proof":"closed by its own records","at":"2027-03-10T10:20","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source","after":[],"agents":[],"files":["spec.md","tasks.md"],"parts":[{"title":"001-sources-listed","state":"done","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/001-sources-listed"},{"title":"002-sources-counted","state":"done","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/002-sources-counted"}]},{"id":"001/002","title":"Count duplicates","state":"done","note":"Three wrong dates were found and repaired on the way.","proof":"closed by its own records","at":"2027-03-11T11:20","path":"specs/archive/001-photo-archive/001-source-audit/002-count-duplicates","after":["001/001"],"agents":[],"files":[],"parts":[]},{"id":"001/003","title":"Record broken files","state":"done","note":"Works on all 12 test sources. The slowest one took four minutes.","proof":"closed by its own records","at":"2027-03-11T12:20","path":"specs/archive/001-photo-archive/001-source-audit/003-record-broken-files","after":["001/001"],"agents":[],"files":[],"parts":[]},{"id":"001/004","title":"Agree on folder names","state":"done","note":"The list is agreed and frozen.","proof":"closed by its own records","at":"2027-03-12T13:20","path":"specs/archive/001-photo-archive/001-source-audit/004-agree-on-folder-names","after":["001/002","001/003"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/001-source-audit"},{"id":"002","title":"Import engine","items":[{"id":"002/001","title":"Read camera metadata","state":"done","note":"The list is agreed and frozen.","proof":"verified by the loop","at":"2027-03-12T14:20","path":"specs/archive/001-photo-archive/002-import-engine/001-read-camera-metadata","after":["001/004"],"agents":[],"files":[],"parts":[]},{"id":"002/002","title":"Copy with a checksum","state":"done","note":"Every rule has a check that failed first and passes now.","proof":"verified by the loop","at":"2027-03-13T15:20","path":"specs/archive/001-photo-archive/002-import-engine/002-copy-with-a-checksum","after":["001/004"],"agents":[],"files":[],"parts":[]},{"id":"002/003","title":"Resume after a broken connection","state":"done","note":"Works on all 12 test sources. The slowest one took four minutes.","proof":"verified by the loop","at":"2027-03-13T16:20","path":"specs/archive/001-photo-archive/002-import-engine/003-resume-after-a-broken-connection","after":["002/002"],"agents":[],"files":[],"parts":[]},{"id":"002/004","title":"Skip exact duplicates","state":"review","note":"Built. A second reader checks the edge cases now.","flag":"stale","at":"2027-03-19T15:05","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates","after":["002/002"],"agents":[{"model":"DeepSeek Flash 1214","effort":"high","cli":"OpenCode","role":"Builds","on":true}],"files":["spec.md","spec.md","tasks.md"],"parts":[{"title":"001-duplicate-rules","state":"done","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/001-duplicate-rules"},{"title":"002-edge-cases","state":"review","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/002-edge-cases"},{"title":"003-performance","state":"open","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/003-performance"}]},{"id":"002/005","title":"Report what was skipped","state":"running","note":"The first half reads well. Old video files come next.","at":"2027-03-19T16:40","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped","after":["002/003"],"agents":[{"model":"Mistral 5 Flash","effort":"max","cli":"Vibe","role":"Builds","on":true},{"model":"Opus 5.6","effort":"medium","cli":"Claude Code","role":"Reviews","on":false}],"files":["spec.md"],"parts":[{"title":"001-report-shape","state":"done","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/001-report-shape"},{"title":"002-video-files","state":"running","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/002-video-files"}]},{"id":"002/006","title":"Keep the original dates when a camera clock was wrong for part of a trip","state":"open","note":"","path":"specs/archive/001-photo-archive/002-import-engine/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip","after":["002/001","002/005"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/002-import-engine"},{"id":"003","title":"Search","items":[{"id":"003/001","title":"Index names and dates","state":"done","note":"The list is agreed and frozen.","proof":"verified by the loop","at":"2027-03-15T11:20","path":"specs/archive/001-photo-archive/003-search/001-index-names-and-dates","after":["002/001"],"agents":[],"files":[],"parts":[]},{"id":"003/002","title":"Search by place","state":"review","note":"The check ran and one of its nine cases failed. The repair is under way.","flag":"failed","at":"2027-03-19T15:05","path":"specs/archive/001-photo-archive/003-search/002-search-by-place","after":["003/001"],"agents":[{"model":"DeepSeek Flash 1214","effort":"high","cli":"OpenCode","role":"Builds","on":true}],"files":["spec.md","tasks.md","acceptance-criteria.md"],"parts":[{"title":"001-place-index","state":"done","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/001-place-index"},{"title":"002-place-query","state":"done","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/002-place-query"},{"title":"003-failed-cases","state":"open","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/003-failed-cases"}]},{"id":"003/003","title":"Search by person","state":"running","note":"The first half reads well. Old video files come next.","at":"2027-03-19T16:40","path":"specs/archive/001-photo-archive/003-search/003-search-by-person","after":["003/001"],"agents":[{"model":"Mistral 5 Flash","effort":"high","cli":"Vibe","role":"Builds","on":false}],"files":["spec.md"],"parts":[{"title":"001-person-names","state":"done","path":"specs/archive/001-photo-archive/003-search/003-search-by-person/001-person-names"},{"title":"002-person-query","state":"running","path":"specs/archive/001-photo-archive/003-search/003-search-by-person/002-person-query"}]},{"id":"003/004","title":"Filter by camera","state":"open","note":"","path":"specs/archive/001-photo-archive/003-search/004-filter-by-camera","after":["003/001"],"agents":[],"files":[],"parts":[]},{"id":"003/005","title":"Show \u003cb>bold\u003c/b> text in a title safely","state":"open","note":"","path":"specs/archive/001-photo-archive/003-search/005-show-bold-text-in-a-title-safely","after":["003/002"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/003-search"},{"id":"004","title":"Albums","items":[{"id":"004/001","title":"Create an album","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/001-create-an-album","after":["002/003"],"agents":[],"files":[],"parts":[]},{"id":"004/002","title":"Share an album","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/002-share-an-album","after":["004/001"],"agents":[],"files":[],"parts":[]},{"id":"004/003","title":"Order photos by hand","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/003-order-photos-by-hand","after":["004/001"],"agents":[],"files":[],"parts":[]},{"id":"004/004","title":"Album cover","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/004-album-cover","after":["004/001"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/004-albums"},{"id":"005","title":"Phone app","items":[{"id":"005/001","title":"Sign in","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/001-sign-in","after":["001/004"],"agents":[],"files":[],"parts":[]},{"id":"005/002","title":"Browse the timeline","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/002-browse-the-timeline","after":["005/001"],"agents":[],"files":[],"parts":[]},{"id":"005/003","title":"Upload in the background","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/003-upload-in-the-background","after":["005/001","003/003"],"agents":[],"files":[],"parts":[]},{"id":"005/004","title":"Work without a connection","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/004-work-without-a-connection","after":["005/003"],"agents":[],"files":[],"parts":[]},{"id":"005/005","title":"Share from the phone","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/005-share-from-the-phone","after":["005/004"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/005-phone-app"},{"id":"006","title":"Printing","items":[{"id":"006/001","title":"Choose paper size","state":"unknown","reason":"the state file cannot be read","note":"The state file cannot be read.","path":"specs/archive/001-photo-archive/006-printing/001-choose-paper-size","after":["002/003"],"agents":[],"files":[],"parts":[]},{"id":"006/002","title":"Preview a page","state":"open","note":"","path":"specs/archive/001-photo-archive/006-printing/002-preview-a-page","after":["006/001"],"agents":[],"files":[],"parts":[]},{"id":"006/003","title":"Send to the print shop","state":"open","note":"","path":"specs/archive/001-photo-archive/006-printing/003-send-to-the-print-shop","after":["006/002","004/003"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/006-printing"},{"id":"007","title":"Release","items":[{"id":"007/001","title":"Write the user guide","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/001-write-the-user-guide","after":["005/005","006/003"],"agents":[],"files":[],"parts":[]},{"id":"007/002","title":"Test on old computers","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/002-test-on-old-computers","after":["007/001"],"agents":[],"files":[],"parts":[]},{"id":"007/003","title":"Publish version one","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/003-publish-version-one","after":["007/002"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/007-release"}],"other":[{"title":"Compare three storage services","kind":"Research","state":"done","note":"The cheapest one loses the original dates, so the second was chosen.","evidence":"storage-report.md"},{"title":"Buy a second disk","kind":"Set-up","state":"done","note":"Installed and tested with a full copy.","evidence":"receipt"},{"title":"Scan the paper albums","kind":"Side job","state":"running","note":"Two of nine albums are scanned."},{"title":"Tell the family how to join","kind":"Release","state":"open","note":"After version one."}],"need":[{"title":"Keep blurred photos?","group":"002 Import engine","detail":"About 1,900 photos are too blurred to use. They take 6 GB.","advice":"Keep them in a separate folder. Deleting cannot be undone."},{"title":"Who may see the albums?","group":"004 Albums","detail":"An album can be open to the whole family or by invitation.","advice":"By invitation, because opening up later is easy."}],"made":[{"group":"Storage","title":"One main copy at home","detail":"The second copy is on a disk in another house.","at":"2027-03-02"},{"group":"Storage","title":"Original files never change","detail":"Edits are stored beside the original.","at":"2027-03-03"},{"group":"Search","title":"No face recognition","detail":"People are named by hand.","at":"2027-03-05"},{"group":"Search","title":"Places come from the camera","detail":"Photos without a place stay without one.","at":"2027-03-08"},{"group":"Phone app","title":"iPhone first","detail":"Android follows after version one.","at":"2027-03-11"},{"group":"Way of working","title":"One item at a time","detail":"The next starts when the check of the last one passes.","at":"2027-03-01"}],"found":[{"title":"Two cameras used the same file names","detail":"The import now adds the date to the name."},{"title":"Some old videos have no sound","detail":"The originals have none either."}],"changes":[{"title":"Adding photos","before":"You copied photos from each phone by hand. Some were copied twice and some were forgotten.","change":"The archive now looks at every phone itself and remembers what it has already copied.","after":"Put your phone on the home network. New photos appear the same evening, each one once.","specs":["001/002","002/002"]},{"title":"Finding a photo","before":"Photos stood in folders named after the phone. You had to know who took the picture.","change":"Every photo now carries its date and place.","after":"Type a year or a town and the photos show up, whoever took them.","specs":["002/001","003/001"]},{"title":"Keeping photos safe","before":"There was one copy on one disk. A broken disk meant the photos were gone.","change":"A second copy goes to a disk in another house every night.","after":"You do nothing. If a copy fails, you get a message the next morning.","specs":["002/002"]}],"base":"https://github.com/example/photo-archive/tree/main/","events":[{"at":"2027-03-10T09:35","id":"001/001","to":"running"},{"at":"2027-03-10T10:20","id":"001/001","to":"done"},{"at":"2027-03-11T10:35","id":"001/002","to":"running"},{"at":"2027-03-11T11:20","id":"001/002","to":"done"},{"at":"2027-03-11T11:35","id":"001/003","to":"running"},{"at":"2027-03-11T12:20","id":"001/003","to":"done"},{"at":"2027-03-12T12:35","id":"001/004","to":"running"},{"at":"2027-03-12T13:20","id":"001/004","to":"done"},{"at":"2027-03-12T13:35","id":"002/001","to":"running"},{"at":"2027-03-12T14:20","id":"002/001","to":"done"},{"at":"2027-03-13T14:35","id":"002/002","to":"running"},{"at":"2027-03-13T15:20","id":"002/002","to":"done"},{"at":"2027-03-13T15:35","id":"002/003","to":"running"},{"at":"2027-03-13T16:20","id":"002/003","to":"done"},{"at":"2027-03-15T10:35","id":"003/001","to":"running"},{"at":"2027-03-15T11:20","id":"003/001","to":"done"},{"at":"2027-03-19T11:55","id":"002/004","to":"running"},{"at":"2027-03-19T11:55","id":"003/002","to":"running"},{"at":"2027-03-19T14:45","id":"002/004","to":"review"},{"at":"2027-03-19T14:45","id":"003/002","to":"review"},{"at":"2027-03-19T15:05","id":"002/004","to":"trouble","why":"stale"},{"at":"2027-03-19T15:05","id":"003/002","to":"trouble","why":"failed"},{"at":"2027-03-19T16:40","id":"002/005","to":"running"},{"at":"2027-03-19T16:40","id":"003/003","to":"running"}]};
 if(!location.hash)location.hash='overview';
 'use strict';
 const $ = (s) => document.querySelector(s);
@@ -2168,6 +2302,7 @@ graph:
 '<circle cx="4" cy="9" r="2"/><circle cx="14" cy="4" r="2"/><circle cx="14" cy="14" r="2"/><path d="M6 8.2l6-3.2M6 9.8l6 3.2"/>',
 decisions:
 '<circle cx="9" cy="9" r="6.5"/><path d="M7 7.2a2 2 0 1 1 2.8 1.8c-.6.3-.8.6-.8 1.2M9 12.6v.1"/>',
+changes: '<path d="M3 6h11M11 3l3 3-3 3M15 12H4M7 9l-3 3 3 3"/>',
 search: '<circle cx="8" cy="8" r="4.5"/><path d="M11.5 11.5L15 15"/>',
 mark: '<circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="2.5"/><path d="M9 2.5v4M14.6 12.2l-3.4-2M3.4 12.2l3.4-2"/>',
 folder: '<path d="M2.5 4.5h4.5l1.5 2h7v8h-13z"/>',
@@ -2207,6 +2342,7 @@ D.events = Array.isArray(D.events) ? D.events : [];
 D.need = Array.isArray(D.need) ? D.need : [];
 D.made = Array.isArray(D.made) ? D.made : [];
 D.found = Array.isArray(D.found) ? D.found : [];
+D.changes = Array.isArray(D.changes) ? D.changes : [];
 const folderName = (p) =>
 String(p || '')
 .split('/')
@@ -2489,6 +2625,8 @@ h(
 h('header', {}, h('h2', {}, title), sub && h('p', {}, sub)),
 kids,
 );
+const partHead = (title, sub) =>
+h('header', { class: 'part' }, h('h1', {}, title), sub && h('p', {}, sub));
 const itemLine = (i, sub, side) =>
 h(
 'button',
@@ -2900,6 +3038,52 @@ h('li', { class: s }, h('i'), h('span', {}, STATE_WORDS[s]), h('b', {}, countSta
 );
 }
 'use strict';
+const CHANGE_STEPS = [
+['Before', 'clock', 'before'],
+['What changed', 'changes', 'change'],
+['How it works now', 'check', 'after'],
+];
+const changeSpecs = (c) => {
+const specs = (Array.isArray(c.specs) ? c.specs : []).map((id) => itemById.get(id)).filter(Boolean);
+return specs.length
+? h(
+'footer',
+{ class: 'specs' },
+h('h3', {}, 'Related specs'),
+h(
+'ul',
+{},
+specs.map((i) =>
+h(
+'li',
+{},
+h(
+'button',
+{ class: 'spec ' + stateOf(i), title: i.label, onclick: () => showPanel(i) },
+stateIcon(stateOf(i)),
+h('span', { class: 't' }, i.title),
+),
+),
+),
+),
+)
+: null;
+};
+const changeBox = (c) =>
+panel(
+c.title,
+'',
+'topic',
+h(
+'div',
+{ class: 'steps' },
+CHANGE_STEPS.map(([name, icon, field]) =>
+h('div', { class: 'step ' + field }, h('h3', {}, navIcon(icon), name), h('p', {}, c[field])),
+),
+),
+changeSpecs(c),
+);
+'use strict';
 VIEWS.overview = {
 name: 'Overview',
 draw() {
@@ -2944,6 +3128,12 @@ last.length
 ? last.map((i) => itemLine(i, i.g.title, formatDate(i.at, false)))
 : emptyLine('Nothing is done yet.'),
 ),
+...(D.changes.length
+? [
+partHead('Before and after', 'How it worked, what changed and how it works now'),
+...D.changes.map(changeBox),
+]
+: []),
 ];
 },
 };
@@ -3045,7 +3235,7 @@ $('#f-' + CSS.escape(k)).focus();
 },
 navIcon('caret'),
 m,
-t,
+h('span', { class: 'name' }, t),
 h(
 'span',
 { class: 'mono' },
@@ -3540,41 +3730,42 @@ h('span', { class: 'title' }, t),
 h('span', { class: 'mono' }, side),
 h('span', { class: 'sub' }, sub),
 );
-return [
-h('h1', { class: 'page' }, 'Decisions'),
+const parts = [
+D.need.length && [
+partHead('Questions for you', 'Each one waits for your answer'),
 h(
 'div',
-{ class: 'bento b' },
-h(
-'section',
-{ class: 'lane ready' },
-h(
-'header',
-{},
-h('h2', {}, 'Questions for you'),
-h('span', { class: 'count' }, D.need.length),
+{ class: 'questions' },
+D.need.map((q) => h('article', { class: 'box' }, question(q))),
 ),
-h('p', {}, 'Each one waits for your answer'),
-D.need.map((q) => h('article', { class: 'card' }, question(q))),
-),
+],
+(D.made.length || D.found.length) && [
+partHead('Decisions', 'What is decided and what was found on the way'),
 h(
 'div',
-{},
-panel(
+{ class: 'bento' + (D.made.length && D.found.length ? ' b' : '') },
+D.made.length
+? panel(
 'Decided',
-D.made.length + ' answers',
+D.made.length + (D.made.length === 1 ? ' answer' : ' answers'),
 '',
 D.made.map((m) => note('done', m.title, formatDate(m.at, false), m.detail)),
-),
-panel(
+)
+: null,
+D.found.length
+? panel(
 'Found on the way',
-D.found.length + ' findings',
+D.found.length + (D.found.length === 1 ? ' finding' : ' findings'),
 '',
 D.found.map((m) => note('ready', m.title, '', m.detail)),
+)
+: null,
 ),
-),
-),
-];
+],
+].filter(Boolean);
+return parts.length
+? parts.flat(2)
+: [partHead('Decisions', ''), emptyLine('No question waits and nothing is decided yet.')];
 },
 };
 'use strict';
@@ -3805,7 +3996,7 @@ stateDemo(),
 h(
 'div',
 { class: 'row' },
-['overview', 'board', 'list', 'graph', 'decisions', 'search', 'warn', 'check'].map((n) =>
+['overview', 'board', 'list', 'graph', 'decisions', 'changes', 'search', 'warn', 'check'].map((n) =>
 navIcon(n),
 ),
 ),

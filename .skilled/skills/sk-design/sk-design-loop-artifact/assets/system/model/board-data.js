@@ -20,6 +20,7 @@ D.events = Array.isArray(D.events) ? D.events : [];
 D.need = Array.isArray(D.need) ? D.need : [];
 D.made = Array.isArray(D.made) ? D.made : [];
 D.found = Array.isArray(D.found) ? D.found : [];
+D.changes = Array.isArray(D.changes) ? D.changes : [];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. PATHS

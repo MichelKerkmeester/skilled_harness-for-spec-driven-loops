@@ -8,7 +8,7 @@ trigger_phrases:
   - "progress board pages"
 importance_tier: normal
 contextType: general
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # sk-design-loop-artifact
@@ -31,7 +31,7 @@ version: 1.0.3.0
 
 ### What It Does
 
-The mode reads the work's own records: the phases of a packet, the items of a loop and their states, and the notes a run writes as the work moves. It joins them into one quiet page with five views: Overview, Board, List, Graph and Decisions. A done item with open boxes shows how many are still open, and the panel of an item names the agents of its phase. An item never owes a note, so a plain board needs no notes at all.
+The mode reads the work's own records: the phases of a packet, the items of a loop and their states, and the notes a run writes as the work moves. It joins them into one quiet page with five views: Overview, Board, List, Graph and Decisions. Overview also tells in plain words how a thing worked before, what changed and how it works now, once `note --change` has written a topic. A done item with open boxes shows how many are still open, and the panel of an item names the agents of its phase. An item never owes a note, so a plain board needs no notes at all.
 
 The board answers one question once, in one wording, held in `references/progress-board.md`. A stored answer is never asked again.
 
@@ -60,6 +60,7 @@ node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --p
 
 # Write a note, or rebuild and read the counts
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs note --packet <dir> --item <id> --text <text>
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs note --packet <dir> --change <title> --before <text> --text <what changed> --after <text>
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs build --packet <dir>
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs status --packet <dir>
 ```

@@ -6,9 +6,10 @@ trigger_phrases:
   - "board note examples"
   - "board note wording"
   - "item needs a note"
+  - "write before and after"
 importance_tier: normal
 contextType: reference
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Writing Board Notes
@@ -27,6 +28,7 @@ The states come from the records, but the notes carry the meaning. A board with 
 
 - `build` names other work without a note.
 - A question for the owner has to stand on the board.
+- Somebody asks how a thing worked before, what changed or how it works now.
 - An existing note no longer says what is true.
 
 ### Core Principle
@@ -75,7 +77,30 @@ When the answer comes, run `note --answered <title>` with the same title, and th
 
 ---
 
-## 5. BOUNDARIES
+## 5. BEFORE AND AFTER
+
+The part Before and after of the view Overview tells the story of the work to somebody who uses the result and never saw it being made. Write one topic per thing that reader would notice, three to seven in all, with the most important one first:
+
+`note --change <title> --before <text> --text <what changed> --after <text> --spec <id>`
+
+| Text | Answers | Example |
+|---|---|---|
+| Title | What is this about | "Adding photos" |
+| `--before` | How did it work, and what was annoying about it | "You copied photos from each phone by hand. Some were forgotten." |
+| `--text` | What is different | "The archive now looks at every phone itself." |
+| `--after` | What do I do, and what happens then | "Put your phone on the home network. New photos appear the same evening." |
+| `--spec` | Which specs did this, as their ids on the board. Repeat it for each one | `011` |
+
+- **Plain words.** One to three short sentences per text. No file names, function names or phase numbers. Explain a term or leave it out.
+- **Talk to the reader.** Write "you" and name what they see or do.
+- **Human voice.** Follow the [Human Voice Rules](../../../sk-doc/sk-create-with-human-voice/references/hvr-rules.md): no em dashes, no semicolons, no sales words.
+- **Only what is true.** Read the specs and summaries of the work first. Work that is not finished does not belong under `--after`.
+
+The same title again replaces a topic in its place. Its specs stay unless you name new ones.
+
+---
+
+## 6. BOUNDARIES
 
 - **No private data.** The scan refuses keys, credentials, home folders, mail addresses and private network addresses. It cannot recognise a person's name or a secret plan, so leave those out yourself.
 - **No claims beyond the record.** An item that runs is not finished, whatever the note says.
@@ -84,7 +109,7 @@ When the answer comes, run `note --answered <title>` with the same title, and th
 
 ---
 
-## 6. RELATED RESOURCES
+## 7. RELATED RESOURCES
 
 - [`command-reference.md`](./command-reference.md) - the options of `note`.
 - [`states-and-records.md`](./states-and-records.md) - where a state comes from.

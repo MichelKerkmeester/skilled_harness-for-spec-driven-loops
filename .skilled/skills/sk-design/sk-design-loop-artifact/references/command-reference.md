@@ -8,7 +8,7 @@ trigger_phrases:
   - "board build refused"
 importance_tier: normal
 contextType: reference
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Board Command Reference
@@ -69,6 +69,7 @@ One call takes one form. Options of another form are refused.
 | `--answered <title>` | | |
 | `--decision <title>` | `--text` | `--group` |
 | `--found <title>` | `--text` | |
+| `--change <title>` | `--before`, `--text` with what changed, `--after` | `--spec <id>`, once per related spec |
 
 ---
 

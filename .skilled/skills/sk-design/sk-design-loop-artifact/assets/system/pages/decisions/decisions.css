@@ -1,12 +1,12 @@
-/* Decisions. A question stands in a card, so the card gives up its own space. */
-.decisions .card {
-  display: block;
-  padding: 0;
+/* Decisions. The questions stand beside each other when there is room. */
+.questions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--s-400)), 1fr));
+  gap: var(--s-14);
 }
-.decisions .card .ask {
+.questions .box {
+  margin: 0;
+}
+.questions .ask {
   border: 0;
-  padding: var(--s-12);
-}
-.decisions .lane > p {
-  margin-bottom: 0;
 }

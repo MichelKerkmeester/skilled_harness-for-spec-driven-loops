@@ -23,6 +23,16 @@ const panel = (title, sub, cls, ...kids) =>
   );
 
 /**
+ * The head of a part of a page.
+ *
+ * @param {string} title - Title
+ * @param {string} sub - One line of words below it
+ * @returns {HTMLElement} The head
+ */
+const partHead = (title, sub) =>
+  h('header', { class: 'part' }, h('h1', {}, title), sub && h('p', {}, sub));
+
+/**
  * One item as a row. A press opens its detail panel.
  *
  * @param {Object} i - Item of the board

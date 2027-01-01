@@ -49,6 +49,7 @@ Every item as a row, in groups that fold.
 | Large board | Finished groups start closed |
 | Search | Every group opens, so no match stays hidden |
 | By state | Trouble comes first and done last |
+| Long group title | It takes up to three lines and the head grows. The icon and the count stay on the first line |
 
 ---
 

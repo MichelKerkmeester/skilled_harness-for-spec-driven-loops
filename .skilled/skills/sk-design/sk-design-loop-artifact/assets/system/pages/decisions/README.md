@@ -26,7 +26,7 @@ What waits for your answer, what is decided and what was found.
 
 | Area | Holds | Built from |
 |---|---|---|
-| Questions for you | One card per question | [Line](../../molecules/line/README.md) |
+| Questions for you | One box per question | [Line](../../molecules/line/README.md) |
 | Decided | The answer and its date | [Line](../../molecules/line/README.md) |
 | Found on the way | Findings from the work | [Line](../../molecules/line/README.md) |
 
@@ -43,6 +43,7 @@ What waits for your answer, what is decided and what was found.
 ## 5. STATES
 
 - The filter row is left out here.
+- A part without content is left out. With nothing at all the page says so.
 
 ---
 

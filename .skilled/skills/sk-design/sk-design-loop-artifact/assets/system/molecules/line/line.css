@@ -38,8 +38,19 @@
   border-radius: var(--r-m);
   background: var(--gold-soft);
 }
-.page {
-  margin-bottom: var(--s-14);
+
+/* The head of a part of a page: a title and one line of words. */
+.part {
+  margin: var(--s-28) 0 var(--s-14);
+}
+.part:first-child {
+  margin-top: 0;
+}
+.part h1 {
   font-size: var(--t-xl);
   font-weight: var(--w-h);
+}
+.part p {
+  margin-top: var(--s-4);
+  color: var(--ink-2);
 }

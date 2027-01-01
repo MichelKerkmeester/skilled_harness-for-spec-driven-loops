@@ -813,6 +813,35 @@ case_('[notes] the same title again replaces the entry', async () => {
   }
 });
 
+case_('[notes] a before and after stands on the page, in its order and scanned', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const change = (title, before, after, ...more) => board(r, packet, 'note', '--change', title, '--before', before, '--text', 'It is new.', '--after', after, ...more);
+    await change('First', 'By hand.', 'Draft text.', '--spec', '001');
+    await change('Second', 'Never.', 'Every day.');
+    await change('First', 'By hand.', 'By itself.');
+    const hole = await board(r, packet, 'note', '--change', 'Third', '--before', 'Old.');
+    assert.strictEqual(hole.code, 2, 'a story without its end is refused: ' + hole.err);
+    const typo = await board(r, packet, 'note', '--change', 'Third', '--before', 'a', '--text', 'b', '--after', 'c', '--spec', '099');
+    assert.ok(typo.code === 1 && typo.err.includes('does not exist'), 'a spec that is not on the board is refused: ' + typo.err);
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    assert.deepStrictEqual(dataIn(r, 'overview').changes, [
+      { title: 'First', before: 'By hand.', change: 'It is new.', after: 'By itself.', specs: ['001'] },
+      { title: 'Second', before: 'Never.', change: 'It is new.', after: 'Every day.', specs: [] },
+    ]);
+    await change('Second', 'Never.', 'Mail ' + ['someone', 'example.org'].join('@'));
+    const x = await board(r, packet, 'build');
+    assert.strictEqual(x.code, 1, 'an address in the last text is refused');
+    assert.ok(x.err.includes('change 2 after') && x.err.includes('note --change'), 'the refusal names place and repair: ' + x.err);
+  } finally {
+    gone(dir);
+  }
+});
+
 case_('[notes] the answer none removes the pages and keeps the notes', async () => {
   const dir = space();
   try {

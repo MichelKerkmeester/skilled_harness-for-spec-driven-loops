@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: BOARD FEATURES"
 description: "Feature catalog for BOARD BASICS, PAGES and INTEGRATIONS."
-version: 1.0.5.0
+version: 1.0.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -23,6 +23,7 @@ trigger_phrases:
   - "notes file board-notes.json"
   - "build the board pages"
   - "board five views"
+  - "board before and after"
   - "board views overview list graph"
   - "board.cjs build"
   - "board privacy scan"
@@ -193,6 +194,30 @@ The command first reads the records and the notes, then runs its checks, then wr
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs` | Node test | The show, build, text and keep-old-page cases of the generator |
 | [new-loop.md](../../manual-testing-playbook/asking/new-loop.md) | Manual playbook | A fresh board builds its page |
 | [small-model.md](../../manual-testing-playbook/updates/small-model.md) | Manual playbook | A small model rebuilds through the generator alone |
+
+## Before and after
+
+Tells per topic how a thing worked before, what changed and how it works now, in plain words.
+
+The view Overview ends with one box per topic, with three texts beside each other and the related specs below them. A press on a spec opens its details. A reader who never saw the work can follow it. On a phone the texts stand under each other.
+
+### How It Works
+
+`note --change <title> --before <text> --text <what changed> --after <text> --spec <id>` writes one topic into `board-notes.json`. All three texts are required. `--spec` may repeat, and an id that is not on the board is refused. The same title again replaces the topic in its place, so the order of the story stays. The part is left out while no topic exists. The privacy scan reads every text of a topic. The writing rules stand in `references/writing-notes.md`.
+
+### Implementation
+
+| File | Layer | Role |
+|---|---|---|
+| `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | Generator | The `--change` form of `note` |
+| `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs` | Guard | The scan of each text |
+| `.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/changes/changes.js` | Design system | The boxes on Overview |
+
+### Validation And Tests
+
+| File | Type | Role |
+|---|---|---|
+| `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs` | Node test | The before and after case of the generator |
 
 ## Privacy scan
 

@@ -62,6 +62,7 @@ Frozen choices. Changing one is an amendment.
 | D19 | After the yes a loop item and a save build the board again. An agent only brings it online. |
 | D20 | A board costs an agent at most 3,000 tokens at any packet size. A test guards it. |
 | D21 | Mistral 5 Flash high through Vibe builds and reviews in the loop of phase 015. |
+| D22 | Overview also tells the before and after when the notes hold one. |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -69,16 +70,15 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:binding -->
 ## 2. BINDING
 
-**Read the child goal before working a phase.** Each binds as if written here. Phases 001 to 010 are closed.
+**Read the child goal before working a phase.** Each binds as if written here. Phases 001 to 012 are closed.
 
 | Phase | Goal document |
 |-------|---------------|
-| 011-board-data-from-records | `011-board-data-from-records/goal.md` |
-| 012-board-design-system | `012-board-design-system/goal.md` |
 | 013-one-command-board | `013-one-command-board/goal.md` |
 | 014-token-proof-and-docs | `014-token-proof-and-docs/goal.md` |
 | 015-design-system-build-loop | `015-design-system-build-loop/goal.md` |
 | 016-readable-design-system | `016-readable-design-system/goal.md` |
+| 017-before-and-after-page | `017-before-and-after-page/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.

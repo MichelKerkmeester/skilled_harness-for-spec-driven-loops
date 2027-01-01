@@ -55,6 +55,7 @@ const NAV_SHAPES = {
     '<circle cx="4" cy="9" r="2"/><circle cx="14" cy="4" r="2"/><circle cx="14" cy="14" r="2"/><path d="M6 8.2l6-3.2M6 9.8l6 3.2"/>',
   decisions:
     '<circle cx="9" cy="9" r="6.5"/><path d="M7 7.2a2 2 0 1 1 2.8 1.8c-.6.3-.8.6-.8 1.2M9 12.6v.1"/>',
+  changes: '<path d="M3 6h11M11 3l3 3-3 3M15 12H4M7 9l-3 3 3 3"/>',
   search: '<circle cx="8" cy="8" r="4.5"/><path d="M11.5 11.5L15 15"/>',
   mark: '<circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="2.5"/><path d="M9 2.5v4M14.6 12.2l-3.4-2M3.4 12.2l3.4-2"/>',
   folder: '<path d="M2.5 4.5h4.5l1.5 2h7v8h-13z"/>',

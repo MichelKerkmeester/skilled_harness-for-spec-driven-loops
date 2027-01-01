@@ -206,6 +206,7 @@ function scan(data, place) {
     ['question', data.need, ['title', 'group', 'detail', 'advice']],
     ['decision', data.made, ['group', 'title', 'detail', 'at']],
     ['finding', data.found, ['title', 'detail']],
+    ['change', data.changes, ['title', 'before', 'change', 'after']],
   ];
   for (const [word, list, fields] of parts) {
     const rows = Array.isArray(list) ? list : [];

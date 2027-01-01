@@ -71,7 +71,7 @@
         h(
           'div',
           { class: 'row' },
-          ['overview', 'board', 'list', 'graph', 'decisions', 'search', 'warn', 'check'].map((n) =>
+          ['overview', 'board', 'list', 'graph', 'decisions', 'changes', 'search', 'warn', 'check'].map((n) =>
             navIcon(n),
           ),
         ),

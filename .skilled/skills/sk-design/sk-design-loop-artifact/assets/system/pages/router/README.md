@@ -48,7 +48,7 @@ The header bar, the filter row and the address that names the open view.
 |---|---|
 | Open view | Its link has a soft ground |
 | Under 1080 px | The icons and the folder go |
-| Under 860 px | The links move to the tab bar |
+| Under 860 px | The links move to the tab bar. It stands at the end of the page and sticks to the window, so nothing ends behind it. The open view has a pill behind its icon |
 
 ---
 

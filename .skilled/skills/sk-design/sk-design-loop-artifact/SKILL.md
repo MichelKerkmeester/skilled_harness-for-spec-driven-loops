@@ -2,7 +2,7 @@
 name: sk-design-loop-artifact
 description: "Progress board of a packet, loop or goal: one command reads its records and builds one page with five views."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.0.9.0
+version: 1.0.10.0
 metadata:
   packetKind: workflow
 ---
@@ -33,7 +33,7 @@ Route here when the request names a progress board, goal phases or the board's l
 
 ## 3. HOW IT WORKS
 
-`show` reads the packet files, checks them and builds the board. Five views stand on one page: Overview, Board, List, Graph and Decisions. A done item with open boxes shows how many are still open. A lone packet is its own item. The page stands in the specs folder or the folder `--out` names.
+`show` reads the packet files, checks them and builds the board. Five views stand on one page: Overview, Board, List, Graph and Decisions. Overview also shows before and after. A lone packet is its own item. The page stands in the specs folder or the folder `--out` names.
 
 ---
 
@@ -54,5 +54,5 @@ Route here when the request names a progress board, goal phases or the board's l
 - [references/progress-board.md](references/progress-board.md) - the question and the handover line.
 - [references/command-reference.md](references/command-reference.md) - the options of each command.
 - [references/states-and-records.md](references/states-and-records.md) - the states and what sets them.
-- [references/writing-notes.md](references/writing-notes.md) - how to write a note.
+- [references/writing-notes.md](references/writing-notes.md) - a note, or a before and after.
 - [references/publishing-and-privacy.md](references/publishing-and-privacy.md) - publishing and the one address.

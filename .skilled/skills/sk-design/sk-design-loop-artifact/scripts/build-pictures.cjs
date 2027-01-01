@@ -57,6 +57,7 @@ const PICTURES = {
   'system/organisms/lanes/lanes': { page: BOARD, view: 'board', at: '.lanes' },
   'system/organisms/panel/panel': { page: BOARD, view: 'board', at: 'dialog', press: '.card' },
   'system/organisms/chart/chart': { page: BOARD, view: 'overview', at: '.chart' },
+  'system/organisms/changes/changes': { page: BOARD, view: 'overview', at: '.topic' },
   'system/pages/router/router': { page: BOARD, view: 'board', at: '.bar' },
   'system/pages/router/router-light': { page: BOARD, view: 'board', at: '.bar', theme: 'light' },
   ...viewPictures('overview'),

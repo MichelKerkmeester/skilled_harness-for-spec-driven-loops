@@ -3,6 +3,10 @@
   display: grid;
   gap: var(--s-14);
   align-items: stretch;
+  margin-bottom: var(--s-14);
+}
+.bento > .box {
+  margin-bottom: 0;
 }
 .bento.a {
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);

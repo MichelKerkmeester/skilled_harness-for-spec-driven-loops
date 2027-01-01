@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 'use strict';
 
-// The overview: what stands above the board, the charts, what runs now and what is done last.
+// The overview: what stands above the board, the charts, what runs now, what is done last and the before and after.
 
 VIEWS.overview = {
   name: 'Overview',
@@ -49,6 +49,12 @@ VIEWS.overview = {
           ? last.map((i) => itemLine(i, i.g.title, formatDate(i.at, false)))
           : emptyLine('Nothing is done yet.'),
       ),
+      ...(D.changes.length
+        ? [
+            partHead('Before and after', 'How it worked, what changed and how it works now'),
+            ...D.changes.map(changeBox),
+          ]
+        : []),
     ];
   },
 };

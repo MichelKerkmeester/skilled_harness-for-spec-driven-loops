@@ -13,7 +13,7 @@ The sources of the progress board. The generator joins them into one page.
 | The colours and the sizes | [Tokens](./tokens/README.md) |
 | The smallest parts | [Atoms](./atoms/README.md) |
 | Cards and rows | [Molecules](./molecules/README.md) |
-| Charts, lanes, lead and panel | [Organisms](./organisms/README.md) |
+| Changes, charts, lanes, lead and panel | [Organisms](./organisms/README.md) |
 | The five views | [Pages](./pages/README.md) |
 | The data behind the views | [Model](./model/README.md) |
 | What only the previews use | [Preview sources](./preview/README.md) |

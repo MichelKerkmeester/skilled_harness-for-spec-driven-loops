@@ -36,6 +36,7 @@ const OPTIONS = {
     other: 'value', state: 'value', kind: 'value', evidence: 'value',
     ask: 'value', advice: 'value', group: 'value', answered: 'value',
     decision: 'value', found: 'value',
+    change: 'value', before: 'value', after: 'value', spec: 'multi',
   },
   build: {},
   published: { url: 'value', version: 'value', replace: 'flag' },
@@ -72,7 +73,7 @@ function parseArgs(argv) {
     }
     if (i + 1 >= argv.length || argv[i + 1].startsWith('--')) return { error: USAGE };
     const value = argv[++i];
-    if (kind === 'multi') args[key].push(value);
+    if (kind === 'multi') (args[key] ||= []).push(value);
     else args[key] = value;
   }
   if (!args.packet) return { error: USAGE };
@@ -230,6 +231,7 @@ function buildPageData(place, notes, data, base, pushed) {
     need: notes.need || [],
     made: notes.made || [],
     found: notes.found || [],
+    changes: notes.changes || [],
   };
   if (base) out.base = base;
   return out;
@@ -381,12 +383,15 @@ const NOTE_FORMS = {
   answered: ['answered'],
   decision: ['decision', 'text', 'group'],
   found: ['found', 'text'],
+  change: ['change', 'before', 'text', 'after', 'spec'],
 };
+
+const CHANGE_NOTE = 'note --change <title> --before <text> --text <what changed> --after <text> --spec <id>';
 
 // The form of a note call, or a wrong-use message. The primary option chooses the
 // form; --title stands alone or modifies --item.
 function noteForm(args) {
-  const primary = ['item', 'now', 'purpose', 'other', 'ask', 'answered', 'decision', 'found'].filter((k) => args[k] !== undefined);
+  const primary = ['item', 'now', 'purpose', 'other', 'ask', 'answered', 'decision', 'found', 'change'].filter((k) => args[k] !== undefined);
   if (primary.length > 1) return { error: 'note takes one form per call, not --' + primary.join(' --') };
   const form = primary[0] || (args.title !== undefined ? 'title' : null);
   if (!form) return { form: null };
@@ -420,6 +425,9 @@ function cmdNote(args, place) {
     answered: 'note --answered <title>',
     decision: 'note --decision <title> --text <text>',
     found: 'note --found <title> --text <text>',
+    change: CHANGE_NOTE,
+    before: CHANGE_NOTE,
+    after: CHANGE_NOTE,
   };
   for (const [key, example] of Object.entries(NOTE_TEXT)) {
     if (args[key] !== undefined && !String(args[key]).trim()) {
@@ -440,12 +448,23 @@ function replaceByTitle(list, entry) {
   return (Array.isArray(list) ? list : []).filter((e) => e && e.title !== entry.title).concat([entry]);
 }
 
+// Refuses an id that is not on the board and names the ones that come close.
+function checkItem(data, id, repairText) {
+  const ids = data.groups.flatMap((g) => g.items.map((item) => item.id));
+  if (ids.includes(id)) return;
+  // A folder number in front or an area behind is what a short id leaves out.
+  const near = ids.filter((known) => ('/' + known + '/').includes('/' + id + '/'));
+  const hint = near.length ? '; did you mean ' + near.map((known) => store.showText(known, '<id>')).join(', ') + '?' : '';
+  throw store.refusal(1, 'item ' + store.showText(id, '<id>') + ' does not exist on this board' + hint + '; ' + repairText);
+}
+
 // The note command under the lock, between reading the notes and writing them.
 function noteLocked(args, place) {
   const notes = store.readNotes(place.owner) || store.emptyNotes();
   const answer = store.readAnswer(place.owner);
   const include = store.checkedInclude(place, answer);
   const save = () => store.writeNotes(place.owner, notes);
+  const readRecords = () => records.readBoard(place.owner, { notes, include, repoRoot: place.repoRoot });
 
   // --item <id> --text <text> [--title <text>] [--phase <folder>]
   if (args.item !== undefined) {
@@ -453,15 +472,8 @@ function noteLocked(args, place) {
     if (text === undefined || !text.trim()) {
       throw store.refusal(2, 'note --item needs a non-empty --text; run ' + store.repair('note --item <id> --text <text>', place.packet));
     }
-    const data = records.readBoard(place.owner, { notes, include, repoRoot: place.repoRoot });
-    const ids = new Set();
-    for (const g of data.groups) for (const item of g.items) ids.add(item.id);
-    if (!ids.has(args.item)) {
-      // A folder number in front or an area behind is what a short id leaves out.
-      const near = [...ids].filter((id) => ('/' + id + '/').includes('/' + args.item + '/'));
-      const hint = near.length ? '; did you mean ' + near.map((id) => store.showText(id, '<id>')).join(', ') + '?' : '';
-      throw store.refusal(1, 'item ' + store.showText(args.item, '<id>') + ' does not exist on this board' + hint + '; write a note for a real item with ' + store.repair('note --item <id> --text <text>', place.packet));
-    }
+    const data = readRecords();
+    checkItem(data, args.item, 'write a note for a real item with ' + store.repair('note --item <id> --text <text>', place.packet));
     // A tie to a phase that does not exist would hold nothing back, so a typo is refused.
     const phase = args.phase === undefined ? null : args.phase.trim();
     if (phase && !data.phases.some((known) => known.id === phase || known.name === phase)) {
@@ -561,7 +573,28 @@ function noteLocked(args, place) {
     return;
   }
 
-  throw store.refusal(2, 'note needs one of --item, --now, --purpose, --title, --other, --ask, --answered, --decision or --found; run ' + store.repair('note --now <text>', place.packet));
+  // --change <title> --before <text> --text <what changed> --after <text> [--spec <id>]...
+  if (args.change !== undefined) {
+    // One text missing leaves a hole in the story, so all three are asked for.
+    if ([args.before, args.text, args.after].some((t) => t === undefined)) {
+      throw store.refusal(2, 'note --change needs --before, --text and --after; run ' + store.repair(CHANGE_NOTE, place.packet));
+    }
+    if (args.spec) {
+      const data = readRecords();
+      for (const id of args.spec) checkItem(data, id, 'name a real one in ' + store.repair(CHANGE_NOTE, place.packet));
+    }
+    // A topic keeps its place when it is written again, because the page tells them in order.
+    const at = notes.changes.findIndex((c) => c.title === args.change);
+    const specs = args.spec || (at < 0 ? [] : notes.changes[at].specs || []);
+    const entry = { title: args.change, before: args.before, change: args.text, after: args.after, specs };
+    if (at < 0) notes.changes.push(entry);
+    else notes.changes[at] = entry;
+    save();
+    console.log('note: change');
+    return;
+  }
+
+  throw store.refusal(2, 'note needs one of --item, --now, --purpose, --title, --other, --ask, --answered, --decision, --found or --change; run ' + store.repair('note --now <text>', place.packet));
 }
 
 // The command that repairs a scan fault, by the kind of place the fault names.
@@ -575,6 +608,7 @@ function scanRepair(where, packet) {
     question: 'note --ask <title> --text <text>',
     decision: 'note --decision <title> --text <text>',
     finding: 'note --found <title> --text <text>',
+    change: CHANGE_NOTE,
     page: 'build',
     title: 'note --title <text>',
     purpose: 'note --purpose <text>',

@@ -62,6 +62,7 @@ Rows for a box: one item, or one question for the reader.
 |---|---|
 | `panel` | The box |
 | `itemLine` | One item as a row |
+| `partHead` | The head of a part of a page |
 | `emptyLine` | The words of an empty box |
 | `question` | One question |
 

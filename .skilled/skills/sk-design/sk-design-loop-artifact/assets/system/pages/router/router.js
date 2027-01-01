@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 'use strict';
 
-// The router: the header bar with the five views and the theme, the filter row, and the
+// The router: the header bar with the views and the theme, the filter row, and the
 // address that names the open view. The page starts dark; a choice is remembered in this browser.
 
 // ─────────────────────────────────────────────────────────────────────────────

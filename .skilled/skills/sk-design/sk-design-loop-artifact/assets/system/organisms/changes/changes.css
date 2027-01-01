@@ -1,0 +1,70 @@
+/* Changes. All text has the main colour. The ground alone sets the old way apart from the new. */
+.topic {
+  padding: var(--s-4) 0 0;
+  overflow: clip;
+}
+.topic h2 {
+  font-size: var(--t-l);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-10);
+  padding: var(--s-4) var(--s-18) var(--s-18);
+}
+.step {
+  padding: var(--s-14) var(--s-16) var(--s-16);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+.step h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-7);
+  margin-bottom: var(--s-8);
+  font-size: var(--t-s);
+}
+.step p {
+  overflow-wrap: anywhere;
+}
+.step.before {
+  border-color: transparent;
+  background: var(--lane);
+}
+.step.after {
+  border-color: var(--line-2);
+  background: var(--surface-2);
+}
+
+/* The specs behind a topic, as buttons in the foot of its box. */
+.specs {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8) var(--s-12);
+  padding: var(--s-10) var(--s-18);
+  border-top: 1px solid var(--line);
+}
+.specs h3 {
+  flex: none;
+  font-size: var(--t-s);
+}
+.specs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-6);
+  min-width: 0;
+}
+.specs li {
+  min-width: 0;
+}
+.spec {
+  display: flex;
+  align-items: center;
+  gap: var(--s-7);
+  max-width: 100%;
+  min-height: var(--s-28);
+  padding: 0 var(--s-10);
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  font-size: var(--t-s);
+}

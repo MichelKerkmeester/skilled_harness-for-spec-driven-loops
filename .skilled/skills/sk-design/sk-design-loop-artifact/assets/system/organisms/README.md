@@ -11,6 +11,12 @@ Whole areas that a view places on the page.
 
 ## 2. PARTS
 
+### [Changes](./changes/README.md)
+
+How it worked before, what changed and how it works now.
+
+![Changes](./changes/changes.png)
+
 ### [Charts](./chart/README.md)
 
 Progress by group and items by state.

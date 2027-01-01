@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 879,
+  "derived_count": 880,
   "directories": [
     ".",
     ".claude",
@@ -296,6 +296,7 @@
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/card",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/line",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/changes",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/chart",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/lanes",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/lead",

@@ -98,6 +98,25 @@
         }
       }
     },
+    "changes": {
+      "type": "array",
+      "description": "How a thing worked before, what changed and how it works now. Shown in the view Overview.",
+      "items": {
+        "type": "object",
+        "required": ["title", "before", "change", "after"],
+        "properties": {
+          "title": { "type": "string" },
+          "before": { "type": "string" },
+          "change": { "type": "string" },
+          "after": { "type": "string" },
+          "specs": {
+            "type": "array",
+            "description": "The ids of the board items this topic comes from.",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
     "published": {
       "type": "object",
       "description": "The version and the content hash of the published live page. The address stands in board.json.",

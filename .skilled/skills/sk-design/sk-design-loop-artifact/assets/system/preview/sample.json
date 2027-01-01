@@ -681,6 +681,29 @@
    "detail": "The originals have none either."
   }
  ],
+ "changes": [
+  {
+   "title": "Adding photos",
+   "before": "You copied photos from each phone by hand. Some were copied twice and some were forgotten.",
+   "change": "The archive now looks at every phone itself and remembers what it has already copied.",
+   "after": "Put your phone on the home network. New photos appear the same evening, each one once.",
+   "specs": ["001/002", "002/002"]
+  },
+  {
+   "title": "Finding a photo",
+   "before": "Photos stood in folders named after the phone. You had to know who took the picture.",
+   "change": "Every photo now carries its date and place.",
+   "after": "Type a year or a town and the photos show up, whoever took them.",
+   "specs": ["002/001", "003/001"]
+  },
+  {
+   "title": "Keeping photos safe",
+   "before": "There was one copy on one disk. A broken disk meant the photos were gone.",
+   "change": "A second copy goes to a disk in another house every night.",
+   "after": "You do nothing. If a copy fails, you get a message the next morning.",
+   "specs": ["002/002"]
+  }
+ ],
  "base": "https://github.com/example/photo-archive/tree/main/",
  "events": [
   {

@@ -3,7 +3,8 @@
 // ───────────────────────────────────────────────────────────────────
 'use strict';
 
-// The decisions: the questions that wait for the reader, what is decided and what was found.
+// The decisions: the questions that wait for the reader, what is decided and what
+// was found. A part without content is left out, so the page opens with what there is.
 
 VIEWS.decisions = {
   name: 'Decisions',
@@ -17,40 +18,41 @@ VIEWS.decisions = {
         h('span', { class: 'mono' }, side),
         h('span', { class: 'sub' }, sub),
       );
-    return [
-      h('h1', { class: 'page' }, 'Decisions'),
-      h(
-        'div',
-        { class: 'bento b' },
-        h(
-          'section',
-          { class: 'lane ready' },
-          h(
-            'header',
-            {},
-            h('h2', {}, 'Questions for you'),
-            h('span', { class: 'count' }, D.need.length),
-          ),
-          h('p', {}, 'Each one waits for your answer'),
-          D.need.map((q) => h('article', { class: 'card' }, question(q))),
-        ),
+    const parts = [
+      D.need.length && [
+        partHead('Questions for you', 'Each one waits for your answer'),
         h(
           'div',
-          {},
-          panel(
-            'Decided',
-            D.made.length + ' answers',
-            '',
-            D.made.map((m) => note('done', m.title, formatDate(m.at, false), m.detail)),
-          ),
-          panel(
-            'Found on the way',
-            D.found.length + ' findings',
-            '',
-            D.found.map((m) => note('ready', m.title, '', m.detail)),
-          ),
+          { class: 'questions' },
+          D.need.map((q) => h('article', { class: 'box' }, question(q))),
         ),
-      ),
-    ];
+      ],
+      (D.made.length || D.found.length) && [
+        partHead('Decisions', 'What is decided and what was found on the way'),
+        h(
+          'div',
+          { class: 'bento' + (D.made.length && D.found.length ? ' b' : '') },
+          D.made.length
+            ? panel(
+                'Decided',
+                D.made.length + (D.made.length === 1 ? ' answer' : ' answers'),
+                '',
+                D.made.map((m) => note('done', m.title, formatDate(m.at, false), m.detail)),
+              )
+            : null,
+          D.found.length
+            ? panel(
+                'Found on the way',
+                D.found.length + (D.found.length === 1 ? ' finding' : ' findings'),
+                '',
+                D.found.map((m) => note('ready', m.title, '', m.detail)),
+              )
+            : null,
+        ),
+      ],
+    ].filter(Boolean);
+    return parts.length
+      ? parts.flat(2)
+      : [partHead('Decisions', ''), emptyLine('No question waits and nothing is decided yet.')];
   },
 };

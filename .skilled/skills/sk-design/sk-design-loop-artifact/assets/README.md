@@ -7,7 +7,7 @@ trigger_phrases:
   - "board assets"
 importance_tier: normal
 contextType: reference
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # sk-design-loop-artifact Assets
@@ -31,7 +31,7 @@ The folder holds the look of the board. Two pages are made to be opened. The oth
 | [`system/tokens/`](./system/tokens/README.md) | The colours and the lengths, light and dark | No, source |
 | [`system/atoms/`](./system/atoms/README.md) | The smallest parts: base, button, element, icon, meter, tag | No, source |
 | [`system/molecules/`](./system/molecules/README.md) | The card of an item and the rows of a list | No, source |
-| [`system/organisms/`](./system/organisms/README.md) | The charts, the lanes, the lead and the panel | No, source |
+| [`system/organisms/`](./system/organisms/README.md) | The changes, the charts, the lanes, the lead and the panel | No, source |
 | [`system/pages/`](./system/pages/README.md) | The five views and the router between them | No, source |
 | [`system/model/`](./system/model/README.md) | The board data as words and lists | No, source |
 | [`system/preview/`](./system/preview/README.md) | What only the two previews use | No, source |

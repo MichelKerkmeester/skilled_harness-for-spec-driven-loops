@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/017-before-and-after-page",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/017-before-and-after-page",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "before and after page",
+      "phase 17 before and after page",
+      "before and after page plan",
+      "before and after page tasks",
+      "before and after page goal",
+      "before and after page implementation summary"
+    ],
+    "key_topics": [
+      "page",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "five",
+      "views",
+      "say",
+      "done",
+      "running"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/atoms/base/media.css",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/references/writing-notes.md"
+    ],
+    "entities": [],
+    "causal_summary": "The five views say what is done, running and open",
+    "created_at": "2027-01-01T09:23:48.037Z",
+    "last_save_at": "2027-01-01T10:19:06.228Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d71bbfff347265722b656ecec41921f20f15d94e85954f2514f27999a6d21621",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6a47c48182ecedecf6850db97193ca19d5fbea2314f84cafbf2e795d6a8cb33d",
+      "plan.md": "0d08f699f64d61bf1e353d68b7c7dba6501c250cbf96a19803a16ded3ade8efc",
+      "tasks.md": "a833b7c4e4df6c7e8df767d15a844aa4cb6dba1bb53a9ffb890602ae2a8f14d1",
+      "implementation-summary.md": "0733a0ba53472b91231d245c88c73f21639cf596476945068713cfec7ad74d20"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

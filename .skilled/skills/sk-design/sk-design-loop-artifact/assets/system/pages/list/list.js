@@ -94,7 +94,7 @@ function listRows() {
               },
               navIcon('caret'),
               m,
-              t,
+              h('span', { class: 'name' }, t),
               h(
                 'span',
                 { class: 'mono' },

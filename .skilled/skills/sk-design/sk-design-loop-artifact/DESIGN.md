@@ -47,7 +47,7 @@ A part has a folder with its `.css` file, its `.js` file when it draws something
 |---|---|---|
 | Atoms | `atoms/` | `base`, `button`, `element`, `icon`, `meter`, `tag` |
 | Molecules | `molecules/` | `card`, `line` |
-| Organisms | `organisms/` | `chart`, `lanes`, `lead`, `panel` |
+| Organisms | `organisms/` | `changes`, `chart`, `lanes`, `lead`, `panel` |
 | Pages | `pages/` | `overview`, `board`, `list`, `graph`, `decisions` and the `router` |
 
 Beside the layers, `model/` turns the board data into words, lists and what the reader has chosen. `scripts/lib/page.cjs` lists every file in the order the page reads it, and joins them into `shell.html.tmpl`.
@@ -56,7 +56,7 @@ To change a view, open these folders:
 
 | View | Folder | What it shows |
 |---|---|---|
-| Overview | `pages/overview` | The lead lines, the charts, what runs now, the questions and what is done last |
+| Overview | `pages/overview` | The lead lines, the charts, what runs now, the questions, what is done last and how it worked before and works now |
 | Board | `pages/board` | The lead lines and the lanes of cards, one lane per state |
 | List | `pages/list` | Every item as a row, grouped by group or by state, with a filter |
 | Graph | `pages/graph` | Items as nodes, what they wait for as wires, and a replay of the history |
@@ -73,6 +73,8 @@ To change a view, open these folders:
 - The card of an item names its agents, and the agent in flight stands out.
 - Text from records only as text.
 - Nothing is loaded from elsewhere.
+- On a phone a page ends 16 px above the bar, the same space as at its sides. The bar stands in the page, so no part reserves room for it.
+- A title that folds its group may take three lines. Its icon and its count stay on the first one.
 - The page starts dark. A choice is remembered in this browser under `board-theme`.
 - Text shades pass 4.5 to 1, and a focus ring shows for the keyboard.
 
