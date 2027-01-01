@@ -28,7 +28,7 @@ The mode skill and its workflow reference own every step. This command loads the
 | Mode | Target |
 |---|---|
 | `:confirm` (default) | Show the diagnosis and wait for a yes before the first edit |
-| `:auto` | List the offers for a light or healthy case and edit no file. Stop for a heavy case or an "ask first" finding |
+| `:auto` | For a light or healthy case the report with the offers is the finished result and no file in the project is changed or created. General worker instructions are no acceptance. Stop for a heavy case or an "ask first" finding |
 
 ---
 
@@ -44,4 +44,4 @@ The report format lives in the mode skill. This command adds no screen text of i
 2. Accept a screen file, a folder or a URL as the target. Accept `--platform web|mobile|universal` to set the platform.
 3. A URL alone can only be diagnosed. Edits need the source files. Say so in the report when only a URL is given.
 4. With `:confirm` or no suffix, show the diagnosis and wait for a yes before the first edit.
-5. With `:auto`, list the offers for a light or healthy case and edit no file, because nobody can accept and a yes in advance for a redesign does not count as acceptance here. Still stop for a heavy case or an "ask first" finding and return the proposed direction.
+5. With `:auto`, a light or healthy case ends with the report that lists the offers and no file in the project is changed or created. General worker instructions are no acceptance. Still stop for a heavy case or an "ask first" finding and return the proposed direction.

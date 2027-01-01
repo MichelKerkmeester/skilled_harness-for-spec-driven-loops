@@ -7,7 +7,7 @@ trigger_phrases:
   - "design improver process"
 importance_tier: important
 contextType: implementation
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Improve Workflow
@@ -48,11 +48,17 @@ Plan the visual work in this order: type size and weight, then spacing and group
 
 List every planned edit as one row of a table with Before, After and Why. Write the cells in words about what a person sees or can do. Leave out an edit that changes nothing a person can see or use, such as moving strings to another file. Accessibility fixes count as something a person can use.
 
-For a heavy case, write a short direction from what the product does and who uses it. Show it with the diagnosis and wait for the answer before the first edit. For a light or healthy case, the rows of the table are the offers. Edit only what the person accepts. A request to improve a screen is not an acceptance of an offer. A yes given in advance for a redesign covers only a heavy case. Only an answer to the listed offers or a request that names the exact edit accepts one for a light or healthy case. Under `:auto` nobody can accept an offer, so the report lists the offers and no file is edited.
+For a heavy case, write a short direction from what the product does and who uses it. Show it with the diagnosis and wait for the answer before the first edit.
+
+For a light or healthy case, the rows of the table are the offers. Edit only what the person accepts. Only an answer to the listed offers or a request that names the exact edit accepts one.
+
+A request to improve the screen is not an acceptance and neither is a yes given in advance for a redesign nor general instructions to a worker, such as a gate that is already resolved, write access or "do not stop to confirm".
+
+**Exit for a light or healthy case.** Under `:auto` or when nobody can answer, skip steps 8 to 11 and go to step 12. Change and create no file in the project. The report with the offers is the finished result, so this is neither a stop nor a question.
 
 ## 8. Record the wiring
 
-Before the first edit, run `node scripts/record.js <paths>` on the files in scope. It saves every link, field and handler.
+When there is an agreed or accepted edit, run `node scripts/record.js <paths>` on the files in scope before the first edit. It saves every link, field and handler.
 
 ## 9. Fix shared tokens first
 

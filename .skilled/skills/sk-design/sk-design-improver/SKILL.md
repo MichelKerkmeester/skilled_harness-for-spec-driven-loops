@@ -56,7 +56,7 @@ One fresh-eyes reviewer looks at the result when a sub-agent can start. Its brie
 - ALWAYS read the accepted exceptions in the project's `.unslop-anything/config.json` (`ignoreRules` and `ignorePaths`). Do not re-flag what they accept.
 - ALWAYS record the wiring with `node scripts/record.js <paths>` before the first edit and run `node scripts/record.js --check` after the last one. Restore what exit code 2 names or ask first. Never drop a control silently.
 - ALWAYS fix shared tokens and shared components before single screens.
-- ALWAYS agree the change before the first edit of a heavy case. A light or healthy case gets offers, not edits. Edit only what the person accepts. A yes given in advance for a redesign covers only a heavy case. Say when a screen is healthy and do not change it to make it different.
+- ALWAYS agree the change before the first edit of a heavy case. A light or healthy case gets offers, not edits. Edit only what the person accepts. A yes given in advance for a redesign covers only a heavy case. Say when a screen is healthy and do not change it to make it different. General worker instructions accept nothing. Under `:auto` a light or healthy case ends with the report and no changed file.
 - ALWAYS look at a picture of the screen before the first edit and name the one element that should lead it. Without a picture, say so in the report and make no claim about how the screen looks.
 - ALWAYS make the biggest visible change first. Work in the order type size and weight, then spacing and grouping, then color, then motion.
 - ALWAYS list each planned edit as one row of a table with Before, After and Why, in words about what a person sees or can do.
