@@ -69,6 +69,8 @@ const NAV_SHAPES = {
   star: '<path class="f" d="M9 2l2 4.5 4.9.5-3.7 3.3 1 4.8L9 12.7l-4.2 2.4 1-4.8L2.1 7 7 6.5z"/>',
   bolt: '<path class="f" d="M10 1.5L4 10h4l-1 6.5L13 8H9z"/>',
   clock: '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 2"/>',
+  sun: '<circle cx="9" cy="9" r="3.2"/><path d="M9 1.8v1.7M9 14.5v1.7M1.8 9h1.7M14.5 9h1.7M3.9 3.9l1.2 1.2M12.9 12.9l1.2 1.2M14.1 3.9l-1.2 1.2M5.1 12.9l-1.2 1.2"/>',
+  moon: '<path d="M15 10.6A6.3 6.3 0 1 1 7.4 3a5 5 0 0 0 7.6 7.6z"/>',
   plus: '<path d="M9 3.5v11M3.5 9h11"/>',
   minus: '<path d="M3.5 9h11"/>',
   fit: '<path d="M3 6.5V3h3.5M11.5 3H15v3.5M15 11.5V15h-3.5M6.5 15H3v-3.5"/>',

@@ -71,7 +71,7 @@
   --s-960: 960px;
 }
 
-/* A chosen theme sets the scheme, so light-dark() follows it; auto follows the system. */
+/* A chosen theme sets the scheme, so light-dark() follows it. */
 :root[data-theme='light'] {
   color-scheme: light;
 }

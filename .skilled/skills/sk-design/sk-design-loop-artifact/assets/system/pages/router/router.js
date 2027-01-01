@@ -10,23 +10,21 @@
 // 1. THEME
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Auto keeps what the system or the viewer set.
-const root = document.documentElement,
-  hostTheme = root.dataset.theme;
+const root = document.documentElement;
 let theme = 'dark';
 try {
-  theme = localStorage.getItem('board-theme') ?? theme;
+  // Anything else stored, such as the empty value of an older page, opens dark.
+  if (localStorage.getItem('board-theme') === 'light') theme = 'light';
 } catch {}
 
 /**
  * Sets the theme and remembers it. A browser without storage still gets the theme.
  *
- * @param {string} t - light, dark or empty for auto
+ * @param {string} t - light or dark
  */
 function setTheme(t) {
   theme = t;
-  if (t || hostTheme) root.dataset.theme = t || hostTheme;
-  else delete root.dataset.theme;
+  root.dataset.theme = t;
   try {
     localStorage.setItem('board-theme', t);
   } catch {}
@@ -35,7 +33,7 @@ function setTheme(t) {
     .forEach((b) => b.setAttribute('aria-pressed', String(b.value === t)));
 }
 
-// The three buttons of the theme.
+// The two buttons of the theme, a sun and a moon.
 const themeSwitch = () =>
   h(
     'div',
@@ -44,14 +42,19 @@ const themeSwitch = () =>
       'div',
       { role: 'group', 'aria-label': 'Theme' },
       [
-        ['', 'Auto'],
-        ['light', 'Light'],
-        ['dark', 'Dark'],
-      ].map(([v, n]) =>
+        ['light', 'Light', 'sun'],
+        ['dark', 'Dark', 'moon'],
+      ].map(([v, n, icon]) =>
         h(
           'button',
-          { value: v, 'aria-pressed': String(theme === v), onclick: () => setTheme(v) },
-          n,
+          {
+            value: v,
+            title: n,
+            'aria-label': n,
+            'aria-pressed': String(theme === v),
+            onclick: () => setTheme(v),
+          },
+          navIcon(icon),
         ),
       ),
     ),

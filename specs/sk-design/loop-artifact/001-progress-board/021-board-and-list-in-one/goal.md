@@ -83,4 +83,5 @@ and findings belong here.
 | Operator, 2027-01-01 | Said yes to the push and to both live boards, then "Wait" and asked for a fresh design review |
 | Operator, 2027-01-01 | Chose to repair all twelve points of that review, with new pictures before a push |
 | Operator, 2027-01-01 | Saw the new pictures and said yes to the push and the rebuild of both live boards |
+| Operator, 2027-01-01 | After the push: "remove the colored border from kanban columns" and "just use sun and moon icon and remove auto" |
 <!-- /ANCHOR:log -->

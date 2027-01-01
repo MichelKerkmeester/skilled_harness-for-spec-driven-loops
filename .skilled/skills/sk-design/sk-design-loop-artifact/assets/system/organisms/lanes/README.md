@@ -50,7 +50,7 @@ The columns of the board, one per state, with the cards of that state.
 
 ## 5. BEHAVIOUR
 
-- Only the label and the edge of a lane wear the state colour.
+- Only the label of a lane wears the state colour. Its border is neutral.
 - Done shows the newest item first.
 - The scroll bar hides when all lanes fit.
 

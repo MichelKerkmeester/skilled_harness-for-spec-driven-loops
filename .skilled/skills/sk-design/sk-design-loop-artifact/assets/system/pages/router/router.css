@@ -98,12 +98,12 @@
   background: var(--surface-2);
 }
 .theme button {
+  display: grid;
+  place-items: center;
+  min-width: var(--s-36);
   min-height: var(--s-28);
-  padding: 0 var(--s-12);
   border-radius: var(--pill);
   color: var(--muted);
-  font-size: var(--t-s);
-  font-weight: var(--w-b);
 }
 .theme button[aria-pressed='true'] {
   background: var(--knob);

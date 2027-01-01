@@ -68,6 +68,7 @@
   }
   .node-pill,
   .sq,
+  .theme button,
   .zoom button {
     min-width: var(--s-44);
   }
@@ -119,9 +120,6 @@
   }
   .theme {
     flex: none;
-  }
-  .theme button {
-    padding: 0 var(--s-9);
   }
   .filters {
     display: grid;

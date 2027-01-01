@@ -30,7 +30,7 @@ The header bar, the filter row and the address that names the open view.
 |---|---|---|
 | Brand | Title, folder and the moment of the build | `.brand` |
 | Views | Four links, two with a count | `.views` |
-| Theme | Auto, light and dark | `.theme` |
+| Theme | A sun for light and a moon for dark | `.theme` |
 | Filter row | Search, group, state, clear and the count | `.filters` |
 | Tab bar | The four links at the bottom of a phone | `.tabs` |
 
@@ -75,7 +75,7 @@ The header bar, the filter row and the address that names the open view.
 | Function | Gives |
 |---|---|
 | `setTheme` | Nothing. It sets and remembers the theme |
-| `themeSwitch` | The three theme buttons |
+| `themeSwitch` | The two theme buttons |
 | `viewLink` | The link of one view |
 | `viewLinks` | The links of all views |
 | `brand` | The title and the folder |

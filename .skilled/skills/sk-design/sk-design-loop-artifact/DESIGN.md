@@ -19,7 +19,7 @@ The tokens stand in `assets/system/tokens/` in two files. A part never writes a 
 1. `palette.css` holds the colours, light and dark in one `light-dark()` value. Text shades pass 4.5 to 1.
 2. `sizes.css` holds the lengths: text steps, weights, fonts, corners and space steps. A length that fits no token stands as a constant at the top of its part, with a comment that says why.
 
-A chosen theme sets `data-theme`, and `light-dark()` follows it. Auto follows the system.
+A chosen theme sets `data-theme`, and `light-dark()` follows it.
 
 | Token | Value | Use |
 |---|---|---|

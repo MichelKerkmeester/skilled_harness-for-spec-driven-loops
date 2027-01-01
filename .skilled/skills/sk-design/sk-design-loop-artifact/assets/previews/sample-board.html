@@ -799,7 +799,7 @@ flex-direction: column;
 gap: var(--s-8);
 min-width: 0;
 padding: var(--s-10);
-border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+border: 1px solid var(--line);
 border-radius: var(--r-l);
 background: var(--lane);
 }
@@ -1696,12 +1696,12 @@ border-radius: var(--pill);
 background: var(--surface-2);
 }
 .theme button {
+display: grid;
+place-items: center;
+min-width: var(--s-36);
 min-height: var(--s-28);
-padding: 0 var(--s-12);
 border-radius: var(--pill);
 color: var(--muted);
-font-size: var(--t-s);
-font-weight: var(--w-b);
 }
 .theme button[aria-pressed='true'] {
 background: var(--knob);
@@ -2155,6 +2155,7 @@ padding-block: var(--s-11);
 }
 .node-pill,
 .sq,
+.theme button,
 .zoom button {
 min-width: var(--s-44);
 }
@@ -2200,9 +2201,6 @@ font-size: var(--t-s);
 }
 .theme {
 flex: none;
-}
-.theme button {
-padding: 0 var(--s-9);
 }
 .filters {
 display: grid;
@@ -2555,6 +2553,8 @@ lock: '<path d="M4 8.5h10v7H4zM6 8.5V5.8a3 3 0 0 1 5.8-1.1"/>',
 star: '<path class="f" d="M9 2l2 4.5 4.9.5-3.7 3.3 1 4.8L9 12.7l-4.2 2.4 1-4.8L2.1 7 7 6.5z"/>',
 bolt: '<path class="f" d="M10 1.5L4 10h4l-1 6.5L13 8H9z"/>',
 clock: '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 2"/>',
+sun: '<circle cx="9" cy="9" r="3.2"/><path d="M9 1.8v1.7M9 14.5v1.7M1.8 9h1.7M14.5 9h1.7M3.9 3.9l1.2 1.2M12.9 12.9l1.2 1.2M14.1 3.9l-1.2 1.2M5.1 12.9l-1.2 1.2"/>',
+moon: '<path d="M15 10.6A6.3 6.3 0 1 1 7.4 3a5 5 0 0 0 7.6 7.6z"/>',
 plus: '<path d="M9 3.5v11M3.5 9h11"/>',
 minus: '<path d="M3.5 9h11"/>',
 fit: '<path d="M3 6.5V3h3.5M11.5 3H15v3.5M15 11.5V15h-3.5M6.5 15H3v-3.5"/>',
@@ -4606,16 +4606,14 @@ return parts.length
 },
 };
 'use strict';
-const root = document.documentElement,
-hostTheme = root.dataset.theme;
+const root = document.documentElement;
 let theme = 'dark';
 try {
-theme = localStorage.getItem('board-theme') ?? theme;
+if (localStorage.getItem('board-theme') === 'light') theme = 'light';
 } catch {}
 function setTheme(t) {
 theme = t;
-if (t || hostTheme) root.dataset.theme = t || hostTheme;
-else delete root.dataset.theme;
+root.dataset.theme = t;
 try {
 localStorage.setItem('board-theme', t);
 } catch {}
@@ -4631,14 +4629,19 @@ h(
 'div',
 { role: 'group', 'aria-label': 'Theme' },
 [
-['', 'Auto'],
-['light', 'Light'],
-['dark', 'Dark'],
-].map(([v, n]) =>
+['light', 'Light', 'sun'],
+['dark', 'Dark', 'moon'],
+].map(([v, n, icon]) =>
 h(
 'button',
-{ value: v, 'aria-pressed': String(theme === v), onclick: () => setTheme(v) },
-n,
+{
+value: v,
+title: n,
+'aria-label': n,
+'aria-pressed': String(theme === v),
+onclick: () => setTheme(v),
+},
+navIcon(icon),
 ),
 ),
 ),
