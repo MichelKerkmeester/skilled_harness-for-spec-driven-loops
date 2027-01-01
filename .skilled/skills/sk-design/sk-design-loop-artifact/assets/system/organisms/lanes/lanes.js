@@ -21,7 +21,7 @@ function lanes() {
     const cut = openLanes.has(s) ? m : m.slice(0, s === 'done' ? 4 : 6);
     return h(
       'section',
-      { class: 'lane ' + s, id: 'lane-' + s, 'aria-label': STATE_WORDS[s] },
+      { class: 'lane ' + s + (m.length ? '' : ' empty'), id: 'lane-' + s, 'aria-label': STATE_WORDS[s] },
       h('header', {}, h('h2', {}, STATE_WORDS[s]), h('span', { class: 'count' }, m.length)),
       h(
         'ul',

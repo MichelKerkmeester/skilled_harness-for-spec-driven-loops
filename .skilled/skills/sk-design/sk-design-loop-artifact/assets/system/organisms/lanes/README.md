@@ -22,7 +22,7 @@ The columns of the board, one per state, with the cards of that state.
 
 ### Use something else
 
-- Items by group: [List](../../pages/list/README.md).
+- Items by group: [List](../list/README.md).
 
 ---
 
@@ -44,7 +44,7 @@ The columns of the board, one per state, with the cards of that state.
 |---|---|
 | Empty lane | `Nothing here.` in a dashed box |
 | Opened lane | All cards, also after a filter |
-| Phone | One lane at a time, with trouble first |
+| Phone | One lane at a time, with trouble first and empty lanes last |
 
 ---
 

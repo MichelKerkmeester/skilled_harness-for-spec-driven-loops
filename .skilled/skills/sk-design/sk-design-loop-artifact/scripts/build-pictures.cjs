@@ -30,6 +30,9 @@ const MARGIN = 16;
 const DESK = { width: 1300, height: 860 };
 const PHONE = { width: 390, height: 844 };
 
+// The card of the sample item whose documents the sample page holds.
+const WITH_TEXTS = '.card:has(.t:text-is("002-search-by-place"))';
+
 // Three pictures of a whole view: as it opens, in light and on a phone.
 const viewPictures = (view) => ({
   [`system/pages/${view}/${view}`]: { page: BOARD, view },
@@ -55,14 +58,21 @@ const PICTURES = {
   'system/molecules/line/line': { page: DESIGN, at: '#specimen-line' },
   'system/organisms/lead/lead': { page: BOARD, view: 'overview', at: '.figs, .next, .crit, .warn' },
   'system/organisms/lanes/lanes': { page: BOARD, view: 'board', at: '.lanes' },
-  'system/organisms/panel/panel': { page: BOARD, view: 'board', at: 'dialog', press: '.card' },
+  'system/organisms/list/list': { page: BOARD, view: 'list', at: '.listbox' },
+  'system/organisms/panel/panel': { page: BOARD, view: 'board', at: 'dialog', press: ['.card'] },
+  'system/organisms/files/files': { page: BOARD, view: 'board', at: '.ftreebox', press: [WITH_TEXTS] },
+  'system/organisms/files/reader': {
+    page: BOARD,
+    view: 'board',
+    at: 'dialog',
+    press: [WITH_TEXTS, '[data-file="spec.md"]'],
+  },
   'system/organisms/chart/chart': { page: BOARD, view: 'overview', at: '.chart' },
   'system/organisms/changes/changes': { page: BOARD, view: 'overview', at: '.topic' },
   'system/pages/router/router': { page: BOARD, view: 'board', at: '.bar' },
   'system/pages/router/router-light': { page: BOARD, view: 'board', at: '.bar', theme: 'light' },
   ...viewPictures('overview'),
   ...viewPictures('board'),
-  ...viewPictures('list'),
   ...viewPictures('graph'),
   ...viewPictures('decisions'),
 };
@@ -75,7 +85,7 @@ const AT_ONCE = 4;
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function draw(browser, picture) {
-  const { page: file, view, at, press, whole, theme = 'dark', size = DESK } = PICTURES[picture];
+  const { page: file, view, at, press = [], whole, theme = 'dark', size = DESK } = PICTURES[picture];
   const page = await browser.newPage({
     viewport: size,
     // A whole view is large enough at one pixel per point. A small part is not.
@@ -83,11 +93,13 @@ async function draw(browser, picture) {
     colorScheme: theme,
     reducedMotion: 'reduce',
   });
+  // A press that finds nothing is a wrong name in the list above, so it fails soon.
+  page.setDefaultTimeout(5000);
   try {
     await page.addInitScript((t) => localStorage.setItem('board-theme', t), theme);
     await page.goto(pathToFileURL(path.join(ASSETS, 'previews', file)).href + (view ? '#' + view : ''));
     await page.waitForTimeout(150);
-    if (press) await page.locator(press).first().click();
+    for (const button of press) await page.locator(button).first().click();
     // Off the page, so nothing is drawn as if the pointer were on it.
     await page.mouse.move(0, 0);
     const target = path.join(ASSETS, picture + '.png');

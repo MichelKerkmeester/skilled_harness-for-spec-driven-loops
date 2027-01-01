@@ -41,6 +41,6 @@
   align-items: center;
   gap: var(--s-5);
   min-width: 0;
-  color: var(--muted);
+  color: var(--ink);
   font-size: var(--t-xs);
 }

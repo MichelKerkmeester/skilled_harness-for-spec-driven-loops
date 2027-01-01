@@ -8,7 +8,7 @@ trigger_phrases:
   - "board records"
 importance_tier: normal
 contextType: reference
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # States and Records
@@ -31,7 +31,7 @@ Find the record behind a state, so the record gets corrected and not the page.
 
 ### Core Principle
 
-Doubt never reads as done. When a record is missing, cut off or contradicts itself, the board shows less progress and not more.
+Doubt never reads as done. When a record is missing, cut off or contradicts itself, the board shows less progress and not more. An item waits for the ids in `after`. Only they decide whether it is ready. The phases its spec names as Predecessor or under Dependencies stand in `from`. They draw wires in the graph and never decide a state.
 
 ---
 

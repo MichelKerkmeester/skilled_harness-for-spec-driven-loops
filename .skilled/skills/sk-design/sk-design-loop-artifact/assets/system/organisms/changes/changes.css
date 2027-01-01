@@ -1,5 +1,21 @@
 /* Changes. All text has the main colour. The ground alone sets the old way apart from the new. */
+.topics {
+  display: grid;
+  /* As many columns as fit, three at most, so a wide screen keeps three texts beside each other. */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(var(--s-460), (100% - 2 * var(--s-12)) / 3)), 1fr)
+  );
+  gap: var(--s-12);
+}
+
+/* The foot of a topic stands at its end, so neighbours line up whatever their text. */
 .topic {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--s-960);
+  container-type: inline-size;
+  margin: 0;
   padding: var(--s-4) 0 0;
   overflow: clip;
 }
@@ -10,7 +26,15 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s-10);
+  flex: 1;
   padding: var(--s-4) var(--s-18) var(--s-18);
+}
+/* A narrow topic has its three texts below each other. */
+@container (max-width: 680px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
 }
 .step {
   padding: var(--s-14) var(--s-16) var(--s-16);

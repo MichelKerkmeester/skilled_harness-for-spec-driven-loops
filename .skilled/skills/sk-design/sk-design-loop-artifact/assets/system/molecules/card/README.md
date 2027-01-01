@@ -31,11 +31,10 @@ One item on the board with its state, path, parts, order and agents.
 
 | Slot | Holds | Class |
 |---|---|---|
-| Top | The group and, when needed, a state tag | `.ctop` |
-| Title | The folder name | `.title` |
+| Top | The folder name and, when needed, a state tag | `.ctop` |
+| Title | What the item is about: the note, else the label, else the folder name | `.title` |
 | Path | The folder from the opened packet on | `.idline` |
-| Reason | Why the item is in trouble | `.blocker` |
-| Note | What happens now | `.cnote` |
+| Reason | Why the state is unknown | `.blocker` |
 | Parts | Done and all parts, with a bar | `.subs` |
 | Order | What it waits for and what waits for it | `.deps` |
 | Agents | Three at most, with effort and command line | `.agents` |
@@ -47,9 +46,8 @@ One item on the board with its state, path, parts, order and agents.
 | State | What changes |
 |---|---|
 | Waiting, ready | The bar in the state colour and the order in words |
-| Running, in review | The note shows |
-| Trouble | The tag and the reason show |
-| Done | A quieter title, the date and the boxes still open |
+| Trouble | The tag shows, with the reason when the state is unknown |
+| Done | The date and the boxes still open |
 | Next item | A stronger edge and `Do this next` |
 | Hover | A stronger edge and a shadow |
 
@@ -75,6 +73,7 @@ One item on the board with its state, path, parts, order and agents.
 | Function | Gives |
 |---|---|
 | `card` | The card of an item |
+| `itemText` | What the item is about: the note, else the label, else the folder name |
 | `waitingCount` | How many open items wait for it |
 | `waitingWords` | The same in words |
 | `orderLines` | The order lines of the card |
@@ -99,5 +98,5 @@ One item on the board with its state, path, parts, order and agents.
 - [Lanes](../../organisms/lanes/README.md)
 - [Detail panel](../../organisms/panel/README.md)
 - [Overview](../../pages/overview/README.md)
-- [List](../../pages/list/README.md)
+- [List](../../organisms/list/README.md)
 - [Decisions](../../pages/decisions/README.md)

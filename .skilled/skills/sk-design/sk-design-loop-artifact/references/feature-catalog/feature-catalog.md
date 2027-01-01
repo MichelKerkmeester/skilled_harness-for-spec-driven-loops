@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: Feature Catalog"
 description: "Current-reality feature catalog of the progress board mode: the question and its stored answer, the states the board reads, the notes, the built page, the live address, and the places the mode meets the loop runner, a save, the commands and a handover."
-version: 1.0.8.0
+version: 1.0.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -15,7 +15,7 @@ trigger_phrases:
 
 ## Overview
 
-The progress board mode asks one question, stores one answer and turns a loop or a goal packet into one self-contained page with five views. One generator, `scripts/board.cjs`, reads the work's own records, writes the notes file beside them and builds the page into the folder that owns the board for the session that runs the loop or goal.
+The progress board mode asks one question, stores one answer and turns a loop or a goal packet into one self-contained page with four views. One generator, `scripts/board.cjs`, reads the work's own records, writes the notes file beside them and builds the page into the folder that owns the board for the session that runs the loop or goal.
 
 | Category | Features | Details |
 |---|---|---|
@@ -40,14 +40,14 @@ The progress board mode asks one question, stores one answer and turns a loop or
 
 | Feature | What it does |
 |---|---|
-| [Show and the five views](features.md#show-and-the-five-views) | Builds one self-contained page with the five views Overview, Board, List, Graph and Decisions. |
+| [Show and the four views](features.md#show-and-the-four-views) | Builds one self-contained page with the four views Overview, Board, Graph and Decisions and a board that shows cards in lanes or rows in a list. |
 | [Before and after](features.md#before-and-after) | Tells per topic how a thing worked before, what changed and how it works now. |
 | [Privacy scan](features.md#privacy-scan) | Scans every string of the data and the finished pages for private data before anything is written. |
 | [Page names and ignored files](features.md#page-names-and-ignored-files) | Names the built pages and adds the ignore lines that keep the board's files out of git. |
 | [Links to folders](features.md#links-to-folders) | Derives the https base from the local git records and links the folders on the pushed branch. |
 | [The live page and its address](features.md#the-live-page-and-its-address) | For a live answer, keeps one live page at one https address and reports whether it is current or behind. |
 | [Page checks](features.md#page-checks) | Runs the headless browser checks over the built pages and reports each fault by name. |
-| [The card and the panel of an item](features.md#the-card-and-the-panel-of-an-item) | Shows each item as a card on the board and its whole record in a panel. |
+| [The card and the panel of an item](features.md#the-card-and-the-panel-of-an-item) | Shows each item as a card on the board and its whole record with the files of its spec folder in a panel. |
 | [Theme](features.md#theme) | Applies the theme tokens stored in board.json to the built pages. |
 
 ---

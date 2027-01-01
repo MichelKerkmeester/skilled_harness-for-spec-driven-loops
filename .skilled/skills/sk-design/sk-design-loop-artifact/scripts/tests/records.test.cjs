@@ -73,6 +73,11 @@ function phase(dir, title, status, opt = {}) {
   if (a !== null) f[dir + '/acceptance-criteria.md'] = acc(...a);
   return f;
 }
+// A spec text with a predecessor row and a Dependencies section, for the from cases
+const specFrom = (title, status, predecessor, dependencies) =>
+  spec(title, status) +
+  (predecessor === null ? '' : '| **Predecessor** | ' + predecessor + ' |\n') +
+  '\n## Phase Context\n\n**Dependencies**:\n' + dependencies + '\n\n**Deliverables**:\n- x\n';
 const LOOP_HEAD = '---\ntitle: "Loop: x"\n---\n\n| id | after | executor | mutates | evidence bar | verify |\n|---|---|---|---|---|---|\n';
 function loopPacket(dir, ids) {
   return {
@@ -888,6 +893,118 @@ test('[events] the date in a record gives the event of a phase its own record de
     write(root, files);
     const d = readBoard(path.join(root, parent), { repoRoot: root });
     assert.deepStrictEqual(d.events, [{ id: '001', to: 'open', at: '2027-01-02' }], 'only a real date in a record is an event: ' + JSON.stringify(d.events));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// ---- from: the siblings a spec names as coming before it, as board ids
+test('[from] a predecessor row and the Dependencies text name the sibling, as a whole name only', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
+  try {
+    const parent = 'specs/001-from';
+    const files = {
+      [parent + '/spec.md']: spec('From', 'Draft'),
+      [parent + '/001-a/spec.md']: spec('A', 'Complete'),
+      [parent + '/002-b/spec.md']: specFrom('B', 'Complete', '001-a', '- None'),
+      [parent + '/003-c/spec.md']: specFrom('C', 'Complete', '001-a-long', '- None'),
+      [parent + '/004-d/spec.md']: specFrom('D', 'Complete', null, '- See `../001-a/spec.md`'),
+      [parent + '/005-e/spec.md']: specFrom('E', 'Complete', 'None', '- `001-a`'),
+      [parent + '/006-f/spec.md']: specFrom('F', 'Complete', 'None', '- None')
+    };
+    write(root, files);
+    const d = readBoard(path.join(root, parent), { repoRoot: root });
+    assert.deepStrictEqual(item(d, '002').from, ['001'], 'the predecessor row gives the sibling id: ' + JSON.stringify(item(d, '002').from));
+    assert.deepStrictEqual(item(d, '003').from, [], 'a longer name that holds the name matches nothing: ' + JSON.stringify(item(d, '003').from));
+    assert.deepStrictEqual(item(d, '004').from, ['001'], 'a path behind the name matches: ' + JSON.stringify(item(d, '004').from));
+    assert.deepStrictEqual(item(d, '005').from, ['001'], 'backticks around the name match: ' + JSON.stringify(item(d, '005').from));
+    assert.deepStrictEqual(item(d, '006').from, [], 'None matches no folder: ' + JSON.stringify(item(d, '006').from));
+    assert.deepStrictEqual(item(d, '001').from, [], 'the first phase names no predecessor: ' + JSON.stringify(item(d, '001').from));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('[from] after wins over from, and a circle over after and from together is cut', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
+  try {
+    const parent = 'specs/001-order';
+    const files = {
+      [parent + '/spec.md']: spec('Order', 'Draft'),
+      [parent + '/loop.md']:
+        LOOP_HEAD +
+        '| 001-a | 002-b | local agent | yes | the file stands | test -f done/x |\n' +
+        '| 002-b | | local agent | yes | the file stands | test -f done/x |\n',
+      [parent + '/001-a/spec.md']: specFrom('A', 'Complete', '002-b', '- None'),
+      [parent + '/002-b/spec.md']: specFrom('B', 'Complete', '001-a', '- None'),
+      [parent + '/003-c/spec.md']: specFrom('C', 'Complete', '001-a', '- None')
+    };
+    write(root, files);
+    const d = readBoard(path.join(root, parent), { repoRoot: root });
+    const one = item(d, '001');
+    assert.deepStrictEqual(one.after, ['002'], 'the loop row gives what the phase waits for: ' + JSON.stringify(one.after));
+    assert.deepStrictEqual(one.from, [], 'an id already in after stays out of from: ' + JSON.stringify(one.from));
+    assert.deepStrictEqual(item(d, '002').from, [], 'the from that would close a circle over after and from is cut: ' + JSON.stringify(item(d, '002').from));
+    assert.deepStrictEqual(item(d, '003').from, ['001'], 'a from beside no circle stands: ' + JSON.stringify(item(d, '003').from));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('[from] an unfinished predecessor moves no state', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
+  try {
+    const parent = 'specs/001-state';
+    const files = {
+      [parent + '/spec.md']: spec('State', 'Draft'),
+      [parent + '/001-a/spec.md']: spec('A', 'Draft'),
+      [parent + '/002-b/spec.md']: specFrom('B', 'Complete', '001-a', '- None')
+    };
+    write(root, files);
+    const d = readBoard(path.join(root, parent), { repoRoot: root });
+    assert.strictEqual(stateOf(d, '001'), 'open', 'the predecessor stays open: ' + stateOf(d, '001'));
+    assert.strictEqual(stateOf(d, '002'), 'done', 'the item stays done beside an open predecessor: ' + stateOf(d, '002'));
+    assert.deepStrictEqual(item(d, '002').from, ['001'], 'the link is drawn all the same: ' + JSON.stringify(item(d, '002').from));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// ---- trees: the files of every item folder, breadth first, with the caps
+test('[trees] the tree skips hidden files, links and board files, and counts the rest in more', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
+  try {
+    const parent = 'specs/001-tree';
+    write(root, {
+      [parent + '/spec.md']: spec('Tree', 'Draft'),
+      [parent + '/001-a/spec.md']: spec('A', 'Draft'),
+      [parent + '/002-b/spec.md']: spec('B', 'Draft')
+    });
+    const a = path.join(root, parent, '001-a');
+    fs.mkdirSync(path.join(a, 'research'), { recursive: true });
+    fs.mkdirSync(path.join(a, 'node_modules'), { recursive: true });
+    for (const name of ['tasks.md', 'b.md', 'a.md', 'board.html', 'board-live.html', 'board-notes.json', 'board.json', '.hidden']) {
+      fs.writeFileSync(path.join(a, name), 'x');
+    }
+    fs.writeFileSync(path.join(a, 'research', 'notes.md'), 'x');
+    fs.writeFileSync(path.join(a, 'research', '.secret'), 'x');
+    fs.writeFileSync(path.join(a, 'node_modules', 'x.js'), 'x');
+    fs.symlinkSync(path.join(a, 'spec.md'), path.join(a, 'link.md'));
+    // 305 files in the second folder: 300 stand, the rest is only counted
+    const b = path.join(root, parent, '002-b');
+    for (let n = 0; n < 304; n += 1) fs.writeFileSync(path.join(b, 'f' + String(n).padStart(3, '0') + '.md'), 'x');
+    const d = readBoard(path.join(root, parent), { repoRoot: root });
+    assert.deepStrictEqual(Object.keys(d.trees), [parent + '/001-a', parent + '/002-b'], 'one entry per item folder: ' + JSON.stringify(Object.keys(d.trees)));
+    const treeA = d.trees[parent + '/001-a'];
+    assert.deepStrictEqual(
+      treeA.files,
+      ['a.md', 'b.md', 'spec.md', 'tasks.md', 'research/notes.md'],
+      'hidden names, links, node_modules and board files are left out, breadth first: ' + JSON.stringify(treeA.files)
+    );
+    assert.strictEqual(treeA.more, 0, 'nothing is left out here: ' + treeA.more);
+    const treeB = d.trees[parent + '/002-b'];
+    assert.strictEqual(treeB.files.length, 300, 'at most 300 files stand: ' + treeB.files.length);
+    assert.strictEqual(treeB.more, 5, 'the rest is counted in more: ' + treeB.more);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

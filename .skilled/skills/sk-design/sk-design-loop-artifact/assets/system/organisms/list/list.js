@@ -1,9 +1,9 @@
 // ───────────────────────────────────────────────────────────────────
-// MODULE: List View
+// MODULE: List
 // ───────────────────────────────────────────────────────────────────
 'use strict';
 
-// The list: every item as a row, grouped by group or by state, with a filter for ready work.
+// The list of the board: every item as a row, grouped by group or by state, with a filter for ready work.
 
 // On a large board the finished groups start closed.
 const shutGroups = new Set(
@@ -36,7 +36,13 @@ function listRows() {
       'button',
       { class: 'lrow ' + stateOf(i), onclick: () => showPanel(i) },
       stateIcon(stateOf(i)),
-      h('span', { class: 'title' }, i.title, h('span', { class: 'mono' }, shortPath(i.path) + '/')),
+      h(
+        'span',
+        { class: 'title' },
+        h('span', { class: 'kicker' }, i.title),
+        itemText(i),
+        h('span', { class: 'mono' }, shortPath(i.path) + '/'),
+      ),
       h(
         'span',
         { class: 'tags' },
@@ -107,63 +113,58 @@ function listRows() {
       ),
   );
 }
-VIEWS.list = {
-  name: 'List',
-  draw() {
-    // The page is drawn again on a press, so the focus is put back on the new button.
-    const seg = (k, t, icon) =>
-      h(
-        'button',
-        {
-          id: 'by-' + k,
-          'aria-pressed': String(filter.by === k),
-          onclick: () => {
-            filter.by = k;
-            refresh();
-            $('#by-' + k).focus();
-          },
-        },
-        navIcon(icon),
-        t,
-      );
-    return [
-      figures(),
-      h(
-        'section',
-        { class: 'listbox' },
-        h(
-          'header',
-          {},
-          h(
-            'h1',
-            {},
-            'Items',
-            h('span', { class: 'mono' }, shownItems().length + ' of ' + items.length),
-          ),
-          h(
-            'div',
-            { class: 'seg' },
-            seg('group', 'By group', 'group'),
-            seg('state', 'By state', 'list'),
-          ),
-          h(
-            'button',
-            {
-              id: 'ready',
-              class: 'toggle',
-              'aria-pressed': String(filter.ready),
-              onclick: () => {
-                filter.ready = !filter.ready;
-                refresh();
-                $('#ready').focus();
-              },
-            },
-            navIcon('check'),
-            'Ready',
-          ),
-        ),
-        listRows(),
-      ),
-    ];
-  },
-};
+
+/**
+ * One button of a switch. The page is drawn again on a press, so the focus is put back on the
+ * new button.
+ *
+ * @param {string} id - Id of the button
+ * @param {string} name - Word on the button
+ * @param {string} icon - Name of its icon
+ * @param {boolean} on - Whether this choice is the present one
+ * @param {Function} act - Makes the choice
+ * @returns {HTMLElement} The button
+ */
+const switchButton = (id, name, icon, on, act) =>
+  h(
+    'button',
+    {
+      id,
+      'aria-pressed': String(on),
+      onclick: () => {
+        act();
+        refresh();
+        $('#' + id).focus();
+      },
+    },
+    navIcon(icon),
+    name,
+  );
+
+/**
+ * The list with its head: the count, the two groupings and the ready switch.
+ *
+ * @returns {HTMLElement} The list
+ */
+function listBox() {
+  const by = (k, name, icon) =>
+    switchButton('by-' + k, name, icon, filter.by === k, () => {
+      filter.by = k;
+    });
+  const ready = switchButton('ready', 'Ready', 'check', filter.ready, () => {
+    filter.ready = !filter.ready;
+  });
+  ready.className = 'toggle';
+  return h(
+    'section',
+    { class: 'listbox' },
+    h(
+      'header',
+      {},
+      h('h1', {}, 'Items', h('span', { class: 'mono' }, shownItems().length + ' of ' + items.length)),
+      h('div', { class: 'seg' }, by('group', 'By group', 'group'), by('state', 'By state', 'list')),
+      ready,
+    ),
+    listRows(),
+  );
+}

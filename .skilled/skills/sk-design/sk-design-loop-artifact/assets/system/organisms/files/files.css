@@ -1,0 +1,226 @@
+/* Files. The tree of a spec folder and the reader for its documents. */
+
+/* ── The tree ─────────────────────────────────────────────────────── */
+.ftreebox {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+  margin-top: var(--s-8);
+  padding: var(--s-6);
+  border: 1px solid var(--line);
+  border-radius: var(--s-10);
+}
+.ftree {
+  display: grid;
+  min-width: 0;
+}
+/* Each level stands behind a thin guide line. */
+.ftree .ftree {
+  margin-left: var(--s-6);
+  padding-left: var(--s-10);
+  border-left: 1px solid var(--line);
+}
+.frow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--s-32);
+  padding: var(--s-3) var(--s-6);
+  border-radius: var(--r-s);
+  font-size: var(--t-s);
+  color: var(--ink);
+}
+.frow[aria-expanded='false'] > .nav-ic {
+  transform: rotate(-90deg);
+}
+.fname {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fcount {
+  margin-left: auto;
+  flex: none;
+}
+/* A file without a text is plain text, readable but not a button. */
+.frow.plain {
+  color: var(--ink-2);
+  cursor: default;
+}
+.fmore,
+.fnote {
+  padding: var(--s-3) var(--s-6);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+@media (hover: hover) {
+  button.frow:hover {
+    background: var(--hover);
+  }
+}
+/* A finger needs 44 px. */
+@media (pointer: coarse) {
+  .frow {
+    min-height: var(--s-44);
+  }
+}
+
+/* ── The reader ───────────────────────────────────────────────────── */
+/* The text keeps a comfortable measure inside the wider panel. */
+.doc {
+  display: grid;
+  gap: var(--s-12);
+  max-width: var(--s-680);
+  font-size: var(--t-m);
+  line-height: 1.6;
+  color: var(--ink);
+}
+.pbody .doc h3 {
+  margin: var(--s-8) 0 0;
+  font-size: var(--t-l);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+}
+.doc h4 {
+  margin-top: var(--s-6);
+  font-size: var(--t-m);
+  font-weight: var(--w-b);
+}
+.doc h5,
+.doc h6 {
+  margin-top: var(--s-4);
+  font-size: var(--t-s);
+  font-weight: var(--w-b);
+}
+.doc ul,
+.doc ol {
+  display: grid;
+  gap: var(--s-4);
+  padding-left: var(--s-20);
+}
+.doc ul {
+  list-style: disc;
+}
+.doc ol {
+  list-style: decimal;
+}
+.doc li ul,
+.doc li ol {
+  margin-top: var(--s-4);
+}
+.doc li.task {
+  list-style: none;
+}
+.doc code {
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface-2);
+  font: var(--w) var(--t-s)/1.5 var(--mono);
+}
+.doc pre {
+  padding: var(--s-12);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface-2);
+  overflow-x: auto;
+}
+.doc pre code {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  white-space: pre;
+}
+.doc blockquote {
+  display: grid;
+  gap: var(--s-8);
+  padding-left: var(--s-12);
+  border-left: 2px solid var(--line-2);
+}
+.doc hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.doc a,
+.doclink {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.doclink {
+  font: inherit;
+}
+/* A table scrolls sideways inside its own box, never the panel. */
+.dtable {
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  overflow-x: auto;
+}
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-s);
+}
+.doc th,
+.doc td {
+  padding: var(--s-6) var(--s-10);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.doc th {
+  background: var(--surface-2);
+  font-weight: var(--w-b);
+}
+.doc tr:last-child td {
+  border-bottom: 0;
+}
+/* Front matter folds away behind its summary. */
+.fm {
+  padding: var(--s-8) var(--s-12);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+.fm summary {
+  cursor: pointer;
+  font-size: var(--t-s);
+  font-weight: var(--w-b);
+}
+.fm pre {
+  margin-top: var(--s-8);
+  padding: 0;
+  border: 0;
+  background: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--w) var(--t-xs)/1.5 var(--mono);
+  color: var(--ink-2);
+}
+/* A task box is a static mark, not a control. */
+.taskmark {
+  display: inline-grid;
+  place-items: center;
+  width: var(--s-15);
+  height: var(--s-15);
+  margin-right: var(--s-6);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-s);
+  vertical-align: -2px;
+  color: var(--ink);
+}
+.taskmark .nav-ic {
+  width: var(--s-12);
+  height: var(--s-12);
+}
+/* A file that is not Markdown keeps its own lines and wraps. */
+.docpre {
+  max-width: var(--s-680);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--w) var(--t-s)/1.6 var(--mono);
+  color: var(--ink);
+}

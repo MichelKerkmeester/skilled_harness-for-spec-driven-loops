@@ -81,7 +81,7 @@ const viewLink = (k, v, n, label) =>
 
 // The links of all views, used by the header bar and by the tab bar of a phone.
 const viewLinks = () => {
-  const counts = { list: [items.length, 'items'], decisions: [D.need.length, 'questions'] };
+  const counts = { board: [items.length, 'items'], decisions: [D.need.length, 'questions'] };
   return Object.entries(VIEWS).map(([k, v]) => viewLink(k, v, ...(counts[k] || [])));
 };
 
@@ -95,7 +95,12 @@ const brand = () =>
       'div',
       {},
       h('b', {}, h('span', { class: 't' }, D.title)),
-      h('span', { class: 't', title: packet + '/' }, folderName(packet) + ' · ' + formatDate(D.at)),
+      h(
+        'span',
+        { class: 'made', title: packet + '/' },
+        h('span', { class: 't' }, folderName(packet)),
+        h('span', {}, '\u00a0· ' + formatDate(D.at)),
+      ),
     ),
   );
 
@@ -215,10 +220,12 @@ function drawPage() {
 }
 
 /**
- * Opens the view the address names, the board when it names none.
+ * Opens the view the address names, the board when it names none. The list was a view of its own
+ * once, so its old address still opens it.
  */
 function openRoute() {
   const v = location.hash.slice(1);
+  if (v === 'list') viewType = 'list';
   openView = VIEWS[v] ? v : 'board';
   drawPage();
   scrollTo(0, 0);

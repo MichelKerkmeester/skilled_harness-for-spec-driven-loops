@@ -19,9 +19,7 @@ VIEWS.overview = {
         D.now,
         '',
         live.length
-          ? live.map((i) =>
-              itemLine(i, (agentNames(i) ? agentNames(i) + '. ' : '') + i.note, formatDate(i.at)),
-            )
+          ? live.map((i) => itemLine(i, agentNames(i), formatDate(i.at)))
           : emptyLine('Nothing is running.'),
       );
     return [
@@ -56,7 +54,7 @@ VIEWS.overview = {
       ...(D.changes.length
         ? [
             partHead('Before and after', 'How it worked, what changed and how it works now'),
-            ...D.changes.map(changeBox),
+            h('div', { class: 'topics' }, D.changes.map(changeBox)),
           ]
         : []),
     ];

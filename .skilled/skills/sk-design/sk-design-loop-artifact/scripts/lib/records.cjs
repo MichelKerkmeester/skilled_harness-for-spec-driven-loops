@@ -78,6 +78,13 @@ const BOX = /^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s*\[(\s*|[^\]\n])\](?!\()/;
 
 const NO_BOXES = { total: 0, ticked: 0 };
 
+// The files of the board itself are never documents of an item.
+const BOARD_FILES = new Set(['board.html', 'board-live.html', 'board-notes.json', 'board.json']);
+
+// One item folder gives at most this many files, and a whole board at most that many.
+const TREE_FILE_CAP = 300;
+const TREE_BOARD_CAP = 6000;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. TEXT HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -295,6 +302,41 @@ function childPhases(ctx, dir) {
   found.sort((a, b) => path.basename(a).localeCompare(path.basename(b), undefined, { numeric: true }));
   ctx.dirs.set(dir, found);
   return found;
+}
+
+// The files of one item folder, breadth first and sorted by name inside a
+// folder. Hidden names, links, node_modules and the files of the board itself
+// are left out, and what the caps leave out is only counted in more. An
+// unreadable folder gives an empty list and never throws.
+function listTree(dir, budget) {
+  const out = { files: [], more: 0 };
+  const queue = [{ full: dir, rel: '' }];
+  while (queue.length > 0) {
+    const at = queue.shift();
+    let entries = [];
+    try {
+      entries = fs.readdirSync(at.full, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    for (const entry of entries) {
+      if (entry.name.startsWith('.') || entry.isSymbolicLink()) continue;
+      const rel = at.rel ? at.rel + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) {
+        if (entry.name !== 'node_modules') queue.push({ full: path.join(at.full, entry.name), rel });
+        continue;
+      }
+      if (!entry.isFile() || BOARD_FILES.has(entry.name)) continue;
+      if (out.files.length < TREE_FILE_CAP && budget.left > 0) {
+        out.files.push(rel);
+        budget.left -= 1;
+      } else {
+        out.more += 1;
+      }
+    }
+  }
+  return out;
 }
 
 function folderNumber(dir) {
@@ -569,6 +611,49 @@ function phaseRecord(ctx, dir) {
   const out = { state: 'done', proof: String(status.value == null ? status.word : status.value).trim(), at };
   if (open > 0) out.open = open;
   return out;
+}
+
+// A folder name stands in a text as a whole name when no letter, digit, dash or
+// underscore touches it. So ../017-x/spec.md and `017-x` count, and 017-x2 does not.
+function standsWhole(text, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|[^A-Za-z0-9_-])' + escaped + '($|[^A-Za-z0-9_-])').test(text);
+}
+
+// The text under a bold Dependencies label: the rest of its line and the list
+// lines directly below it. A heading, another bold label or any line that is no
+// list line ends the text.
+function dependenciesParts(lines) {
+  const parts = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const label = /^\s*\*\*dependencies\*\*(.*)$/i.exec(lines[index]);
+    if (!label) continue;
+    parts.push(label[1]);
+    for (let at = index + 1; at < lines.length; at += 1) {
+      if (!/^\s*(?:[-*+]|\d+[.)])\s+\S/.test(lines[at])) break;
+      parts.push(lines[at]);
+    }
+  }
+  return parts;
+}
+
+// The folder names of the sibling phases a spec names as coming before it: the
+// cell of a predecessor row and the text under a Dependencies label. A doubtful
+// row is skipped, None and the like match no folder, and the phase itself never
+// counts. The names become board ids later, once the order is clean.
+function namedPredecessors(ctx, dir, siblings) {
+  const text = record(ctx, path.join(dir, 'spec.md'), dir).text;
+  if (text === null) return [];
+  const names = siblings.filter((phase) => phase.dir !== dir).map((phase) => path.basename(phase.dir));
+  if (names.length === 0) return [];
+  const parts = [];
+  for (const row of dataRows(text)) {
+    if (row.doubtful || row.cells.length < 2) continue;
+    if (keyCell(row.cells[0]) === 'predecessor') parts.push(row.cells[1]);
+  }
+  parts.push(...dependenciesParts(blankExamples(text).split(/\r?\n/)));
+  const haystack = parts.join('\n');
+  return names.filter((name) => standsWhole(haystack, name));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -994,6 +1079,31 @@ function cleanOrder(items) {
   return byId;
 }
 
+// A from id that would close a circle over after and from together is left out,
+// and so is an id that stands on no item. The edges kept so far decide, so the
+// page never draws a circle. from moves no state, no after and no event.
+function cleanFrom(items) {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  // Whether one id reaches another over the edges that stand now.
+  const reaches = (fromId, toId) => {
+    const seen = new Set([fromId]);
+    const queue = [fromId];
+    while (queue.length > 0) {
+      const id = queue.shift();
+      if (id === toId) return true;
+      const item = byId.get(id);
+      if (!item) continue;
+      for (const next of item.after.concat(item.from)) {
+        if (seen.has(next)) continue;
+        seen.add(next);
+        queue.push(next);
+      }
+    }
+    return false;
+  };
+  for (const item of items) item.from = item.from.filter((id) => byId.has(id) && !reaches(id, item.id));
+}
+
 function makeRow(ctx, id, decided, dir, shape) {
   const entry = noteOf(ctx.notes, id);
   const written = typeof entry.note === 'string' && entry.note.trim() ? entry.note : '';
@@ -1004,6 +1114,8 @@ function makeRow(ctx, id, decided, dir, shape) {
     state: decided.state,
     note: cutNote(written || descriptionNote(ctx, dir)),
     after: shape.after || [],
+    // Loop rows keep from empty. A phase gets its from once the order is clean.
+    from: [],
     agents: shape.agents || [],
     parts: [],
     path: ctx.rel(dir),
@@ -1237,6 +1349,10 @@ function assemble(ctx, walk) {
     }
   }
 
+  // The phases beside each other, and the folders that hold an item.
+  const byParent = groupBy(walk.phases, (phase) => path.dirname(phase.dir));
+  const itemDirs = new Set();
+
   // Loop items that decide a phase replace the state of its own record. The boxes
   // that record leaves open still count on a done phase. A numbered folder
   // below the phase is a part of it, read from its own records, never an item; the
@@ -1256,6 +1372,10 @@ function assemble(ctx, walk) {
       for (const id of afterIds(info.after, phase.id, mergeMap)) if (!after.includes(id)) after.push(id);
       addAgents(agents, info.executor, merge.units.some((unit) => merge.loop.read.flight.has(unitKey(unit.baseId, unit.area))));
     }
+    // The siblings this spec names as coming before it, by folder name. The ids
+    // are mapped once the order is clean, when every item has its board id.
+    phase.namedFrom = namedPredecessors(ctx, phase.dir, byParent.get(path.dirname(phase.dir)) || []);
+    itemDirs.add(phase.dir);
     const row = makeRow(ctx, phase.id, decided, phase.dir, {
       title: path.basename(phase.dir),
       label: headingTitle(ctx, phase.dir) || '',
@@ -1271,6 +1391,7 @@ function assemble(ctx, walk) {
   }
   for (const { dir, group, read } of walk.loops) {
     if (read.folderUnknown) {
+      itemDirs.add(dir);
       group.items.push(
         makeRow(ctx, path.basename(dir), { state: 'unknown', reason: read.reason }, dir, {
           title: path.basename(dir),
@@ -1282,6 +1403,7 @@ function assemble(ctx, walk) {
     }
   }
   for (const { baseId, units, loop } of entries) {
+    itemDirs.add(loop.dir);
     const info = loop.read.table ? loop.read.table.get(baseId) : null;
     for (const unit of units) {
       const row = makeRow(ctx, unit.id, unit, loop.dir, {
@@ -1294,7 +1416,22 @@ function assemble(ctx, walk) {
     }
   }
 
-  const byId = cleanOrder(walk.groups.flatMap((group) => group.items));
+  const rows = walk.groups.flatMap((group) => group.items);
+  const byId = cleanOrder(rows);
+  // from: the named siblings as board ids. An id already in after stays out, and
+  // so does an id that stands on no item of the board. from draws links only.
+  for (const phase of walk.phases) {
+    const row = byId.get(phase.id);
+    if (!row) continue;
+    const from = [];
+    for (const sibling of byParent.get(path.dirname(phase.dir)) || []) {
+      if (sibling === phase || !phase.namedFrom.includes(path.basename(sibling.dir))) continue;
+      if (!byId.has(sibling.id) || row.after.includes(sibling.id) || from.includes(sibling.id)) continue;
+      from.push(sibling.id);
+    }
+    row.from = from;
+  }
+  cleanFrom(rows);
   const history = events.filter((event) => byId.has(event.id));
   history.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 
@@ -1302,7 +1439,11 @@ function assemble(ctx, walk) {
   const has = (kind) => filled.some((group) => group.kind === kind);
   const kind = has('loop') ? (has('phase') ? 'loop and goals' : 'loop') : 'goals';
   const phases = walk.phases.map((phase) => ({ id: phase.id, name: path.basename(phase.dir) }));
-  return { kind, phases, groups: filled.map(({ id, title, path: folder, items }) => ({ id, title, path: folder, items })), events: history };
+  // The files of every item folder, for the documents a local page offers.
+  const trees = {};
+  const budget = { left: TREE_BOARD_CAP };
+  for (const dir of itemDirs) trees[ctx.rel(dir)] = listTree(dir, budget);
+  return { kind, phases, groups: filled.map(({ id, title, path: folder, items }) => ({ id, title, path: folder, items })), trees, events: history };
 }
 
 function includeDirs(include, base) {
@@ -1317,7 +1458,7 @@ function includeDirs(include, base) {
  *
  * @param {string} owner - Folder that owns the board
  * @param {Object} [options] - Notes, include folders and roots of the build
- * @returns {{kind: string, phases: Object[], groups: Object[], events: Object[]}} The board data
+ * @returns {{kind: string, phases: Object[], groups: Object[], trees: Object, events: Object[]}} The board data
  */
 function readBoard(owner, options) {
   const opts = options || {};

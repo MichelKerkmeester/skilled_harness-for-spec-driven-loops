@@ -33,10 +33,11 @@ const partHead = (title, sub) =>
   h('header', { class: 'part' }, h('h1', {}, title), sub && h('p', {}, sub));
 
 /**
- * One item as a row. A press opens its detail panel.
+ * One item as a row: its folder as the caption and what it is about as the text. A press opens its
+ * detail panel.
  *
  * @param {Object} i - Item of the board
- * @param {string} sub - Second line
+ * @param {string} sub - Last line, may be empty
  * @param {string} side - Text at the right
  * @returns {HTMLElement} The row
  */
@@ -45,9 +46,9 @@ const itemLine = (i, sub, side) =>
     'button',
     { class: 'line', onclick: () => showPanel(i) },
     stateIcon(stateOf(i)),
-    h('span', { class: 'title' }, i.title),
+    h('span', { class: 'title' }, h('span', { class: 'kicker' }, i.title), itemText(i)),
     h('span', { class: 'mono' }, side),
-    h('span', { class: 'sub' }, sub),
+    sub ? h('span', { class: 'sub' }, sub) : null,
   );
 
 // The words for a box without rows.

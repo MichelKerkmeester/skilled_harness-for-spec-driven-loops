@@ -35,7 +35,8 @@
        "state": "done",
        "path": "specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/002-sources-counted"
       }
-     ]
+     ],
+     "from": []
     },
     {
      "id": "001/002",
@@ -50,7 +51,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "001/003",
@@ -65,7 +67,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "001/004",
@@ -81,7 +84,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     }
    ],
    "path": "specs/archive/001-photo-archive/001-source-audit"
@@ -103,7 +107,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "002/002",
@@ -118,7 +123,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "002/003",
@@ -133,7 +139,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "002/004",
@@ -176,7 +183,8 @@
        "state": "open",
        "path": "specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/003-performance"
       }
-     ]
+     ],
+     "from": []
     },
     {
      "id": "002/005",
@@ -218,7 +226,8 @@
        "state": "running",
        "path": "specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/002-video-files"
       }
-     ]
+     ],
+     "from": []
     },
     {
      "id": "002/006",
@@ -232,7 +241,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     }
    ],
    "path": "specs/archive/001-photo-archive/002-import-engine"
@@ -254,7 +264,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "003/002",
@@ -297,7 +308,8 @@
        "state": "open",
        "path": "specs/archive/001-photo-archive/003-search/002-search-by-place/003-failed-cases"
       }
-     ]
+     ],
+     "from": []
     },
     {
      "id": "003/003",
@@ -332,7 +344,8 @@
        "state": "running",
        "path": "specs/archive/001-photo-archive/003-search/003-search-by-person/002-person-query"
       }
-     ]
+     ],
+     "from": []
     },
     {
      "id": "003/004",
@@ -345,7 +358,10 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": [
+      "003/003"
+     ]
     },
     {
      "id": "003/005",
@@ -358,7 +374,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     }
    ],
    "path": "specs/archive/001-photo-archive/003-search"
@@ -378,7 +395,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "004/002",
@@ -391,7 +409,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "004/003",
@@ -404,7 +423,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "004/004",
@@ -417,7 +437,10 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": [
+      "004/003"
+     ]
     }
    ],
    "path": "specs/archive/001-photo-archive/004-albums"
@@ -437,7 +460,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "005/002",
@@ -450,7 +474,10 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": [
+      "004/001"
+     ]
     },
     {
      "id": "005/003",
@@ -464,7 +491,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "005/004",
@@ -477,7 +505,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "005/005",
@@ -490,7 +519,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     }
    ],
    "path": "specs/archive/001-photo-archive/005-phone-app"
@@ -511,7 +541,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "006/002",
@@ -524,7 +555,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "006/003",
@@ -538,7 +570,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     }
    ],
    "path": "specs/archive/001-photo-archive/006-printing"
@@ -559,7 +592,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "007/002",
@@ -572,7 +606,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     },
     {
      "id": "007/003",
@@ -585,7 +620,8 @@
      ],
      "agents": [],
      "files": [],
-     "parts": []
+     "parts": [],
+     "from": []
     }
    ],
    "path": "specs/archive/001-photo-archive/007-release"
@@ -687,21 +723,29 @@
    "before": "You copied photos from each phone by hand. Some were copied twice and some were forgotten.",
    "change": "The archive now looks at every phone itself and remembers what it has already copied.",
    "after": "Put your phone on the home network. New photos appear the same evening, each one once.",
-   "specs": ["001/002", "002/002"]
+   "specs": [
+    "001/002",
+    "002/002"
+   ]
   },
   {
    "title": "Finding a photo",
    "before": "Photos stood in folders named after the phone. You had to know who took the picture.",
    "change": "Every photo now carries its date and place.",
    "after": "Type a year or a town and the photos show up, whoever took them.",
-   "specs": ["002/001", "003/001"]
+   "specs": [
+    "002/001",
+    "003/001"
+   ]
   },
   {
    "title": "Keeping photos safe",
    "before": "There was one copy on one disk. A broken disk meant the photos were gone.",
    "change": "A second copy goes to a disk in another house every night.",
    "after": "You do nothing. If a copy fails, you get a message the next morning.",
-   "specs": ["002/002"]
+   "specs": [
+    "002/002"
+   ]
   }
  ],
  "base": "https://github.com/example/photo-archive/tree/main/",
@@ -828,5 +872,261 @@
    "id": "003/003",
    "to": "running"
   }
- ]
+ ],
+ "trees": {
+  "specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source": {
+   "files": [
+    "implementation-summary.md",
+    "spec.md",
+    "tasks.md",
+    "001-sources-listed/spec.md",
+    "001-sources-listed/tasks.md",
+    "002-sources-counted/spec.md",
+    "002-sources-counted/tasks.md",
+    "evidence/check-output.txt"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/001-source-audit/002-count-duplicates": {
+   "files": [
+    "implementation-summary.md",
+    "spec.md",
+    "tasks.md",
+    "evidence/check-output.txt"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/001-source-audit/003-record-broken-files": {
+   "files": [
+    "implementation-summary.md",
+    "spec.md",
+    "tasks.md",
+    "evidence/check-output.txt"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/001-source-audit/004-agree-on-folder-names": {
+   "files": [
+    "implementation-summary.md",
+    "spec.md",
+    "tasks.md",
+    "evidence/check-output.txt"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/002-import-engine/001-read-camera-metadata": {
+   "files": [
+    "implementation-summary.md",
+    "spec.md",
+    "tasks.md",
+    "evidence/check-output.txt"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/002-import-engine/002-copy-with-a-checksum": {
+   "files": [
+    "implementation-summary.md",
+    "spec.md",
+    "tasks.md",
+    "evidence/check-output.txt"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/002-import-engine/003-resume-after-a-broken-connection": {
+   "files": [
+    "implementation-summary.md",
+    "spec.md",
+    "tasks.md",
+    "evidence/check-output.txt"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates": {
+   "files": [
+    "implementation-summary.md",
+    "spec.md",
+    "tasks.md",
+    "001-duplicate-rules/spec.md",
+    "001-duplicate-rules/tasks.md",
+    "002-edge-cases/spec.md",
+    "002-edge-cases/tasks.md",
+    "003-performance/spec.md",
+    "003-performance/tasks.md",
+    "evidence/check-output.txt"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped": {
+   "files": [
+    "spec.md",
+    "tasks.md",
+    "001-report-shape/spec.md",
+    "001-report-shape/tasks.md",
+    "002-video-files/spec.md",
+    "002-video-files/tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/002-import-engine/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/003-search/001-index-names-and-dates": {
+   "files": [
+    "implementation-summary.md",
+    "spec.md",
+    "tasks.md",
+    "evidence/check-output.txt"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/003-search/002-search-by-place": {
+   "files": [
+    "implementation-summary.md",
+    "spec.md",
+    "tasks.md",
+    "001-place-index/spec.md",
+    "001-place-index/tasks.md",
+    "002-place-query/spec.md",
+    "002-place-query/tasks.md",
+    "003-failed-cases/spec.md",
+    "003-failed-cases/tasks.md",
+    "evidence/check-output.txt"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/003-search/003-search-by-person": {
+   "files": [
+    "spec.md",
+    "tasks.md",
+    "001-person-names/spec.md",
+    "001-person-names/tasks.md",
+    "002-person-query/spec.md",
+    "002-person-query/tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/003-search/004-filter-by-camera": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/003-search/005-show-bold-text-in-a-title-safely": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/004-albums/001-create-an-album": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/004-albums/002-share-an-album": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/004-albums/003-order-photos-by-hand": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/004-albums/004-album-cover": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/005-phone-app/001-sign-in": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/005-phone-app/002-browse-the-timeline": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/005-phone-app/003-upload-in-the-background": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/005-phone-app/004-work-without-a-connection": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/005-phone-app/005-share-from-the-phone": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/006-printing/001-choose-paper-size": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/006-printing/002-preview-a-page": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/006-printing/003-send-to-the-print-shop": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/007-release/001-write-the-user-guide": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/007-release/002-test-on-old-computers": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  },
+  "specs/archive/001-photo-archive/007-release/003-publish-version-one": {
+   "files": [
+    "spec.md",
+    "tasks.md"
+   ],
+   "more": 0
+  }
+ }
 }

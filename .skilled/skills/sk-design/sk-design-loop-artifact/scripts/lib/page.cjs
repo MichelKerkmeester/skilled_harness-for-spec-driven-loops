@@ -32,11 +32,13 @@ const STYLES = [
   'molecules/line/line.css',
   'organisms/lead/lead.css',
   'organisms/lanes/lanes.css',
+  'organisms/list/list.css',
+  'organisms/files/files.css',
   'organisms/panel/panel.css',
   'organisms/chart/chart.css',
   'organisms/changes/changes.css',
   'pages/router/router.css',
-  'pages/list/list.css',
+  'pages/board/board.css',
   'pages/graph/graph.css',
   'pages/decisions/decisions.css',
   'atoms/base/media.css',
@@ -56,12 +58,14 @@ const SCRIPTS = [
   'molecules/line/line.js',
   'organisms/lead/lead.js',
   'organisms/lanes/lanes.js',
+  'organisms/list/list.js',
+  'organisms/files/markdown.js',
+  'organisms/files/files.js',
   'organisms/panel/panel.js',
   'organisms/chart/chart.js',
   'organisms/changes/changes.js',
   'pages/overview/overview.js',
   'pages/board/board.js',
-  'pages/list/list.js',
   'pages/graph/graph.js',
   'pages/decisions/decisions.js',
   'pages/router/router.js',
@@ -86,6 +90,15 @@ const slim = (text) =>
     .trim();
 
 const joinFiles = (files) => files.map((file) => slim(read(file))).join('\n');
+
+// JSON goes into a page with every < escaped, so a text cannot close the script
+// element that holds it, and the two line separators escaped, because they break
+// a JS string literal.
+const escapeJson = (text) =>
+  text
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 4. CORE LOGIC
@@ -129,12 +142,8 @@ function joinPage(data, view, options) {
   }
   const style = [joinFiles(STYLES), slim(opts.css || '')].join('\n').trimEnd();
   const script = [joinFiles(SCRIPTS), slim(opts.js || '')].join('\n').trimEnd();
-  // Data goes in as JSON. Every < is escaped so a note cannot close the script element,
-  // and the two line separators are escaped because they break a JS string literal.
-  const json = JSON.stringify(data)
-    .replace(/</g, '\\u003c')
-    .replace(/\u2028/g, '\\u2028')
-    .replace(/\u2029/g, '\\u2029');
+  // Data goes in as JSON, escaped so a note cannot close the script element.
+  const json = escapeJson(JSON.stringify(data));
   const shell = read('shell.html.tmpl');
   // Replace with functions, never with a replacement string: $& in data would be read as a pattern.
   return shell
@@ -146,8 +155,29 @@ function joinPage(data, view, options) {
     .replace('/*DATA*/', () => json);
 }
 
+/**
+ * Puts the texts of the documents into the last docs block of a finished page.
+ * The block stands after the main script, so the texts never reach the scan of
+ * the page. The last block takes them, so a lookalike inside a script is never
+ * taken for the block of the page. A page without a docs block is returned as it is.
+ *
+ * @param {string} html - Finished page
+ * @param {Object} docs - The texts, by path from the repository
+ * @returns {string} The page with the texts in its docs block
+ */
+function withDocs(html, docs) {
+  const json = escapeJson(JSON.stringify(docs && typeof docs === 'object' ? docs : {}));
+  const pattern = /<script type="application\/json" id="docs">[\s\S]*?<\/script>/g;
+  let last = null;
+  let match;
+  while ((match = pattern.exec(html)) !== null) last = match;
+  if (!last) return html;
+  const block = '<script type="application/json" id="docs">' + json + '</script>';
+  return html.slice(0, last.index) + block + html.slice(last.index + last[0].length);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 5. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { joinPage, tokenNames };
+module.exports = { joinPage, withDocs, tokenNames };

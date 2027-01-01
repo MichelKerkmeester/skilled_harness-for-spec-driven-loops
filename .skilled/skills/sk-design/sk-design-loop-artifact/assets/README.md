@@ -7,7 +7,7 @@ trigger_phrases:
   - "board assets"
 importance_tier: normal
 contextType: reference
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # sk-design-loop-artifact Assets
@@ -27,12 +27,12 @@ The folder holds the look of the board. Two pages are made to be opened. The oth
 | Path | What it is | Open in a browser |
 |---|---|---|
 | `previews/design-system.html` | Every colour, size, state and small part | Yes |
-| `previews/sample-board.html` | A whole board with sample data and its five views | Yes |
+| `previews/sample-board.html` | A whole board with sample data and its four views | Yes |
 | [`system/tokens/`](./system/tokens/README.md) | The colours and the lengths, light and dark | No, source |
 | [`system/atoms/`](./system/atoms/README.md) | The smallest parts: base, button, element, icon, meter, tag | No, source |
-| [`system/molecules/`](./system/molecules/README.md) | The card of an item and the rows of a list | No, source |
-| [`system/organisms/`](./system/organisms/README.md) | The changes, the charts, the lanes, the lead and the panel | No, source |
-| [`system/pages/`](./system/pages/README.md) | The five views and the router between them | No, source |
+| [`system/molecules/`](./system/molecules/README.md) | The card of an item and the rows of a box | No, source |
+| [`system/organisms/`](./system/organisms/README.md) | The changes, the charts, the files, the lanes, the lead, the list and the panel | No, source |
+| [`system/pages/`](./system/pages/README.md) | The four views and the router between them | No, source |
 | [`system/model/`](./system/model/README.md) | The board data as words and lists | No, source |
 | [`system/preview/`](./system/preview/README.md) | What only the two previews use | No, source |
 | `system/shell.html.tmpl` | The frame the generator fills | No, source |

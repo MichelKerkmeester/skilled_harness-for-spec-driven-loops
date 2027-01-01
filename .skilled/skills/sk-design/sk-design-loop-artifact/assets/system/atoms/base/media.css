@@ -40,7 +40,7 @@
   }
 }
 
-/* A finger needs 40 px. */
+/* A finger needs 44 px. */
 @media (pointer: coarse) {
   .btn,
   .sel,
@@ -55,11 +55,13 @@
   .lrow,
   .more,
   .spec,
+  .crow,
+  .next,
   .zoom button {
-    min-height: var(--s-40);
+    min-height: var(--s-44);
   }
   .search input {
-    height: var(--s-38);
+    height: var(--s-42);
   }
   .lgroup h2 button {
     padding-block: var(--s-11);
@@ -67,10 +69,10 @@
   .node-pill,
   .sq,
   .zoom button {
-    min-width: var(--s-40);
+    min-width: var(--s-44);
   }
   .zoom button {
-    height: var(--s-40);
+    height: var(--s-44);
   }
 }
 
@@ -82,8 +84,7 @@
   .root + .result {
     margin-left: auto;
   }
-  .views .nav-ic,
-  .brand div > span {
+  .views .nav-ic {
     display: none;
   }
   .views a {
@@ -111,7 +112,10 @@
     gap: var(--s-8);
   }
   .brand b {
-    font-size: var(--t-m);
+    font-size: var(--t-s);
+  }
+  .brand b .t {
+    -webkit-line-clamp: 3;
   }
   .theme {
     flex: none;
@@ -211,6 +215,21 @@
   .tabs .n {
     display: none;
   }
+  /* The strip has no room for the questions, so their number stands on the tab. */
+  .tabs [href='#decisions'] .n {
+    position: absolute;
+    top: var(--s-3);
+    left: calc(50% + var(--s-8));
+    display: block;
+    min-width: var(--s-16);
+    padding: 0 var(--s-4);
+    border-radius: var(--pill);
+    background: var(--ink);
+    color: var(--surface);
+    font-weight: var(--w-h);
+    line-height: var(--s-16);
+    text-align: center;
+  }
   .steps {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s-8);
@@ -248,7 +267,7 @@
     flex: none;
   }
   .node-pill {
-    min-height: var(--s-40);
+    min-height: var(--s-44);
   }
   .warn {
     flex-wrap: nowrap;
@@ -259,7 +278,7 @@
     flex: none;
   }
   .warn button {
-    min-height: var(--s-40);
+    min-height: var(--s-44);
   }
   .figs {
     grid-template-columns: 1.2fr repeat(3, 1fr);
@@ -268,11 +287,10 @@
     display: none !important;
   }
   .fig {
-    padding: var(--s-8) var(--s-8) var(--s-8) var(--s-14);
+    padding: var(--s-8) var(--s-4) var(--s-8) var(--s-14);
     gap: var(--s-4);
   }
   .figs .ft > .mono,
-  .figs .fv small,
   .figs .pbar {
     display: none;
   }
@@ -281,8 +299,12 @@
     font-size: var(--t-xs);
   }
   .fv {
-    flex-wrap: wrap;
-    gap: 0 var(--s-6);
+    flex-direction: column;
+    gap: 0;
+  }
+  .fv small {
+    font-size: var(--t-xs);
+    white-space: nowrap;
   }
   .hint,
   .track-top {
@@ -311,6 +333,10 @@
   }
   .lane.ready {
     order: -1;
+  }
+  /* An empty lane keeps its place on the board, behind the lanes that hold work. */
+  .lane.empty {
+    order: 1;
   }
   .crow,
   .axis {

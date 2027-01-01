@@ -51,7 +51,7 @@ Every colour and every length of the page, by name.
 | `--t-xs` to `--t-xl` | Text steps |
 | `--w`, `--w-b`, `--w-h` | Weights |
 | `--r-s` to `--pill` | Corners |
-| `--s-3` to `--s-460` | Gaps, padding and sizes, named by their value |
+| `--s-3` to `--s-960` | Gaps, padding and sizes, named by their value |
 
 ---
 

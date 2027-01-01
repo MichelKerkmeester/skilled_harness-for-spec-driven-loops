@@ -93,11 +93,15 @@ const isLarge = items.length > 60;
 let isWhole = !isLarge;
 const filter = { q: '', g: '', s: '', ready: false, by: 'group' };
 let openView = 'board',
+  viewType = 'board',
   replayStep = null,
   replayTimer = null,
   pendingLane = null,
   isZoomed = false,
   zoom = innerWidth < 860 ? 0.72 : 0.86;
+try {
+  viewType = localStorage.getItem('board-view') === 'list' ? 'list' : 'board';
+} catch {}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 4. HELPERS
@@ -121,7 +125,7 @@ const matchesFilter = (i) =>
     )
       .toLowerCase()
       .includes(filter.q.toLowerCase())) &&
-  (!filter.ready || openView !== 'list' || stateOf(i) === 'ready');
+  (!filter.ready || openView !== 'board' || viewType !== 'list' || stateOf(i) === 'ready');
 const shownItems = () => items.filter(matchesFilter);
 const itemsInGroup = () => items.filter((i) => !filter.g || i.g.id === filter.g);
 

@@ -17,6 +17,7 @@ const store = require('./lib/store.cjs');
 const records = require('./lib/records.cjs');
 const guard = require('./lib/guard.cjs');
 const page = require('./lib/page.cjs');
+const documents = require('./lib/documents.cjs');
 const checkPage = require('./lib/check-page.cjs');
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -212,6 +213,19 @@ function stateCounts(data) {
   return counts;
 }
 
+// The trees with every file name the scan refuses left out. A strange name in a
+// folder can then never stop a board, on any page. Done once per read, not per page.
+function cleanTrees(trees) {
+  const out = {};
+  if (!trees || typeof trees !== 'object') return out;
+  for (const [itemPath, tree] of Object.entries(trees)) {
+    if (!tree || typeof tree !== 'object') continue;
+    const files = (Array.isArray(tree.files) ? tree.files : []).filter((name) => typeof name === 'string' && guard.kindsIn(name).length === 0);
+    out[itemPath] = { ...tree, files };
+  }
+  return out;
+}
+
 // Build the page data from the records and the notes. When pushed is given, items
 // and groups whose folder is not in that set get nolink, and the base is the https
 // address.
@@ -239,6 +253,8 @@ function buildPageData(place, notes, data, base, pushed) {
     made: notes.made || [],
     found: notes.found || [],
     changes: notes.changes || [],
+    // The file trees of the items, with the names the scan refuses already left out.
+    trees: data.trees && typeof data.trees === 'object' ? data.trees : {},
   };
   if (base) out.base = base;
   return out;
@@ -264,6 +280,9 @@ function readBoard(place) {
   const notes = readNotes(place);
   const include = store.checkedInclude(place, answer);
   const data = records.readBoard(place.owner, { notes, include, repoRoot: place.repoRoot });
+  // The file names the scan refuses are left out of the trees once per read, so a
+  // strange name cannot stop a board on any page.
+  data.trees = cleanTrees(data.trees);
   return { answer, notes, data };
 }
 
@@ -817,6 +836,17 @@ function joinPages(place, answer, notes, data, out) {
   return pages;
 }
 
+// The texts of the documents go into the local page only, and never into a page
+// meant for git. A live page and an out page hold no text. Called after the scan
+// and right before the write, so a home path in a document can never stop a board.
+function addDocs(pages, place, answer, data) {
+  if (!answer || answer.track === true) return;
+  const local = pages.find((p) => p.name === 'overview');
+  if (!local) return;
+  const root = place.repoRoot || path.dirname(place.specsRoot);
+  local.html = page.withDocs(local.html, documents.readDocuments(data.trees, root));
+}
+
 // Write every page through a temporary file beside its target and rename it over,
 // so a refused or broken write keeps the old pages. A temporary page a killed
 // build left behind goes first, and every target is looked at once before
@@ -881,7 +911,10 @@ function cmdBuild(args, place) {
     process.exit(1);
   }
 
-  // Step 4: the pages are written where they stand.
+  // Step 4: the texts go into the local page, after the scan and right before the write.
+  addDocs(pages, place, answer, data);
+
+  // Step 5: the pages are written where they stand.
   const names = guard.pageNames(place);
   writePages(pages, guard.boardKey(place), repair('build', place), Object.values(names));
   removeOldPages(place);
@@ -934,6 +967,8 @@ function cmdShow(args, place) {
   }
 
   if (out) makeOut(place);
+  // The texts go into the local page, after the scan and right before the write.
+  addDocs(pages, place, answer, data);
   writePages(
     pages,
     guard.boardKey(place),

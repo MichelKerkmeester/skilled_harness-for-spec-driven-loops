@@ -9,7 +9,7 @@ What only the two preview pages use. No real board holds any of it.
 | Fact | Value |
 |---|---|
 | Layer | Beside the layers |
-| Code | [`specimen.js`](./specimen.js), [`specimen.css`](./specimen.css), [`sample.json`](./sample.json) |
+| Code | [`specimen.js`](./specimen.js), [`specimen.css`](./specimen.css), [`sample.json`](./sample.json), [`docs.json`](./docs.json) |
 | Result | [`previews/`](../../previews/README.md) |
 
 ---
@@ -21,6 +21,7 @@ What only the two preview pages use. No real board holds any of it.
 | `specimen.js` | One section per token group and per small part |
 | `specimen.css` | The layout of those sections |
 | `sample.json` | An invented photo archive with 30 items |
+| `docs.json` | The texts of three invented documents, so the sample board can open them |
 
 ---
 

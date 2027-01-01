@@ -35,7 +35,7 @@ Small labels for a state, a file, a count or a group.
 | State tag | The word of a state on its soft ground | `.tag` |
 | Chip | A file name or a group | `.chip` |
 | Count | A number | `.count` |
-| Kicker | The group above a title | `.kicker` |
+| Kicker | The folder name above the text | `.kicker` |
 
 ---
 
@@ -75,6 +75,6 @@ Small labels for a state, a file, a count or a group.
 - [Line](../../molecules/line/README.md)
 - [Detail panel](../../organisms/panel/README.md)
 - [Lanes](../../organisms/lanes/README.md)
-- [List](../../pages/list/README.md)
+- [List](../../organisms/list/README.md)
 - [Graph](../../pages/graph/README.md)
 - [Decisions](../../pages/decisions/README.md)

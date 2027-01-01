@@ -8,9 +8,9 @@ Every item as a row, in groups that fold.
 
 | Fact | Value |
 |---|---|
-| Layer | Page |
+| Layer | Organism |
 | Code | [`list.css`](./list.css), [`list.js`](./list.js) |
-| Address | `#list` |
+| Address | None. The board shows the list. The old `#list` opens the board with it |
 
 ---
 
@@ -26,10 +26,9 @@ Every item as a row, in groups that fold.
 
 | Area | Holds | Built from |
 |---|---|---|
-| Figures | The strip of the lead alone | [Lead](../../organisms/lead/README.md) |
 | Head | The count, the two groupings and the ready switch | `.listbox > header` |
 | Group | A title that folds, with its count | `.lgroup` |
-| Row | State icon, title, path, words and a date | `.lrow` |
+| Row | State icon, the folder name as the caption, the description as the larger text, then the path, words and a date | `.lrow` |
 
 ---
 
@@ -66,6 +65,8 @@ Every item as a row, in groups that fold.
 | Function | Gives |
 |---|---|
 | `listRows` | The groups with their rows |
+| `switchButton` | One button of a switch |
+| `listBox` | The list with its head |
 
 ---
 
@@ -80,4 +81,4 @@ Every item as a row, in groups that fold.
 
 ## 9. WHERE IT IS USED
 
-- [Router](../router/README.md)
+- [Board](../../pages/board/README.md)

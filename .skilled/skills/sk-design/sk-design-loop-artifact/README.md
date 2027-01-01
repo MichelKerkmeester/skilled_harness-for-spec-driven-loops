@@ -1,6 +1,6 @@
 ---
 title: "sk-design-loop-artifact"
-description: "Builds a progress board for a loop or goal packet from the work's own records: one page with five views and one live address."
+description: "Builds a progress board for a loop or goal packet from the work's own records: one page with four views and one live address."
 trigger_phrases:
   - "progress board mode"
   - "what does sk-design-loop-artifact do"
@@ -8,7 +8,7 @@ trigger_phrases:
   - "progress board pages"
 importance_tier: normal
 contextType: general
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # sk-design-loop-artifact
@@ -23,15 +23,15 @@ version: 1.0.6.0
 
 | Aspect | What you get |
 |---|---|
-| **Use it for** | A progress board for a loop, a goal or a packet: one page with the views Overview, Board, List, Graph and Decisions |
+| **Use it for** | A progress board for a loop, a goal or a packet: one page with the views Overview, Board, Graph and Decisions |
 | **Invoke with** | A plain-language request routed from the `sk-design` hub, `/design:board`, or `scripts/board.cjs show` |
 | **Works on** | A packet folder inside a folder named `specs`, with its own records |
-| **Produces** | One local page with five views, `board.html` in the spec folder of the board, and with a live answer a second page published to one https address |
+| **Produces** | One local page with four views, `board.html` in the spec folder of the board, and with a live answer a second page published to one https address |
 | **See it first** | Open [`assets/previews/sample-board.html`](./assets/previews/sample-board.html) in a browser |
 
 ### What It Does
 
-The mode reads the work's own records: the phases of a packet, the items of a loop and their states, and the notes a run writes as the work moves. It joins them into one quiet page with five views: Overview, Board, List, Graph and Decisions. Overview also tells in plain words how a thing worked before, what changed and how it works now, once a topic is written. A done item with open boxes shows how many are still open, and the panel of an item names the agents of its phase. An item never owes a note, so a plain board needs no notes at all.
+The mode reads the work's own records: the phases of a packet, the items of a loop and their states, and the notes a run writes as the work moves. It joins them into one quiet page with four views: Overview, Board, Graph and Decisions. The board shows its items as cards in lanes or as rows in a list. The panel of an item shows the files of its spec folder. Overview also tells in plain words how a thing worked before, what changed and how it works now, once a topic is written. A done item with open boxes shows how many are still open, and the panel of an item names the agents of its phase. An item never owes a note, so a plain board needs no notes at all.
 
 The board answers one question once, in one wording, held in `references/progress-board.md`. A stored answer is never asked again.
 

@@ -72,18 +72,33 @@
 .crew .on {
   color: var(--running-text);
 }
+/* A folder name stands whole, so the tag moves to its own line when both do not fit. */
 .ctop {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s-6);
+  gap: var(--s-4) var(--s-6);
   min-height: var(--s-20);
 }
-.card .title {
-  font-size: var(--t-s);
-  font-weight: var(--w-h);
-  line-height: 1.4;
+.card .kicker {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+.card .kicker .t {
+  overflow: visible;
   overflow-wrap: anywhere;
+  white-space: normal;
+}
+.card .title {
+  font-size: var(--t-m);
+  font-weight: var(--w-b);
+  line-height: 1.4;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
 }
 .idline {
   display: flex;
@@ -101,10 +116,6 @@
   background: var(--surface-2);
   color: var(--ink-2);
   font-size: var(--t-xs);
-}
-.cnote {
-  font-size: var(--t-xs);
-  color: var(--ink-2);
 }
 .chips {
   display: flex;
@@ -156,8 +167,4 @@
 .card.is-next .tag {
   background: var(--gold-soft);
   color: var(--gold-text);
-}
-.done .card .title,
-.card.done .title {
-  color: var(--ink-2);
 }

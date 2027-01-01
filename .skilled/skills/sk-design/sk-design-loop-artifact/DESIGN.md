@@ -6,7 +6,7 @@ Open this only when a view of the board has to look different.
 
 ## 1. OVERVIEW
 
-A progress board shows a body of work as groups of items, each open, running, in review, done or unknown, in five views on one page: Overview, Board, List, Graph and Decisions. The page is quiet and neutral, with a colour only to mark a state. Whoever changes how one view looks reads this file and the files of that part, nothing else.
+A progress board shows a body of work as groups of items, each open, running, in review, done or unknown, in four views on one page: Overview, Board, Graph and Decisions. The page is quiet and neutral, with a colour only to mark a state. Whoever changes how one view looks reads this file and the files of that part, nothing else.
 
 To see it all, open [`assets/previews/design-system.html`](./assets/previews/design-system.html) in a browser.
 
@@ -35,7 +35,7 @@ A chosen theme sets `data-theme`, and `light-dark()` follows it. Auto follows th
 | `--w`, `--w-b`, `--w-h` | `400`, `600`, `800` | Weights |
 | `--sans`, `--mono` | The two font stacks | Text and figures |
 | `--r-s` to `--pill` | `6px` to `999px` | Corners |
-| `--s-3` to `--s-460` | `3px` to `460px` | Every gap, padding and margin |
+| `--s-3` to `--s-960` | `3px` to `960px` | Every gap, padding and margin |
 
 ---
 
@@ -47,8 +47,8 @@ A part has a folder with its `.css` file, its `.js` file when it draws something
 |---|---|---|
 | Atoms | `atoms/` | `base`, `button`, `element`, `icon`, `meter`, `tag` |
 | Molecules | `molecules/` | `card`, `line` |
-| Organisms | `organisms/` | `changes`, `chart`, `lanes`, `lead`, `panel` |
-| Pages | `pages/` | `overview`, `board`, `list`, `graph`, `decisions` and the `router` |
+| Organisms | `organisms/` | `changes`, `chart`, `files`, `lanes`, `lead`, `list`, `panel` |
+| Pages | `pages/` | `overview`, `board`, `graph`, `decisions` and the `router` |
 
 Beside the layers, `model/` turns the board data into words, lists and what the reader has chosen. `scripts/lib/page.cjs` lists every file in the order the page reads it, and joins them into `shell.html.tmpl`.
 
@@ -57,11 +57,10 @@ To change a view, open these folders:
 | View | Folder | What it shows |
 |---|---|---|
 | Overview | `pages/overview` | The lead lines, the charts, what runs now, the questions, what is done last and how it worked before and works now |
-| Board | `pages/board` | The lead lines and the lanes of cards, one lane per state |
-| List | `pages/list` | Every item as a row, grouped by group or by state, with a filter |
-| Graph | `pages/graph` | Items as nodes, what they wait for as wires, and a replay of the history |
+| Board | `pages/board` | The lead lines and the items, as cards in lanes or as rows in a list, with a switch between the two |
+| Graph | `pages/graph` | Items as nodes and a replay of the history, with wires for what an item waits for and softer wires for the phases its spec names before it |
 | Decisions | `pages/decisions` | The questions that wait, what is decided and what was found |
-| Router | `pages/router` | The header bar with the five views and the theme, and the filter row |
+| Router | `pages/router` | The header bar with the four views and the theme, and the filter row |
 
 ---
 
@@ -69,6 +68,7 @@ To change a view, open these folders:
 
 - A part never writes a colour or a length. It reads a token.
 - A lane and a card wear the colour of their state, and no other colour.
+- The text of an item keeps the main colour in every view, also when the item is done.
 - A done item with open boxes says how many, in words.
 - The card of an item names its agents, and the agent in flight stands out.
 - Text from records only as text.

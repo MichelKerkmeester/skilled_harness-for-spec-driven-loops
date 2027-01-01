@@ -8,7 +8,7 @@ Two finished pages that show the design system. Open them in a browser.
 
 | Page | What it shows |
 |---|---|
-| [`sample-board.html`](./sample-board.html) | A whole board with sample data and its five views |
+| [`sample-board.html`](./sample-board.html) | A whole board with sample data and its four views |
 | [`design-system.html`](./design-system.html) | Every colour, size and small part |
 
 ---

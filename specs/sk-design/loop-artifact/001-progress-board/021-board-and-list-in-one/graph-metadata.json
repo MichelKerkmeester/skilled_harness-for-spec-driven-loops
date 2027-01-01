@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/021-board-and-list-in-one",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "board and list in one",
+      "phase 21 board and list in one",
+      "board and list in one plan",
+      "board and list in one tasks",
+      "board and list in one goal",
+      "board and list in one implementation summary"
+    ],
+    "key_topics": [
+      "board",
+      "list",
+      "one",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "operator",
+      "read",
+      "two"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/documents.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-pictures.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "The operator read two boards and named five faults",
+    "created_at": "2027-01-01T16:06:01Z",
+    "last_save_at": "2027-01-01T17:06:42.385Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6d2b47f6dff0023e7ec8d8973d0e41a5771ed5c2fb8a86ea43a2ebfd1bef04be",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "fd54e81c3b04ca99bacfe4d2900a2b5789fd5316f56de66065ed380223d22f80",
+      "plan.md": "28bdae7cff299a46bac1de492612786cc4fe89a2f89beb585bf1674748ec9730",
+      "tasks.md": "ddb288deb68c9c8b7cd911943d63a8a4579780890d83614853ea8c469e1dd6ea",
+      "implementation-summary.md": "4079d12ac44543575ecdf2e9158b8ce681344302e81ed47f3ce8565b0906e109"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

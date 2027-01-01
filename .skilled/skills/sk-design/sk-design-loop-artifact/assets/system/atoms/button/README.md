@@ -10,7 +10,7 @@ Buttons, selects and the search field in one shape.
 |---|---|
 | Layer | Atom |
 | Code | [`button.css`](./button.css) |
-| Height | 32 px, 40 px for touch and 44 px on a phone |
+| Height | 32 px, 44 px for touch and on a phone |
 
 ---
 
@@ -24,7 +24,7 @@ Buttons, selects and the search field in one shape.
 
 ### Use something else
 
-- A switch between two choices, class `.seg`: [List](../../pages/list/README.md).
+- A switch between two choices, class `.seg`: [List](../../organisms/list/README.md).
 - A link to a view: [Router](../../pages/router/README.md).
 
 ---
@@ -69,5 +69,5 @@ Buttons, selects and the search field in one shape.
 ## 7. WHERE IT IS USED
 
 - [Detail panel](../../organisms/panel/README.md)
-- [List](../../pages/list/README.md)
+- [List](../../organisms/list/README.md)
 - [Router](../../pages/router/README.md)

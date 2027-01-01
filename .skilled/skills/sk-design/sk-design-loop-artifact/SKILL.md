@@ -1,8 +1,8 @@
 ---
 name: sk-design-loop-artifact
-description: "Progress board of a packet, loop or goal: one command reads its records and builds one page with five views."
+description: "Progress board of a packet, loop or goal: one command reads its records and builds one page with four views."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.0.13.0
+version: 1.0.14.0
 metadata:
   packetKind: workflow
 ---
@@ -33,7 +33,7 @@ Route here when the request names a progress board, goal phases or the board's l
 
 ## 3. HOW IT WORKS
 
-`show` reads the packet files, checks them and builds the board. Five views stand on one page: Overview, Board, List, Graph and Decisions. Overview also shows before and after. A lone packet is its own item. The page stands beside the spec or in the folder `--out` names.
+`show` reads the packet files, checks them and builds the board. Four views stand on one page: Overview, Board, Graph and Decisions. The board shows cards or rows. Overview also shows before and after. A lone packet is its own item. The page stands beside the spec or in the folder `--out` names.
 
 ---
 

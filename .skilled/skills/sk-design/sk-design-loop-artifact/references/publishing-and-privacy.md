@@ -8,7 +8,7 @@ trigger_phrases:
   - "board page behind"
 importance_tier: normal
 contextType: reference
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Publishing and Privacy
@@ -69,6 +69,8 @@ The build scans every text and every finished page before it writes anything. It
 
 A refusal names the place and the kind, and never repeats the text. Correct the note or the title it names and build again. While a fault stands, the old pages stay as they are.
 
+The local page can also hold the texts of the documents in a spec folder. A document that holds a key, token or password is left out of it.
+
 The scan knows patterns, not meaning. A name, a salary or an unreleased plan passes it, so keep those out of the notes.
 
 ---
@@ -88,6 +90,8 @@ The local page links to the folders of this checkout. The live page links to the
 | `board.html`, the local page, and `board-live.html`, the page to put online | The owner folder | Ignored |
 
 `set` and every build write the ignore lines into the exclude file of the repository, which also works in a linked worktree. `set --track yes` turns off the check that the pages are ignored, for a project that wants to commit them.
+
+Only the local `board.html` holds the texts of the documents of a spec folder. On it a press on a file opens the document in the panel, drawn from Markdown, with a Back button. The live page, a page made with `--out` and a page that git tracks hold the file tree with names only. No document text is ever in them. One document is at most 256 KB, all texts together at most 4 MB, one folder at most 300 files and one board at most 6000.
 
 ---
 

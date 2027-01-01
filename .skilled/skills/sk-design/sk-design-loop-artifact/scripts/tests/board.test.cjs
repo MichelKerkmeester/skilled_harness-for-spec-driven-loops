@@ -159,6 +159,12 @@ const dataIn = (root, tab = 'overview') => {
   const f = pageFile(root, tab);
   return f ? dataOf(f) : null;
 };
+// The texts of the documents in a built page, read out of its docs block
+function docsOf(file) {
+  const s = fs.readFileSync(file, 'utf8');
+  const m = /<script type="application\/json" id="docs">([\s\S]*?)<\/script>/.exec(s);
+  return m ? JSON.parse(m[1]) : null;
+}
 const itemsOf = (d) => (d && d.groups ? d.groups.flatMap((g) => g.items || []) : []);
 const item = (d, id) => itemsOf(d).find((i) => i.id === id);
 
@@ -1724,6 +1730,110 @@ case_('[docs] the command file stays short and show prints four to ten lines', a
     assert.strictEqual(x.code, 0, x.err);
     const lines = x.out.trim().split('\n').length;
     assert.ok(lines >= 4 && lines <= 10, 'show prints four to ten lines: ' + lines);
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- Documents. The texts go into the local page only, after the scan and right
+// before the write. A live page, an out page and a page meant for git hold none.
+case_('[docs] the local page holds the text of its documents', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const f = pageFile(r, 'overview');
+    assert.ok(f, 'the build writes the local page');
+    const key = P + '/001-one/spec.md';
+    const text = fs.readFileSync(path.join(r, P, '001-one', 'spec.md'), 'utf8');
+    const docs = docsOf(f) || {};
+    assert.strictEqual(docs[key], text, 'the docs hold the spec byte for byte: ' + Object.keys(docs).join());
+    // Show without --out writes the local page with the texts too
+    const x = await board(r, packet, 'show');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.strictEqual((docsOf(f) || {})[key], text, 'the shown local page holds the spec too');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[docs] the live page and the out page hold no text', async () => {
+  const dir = space();
+  try {
+    const r = await liveRepo(dir, HTTPS_URL);
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'live');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const local = docsOf(pageFile(r, 'overview')) || {};
+    assert.ok(Object.keys(local).length > 0, 'the local page holds the texts: ' + Object.keys(local).join());
+    assert.deepStrictEqual(docsOf(pageFile(r, 'live')), {}, 'the live page holds none');
+    const out = path.join(dir, 'out');
+    const x = await board(r, packet, 'show', '--out', out);
+    assert.strictEqual(x.code, 0, x.err);
+    assert.deepStrictEqual(docsOf(path.join(out, 'board.html')), {}, 'the out page holds none');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[docs] a document with a token is left out and a home path is kept', async () => {
+  const dir = space();
+  try {
+    const token = 'gh' + 'p_' + 'a1B2'.repeat(9);
+    const home = '/' + 'Users' + '/' + 'anna' + '/files/x';
+    const r = await repo(dir, {
+      ...parent(P),
+      ...phase(P + '/001-one', 'One', 'Draft'),
+      [P + '/001-one/secret.md']: 'the token ' + token + ' stands here\n',
+      [P + '/001-one/home.md']: 'see ' + home + ' for the notes\n',
+    });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, 'the build does not stop on a document: ' + b.err);
+    const docs = docsOf(pageFile(r, 'overview')) || {};
+    const keys = Object.keys(docs);
+    assert.ok(!keys.some((k) => k.endsWith('secret.md')), 'the document with the token is left out: ' + keys.join());
+    assert.strictEqual(docs[P + '/001-one/home.md'], 'see ' + home + ' for the notes\n', 'the document with the home path is kept: ' + keys.join());
+    assert.ok(!JSON.stringify(docs).includes(token), 'the token never reaches the page');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[docs] a document that holds a script close or a data line breaks nothing', async () => {
+  const dir = space();
+  try {
+    const tricky = 'a close ' + '</script' + '> and a data line const D = { inside\n';
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft'), [P + '/001-one/tricky.md']: tricky });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const f = pageFile(r, 'overview');
+    const raw = fs.readFileSync(f, 'utf8');
+    assert.strictEqual((raw.match(/id="docs"/g) || []).length, 1, 'the page has one docs block');
+    const d = dataOf(f);
+    assert.ok(d && Array.isArray(d.groups), 'the data still reads out of the page');
+    assert.strictEqual((docsOf(f) || {})[P + '/001-one/tricky.md'], tricky, 'the text survives whole');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[docs] a page meant for git holds no text', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local', '--track', 'yes');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    assert.deepStrictEqual(docsOf(pageFile(r, 'overview')), {}, 'the tracked page holds no texts');
   } finally {
     gone(dir);
   }

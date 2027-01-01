@@ -5,11 +5,16 @@
   gap: 2px var(--s-10);
   align-items: center;
   width: 100%;
-  padding: var(--s-10) var(--s-18);
+  /* On a wide screen the date stays near its text. */
+  padding: var(--s-10) max(var(--s-18), 100% - var(--s-960) - var(--s-300)) var(--s-10) var(--s-18);
   border-top: 1px solid var(--line);
 }
 .line .title {
   font-weight: var(--w-b);
+  overflow-wrap: anywhere;
+}
+.line .kicker {
+  font-weight: var(--w);
 }
 .line .sub {
   grid-column: 2/-1;

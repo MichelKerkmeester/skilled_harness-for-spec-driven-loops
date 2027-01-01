@@ -58,7 +58,7 @@
   --s-90: 90px;
   --s-96: 96px;
   --s-100: 100px;
-  --s-104: 104px;
+  --s-124: 124px;
   --s-168: 168px;
   --s-180: 180px;
   --s-210: 210px;
@@ -67,6 +67,8 @@
   --s-300: 300px;
   --s-400: 400px;
   --s-460: 460px;
+  --s-680: 680px;
+  --s-960: 960px;
 }
 
 /* A chosen theme sets the scheme, so light-dark() follows it; auto follows the system. */

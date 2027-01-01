@@ -29,6 +29,8 @@ The board data as words, lists and what the reader has chosen.
 | Name | Gives |
 |---|---|
 | `D` | The data of this board, filled in by the generator |
+| `D.trees` | The files of each spec folder and how many were left out |
+| `docs` | The texts of the documents. Only a local page holds them |
 | `packet` | The path of the opened folder |
 | `groups`, `items` | The lists every view reads |
 | `itemById` | An item by its id |

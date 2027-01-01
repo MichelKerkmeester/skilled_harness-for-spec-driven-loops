@@ -7,11 +7,19 @@
 // the critical path and the trouble line.
 
 /**
- * Moves to a lane, and opens the board first when another view is open.
+ * Moves to the items of a state: their lane, or their group when the board shows a list. Opens
+ * the board first when another view is open.
  *
- * @param {string} s - State of the lane
+ * @param {string} s - State of the items
  */
 function goLane(s) {
+  if (openView === 'board' && viewType === 'list') {
+    filter.by = 'state';
+    shutGroups.delete(s);
+    refresh();
+    $('#f-' + s)?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
+    return;
+  }
   const e = $('#lane-' + s);
   if (e) e.scrollIntoView({ block: 'nearest', inline: 'start', behavior: scrollBehavior() });
   else {

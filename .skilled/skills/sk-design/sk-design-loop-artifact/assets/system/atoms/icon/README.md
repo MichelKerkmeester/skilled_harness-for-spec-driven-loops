@@ -77,7 +77,7 @@ Small drawings for a state, a view or a control.
 - [Line](../../molecules/line/README.md)
 - [Lead](../../organisms/lead/README.md)
 - [Detail panel](../../organisms/panel/README.md)
-- [List](../../pages/list/README.md)
+- [List](../../organisms/list/README.md)
 - [Graph](../../pages/graph/README.md)
 - [Decisions](../../pages/decisions/README.md)
 - [Router](../../pages/router/README.md)

@@ -49,9 +49,9 @@ What stands above the overview and the board: figures, the next item, the critic
 
 ## 5. BEHAVIOUR
 
-- A figure moves to its lane. From another view it opens the board first.
+- A figure moves to its lane or to its group when the board shows a list. From another view it opens the board first.
 - The figures follow the chosen group.
-- List and graph show the figures alone.
+- The graph shows the figures alone.
 
 ---
 
@@ -68,7 +68,7 @@ What stands above the overview and the board: figures, the next item, the critic
 |---|---|
 | `figures` | The strip of figures |
 | `lead` | All four slots |
-| `goLane` | Nothing. It moves to the lane of a state |
+| `goLane` | Nothing. It moves to the items of a state |
 
 ---
 
@@ -85,5 +85,4 @@ What stands above the overview and the board: figures, the next item, the critic
 
 - [Overview](../../pages/overview/README.md)
 - [Board](../../pages/board/README.md)
-- [List](../../pages/list/README.md)
 - [Graph](../../pages/graph/README.md)

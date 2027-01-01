@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: Board features"
 description: "Feature catalog for board basics, pages and integrations."
-version: 1.0.11.0
+version: 1.0.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -22,9 +22,9 @@ trigger_phrases:
   - "board todo list"
   - "notes file board-notes.json"
   - "build the board pages"
-  - "board five views"
+  - "board four views"
   - "board before and after"
-  - "board views overview list graph"
+  - "board views overview graph decisions"
   - "board.cjs build"
   - "board privacy scan"
   - "private data in board notes"
@@ -66,7 +66,7 @@ trigger_phrases:
 
 # sk-design-loop-artifact: Board features
 
-[All features](feature-catalog.md) · [Ask and store the answer](#ask-and-store-the-answer) · [States from a loop](#states-from-a-loop) · [States from phase records](#states-from-phase-records) · [Notes and todo](#notes-and-todo) · [Show and the five views](#show-and-the-five-views) · [Before and after](#before-and-after) · [Privacy scan](#privacy-scan) · [Page names and ignored files](#page-names-and-ignored-files) · [Links to folders](#links-to-folders) · [The live page and its address](#the-live-page-and-its-address) · [Page checks](#page-checks) · [The card and the panel of an item](#the-card-and-the-panel-of-an-item) · [Theme](#theme) · [Refresh by the loop runner](#refresh-by-the-loop-runner) · [Refresh after a save](#refresh-after-a-save) · [The question in the commands](#the-question-in-the-commands) · [The board line of a handover](#the-board-line-of-a-handover)
+[All features](feature-catalog.md) · [Ask and store the answer](#ask-and-store-the-answer) · [States from a loop](#states-from-a-loop) · [States from phase records](#states-from-phase-records) · [Notes and todo](#notes-and-todo) · [Show and the four views](#show-and-the-four-views) · [Before and after](#before-and-after) · [Privacy scan](#privacy-scan) · [Page names and ignored files](#page-names-and-ignored-files) · [Links to folders](#links-to-folders) · [The live page and its address](#the-live-page-and-its-address) · [Page checks](#page-checks) · [The card and the panel of an item](#the-card-and-the-panel-of-an-item) · [Theme](#theme) · [Refresh by the loop runner](#refresh-by-the-loop-runner) · [Refresh after a save](#refresh-after-a-save) · [The question in the commands](#the-question-in-the-commands) · [The board line of a handover](#the-board-line-of-a-handover)
 
 ---
 
@@ -176,7 +176,7 @@ Use note to write the board's memory and todo to name work that still owes a not
 
 ---
 
-## Show and the five views
+## Show and the four views
 
 Use show to turn a packet into one self-contained page. The page carries its data inline and needs no network request.
 
@@ -188,7 +188,9 @@ Use show to turn a packet into one self-contained page. The page carries its dat
 2. It then runs its checks.
 3. It then writes the page.
 - It prints the page, its title, the live address, the state counts and one next step.
-- `show --packet <dir>` turns the packet's records and notes into one self-contained HTML page. The page carries its data inline and renders without any network request. Five views stand on it: Overview, Board, List, Graph and Decisions, with the router between them.
+- `show --packet <dir>` turns the packet's records and notes into one self-contained HTML page. The page carries its data inline and renders without any network request. Four views stand on it: Overview, Board, Graph and Decisions, with the router between them. The board shows its items as cards in lanes or as rows in a list. The choice is remembered in the browser. The old address `#list` still opens the list.
+- The panel of an item shows the file tree of its spec folder. On the local page a press on a file opens the document in the panel, drawn from Markdown, with a Back button. A live page and a page made with `--out` hold the names only. No document text is ever in them.
+- The graph draws the waits of a loop table as wires and the phases a spec names as Predecessor or under Dependencies as softer wires. Those links never decide a state.
 - `--out` puts the page in another folder and changes nothing in the packet.
 - Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local, and the page stands in the folder that owns the board.
 - With `--out <dir>` the one page stands in that folder as `board.html` and nothing in the packet changes.
@@ -371,15 +373,15 @@ Use check to test the built pages in a headless browser. A page that renders wro
 
 ## The card and the panel of an item
 
-Use this to read one item in full. The board view shows a card per item and a press opens its panel.
+Use this to read one item in full. The board view shows a card or a row per item and a press opens its panel.
 
 ### How it works
 
-- The board view shows each item as a card, and a press opens the panel with the whole record of the item.
-- The card carries the state of the item, its folder name, path, parts, order and agents.
+- The board view shows each item as a card or a row. A press opens the panel with the whole record of the item.
+- The card carries the state of the item, its folder name as the caption, what it is about as the larger text, its path, parts, order and agents.
 - The agents come from the executor cell of the loop table, read as a model, an effort and a cli, and the agent in flight stands out in the running colour.
 - A done item with open boxes says how many on its card, in words.
-- The panel opens as a modal dialog with the path, state, proof, note, order, parts, agents and history of the one item.
+- The panel opens as a modal dialog with the path, state, proof, note, order, parts, agents and history of the one item. It also shows the file tree of its spec folder.
 
 ### Source
 

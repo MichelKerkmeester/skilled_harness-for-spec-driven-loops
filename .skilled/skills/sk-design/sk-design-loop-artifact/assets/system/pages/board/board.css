@@ -1,0 +1,10 @@
+/* Board view. The switch between cards and rows, with its hint beside it. */
+.viewtype {
+  display: flex;
+  align-items: center;
+  gap: var(--s-14);
+  margin: var(--s-18) 0 var(--s-10);
+}
+.viewtype .seg {
+  flex: none;
+}

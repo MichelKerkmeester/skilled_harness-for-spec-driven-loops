@@ -10,7 +10,7 @@ The header bar, the filter row and the address that names the open view.
 |---|---|
 | Layer | Page |
 | Code | [`router.css`](./router.css), [`router.js`](./router.js) |
-| Address | `#overview`, `#board`, `#list`, `#graph`, `#decisions` |
+| Address | `#overview`, `#board`, `#graph`, `#decisions` |
 
 ---
 
@@ -18,7 +18,7 @@ The header bar, the filter row and the address that names the open view.
 
 ### Use it for
 
-- The way between the five views.
+- The way between the four views.
 - The theme.
 - The filter of all views but the decisions.
 
@@ -29,10 +29,10 @@ The header bar, the filter row and the address that names the open view.
 | Area | Holds | Built from |
 |---|---|---|
 | Brand | Title, folder and the moment of the build | `.brand` |
-| Views | Five links, two with a count | `.views` |
+| Views | Four links, two with a count | `.views` |
 | Theme | Auto, light and dark | `.theme` |
 | Filter row | Search, group, state, clear and the count | `.filters` |
-| Tab bar | The five links at the bottom of a phone | `.tabs` |
+| Tab bar | The four links at the bottom of a phone | `.tabs` |
 
 ---
 
@@ -47,8 +47,9 @@ The header bar, the filter row and the address that names the open view.
 | State | What changes |
 |---|---|
 | Open view | Its link has a soft ground |
-| Under 1080 px | The icons and the folder go |
-| Under 860 px | The links move to the tab bar. It stands at the end of the page and sticks to the window, so nothing ends behind it. The open view has a pill behind its icon |
+| Long title | It takes two lines, three on a phone |
+| Under 1080 px | The icons go |
+| Under 860 px | The links move to the tab bar. It stands at the end of the page and sticks to the window, so nothing ends behind it. The open view has a pill behind its icon, and the number of questions stands on Decisions |
 
 ---
 
@@ -56,6 +57,7 @@ The header bar, the filter row and the address that names the open view.
 
 - The page starts dark. A choice is kept in this browser under `board-theme`.
 - An unknown address opens the board.
+- The old address `#list` still opens the board with the list.
 - The router starts the page, so it is joined last.
 
 ---

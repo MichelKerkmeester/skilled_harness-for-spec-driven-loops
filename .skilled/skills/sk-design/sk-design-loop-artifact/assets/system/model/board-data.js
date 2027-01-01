@@ -21,6 +21,12 @@ D.need = Array.isArray(D.need) ? D.need : [];
 D.made = Array.isArray(D.made) ? D.made : [];
 D.found = Array.isArray(D.found) ? D.found : [];
 D.changes = Array.isArray(D.changes) ? D.changes : [];
+D.trees = D.trees || {};
+
+// The texts of the documents, by path from the repository. Only a local page holds them. They
+// stand behind this script, so they are read when a reader opens the first item.
+let docTexts = null;
+const docs = () => (docTexts ||= JSON.parse($('#docs')?.textContent || '{}'));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. PATHS
@@ -66,6 +72,7 @@ const items = groups.flatMap((g) =>
       state: i.state || 'unknown',
       note: i.note || '',
       after: Array.isArray(i.after) ? i.after : [],
+      from: Array.isArray(i.from) ? i.from : [],
       agents: Array.isArray(i.agents) ? i.agents : [],
       parts: (Array.isArray(i.parts) ? i.parts : []).map((p) => ({
         t: p.title || p.t || '',
@@ -111,7 +118,12 @@ groups = rangedGroups;
 // ─────────────────────────────────────────────────────────────────────────────
 
 const itemById = new Map(items.map((i) => [i.id, i]));
-for (const i of items) i.next = items.filter((o) => o.after.includes(i.id)).map((o) => o.id);
+// What waits for an item, and what only follows it in the order its spec names. The second never
+// decides a state.
+for (const i of items) {
+  i.next = items.filter((o) => o.after.includes(i.id)).map((o) => o.id);
+  i.to = items.filter((o) => o.from.includes(i.id)).map((o) => o.id);
+}
 
 // A flag wins from the state, so a stopped or stale item never looks fine.
 const recordedState = (i) => (i.flag || i.state === 'unknown' ? 'trouble' : i.state);

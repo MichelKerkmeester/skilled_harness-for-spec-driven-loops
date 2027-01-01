@@ -25,7 +25,7 @@ function previewPages() {
   const data = JSON.parse(read('preview/sample.json'));
   return {
     'design-system.html': page.joinPage(data, 'overview', { css: read('preview/specimen.css'), js: read('preview/specimen.js') }),
-    'sample-board.html': page.joinPage(data, 'board'),
+    'sample-board.html': page.withDocs(page.joinPage(data, 'board'), JSON.parse(read('preview/docs.json'))),
   };
 }
 

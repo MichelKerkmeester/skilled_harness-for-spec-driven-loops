@@ -112,7 +112,7 @@ color-scheme: light dark;
 --s-90: 90px;
 --s-96: 96px;
 --s-100: 100px;
---s-104: 104px;
+--s-124: 124px;
 --s-168: 168px;
 --s-180: 180px;
 --s-210: 210px;
@@ -121,6 +121,8 @@ color-scheme: light dark;
 --s-300: 300px;
 --s-400: 400px;
 --s-460: 460px;
+--s-680: 680px;
+--s-960: 960px;
 }
 :root[data-theme='light'] {
 color-scheme: light;
@@ -321,7 +323,7 @@ display: flex;
 align-items: center;
 gap: var(--s-5);
 min-width: 0;
-color: var(--muted);
+color: var(--ink);
 font-size: var(--t-xs);
 }
 .pbar {
@@ -457,16 +459,30 @@ color: var(--running-text);
 }
 .ctop {
 display: flex;
+flex-wrap: wrap;
 align-items: center;
 justify-content: space-between;
-gap: var(--s-6);
+gap: var(--s-4) var(--s-6);
 min-height: var(--s-20);
 }
-.card .title {
-font-size: var(--t-s);
-font-weight: var(--w-h);
-line-height: 1.4;
+.card .kicker {
+flex: 0 0 auto;
+max-width: 100%;
+}
+.card .kicker .t {
+overflow: visible;
 overflow-wrap: anywhere;
+white-space: normal;
+}
+.card .title {
+font-size: var(--t-m);
+font-weight: var(--w-b);
+line-height: 1.4;
+overflow: hidden;
+overflow-wrap: anywhere;
+display: -webkit-box;
+-webkit-box-orient: vertical;
+-webkit-line-clamp: 5;
 }
 .idline {
 display: flex;
@@ -484,10 +500,6 @@ border-radius: var(--r-s);
 background: var(--surface-2);
 color: var(--ink-2);
 font-size: var(--t-xs);
-}
-.cnote {
-font-size: var(--t-xs);
-color: var(--ink-2);
 }
 .chips {
 display: flex;
@@ -538,21 +550,21 @@ box-shadow: 0 0 0 1px var(--gold);
 background: var(--gold-soft);
 color: var(--gold-text);
 }
-.done .card .title,
-.card.done .title {
-color: var(--ink-2);
-}
 .line {
 display: grid;
 grid-template-columns: var(--s-15) minmax(0, 1fr) auto;
 gap: 2px var(--s-10);
 align-items: center;
 width: 100%;
-padding: var(--s-10) var(--s-18);
+padding: var(--s-10) max(var(--s-18), 100% - var(--s-960) - var(--s-300)) var(--s-10) var(--s-18);
 border-top: 1px solid var(--line);
 }
 .line .title {
 font-weight: var(--w-b);
+overflow-wrap: anywhere;
+}
+.line .kicker {
+font-weight: var(--w);
 }
 .line .sub {
 grid-column: 2/-1;
@@ -754,7 +766,6 @@ text-decoration-color: var(--line-2);
 color: var(--ink);
 }
 .hint {
-margin: var(--s-18) 0 var(--s-10);
 font-size: var(--t-s);
 color: var(--muted);
 }
@@ -820,9 +831,6 @@ gap: var(--s-8);
 flex: 0 1 auto;
 white-space: normal;
 }
-.ctop .kicker {
-flex: 1 1 0;
-}
 .none {
 padding: var(--s-20) var(--s-12);
 text-align: center;
@@ -842,6 +850,350 @@ text-align: center;
 font-size: var(--t-s);
 color: var(--ink-2);
 }
+.listbox {
+border: 1px solid var(--line);
+border-radius: var(--r-l);
+background: var(--surface);
+overflow: clip;
+}
+.listbox > header {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: var(--s-10);
+padding: var(--s-14) var(--s-16);
+}
+.listbox h1 {
+width: 100%;
+font-size: var(--t-xl);
+font-weight: var(--w-h);
+}
+.listbox h1 .mono {
+margin-left: var(--s-10);
+font-size: var(--t-s);
+}
+.seg {
+display: inline-flex;
+gap: 2px;
+padding: var(--s-3);
+border-radius: var(--r-m);
+background: var(--hover);
+}
+.seg button,
+.toggle {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: var(--s-6);
+min-height: var(--s-30);
+padding: 0 var(--s-12);
+border: 1px solid transparent;
+border-radius: var(--r-s);
+font-weight: var(--w-b);
+font-size: var(--t-s);
+color: var(--ink-2);
+}
+.seg [aria-pressed='true'] {
+background: var(--surface);
+border-color: var(--line-2);
+color: var(--ink);
+}
+.toggle {
+min-height: var(--s-36);
+border-color: var(--line);
+}
+.toggle[aria-pressed='true'] {
+background: var(--ready-soft);
+border-color: var(--ready);
+color: var(--ready-text);
+}
+.lgroup h2 {
+border-top: 1px solid var(--line);
+background: var(--surface-2);
+}
+.lgroup h2 button {
+display: flex;
+align-items: flex-start;
+gap: var(--s-9);
+width: 100%;
+min-height: var(--s-38);
+padding: var(--s-10) var(--s-16);
+font-weight: var(--w-h);
+}
+.lgroup h2 svg {
+display: block;
+height: 1lh;
+}
+.lgroup h2 .name {
+display: -webkit-box;
+flex: 0 1 auto;
+min-width: 0;
+overflow: hidden;
+overflow-wrap: anywhere;
+-webkit-box-orient: vertical;
+-webkit-line-clamp: 3;
+}
+.lgroup h2 .mono {
+flex: none;
+line-height: calc(1.3 * var(--t-m));
+white-space: nowrap;
+}
+.lgroup h2 button:focus-visible {
+outline-offset: -2px;
+}
+.lgroup h2 [aria-expanded='false'] > .nav-ic {
+transform: rotate(-90deg);
+}
+.lgroup h2 .ic .k {
+stroke: var(--surface-2);
+}
+.lrow {
+display: grid;
+grid-template-columns: var(--s-15) minmax(0, 1fr) auto var(--s-52);
+gap: var(--s-10);
+align-items: center;
+width: 100%;
+min-height: var(--s-40);
+padding: var(--s-10) max(var(--s-16), 100% - var(--s-960) - var(--s-300)) var(--s-10) var(--s-16);
+border-top: 1px solid var(--line);
+}
+.lrow:focus-visible {
+outline-offset: -2px;
+}
+.lrow .title {
+overflow-wrap: anywhere;
+}
+.lrow .tags {
+display: flex;
+align-items: center;
+gap: var(--s-14);
+justify-content: flex-end;
+}
+.lrow .date {
+text-align: right;
+white-space: nowrap;
+}
+.lrow .title {
+font-weight: var(--w-b);
+}
+.lrow .title .kicker,
+.lrow .title .mono {
+display: block;
+font-weight: var(--w);
+}
+.ftreebox {
+display: grid;
+gap: var(--s-6);
+min-width: 0;
+margin-top: var(--s-8);
+padding: var(--s-6);
+border: 1px solid var(--line);
+border-radius: var(--s-10);
+}
+.ftree {
+display: grid;
+min-width: 0;
+}
+.ftree .ftree {
+margin-left: var(--s-6);
+padding-left: var(--s-10);
+border-left: 1px solid var(--line);
+}
+.frow {
+display: flex;
+align-items: center;
+gap: var(--s-8);
+width: 100%;
+min-width: 0;
+min-height: var(--s-32);
+padding: var(--s-3) var(--s-6);
+border-radius: var(--r-s);
+font-size: var(--t-s);
+color: var(--ink);
+}
+.frow[aria-expanded='false'] > .nav-ic {
+transform: rotate(-90deg);
+}
+.fname {
+min-width: 0;
+overflow-wrap: anywhere;
+}
+.fcount {
+margin-left: auto;
+flex: none;
+}
+.frow.plain {
+color: var(--ink-2);
+cursor: default;
+}
+.fmore,
+.fnote {
+padding: var(--s-3) var(--s-6);
+font-size: var(--t-xs);
+color: var(--muted);
+}
+@media (hover: hover) {
+button.frow:hover {
+background: var(--hover);
+}
+}
+@media (pointer: coarse) {
+.frow {
+min-height: var(--s-44);
+}
+}
+.doc {
+display: grid;
+gap: var(--s-12);
+max-width: var(--s-680);
+font-size: var(--t-m);
+line-height: 1.6;
+color: var(--ink);
+}
+.pbody .doc h3 {
+margin: var(--s-8) 0 0;
+font-size: var(--t-l);
+letter-spacing: normal;
+text-transform: none;
+color: var(--ink);
+}
+.doc h4 {
+margin-top: var(--s-6);
+font-size: var(--t-m);
+font-weight: var(--w-b);
+}
+.doc h5,
+.doc h6 {
+margin-top: var(--s-4);
+font-size: var(--t-s);
+font-weight: var(--w-b);
+}
+.doc ul,
+.doc ol {
+display: grid;
+gap: var(--s-4);
+padding-left: var(--s-20);
+}
+.doc ul {
+list-style: disc;
+}
+.doc ol {
+list-style: decimal;
+}
+.doc li ul,
+.doc li ol {
+margin-top: var(--s-4);
+}
+.doc li.task {
+list-style: none;
+}
+.doc code {
+padding: 0 var(--s-4);
+border: 1px solid var(--line);
+border-radius: var(--r-s);
+background: var(--surface-2);
+font: var(--w) var(--t-s)/1.5 var(--mono);
+}
+.doc pre {
+padding: var(--s-12);
+border: 1px solid var(--line);
+border-radius: var(--r-m);
+background: var(--surface-2);
+overflow-x: auto;
+}
+.doc pre code {
+display: block;
+padding: 0;
+border: 0;
+background: none;
+white-space: pre;
+}
+.doc blockquote {
+display: grid;
+gap: var(--s-8);
+padding-left: var(--s-12);
+border-left: 2px solid var(--line-2);
+}
+.doc hr {
+border: 0;
+border-top: 1px solid var(--line);
+}
+.doc a,
+.doclink {
+color: var(--ink);
+text-decoration: underline;
+text-underline-offset: 2px;
+}
+.doclink {
+font: inherit;
+}
+.dtable {
+max-width: 100%;
+border: 1px solid var(--line);
+border-radius: var(--r-m);
+overflow-x: auto;
+}
+.doc table {
+width: 100%;
+border-collapse: collapse;
+font-size: var(--t-s);
+}
+.doc th,
+.doc td {
+padding: var(--s-6) var(--s-10);
+border-bottom: 1px solid var(--line);
+text-align: left;
+vertical-align: top;
+}
+.doc th {
+background: var(--surface-2);
+font-weight: var(--w-b);
+}
+.doc tr:last-child td {
+border-bottom: 0;
+}
+.fm {
+padding: var(--s-8) var(--s-12);
+border: 1px solid var(--line);
+border-radius: var(--r-m);
+}
+.fm summary {
+cursor: pointer;
+font-size: var(--t-s);
+font-weight: var(--w-b);
+}
+.fm pre {
+margin-top: var(--s-8);
+padding: 0;
+border: 0;
+background: none;
+white-space: pre-wrap;
+overflow-wrap: anywhere;
+font: var(--w) var(--t-xs)/1.5 var(--mono);
+color: var(--ink-2);
+}
+.taskmark {
+display: inline-grid;
+place-items: center;
+width: var(--s-15);
+height: var(--s-15);
+margin-right: var(--s-6);
+border: 1px solid var(--line-2);
+border-radius: var(--r-s);
+vertical-align: -2px;
+color: var(--ink);
+}
+.taskmark .nav-ic {
+width: var(--s-12);
+height: var(--s-12);
+}
+.docpre {
+max-width: var(--s-680);
+white-space: pre-wrap;
+overflow-wrap: anywhere;
+font: var(--w) var(--t-s)/1.6 var(--mono);
+color: var(--ink);
+}
 dialog {
 position: fixed;
 inset: var(--s-12) var(--s-12) var(--s-12) auto;
@@ -855,6 +1207,14 @@ border-radius: var(--s-16);
 background: var(--surface);
 color: var(--ink);
 box-shadow: var(--pop);
+}
+dialog.reading {
+width: min(calc(var(--s-680) + var(--s-42)), calc(100vw - var(--s-24)));
+}
+@media (max-width: 860px) {
+dialog.reading {
+width: 100vw;
+}
 }
 dialog::backdrop {
 background: var(--scrim);
@@ -872,9 +1232,22 @@ background: var(--surface);
 }
 .phead h2 {
 margin-top: var(--s-4);
-font-size: var(--t-xl);
-font-weight: var(--w-h);
-line-height: 1.2;
+font-size: var(--t-l);
+font-weight: var(--w-b);
+line-height: 1.35;
+overflow-wrap: anywhere;
+}
+.phead:focus {
+outline: none;
+}
+.phead h2.path {
+font: var(--w-b) var(--t-l)/1.3 var(--mono);
+}
+.pact {
+display: flex;
+align-items: center;
+gap: var(--s-8);
+flex: none;
 }
 .pbody {
 display: grid;
@@ -940,20 +1313,24 @@ gap: var(--s-6);
 }
 .link {
 display: grid;
-grid-template-columns: var(--s-15) minmax(0, 1fr);
-gap: 0 var(--s-10);
+grid-template-columns: var(--s-15) minmax(0, 1fr) auto;
+gap: var(--s-4) var(--s-10);
 align-items: center;
 min-height: var(--s-48);
 padding: var(--s-6) var(--s-12);
 border: 1px solid var(--line);
 border-radius: var(--r-m);
 }
-.link .t {
-white-space: normal;
-font-weight: var(--w-b);
+.link .ltext {
+display: grid;
+gap: 1px;
+min-width: 0;
 }
-.link .mono {
-grid-column: 2;
+.link .ltext > span {
+overflow-wrap: anywhere;
+}
+.link > .mono {
+text-align: right;
 }
 .hist li {
 display: grid;
@@ -964,10 +1341,6 @@ min-height: var(--s-30);
 }
 .path {
 overflow-wrap: anywhere;
-}
-.label2 {
-margin-top: 2px;
-color: var(--ink-2);
 }
 .where {
 display: flex;
@@ -981,12 +1354,6 @@ background: var(--surface-2);
 }
 .where .path {
 color: var(--ink);
-}
-.files {
-display: flex;
-flex-wrap: wrap;
-gap: var(--s-6);
-margin-top: var(--s-8);
 }
 .bento {
 display: grid;
@@ -1030,6 +1397,12 @@ width: 100%;
 min-height: var(--s-40);
 }
 .crow .t {
+display: -webkit-box;
+white-space: normal;
+line-height: 1.25;
+overflow-wrap: anywhere;
+-webkit-box-orient: vertical;
+-webkit-line-clamp: 2;
 text-align: right;
 font-size: var(--t-s);
 color: var(--ink-2);
@@ -1139,7 +1512,20 @@ margin-left: auto;
 padding-left: var(--s-14);
 color: var(--ink);
 }
+.topics {
+display: grid;
+grid-template-columns: repeat(
+auto-fill,
+minmax(min(100%, max(var(--s-460), (100% - 2 * var(--s-12)) / 3)), 1fr)
+);
+gap: var(--s-12);
+}
 .topic {
+display: flex;
+flex-direction: column;
+max-width: var(--s-960);
+container-type: inline-size;
+margin: 0;
 padding: var(--s-4) 0 0;
 overflow: clip;
 }
@@ -1150,7 +1536,14 @@ font-size: var(--t-l);
 display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
 gap: var(--s-10);
+flex: 1;
 padding: var(--s-4) var(--s-18) var(--s-18);
+}
+@container (max-width: 680px) {
+.steps {
+grid-template-columns: minmax(0, 1fr);
+align-content: start;
+}
 }
 .step {
 padding: var(--s-14) var(--s-16) var(--s-16);
@@ -1239,11 +1632,22 @@ font-weight: var(--w-h);
 letter-spacing: -0.01em;
 white-space: nowrap;
 }
-.brand div > span {
-display: block;
+.brand b .t {
+display: -webkit-box;
+white-space: normal;
+line-height: 1.2;
+overflow-wrap: anywhere;
+-webkit-box-orient: vertical;
+-webkit-line-clamp: 2;
+}
+.made {
+display: flex;
 font-size: var(--t-xs);
 color: var(--muted);
 white-space: nowrap;
+}
+.made > :last-child {
+flex: none;
 }
 .mark {
 display: grid;
@@ -1332,132 +1736,17 @@ padding: var(--s-16) var(--s-24) var(--s-56);
 .tabs {
 display: none;
 }
-.listbox {
-border: 1px solid var(--line);
-border-radius: var(--r-l);
-background: var(--surface);
-overflow: clip;
-}
-.listbox > header {
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-gap: var(--s-10);
-padding: var(--s-14) var(--s-16);
-}
-.listbox h1 {
-width: 100%;
-font-size: var(--t-xl);
-font-weight: var(--w-h);
-}
-.listbox h1 .mono {
-margin-left: var(--s-10);
-font-size: var(--t-s);
-}
-.seg {
-display: inline-flex;
-gap: 2px;
-padding: var(--s-3);
-border-radius: var(--r-m);
-background: var(--hover);
-}
-.seg button,
-.toggle {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-gap: var(--s-6);
-min-height: var(--s-30);
-padding: 0 var(--s-12);
-border: 1px solid transparent;
-border-radius: var(--r-s);
-font-weight: var(--w-b);
-font-size: var(--t-s);
-color: var(--ink-2);
-}
-.seg [aria-pressed='true'] {
-background: var(--surface);
-border-color: var(--line-2);
-color: var(--ink);
-}
-.toggle {
-min-height: var(--s-36);
-border-color: var(--line);
-}
-.toggle[aria-pressed='true'] {
-background: var(--ready-soft);
-border-color: var(--ready);
-color: var(--ready-text);
-}
-.lgroup h2 {
-border-top: 1px solid var(--line);
-background: var(--surface-2);
-}
-.lgroup h2 button {
-display: flex;
-align-items: flex-start;
-gap: var(--s-9);
-width: 100%;
-min-height: var(--s-38);
-padding: var(--s-10) var(--s-16);
-font-weight: var(--w-h);
-}
-.lgroup h2 svg {
-display: block;
-height: 1lh;
-}
-.lgroup h2 .name {
-display: -webkit-box;
-flex: 0 1 auto;
-min-width: 0;
-overflow: hidden;
-overflow-wrap: anywhere;
--webkit-box-orient: vertical;
--webkit-line-clamp: 3;
-}
-.lgroup h2 .mono {
-flex: none;
-line-height: calc(1.3 * var(--t-m));
-white-space: nowrap;
-}
-.lgroup h2 button:focus-visible {
-outline-offset: -2px;
-}
-.lgroup h2 [aria-expanded='false'] > .nav-ic {
-transform: rotate(-90deg);
-}
-.lgroup h2 .ic .k {
-stroke: var(--surface-2);
-}
-.lrow {
-display: grid;
-grid-template-columns: var(--s-15) minmax(0, 1fr) auto var(--s-52);
-gap: var(--s-10);
-align-items: center;
-width: 100%;
-min-height: var(--s-40);
-padding: var(--s-4) var(--s-16);
-border-top: 1px solid var(--line);
-}
-.lrow:focus-visible {
-outline-offset: -2px;
-}
-.lrow .title {
-overflow-wrap: anywhere;
-}
-.lrow .tags {
+.viewtype {
 display: flex;
 align-items: center;
 gap: var(--s-14);
-justify-content: flex-end;
+margin: var(--s-18) 0 var(--s-10);
 }
-.lrow .date {
-text-align: right;
-white-space: nowrap;
+.viewtype .seg {
+flex: none;
 }
-.lrow .title .mono {
-display: block;
-font-weight: var(--w);
+.graphbox {
+position: relative;
 }
 .canvas {
 position: relative;
@@ -1527,6 +1816,10 @@ fill: var(--running);
 .edge.on .dash {
 display: none;
 }
+.edge.from .wire {
+stroke-width: 1.5;
+stroke-dasharray: var(--s-5) var(--s-4);
+}
 .marks circle {
 fill: var(--running);
 stroke: var(--running);
@@ -1537,16 +1830,13 @@ font: var(--w-h) var(--t-s) var(--mono);
 text-anchor: middle;
 dominant-baseline: central;
 }
-.node.done {
-opacity: 0.75;
-}
 .node {
 position: absolute;
 display: flex;
 flex-direction: column;
 align-items: stretch;
 width: var(--s-216);
-height: var(--s-104);
+height: var(--s-124);
 border: 2px solid var(--c);
 border-radius: var(--s-14);
 background: linear-gradient(var(--node-top), var(--surface));
@@ -1561,17 +1851,21 @@ border-color: color-mix(in srgb, var(--c) 45%, var(--surface));
 .nhead {
 display: flex;
 align-items: center;
-justify-content: space-between;
-gap: var(--s-6);
 height: var(--s-30);
 flex: none;
 padding: 0 var(--s-10);
 background: var(--soft);
-color: var(--ct);
 }
-.nid {
-font: var(--w-h) var(--t-xs) var(--mono);
-letter-spacing: 0.08em;
+.ncap {
+flex: 1 1 auto;
+color: var(--ink);
+font-size: var(--t-xs);
+font-weight: var(--w-b);
+}
+.node .badge {
+flex: none;
+align-self: flex-start;
+margin: 0 var(--s-8) var(--s-7);
 }
 .badge {
 display: inline-flex;
@@ -1599,25 +1893,15 @@ color: var(--surface);
 }
 .node .title {
 flex: none;
-height: 2.6em;
 margin: var(--s-5) var(--s-10) auto;
 font-size: var(--t-s);
 font-weight: var(--w-b);
 line-height: 1.3;
 display: -webkit-box;
--webkit-line-clamp: 2;
+-webkit-line-clamp: 3;
 -webkit-box-orient: vertical;
 overflow: hidden;
-}
-.node.done .title {
-color: var(--ink-2);
-}
-.nfoot {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: var(--s-8);
-padding: 0 var(--s-10) var(--s-6);
+color: var(--ink);
 }
 .node.current {
 outline: 2px solid var(--running);
@@ -1690,6 +1974,18 @@ gap: var(--s-8);
 width: var(--s-26);
 height: var(--s-5);
 }
+.k-wait i {
+height: 2px;
+background: var(--wire);
+}
+.k-from i {
+height: 2px;
+background: repeating-linear-gradient(
+90deg,
+var(--wire) 0 var(--s-5),
+transparent var(--s-5) var(--s-9)
+);
+}
 .k-flow i {
 background: repeating-linear-gradient(
 90deg,
@@ -1700,6 +1996,15 @@ transparent var(--s-6) var(--s-10)
 .k-path i {
 height: var(--s-4);
 background: var(--ink);
+}
+@media (max-width: 860px) {
+.graphbox .key {
+position: static;
+display: flex;
+flex-wrap: wrap;
+gap: var(--s-4) var(--s-16);
+margin-top: var(--s-8);
+}
 }
 .replay {
 padding-top: var(--s-14);
@@ -1837,11 +2142,13 @@ stroke-dashoffset: -17;
 .lrow,
 .more,
 .spec,
+.crow,
+.next,
 .zoom button {
-min-height: var(--s-40);
+min-height: var(--s-44);
 }
 .search input {
-height: var(--s-38);
+height: var(--s-42);
 }
 .lgroup h2 button {
 padding-block: var(--s-11);
@@ -1849,10 +2156,10 @@ padding-block: var(--s-11);
 .node-pill,
 .sq,
 .zoom button {
-min-width: var(--s-40);
+min-width: var(--s-44);
 }
 .zoom button {
-height: var(--s-40);
+height: var(--s-44);
 }
 }
 @media (max-width: 1080px) {
@@ -1862,8 +2169,7 @@ display: none;
 .root + .result {
 margin-left: auto;
 }
-.views .nav-ic,
-.brand div > span {
+.views .nav-ic {
 display: none;
 }
 .views a {
@@ -1887,7 +2193,10 @@ padding: var(--s-6) var(--s-6) var(--s-6) var(--s-10);
 gap: var(--s-8);
 }
 .brand b {
-font-size: var(--t-m);
+font-size: var(--t-s);
+}
+.brand b .t {
+-webkit-line-clamp: 3;
 }
 .theme {
 flex: none;
@@ -1982,6 +2291,20 @@ background: var(--track);
 .tabs .n {
 display: none;
 }
+.tabs [href='#decisions'] .n {
+position: absolute;
+top: var(--s-3);
+left: calc(50% + var(--s-8));
+display: block;
+min-width: var(--s-16);
+padding: 0 var(--s-4);
+border-radius: var(--pill);
+background: var(--ink);
+color: var(--surface);
+font-weight: var(--w-h);
+line-height: var(--s-16);
+text-align: center;
+}
 .steps {
 grid-template-columns: minmax(0, 1fr);
 gap: var(--s-8);
@@ -2019,7 +2342,7 @@ padding: var(--s-3);
 flex: none;
 }
 .node-pill {
-min-height: var(--s-40);
+min-height: var(--s-44);
 }
 .warn {
 flex-wrap: nowrap;
@@ -2030,7 +2353,7 @@ white-space: nowrap;
 flex: none;
 }
 .warn button {
-min-height: var(--s-40);
+min-height: var(--s-44);
 }
 .figs {
 grid-template-columns: 1.2fr repeat(3, 1fr);
@@ -2039,11 +2362,10 @@ grid-template-columns: 1.2fr repeat(3, 1fr);
 display: none !important;
 }
 .fig {
-padding: var(--s-8) var(--s-8) var(--s-8) var(--s-14);
+padding: var(--s-8) var(--s-4) var(--s-8) var(--s-14);
 gap: var(--s-4);
 }
 .figs .ft > .mono,
-.figs .fv small,
 .figs .pbar {
 display: none;
 }
@@ -2052,8 +2374,12 @@ white-space: nowrap;
 font-size: var(--t-xs);
 }
 .fv {
-flex-wrap: wrap;
-gap: 0 var(--s-6);
+flex-direction: column;
+gap: 0;
+}
+.fv small {
+font-size: var(--t-xs);
+white-space: nowrap;
 }
 .hint,
 .track-top {
@@ -2080,6 +2406,9 @@ order: -2;
 }
 .lane.ready {
 order: -1;
+}
+.lane.empty {
+order: 1;
 }
 .crow,
 .axis {
@@ -2248,7 +2577,7 @@ background: var(--ready);
 <script>
 'use strict';
 // D is the data of this board. The generator fills it in.
-const D={"sample":true,"title":"Photo archive","purpose":"Bring twenty years of family photos into one place that everybody can search.","now":"The import engine is almost ready. Search is half way.","at":"2027-03-19T17:10","kind":"loop and goals","groups":[{"id":"001","title":"Source audit","items":[{"id":"001/001","title":"List every photo source","state":"done","note":"Every rule has a check that failed first and passes now.","proof":"closed by its own records","at":"2027-03-10T10:20","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source","after":[],"agents":[],"files":["spec.md","tasks.md"],"parts":[{"title":"001-sources-listed","state":"done","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/001-sources-listed"},{"title":"002-sources-counted","state":"done","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/002-sources-counted"}]},{"id":"001/002","title":"Count duplicates","state":"done","note":"Three wrong dates were found and repaired on the way.","proof":"closed by its own records","at":"2027-03-11T11:20","path":"specs/archive/001-photo-archive/001-source-audit/002-count-duplicates","after":["001/001"],"agents":[],"files":[],"parts":[]},{"id":"001/003","title":"Record broken files","state":"done","note":"Works on all 12 test sources. The slowest one took four minutes.","proof":"closed by its own records","at":"2027-03-11T12:20","path":"specs/archive/001-photo-archive/001-source-audit/003-record-broken-files","after":["001/001"],"agents":[],"files":[],"parts":[]},{"id":"001/004","title":"Agree on folder names","state":"done","note":"The list is agreed and frozen.","proof":"closed by its own records","at":"2027-03-12T13:20","path":"specs/archive/001-photo-archive/001-source-audit/004-agree-on-folder-names","after":["001/002","001/003"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/001-source-audit"},{"id":"002","title":"Import engine","items":[{"id":"002/001","title":"Read camera metadata","state":"done","note":"The list is agreed and frozen.","proof":"verified by the loop","at":"2027-03-12T14:20","path":"specs/archive/001-photo-archive/002-import-engine/001-read-camera-metadata","after":["001/004"],"agents":[],"files":[],"parts":[]},{"id":"002/002","title":"Copy with a checksum","state":"done","note":"Every rule has a check that failed first and passes now.","proof":"verified by the loop","at":"2027-03-13T15:20","path":"specs/archive/001-photo-archive/002-import-engine/002-copy-with-a-checksum","after":["001/004"],"agents":[],"files":[],"parts":[]},{"id":"002/003","title":"Resume after a broken connection","state":"done","note":"Works on all 12 test sources. The slowest one took four minutes.","proof":"verified by the loop","at":"2027-03-13T16:20","path":"specs/archive/001-photo-archive/002-import-engine/003-resume-after-a-broken-connection","after":["002/002"],"agents":[],"files":[],"parts":[]},{"id":"002/004","title":"Skip exact duplicates","state":"review","note":"Built. A second reader checks the edge cases now.","flag":"stale","at":"2027-03-19T15:05","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates","after":["002/002"],"agents":[{"model":"DeepSeek Flash 1214","effort":"high","cli":"OpenCode","role":"Builds","on":true}],"files":["spec.md","spec.md","tasks.md"],"parts":[{"title":"001-duplicate-rules","state":"done","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/001-duplicate-rules"},{"title":"002-edge-cases","state":"review","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/002-edge-cases"},{"title":"003-performance","state":"open","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/003-performance"}]},{"id":"002/005","title":"Report what was skipped","state":"running","note":"The first half reads well. Old video files come next.","at":"2027-03-19T16:40","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped","after":["002/003"],"agents":[{"model":"Mistral 5 Flash","effort":"max","cli":"Vibe","role":"Builds","on":true},{"model":"Opus 5.6","effort":"medium","cli":"Claude Code","role":"Reviews","on":false}],"files":["spec.md"],"parts":[{"title":"001-report-shape","state":"done","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/001-report-shape"},{"title":"002-video-files","state":"running","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/002-video-files"}]},{"id":"002/006","title":"Keep the original dates when a camera clock was wrong for part of a trip","state":"open","note":"","path":"specs/archive/001-photo-archive/002-import-engine/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip","after":["002/001","002/005"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/002-import-engine"},{"id":"003","title":"Search","items":[{"id":"003/001","title":"Index names and dates","state":"done","note":"The list is agreed and frozen.","proof":"verified by the loop","at":"2027-03-15T11:20","path":"specs/archive/001-photo-archive/003-search/001-index-names-and-dates","after":["002/001"],"agents":[],"files":[],"parts":[]},{"id":"003/002","title":"Search by place","state":"review","note":"The check ran and one of its nine cases failed. The repair is under way.","flag":"failed","at":"2027-03-19T15:05","path":"specs/archive/001-photo-archive/003-search/002-search-by-place","after":["003/001"],"agents":[{"model":"DeepSeek Flash 1214","effort":"high","cli":"OpenCode","role":"Builds","on":true}],"files":["spec.md","tasks.md","acceptance-criteria.md"],"parts":[{"title":"001-place-index","state":"done","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/001-place-index"},{"title":"002-place-query","state":"done","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/002-place-query"},{"title":"003-failed-cases","state":"open","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/003-failed-cases"}]},{"id":"003/003","title":"Search by person","state":"running","note":"The first half reads well. Old video files come next.","at":"2027-03-19T16:40","path":"specs/archive/001-photo-archive/003-search/003-search-by-person","after":["003/001"],"agents":[{"model":"Mistral 5 Flash","effort":"high","cli":"Vibe","role":"Builds","on":false}],"files":["spec.md"],"parts":[{"title":"001-person-names","state":"done","path":"specs/archive/001-photo-archive/003-search/003-search-by-person/001-person-names"},{"title":"002-person-query","state":"running","path":"specs/archive/001-photo-archive/003-search/003-search-by-person/002-person-query"}]},{"id":"003/004","title":"Filter by camera","state":"open","note":"","path":"specs/archive/001-photo-archive/003-search/004-filter-by-camera","after":["003/001"],"agents":[],"files":[],"parts":[]},{"id":"003/005","title":"Show \u003cb>bold\u003c/b> text in a title safely","state":"open","note":"","path":"specs/archive/001-photo-archive/003-search/005-show-bold-text-in-a-title-safely","after":["003/002"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/003-search"},{"id":"004","title":"Albums","items":[{"id":"004/001","title":"Create an album","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/001-create-an-album","after":["002/003"],"agents":[],"files":[],"parts":[]},{"id":"004/002","title":"Share an album","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/002-share-an-album","after":["004/001"],"agents":[],"files":[],"parts":[]},{"id":"004/003","title":"Order photos by hand","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/003-order-photos-by-hand","after":["004/001"],"agents":[],"files":[],"parts":[]},{"id":"004/004","title":"Album cover","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/004-album-cover","after":["004/001"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/004-albums"},{"id":"005","title":"Phone app","items":[{"id":"005/001","title":"Sign in","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/001-sign-in","after":["001/004"],"agents":[],"files":[],"parts":[]},{"id":"005/002","title":"Browse the timeline","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/002-browse-the-timeline","after":["005/001"],"agents":[],"files":[],"parts":[]},{"id":"005/003","title":"Upload in the background","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/003-upload-in-the-background","after":["005/001","003/003"],"agents":[],"files":[],"parts":[]},{"id":"005/004","title":"Work without a connection","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/004-work-without-a-connection","after":["005/003"],"agents":[],"files":[],"parts":[]},{"id":"005/005","title":"Share from the phone","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/005-share-from-the-phone","after":["005/004"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/005-phone-app"},{"id":"006","title":"Printing","items":[{"id":"006/001","title":"Choose paper size","state":"unknown","reason":"the state file cannot be read","note":"The state file cannot be read.","path":"specs/archive/001-photo-archive/006-printing/001-choose-paper-size","after":["002/003"],"agents":[],"files":[],"parts":[]},{"id":"006/002","title":"Preview a page","state":"open","note":"","path":"specs/archive/001-photo-archive/006-printing/002-preview-a-page","after":["006/001"],"agents":[],"files":[],"parts":[]},{"id":"006/003","title":"Send to the print shop","state":"open","note":"","path":"specs/archive/001-photo-archive/006-printing/003-send-to-the-print-shop","after":["006/002","004/003"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/006-printing"},{"id":"007","title":"Release","items":[{"id":"007/001","title":"Write the user guide","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/001-write-the-user-guide","after":["005/005","006/003"],"agents":[],"files":[],"parts":[]},{"id":"007/002","title":"Test on old computers","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/002-test-on-old-computers","after":["007/001"],"agents":[],"files":[],"parts":[]},{"id":"007/003","title":"Publish version one","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/003-publish-version-one","after":["007/002"],"agents":[],"files":[],"parts":[]}],"path":"specs/archive/001-photo-archive/007-release"}],"other":[{"title":"Compare three storage services","kind":"Research","state":"done","note":"The cheapest one loses the original dates, so the second was chosen.","evidence":"storage-report.md"},{"title":"Buy a second disk","kind":"Set-up","state":"done","note":"Installed and tested with a full copy.","evidence":"receipt"},{"title":"Scan the paper albums","kind":"Side job","state":"running","note":"Two of nine albums are scanned."},{"title":"Tell the family how to join","kind":"Release","state":"open","note":"After version one."}],"need":[{"title":"Keep blurred photos?","group":"002 Import engine","detail":"About 1,900 photos are too blurred to use. They take 6 GB.","advice":"Keep them in a separate folder. Deleting cannot be undone."},{"title":"Who may see the albums?","group":"004 Albums","detail":"An album can be open to the whole family or by invitation.","advice":"By invitation, because opening up later is easy."}],"made":[{"group":"Storage","title":"One main copy at home","detail":"The second copy is on a disk in another house.","at":"2027-03-02"},{"group":"Storage","title":"Original files never change","detail":"Edits are stored beside the original.","at":"2027-03-03"},{"group":"Search","title":"No face recognition","detail":"People are named by hand.","at":"2027-03-05"},{"group":"Search","title":"Places come from the camera","detail":"Photos without a place stay without one.","at":"2027-03-08"},{"group":"Phone app","title":"iPhone first","detail":"Android follows after version one.","at":"2027-03-11"},{"group":"Way of working","title":"One item at a time","detail":"The next starts when the check of the last one passes.","at":"2027-03-01"}],"found":[{"title":"Two cameras used the same file names","detail":"The import now adds the date to the name."},{"title":"Some old videos have no sound","detail":"The originals have none either."}],"changes":[{"title":"Adding photos","before":"You copied photos from each phone by hand. Some were copied twice and some were forgotten.","change":"The archive now looks at every phone itself and remembers what it has already copied.","after":"Put your phone on the home network. New photos appear the same evening, each one once.","specs":["001/002","002/002"]},{"title":"Finding a photo","before":"Photos stood in folders named after the phone. You had to know who took the picture.","change":"Every photo now carries its date and place.","after":"Type a year or a town and the photos show up, whoever took them.","specs":["002/001","003/001"]},{"title":"Keeping photos safe","before":"There was one copy on one disk. A broken disk meant the photos were gone.","change":"A second copy goes to a disk in another house every night.","after":"You do nothing. If a copy fails, you get a message the next morning.","specs":["002/002"]}],"base":"https://github.com/example/photo-archive/tree/main/","events":[{"at":"2027-03-10T09:35","id":"001/001","to":"running"},{"at":"2027-03-10T10:20","id":"001/001","to":"done"},{"at":"2027-03-11T10:35","id":"001/002","to":"running"},{"at":"2027-03-11T11:20","id":"001/002","to":"done"},{"at":"2027-03-11T11:35","id":"001/003","to":"running"},{"at":"2027-03-11T12:20","id":"001/003","to":"done"},{"at":"2027-03-12T12:35","id":"001/004","to":"running"},{"at":"2027-03-12T13:20","id":"001/004","to":"done"},{"at":"2027-03-12T13:35","id":"002/001","to":"running"},{"at":"2027-03-12T14:20","id":"002/001","to":"done"},{"at":"2027-03-13T14:35","id":"002/002","to":"running"},{"at":"2027-03-13T15:20","id":"002/002","to":"done"},{"at":"2027-03-13T15:35","id":"002/003","to":"running"},{"at":"2027-03-13T16:20","id":"002/003","to":"done"},{"at":"2027-03-15T10:35","id":"003/001","to":"running"},{"at":"2027-03-15T11:20","id":"003/001","to":"done"},{"at":"2027-03-19T11:55","id":"002/004","to":"running"},{"at":"2027-03-19T11:55","id":"003/002","to":"running"},{"at":"2027-03-19T14:45","id":"002/004","to":"review"},{"at":"2027-03-19T14:45","id":"003/002","to":"review"},{"at":"2027-03-19T15:05","id":"002/004","to":"trouble","why":"stale"},{"at":"2027-03-19T15:05","id":"003/002","to":"trouble","why":"failed"},{"at":"2027-03-19T16:40","id":"002/005","to":"running"},{"at":"2027-03-19T16:40","id":"003/003","to":"running"}]};
+const D={"sample":true,"title":"Photo archive","purpose":"Bring twenty years of family photos into one place that everybody can search.","now":"The import engine is almost ready. Search is half way.","at":"2027-03-19T17:10","kind":"loop and goals","groups":[{"id":"001","title":"Source audit","items":[{"id":"001/001","title":"List every photo source","state":"done","note":"Every rule has a check that failed first and passes now.","proof":"closed by its own records","at":"2027-03-10T10:20","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source","after":[],"agents":[],"files":["spec.md","tasks.md"],"parts":[{"title":"001-sources-listed","state":"done","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/001-sources-listed"},{"title":"002-sources-counted","state":"done","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/002-sources-counted"}],"from":[]},{"id":"001/002","title":"Count duplicates","state":"done","note":"Three wrong dates were found and repaired on the way.","proof":"closed by its own records","at":"2027-03-11T11:20","path":"specs/archive/001-photo-archive/001-source-audit/002-count-duplicates","after":["001/001"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"001/003","title":"Record broken files","state":"done","note":"Works on all 12 test sources. The slowest one took four minutes.","proof":"closed by its own records","at":"2027-03-11T12:20","path":"specs/archive/001-photo-archive/001-source-audit/003-record-broken-files","after":["001/001"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"001/004","title":"Agree on folder names","state":"done","note":"The list is agreed and frozen.","proof":"closed by its own records","at":"2027-03-12T13:20","path":"specs/archive/001-photo-archive/001-source-audit/004-agree-on-folder-names","after":["001/002","001/003"],"agents":[],"files":[],"parts":[],"from":[]}],"path":"specs/archive/001-photo-archive/001-source-audit"},{"id":"002","title":"Import engine","items":[{"id":"002/001","title":"Read camera metadata","state":"done","note":"The list is agreed and frozen.","proof":"verified by the loop","at":"2027-03-12T14:20","path":"specs/archive/001-photo-archive/002-import-engine/001-read-camera-metadata","after":["001/004"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"002/002","title":"Copy with a checksum","state":"done","note":"Every rule has a check that failed first and passes now.","proof":"verified by the loop","at":"2027-03-13T15:20","path":"specs/archive/001-photo-archive/002-import-engine/002-copy-with-a-checksum","after":["001/004"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"002/003","title":"Resume after a broken connection","state":"done","note":"Works on all 12 test sources. The slowest one took four minutes.","proof":"verified by the loop","at":"2027-03-13T16:20","path":"specs/archive/001-photo-archive/002-import-engine/003-resume-after-a-broken-connection","after":["002/002"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"002/004","title":"Skip exact duplicates","state":"review","note":"Built. A second reader checks the edge cases now.","flag":"stale","at":"2027-03-19T15:05","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates","after":["002/002"],"agents":[{"model":"DeepSeek Flash 1214","effort":"high","cli":"OpenCode","role":"Builds","on":true}],"files":["spec.md","spec.md","tasks.md"],"parts":[{"title":"001-duplicate-rules","state":"done","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/001-duplicate-rules"},{"title":"002-edge-cases","state":"review","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/002-edge-cases"},{"title":"003-performance","state":"open","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/003-performance"}],"from":[]},{"id":"002/005","title":"Report what was skipped","state":"running","note":"The first half reads well. Old video files come next.","at":"2027-03-19T16:40","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped","after":["002/003"],"agents":[{"model":"Mistral 5 Flash","effort":"max","cli":"Vibe","role":"Builds","on":true},{"model":"Opus 5.6","effort":"medium","cli":"Claude Code","role":"Reviews","on":false}],"files":["spec.md"],"parts":[{"title":"001-report-shape","state":"done","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/001-report-shape"},{"title":"002-video-files","state":"running","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/002-video-files"}],"from":[]},{"id":"002/006","title":"Keep the original dates when a camera clock was wrong for part of a trip","state":"open","note":"","path":"specs/archive/001-photo-archive/002-import-engine/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip","after":["002/001","002/005"],"agents":[],"files":[],"parts":[],"from":[]}],"path":"specs/archive/001-photo-archive/002-import-engine"},{"id":"003","title":"Search","items":[{"id":"003/001","title":"Index names and dates","state":"done","note":"The list is agreed and frozen.","proof":"verified by the loop","at":"2027-03-15T11:20","path":"specs/archive/001-photo-archive/003-search/001-index-names-and-dates","after":["002/001"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"003/002","title":"Search by place","state":"review","note":"The check ran and one of its nine cases failed. The repair is under way.","flag":"failed","at":"2027-03-19T15:05","path":"specs/archive/001-photo-archive/003-search/002-search-by-place","after":["003/001"],"agents":[{"model":"DeepSeek Flash 1214","effort":"high","cli":"OpenCode","role":"Builds","on":true}],"files":["spec.md","tasks.md","acceptance-criteria.md"],"parts":[{"title":"001-place-index","state":"done","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/001-place-index"},{"title":"002-place-query","state":"done","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/002-place-query"},{"title":"003-failed-cases","state":"open","path":"specs/archive/001-photo-archive/003-search/002-search-by-place/003-failed-cases"}],"from":[]},{"id":"003/003","title":"Search by person","state":"running","note":"The first half reads well. Old video files come next.","at":"2027-03-19T16:40","path":"specs/archive/001-photo-archive/003-search/003-search-by-person","after":["003/001"],"agents":[{"model":"Mistral 5 Flash","effort":"high","cli":"Vibe","role":"Builds","on":false}],"files":["spec.md"],"parts":[{"title":"001-person-names","state":"done","path":"specs/archive/001-photo-archive/003-search/003-search-by-person/001-person-names"},{"title":"002-person-query","state":"running","path":"specs/archive/001-photo-archive/003-search/003-search-by-person/002-person-query"}],"from":[]},{"id":"003/004","title":"Filter by camera","state":"open","note":"","path":"specs/archive/001-photo-archive/003-search/004-filter-by-camera","after":["003/001"],"agents":[],"files":[],"parts":[],"from":["003/003"]},{"id":"003/005","title":"Show \u003cb>bold\u003c/b> text in a title safely","state":"open","note":"","path":"specs/archive/001-photo-archive/003-search/005-show-bold-text-in-a-title-safely","after":["003/002"],"agents":[],"files":[],"parts":[],"from":[]}],"path":"specs/archive/001-photo-archive/003-search"},{"id":"004","title":"Albums","items":[{"id":"004/001","title":"Create an album","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/001-create-an-album","after":["002/003"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"004/002","title":"Share an album","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/002-share-an-album","after":["004/001"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"004/003","title":"Order photos by hand","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/003-order-photos-by-hand","after":["004/001"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"004/004","title":"Album cover","state":"open","note":"","path":"specs/archive/001-photo-archive/004-albums/004-album-cover","after":["004/001"],"agents":[],"files":[],"parts":[],"from":["004/003"]}],"path":"specs/archive/001-photo-archive/004-albums"},{"id":"005","title":"Phone app","items":[{"id":"005/001","title":"Sign in","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/001-sign-in","after":["001/004"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"005/002","title":"Browse the timeline","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/002-browse-the-timeline","after":["005/001"],"agents":[],"files":[],"parts":[],"from":["004/001"]},{"id":"005/003","title":"Upload in the background","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/003-upload-in-the-background","after":["005/001","003/003"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"005/004","title":"Work without a connection","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/004-work-without-a-connection","after":["005/003"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"005/005","title":"Share from the phone","state":"open","note":"","path":"specs/archive/001-photo-archive/005-phone-app/005-share-from-the-phone","after":["005/004"],"agents":[],"files":[],"parts":[],"from":[]}],"path":"specs/archive/001-photo-archive/005-phone-app"},{"id":"006","title":"Printing","items":[{"id":"006/001","title":"Choose paper size","state":"unknown","reason":"the state file cannot be read","note":"The state file cannot be read.","path":"specs/archive/001-photo-archive/006-printing/001-choose-paper-size","after":["002/003"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"006/002","title":"Preview a page","state":"open","note":"","path":"specs/archive/001-photo-archive/006-printing/002-preview-a-page","after":["006/001"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"006/003","title":"Send to the print shop","state":"open","note":"","path":"specs/archive/001-photo-archive/006-printing/003-send-to-the-print-shop","after":["006/002","004/003"],"agents":[],"files":[],"parts":[],"from":[]}],"path":"specs/archive/001-photo-archive/006-printing"},{"id":"007","title":"Release","items":[{"id":"007/001","title":"Write the user guide","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/001-write-the-user-guide","after":["005/005","006/003"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"007/002","title":"Test on old computers","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/002-test-on-old-computers","after":["007/001"],"agents":[],"files":[],"parts":[],"from":[]},{"id":"007/003","title":"Publish version one","state":"open","note":"","path":"specs/archive/001-photo-archive/007-release/003-publish-version-one","after":["007/002"],"agents":[],"files":[],"parts":[],"from":[]}],"path":"specs/archive/001-photo-archive/007-release"}],"other":[{"title":"Compare three storage services","kind":"Research","state":"done","note":"The cheapest one loses the original dates, so the second was chosen.","evidence":"storage-report.md"},{"title":"Buy a second disk","kind":"Set-up","state":"done","note":"Installed and tested with a full copy.","evidence":"receipt"},{"title":"Scan the paper albums","kind":"Side job","state":"running","note":"Two of nine albums are scanned."},{"title":"Tell the family how to join","kind":"Release","state":"open","note":"After version one."}],"need":[{"title":"Keep blurred photos?","group":"002 Import engine","detail":"About 1,900 photos are too blurred to use. They take 6 GB.","advice":"Keep them in a separate folder. Deleting cannot be undone."},{"title":"Who may see the albums?","group":"004 Albums","detail":"An album can be open to the whole family or by invitation.","advice":"By invitation, because opening up later is easy."}],"made":[{"group":"Storage","title":"One main copy at home","detail":"The second copy is on a disk in another house.","at":"2027-03-02"},{"group":"Storage","title":"Original files never change","detail":"Edits are stored beside the original.","at":"2027-03-03"},{"group":"Search","title":"No face recognition","detail":"People are named by hand.","at":"2027-03-05"},{"group":"Search","title":"Places come from the camera","detail":"Photos without a place stay without one.","at":"2027-03-08"},{"group":"Phone app","title":"iPhone first","detail":"Android follows after version one.","at":"2027-03-11"},{"group":"Way of working","title":"One item at a time","detail":"The next starts when the check of the last one passes.","at":"2027-03-01"}],"found":[{"title":"Two cameras used the same file names","detail":"The import now adds the date to the name."},{"title":"Some old videos have no sound","detail":"The originals have none either."}],"changes":[{"title":"Adding photos","before":"You copied photos from each phone by hand. Some were copied twice and some were forgotten.","change":"The archive now looks at every phone itself and remembers what it has already copied.","after":"Put your phone on the home network. New photos appear the same evening, each one once.","specs":["001/002","002/002"]},{"title":"Finding a photo","before":"Photos stood in folders named after the phone. You had to know who took the picture.","change":"Every photo now carries its date and place.","after":"Type a year or a town and the photos show up, whoever took them.","specs":["002/001","003/001"]},{"title":"Keeping photos safe","before":"There was one copy on one disk. A broken disk meant the photos were gone.","change":"A second copy goes to a disk in another house every night.","after":"You do nothing. If a copy fails, you get a message the next morning.","specs":["002/002"]}],"base":"https://github.com/example/photo-archive/tree/main/","events":[{"at":"2027-03-10T09:35","id":"001/001","to":"running"},{"at":"2027-03-10T10:20","id":"001/001","to":"done"},{"at":"2027-03-11T10:35","id":"001/002","to":"running"},{"at":"2027-03-11T11:20","id":"001/002","to":"done"},{"at":"2027-03-11T11:35","id":"001/003","to":"running"},{"at":"2027-03-11T12:20","id":"001/003","to":"done"},{"at":"2027-03-12T12:35","id":"001/004","to":"running"},{"at":"2027-03-12T13:20","id":"001/004","to":"done"},{"at":"2027-03-12T13:35","id":"002/001","to":"running"},{"at":"2027-03-12T14:20","id":"002/001","to":"done"},{"at":"2027-03-13T14:35","id":"002/002","to":"running"},{"at":"2027-03-13T15:20","id":"002/002","to":"done"},{"at":"2027-03-13T15:35","id":"002/003","to":"running"},{"at":"2027-03-13T16:20","id":"002/003","to":"done"},{"at":"2027-03-15T10:35","id":"003/001","to":"running"},{"at":"2027-03-15T11:20","id":"003/001","to":"done"},{"at":"2027-03-19T11:55","id":"002/004","to":"running"},{"at":"2027-03-19T11:55","id":"003/002","to":"running"},{"at":"2027-03-19T14:45","id":"002/004","to":"review"},{"at":"2027-03-19T14:45","id":"003/002","to":"review"},{"at":"2027-03-19T15:05","id":"002/004","to":"trouble","why":"stale"},{"at":"2027-03-19T15:05","id":"003/002","to":"trouble","why":"failed"},{"at":"2027-03-19T16:40","id":"002/005","to":"running"},{"at":"2027-03-19T16:40","id":"003/003","to":"running"}],"trees":{"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source":{"files":["implementation-summary.md","spec.md","tasks.md","001-sources-listed/spec.md","001-sources-listed/tasks.md","002-sources-counted/spec.md","002-sources-counted/tasks.md","evidence/check-output.txt"],"more":0},"specs/archive/001-photo-archive/001-source-audit/002-count-duplicates":{"files":["implementation-summary.md","spec.md","tasks.md","evidence/check-output.txt"],"more":0},"specs/archive/001-photo-archive/001-source-audit/003-record-broken-files":{"files":["implementation-summary.md","spec.md","tasks.md","evidence/check-output.txt"],"more":0},"specs/archive/001-photo-archive/001-source-audit/004-agree-on-folder-names":{"files":["implementation-summary.md","spec.md","tasks.md","evidence/check-output.txt"],"more":0},"specs/archive/001-photo-archive/002-import-engine/001-read-camera-metadata":{"files":["implementation-summary.md","spec.md","tasks.md","evidence/check-output.txt"],"more":0},"specs/archive/001-photo-archive/002-import-engine/002-copy-with-a-checksum":{"files":["implementation-summary.md","spec.md","tasks.md","evidence/check-output.txt"],"more":0},"specs/archive/001-photo-archive/002-import-engine/003-resume-after-a-broken-connection":{"files":["implementation-summary.md","spec.md","tasks.md","evidence/check-output.txt"],"more":0},"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates":{"files":["implementation-summary.md","spec.md","tasks.md","001-duplicate-rules/spec.md","001-duplicate-rules/tasks.md","002-edge-cases/spec.md","002-edge-cases/tasks.md","003-performance/spec.md","003-performance/tasks.md","evidence/check-output.txt"],"more":0},"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped":{"files":["spec.md","tasks.md","001-report-shape/spec.md","001-report-shape/tasks.md","002-video-files/spec.md","002-video-files/tasks.md"],"more":0},"specs/archive/001-photo-archive/002-import-engine/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/003-search/001-index-names-and-dates":{"files":["implementation-summary.md","spec.md","tasks.md","evidence/check-output.txt"],"more":0},"specs/archive/001-photo-archive/003-search/002-search-by-place":{"files":["implementation-summary.md","spec.md","tasks.md","001-place-index/spec.md","001-place-index/tasks.md","002-place-query/spec.md","002-place-query/tasks.md","003-failed-cases/spec.md","003-failed-cases/tasks.md","evidence/check-output.txt"],"more":0},"specs/archive/001-photo-archive/003-search/003-search-by-person":{"files":["spec.md","tasks.md","001-person-names/spec.md","001-person-names/tasks.md","002-person-query/spec.md","002-person-query/tasks.md"],"more":0},"specs/archive/001-photo-archive/003-search/004-filter-by-camera":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/003-search/005-show-bold-text-in-a-title-safely":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/004-albums/001-create-an-album":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/004-albums/002-share-an-album":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/004-albums/003-order-photos-by-hand":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/004-albums/004-album-cover":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/005-phone-app/001-sign-in":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/005-phone-app/002-browse-the-timeline":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/005-phone-app/003-upload-in-the-background":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/005-phone-app/004-work-without-a-connection":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/005-phone-app/005-share-from-the-phone":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/006-printing/001-choose-paper-size":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/006-printing/002-preview-a-page":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/006-printing/003-send-to-the-print-shop":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/007-release/001-write-the-user-guide":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/007-release/002-test-on-old-computers":{"files":["spec.md","tasks.md"],"more":0},"specs/archive/001-photo-archive/007-release/003-publish-version-one":{"files":["spec.md","tasks.md"],"more":0}}};
 if(!location.hash)location.hash='overview';
 'use strict';
 const $ = (s) => document.querySelector(s);
@@ -2306,6 +2635,7 @@ changes: '<path d="M3 6h11M11 3l3 3-3 3M15 12H4M7 9l-3 3 3 3"/>',
 search: '<circle cx="8" cy="8" r="4.5"/><path d="M11.5 11.5L15 15"/>',
 mark: '<circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="2.5"/><path d="M9 2.5v4M14.6 12.2l-3.4-2M3.4 12.2l3.4-2"/>',
 folder: '<path d="M2.5 4.5h4.5l1.5 2h7v8h-13z"/>',
+file: '<path d="M4.5 2.5h6L14 6v9.5H4.5zM10.5 2.5V6H14"/>',
 close: '<path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/>',
 caret: '<path d="M5 7l4 4 4-4"/>',
 check: '<path d="M4 9.5l3.2 3.2L14 5.5"/>',
@@ -2343,6 +2673,9 @@ D.need = Array.isArray(D.need) ? D.need : [];
 D.made = Array.isArray(D.made) ? D.made : [];
 D.found = Array.isArray(D.found) ? D.found : [];
 D.changes = Array.isArray(D.changes) ? D.changes : [];
+D.trees = D.trees || {};
+let docTexts = null;
+const docs = () => (docTexts ||= JSON.parse($('#docs')?.textContent || '{}'));
 const folderName = (p) =>
 String(p || '')
 .split('/')
@@ -2373,6 +2706,7 @@ title: folder,
 state: i.state || 'unknown',
 note: i.note || '',
 after: Array.isArray(i.after) ? i.after : [],
+from: Array.isArray(i.from) ? i.from : [],
 agents: Array.isArray(i.agents) ? i.agents : [],
 parts: (Array.isArray(i.parts) ? i.parts : []).map((p) => ({
 t: p.title || p.t || '',
@@ -2407,7 +2741,10 @@ rangedGroups.push(range);
 }
 groups = rangedGroups;
 const itemById = new Map(items.map((i) => [i.id, i]));
-for (const i of items) i.next = items.filter((o) => o.after.includes(i.id)).map((o) => o.id);
+for (const i of items) {
+i.next = items.filter((o) => o.after.includes(i.id)).map((o) => o.id);
+i.to = items.filter((o) => o.from.includes(i.id)).map((o) => o.id);
+}
 const recordedState = (i) => (i.flag || i.state === 'unknown' ? 'trouble' : i.state);
 'use strict';
 function statesAt(step) {
@@ -2460,11 +2797,15 @@ const isLarge = items.length > 60;
 let isWhole = !isLarge;
 const filter = { q: '', g: '', s: '', ready: false, by: 'group' };
 let openView = 'board',
+viewType = 'board',
 replayStep = null,
 replayTimer = null,
 pendingLane = null,
 isZoomed = false,
 zoom = innerWidth < 860 ? 0.72 : 0.86;
+try {
+viewType = localStorage.getItem('board-view') === 'list' ? 'list' : 'board';
+} catch {}
 const matchesFilter = (i) =>
 (!filter.g || i.g.id === filter.g) &&
 (!filter.s || stateOf(i) === filter.s) &&
@@ -2482,7 +2823,7 @@ i.g.title +
 )
 .toLowerCase()
 .includes(filter.q.toLowerCase())) &&
-(!filter.ready || openView !== 'list' || stateOf(i) === 'ready');
+(!filter.ready || openView !== 'board' || viewType !== 'list' || stateOf(i) === 'ready');
 const shownItems = () => items.filter(matchesFilter);
 const itemsInGroup = () => items.filter((i) => !filter.g || i.g.id === filter.g);
 const scrollBehavior = () =>
@@ -2586,6 +2927,7 @@ stateOf(i) !== 'done' && !l.some((x) => x.on)
 )
 : null;
 };
+const itemText = (i) => i.note || i.label || i.title;
 function card(i) {
 const s = stateOf(i);
 const kids = i.parts || [],
@@ -2596,13 +2938,12 @@ return h(
 h(
 'span',
 { class: 'ctop' },
-h('span', { class: 'kicker' }, h('span', { class: 't' }, i.g.title)),
+h('span', { class: 'kicker' }, h('span', { class: 't' }, i.title)),
 s === 'trouble' || nextItem === i ? stateTag(i) : null,
 ),
-h('span', { class: 'title' }, i.title),
+h('span', { class: 'title' }, itemText(i)),
 h('span', { class: 'idline mono' }, h('span', { class: 'path' }, shortPath(i.path) + '/')),
-s === 'trouble' ? h('span', { class: 'blocker' }, unknownReason(i) || troubleReason(i)) : null,
-['running', 'review'].includes(s) && i.note ? h('span', { class: 'cnote' }, i.note) : null,
+s === 'trouble' && unknownReason(i) ? h('span', { class: 'blocker' }, unknownReason(i)) : null,
 kids.length
 ? h(
 'span',
@@ -2632,9 +2973,9 @@ h(
 'button',
 { class: 'line', onclick: () => showPanel(i) },
 stateIcon(stateOf(i)),
-h('span', { class: 'title' }, i.title),
+h('span', { class: 'title' }, h('span', { class: 'kicker' }, i.title), itemText(i)),
 h('span', { class: 'mono' }, side),
-h('span', { class: 'sub' }, sub),
+sub ? h('span', { class: 'sub' }, sub) : null,
 );
 const emptyLine = (t) => h('p', { class: 'none' }, t);
 const question = (q) =>
@@ -2649,6 +2990,13 @@ h('p', { class: 'adv' }, h('span', { class: 'flag' }, 'Advice'), h('span', {}, q
 );
 'use strict';
 function goLane(s) {
+if (openView === 'board' && viewType === 'list') {
+filter.by = 'state';
+shutGroups.delete(s);
+refresh();
+$('#f-' + s)?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
+return;
+}
 const e = $('#lane-' + s);
 if (e) e.scrollIntoView({ block: 'nearest', inline: 'start', behavior: scrollBehavior() });
 else {
@@ -2772,7 +3120,7 @@ if (s === 'done') m.sort((a, b) => (b.at < a.at ? -1 : 1));
 const cut = openLanes.has(s) ? m : m.slice(0, s === 'done' ? 4 : 6);
 return h(
 'section',
-{ class: 'lane ' + s, id: 'lane-' + s, 'aria-label': STATE_WORDS[s] },
+{ class: 'lane ' + s + (m.length ? '' : ' empty'), id: 'lane-' + s, 'aria-label': STATE_WORDS[s] },
 h('header', {}, h('h2', {}, STATE_WORDS[s]), h('span', { class: 'count' }, m.length)),
 h(
 'ul',
@@ -2816,6 +3164,523 @@ track.hidden = box.scrollWidth <= box.clientWidth;
 return [track, box];
 }
 'use strict';
+const shutGroups = new Set(
+isLarge
+? [
+...groups
+.filter((g) => g.items.every((i) => STATE_NOW.get(i.id) === 'done'))
+.map((g) => g.id),
+'done',
+]
+: [],
+);
+function listRows() {
+const l = shownItems();
+if (!l.length)
+return h(
+'p',
+{ class: 'none' },
+'No item matches. ',
+h('button', { class: 'btn', onclick: clearFilter }, 'Show all'),
+);
+const row = (i) =>
+h(
+'button',
+{ class: 'lrow ' + stateOf(i), onclick: () => showPanel(i) },
+stateIcon(stateOf(i)),
+h(
+'span',
+{ class: 'title' },
+h('span', { class: 'kicker' }, i.title),
+itemText(i),
+h('span', { class: 'mono' }, shortPath(i.path) + '/'),
+),
+h(
+'span',
+{ class: 'tags' },
+waitingWords(i) ? h('span', { class: 'waits' }, waitingWords(i)) : null,
+troubleReason(i)
+? h('span', { class: 'tag trouble' }, troubleReason(i))
+: filter.by === 'group'
+? h('span', { class: 'state ' + stateOf(i) }, STATE_WORDS[stateOf(i)])
+: h('span', { class: 'chip' }, i.g.title),
+stateOf(i) === 'done' && i.open
+? h('span', { class: 'opencount' }, openBoxWords(i.open))
+: null,
+agentNames(i) && stateOf(i) !== 'done'
+? h(
+'span',
+{ class: 'waits' },
+i.agents[0].model +
+(i.agents.length > 1 ? ' and ' + (i.agents.length - 1) + ' more' : ''),
+)
+: null,
+),
+h('span', { class: 'mono date' }, formatDate(i.at, false)),
+);
+const secs =
+filter.by === 'group'
+? groups.map((g) => [g.id, null, g.title, l.filter((i) => i.g === g), true])
+: LIST_ORDER.map((s) => [
+s,
+h('span', { class: s }, stateIcon(s)),
+STATE_WORDS[s],
+l.filter((i) => stateOf(i) === s),
+]);
+return h(
+'div',
+{},
+secs
+.filter((s) => s[3].length)
+.map(([k, m, t, x, g]) =>
+h(
+'section',
+{ class: 'lgroup' },
+h(
+'h2',
+{},
+h(
+'button',
+{
+id: 'f-' + k,
+'aria-expanded': String(!shutGroups.has(k)),
+onclick: () => {
+shutGroups.has(k) ? shutGroups.delete(k) : shutGroups.add(k);
+refresh();
+$('#f-' + CSS.escape(k)).focus();
+},
+},
+navIcon('caret'),
+m,
+h('span', { class: 'name' }, t),
+h(
+'span',
+{ class: 'mono' },
+g ? countState('done', x) + ' of ' + x.length + ' done' : x.length,
+),
+),
+),
+shutGroups.has(k) && !filter.q ? null : x.map(row),
+),
+),
+);
+}
+const switchButton = (id, name, icon, on, act) =>
+h(
+'button',
+{
+id,
+'aria-pressed': String(on),
+onclick: () => {
+act();
+refresh();
+$('#' + id).focus();
+},
+},
+navIcon(icon),
+name,
+);
+function listBox() {
+const by = (k, name, icon) =>
+switchButton('by-' + k, name, icon, filter.by === k, () => {
+filter.by = k;
+});
+const ready = switchButton('ready', 'Ready', 'check', filter.ready, () => {
+filter.ready = !filter.ready;
+});
+ready.className = 'toggle';
+return h(
+'section',
+{ class: 'listbox' },
+h(
+'header',
+{},
+h('h1', {}, 'Items', h('span', { class: 'mono' }, shownItems().length + ' of ' + items.length)),
+h('div', { class: 'seg' }, by('group', 'By group', 'group'), by('state', 'By state', 'list')),
+ready,
+),
+listRows(),
+);
+}
+'use strict';
+const mdDocKey = (href, ctx) => {
+if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('#')) return null;
+const dir = ctx.file.includes('/') ? ctx.file.slice(0, ctx.file.lastIndexOf('/')) : '';
+const out = [];
+for (const p of (ctx.i.path + '/' + dir + '/' + href.split('#')[0]).split('/')) {
+if (!p || p === '.') continue;
+if (p === '..') out.pop();
+else out.push(p);
+}
+const key = out.join('/');
+return key.startsWith(ctx.i.path + '/') && docs()[key] ? key : null;
+};
+const mdLink = (label, href, ctx) => {
+const text = mdInlines(label, ctx);
+if (/^https?:/i.test(href)) {
+return h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, ...text);
+}
+const key = mdDocKey(href, ctx);
+if (key) {
+return h(
+'button',
+{ class: 'doclink', onclick: () => showReader(ctx.i, key.slice(ctx.i.path.length + 1), ctx.back) },
+...text,
+);
+}
+return h('span', {}, ...text);
+};
+const mdInlines = (text, ctx) => {
+const re = /(`+)([^`]+?)\1|\*\*([^*]+)\*\*|(?<![\w])__([^_]+)__(?![\w])|\*([^*\n]+)\*|(?<![\w])_([^_\n]+)_(?![\w])|\[([^\]]+)\]\(([^)\s]+)\)/g;
+const out = [];
+let at = 0;
+let m;
+while ((m = re.exec(text))) {
+if (m.index > at) out.push(text.slice(at, m.index));
+at = m.index + m[0].length;
+if (m[2] !== undefined) out.push(h('code', {}, m[2]));
+else if (m[3] !== undefined || m[4] !== undefined) out.push(h('strong', {}, ...mdInlines(m[3] || m[4], ctx)));
+else if (m[5] !== undefined || m[6] !== undefined) out.push(h('em', {}, ...mdInlines(m[5] || m[6], ctx)));
+else out.push(mdLink(m[7], m[8], ctx));
+}
+if (at < text.length) out.push(text.slice(at));
+return out;
+};
+const mdCells = (line) => {
+const cells = line.split('|').map((c) => c.trim());
+if (cells[0] === '') cells.shift();
+if (cells.length && cells[cells.length - 1] === '') cells.pop();
+return cells;
+};
+const mdSep = (line) => /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(line);
+const mdBlockStart = (lines, k) => {
+const line = lines[k];
+return (
+/^(#{1,6})\s/.test(line) ||
+/^\s*([-*_])(\s*\1){2,}\s*$/.test(line) ||
+/^>/.test(line) ||
+/^\s*(`{3,}|~{3,})/.test(line) ||
+/^(\s*)([-+*]|\d+[.)])\s+/.test(line) ||
+(line.includes('|') && k + 1 < lines.length && mdSep(lines[k + 1]))
+);
+};
+const mdList = (lines, start, ctx) => {
+const items = [];
+let k = start;
+while (k < lines.length) {
+const m = /^(\s*)([-+*]|\d+[.)])\s+(.*)$/.exec(lines[k]);
+if (m) {
+items.push({ indent: m[1].length, ordered: /\d/.test(m[2]), text: m[3] });
+k++;
+continue;
+}
+if (items.length && /^\s+\S/.test(lines[k])) {
+items[items.length - 1].text += ' ' + lines[k].trim();
+k++;
+continue;
+}
+break;
+}
+const root = [];
+const stack = [{ indent: items[0].indent, items: root, last: null }];
+for (const it of items) {
+while (stack.length > 1 && it.indent <= stack[stack.length - 1].indent) stack.pop();
+let top = stack[stack.length - 1];
+if (it.indent > top.indent && top.last) {
+top = { indent: it.indent, items: top.last.kids, last: null };
+stack.push(top);
+}
+const node = { text: it.text, ordered: it.ordered, kids: [] };
+top.items.push(node);
+top.last = node;
+}
+return [mdListNode(root, ctx), k];
+};
+const mdListNode = (items, ctx) =>
+h(
+items[0].ordered ? 'ol' : 'ul',
+{},
+...items.map((it) => {
+const task = /^\[([ xX])\]\s+(.*)$/.exec(it.text);
+return h(
+'li',
+{ class: task ? 'task' : null },
+task
+? h('span', { class: 'taskmark' }, task[1].toLowerCase() === 'x' ? navIcon('check') : null)
+: null,
+...mdInlines(task ? task[2] : it.text, ctx),
+it.kids.length ? mdListNode(it.kids, ctx) : null,
+);
+}),
+);
+const mdBlocks = (lines, ctx) => {
+const out = [];
+let k = 0;
+while (k < lines.length) {
+const line = lines[k];
+if (!line.trim()) {
+k++;
+continue;
+}
+const mark = /^\s*(`{3,}|~{3,})/.exec(line);
+if (mark) {
+const code = [];
+k++;
+while (k < lines.length) {
+const m = /^\s*(`{3,}|~{3,})/.exec(lines[k]);
+if (m && m[1][0] === mark[1][0] && m[1].length >= mark[1].length) {
+k++;
+break;
+}
+code.push(lines[k]);
+k++;
+}
+out.push(h('pre', {}, h('code', {}, code.join('\n'))));
+continue;
+}
+const head = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+if (head) {
+out.push(h('h' + Math.min(head[1].length + 2, 6), {}, ...mdInlines(head[2], ctx)));
+k++;
+continue;
+}
+if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
+out.push(h('hr'));
+k++;
+continue;
+}
+if (/^>/.test(line)) {
+const inner = [];
+while (k < lines.length && /^>/.test(lines[k])) {
+inner.push(lines[k].replace(/^>\s?/, ''));
+k++;
+}
+out.push(h('blockquote', {}, ...mdBlocks(inner, ctx)));
+continue;
+}
+if (line.includes('|') && k + 1 < lines.length && mdSep(lines[k + 1])) {
+const head2 = mdCells(line);
+const rows = [];
+k += 2;
+while (k < lines.length && lines[k].trim() && lines[k].includes('|')) {
+rows.push(mdCells(lines[k]));
+k++;
+}
+out.push(
+h(
+'div',
+{ class: 'dtable' },
+h(
+'table',
+{},
+h('thead', {}, h('tr', {}, ...head2.map((c) => h('th', {}, ...mdInlines(c, ctx))))),
+h('tbody', {}, ...rows.map((r) => h('tr', {}, ...r.map((c) => h('td', {}, ...mdInlines(c, ctx)))))),
+),
+),
+);
+continue;
+}
+if (/^(\s*)([-+*]|\d+[.)])\s+/.test(line)) {
+const [node, next] = mdList(lines, k, ctx);
+out.push(node);
+k = next;
+continue;
+}
+const para = [line];
+k++;
+while (k < lines.length && lines[k].trim() && !mdBlockStart(lines, k)) {
+para.push(lines[k]);
+k++;
+}
+out.push(h('p', {}, ...mdInlines(para.join(' '), ctx)));
+}
+return out;
+};
+const mdClean = (lines) => {
+const out = [];
+let fence = null;
+let comment = false;
+for (const raw of lines) {
+let line = raw;
+if (fence) {
+out.push(line);
+const m = /^\s*(`{3,}|~{3,})/.exec(line);
+if (m && m[1][0] === fence[0] && m[1].length >= fence.length) fence = null;
+continue;
+}
+if (comment) {
+const stop = line.indexOf('-->');
+if (stop < 0) continue;
+line = line.slice(stop + 3);
+comment = false;
+}
+let cut;
+while ((cut = line.indexOf('<!--')) >= 0) {
+const stop = line.indexOf('-->', cut + 4);
+if (stop < 0) {
+line = line.slice(0, cut);
+comment = true;
+break;
+}
+line = line.slice(0, cut) + line.slice(stop + 3);
+}
+out.push(line);
+const m = /^\s*(`{3,}|~{3,})/.exec(line);
+if (m) fence = m[1];
+}
+return out;
+};
+function markdown(text, ctx) {
+const lines = String(text)
+.replace(/\r\n?/g, '\n')
+.split('\n');
+const out = [];
+let k = 0;
+if (lines[0] && lines[0].trim() === '---') {
+const end = lines.findIndex((l, x) => x > 0 && l.trim() === '---');
+if (end > 0) {
+out.push(
+h('details', { class: 'fm' }, h('summary', {}, 'Front matter'), h('pre', {}, lines.slice(1, end).join('\n'))),
+);
+k = end + 1;
+}
+}
+return h('div', { class: 'doc' }, ...out, ...mdBlocks(mdClean(lines.slice(k)), ctx));
+}
+'use strict';
+const MAIN_DOCS = [
+'spec.md',
+'plan.md',
+'tasks.md',
+'goal.md',
+'loop.md',
+'decision-record.md',
+'implementation-summary.md',
+'acceptance-criteria.md',
+];
+const folderOpen = new Map();
+const treeNode = (paths) => {
+const root = { files: [], dirs: new Map() };
+for (const p of new Set(paths)) {
+const parts = String(p).split('/').filter(Boolean);
+let node = root;
+for (let k = 0; k < parts.length - 1; k++) {
+if (!node.dirs.has(parts[k])) node.dirs.set(parts[k], { files: [], dirs: new Map() });
+node = node.dirs.get(parts[k]);
+}
+node.files.push(parts[parts.length - 1]);
+}
+return root;
+};
+const treeSort = (node) => {
+const rank = (f) => {
+const k = MAIN_DOCS.indexOf(f);
+return k < 0 ? MAIN_DOCS.length : k;
+};
+node.files.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+for (const d of node.dirs.values()) treeSort(d);
+};
+const treeCount = (node) => node.files.length + [...node.dirs.values()].reduce((n, d) => n + treeCount(d), 0);
+const fileRow = (rel, texts, itemKey, open) => {
+const name = rel.slice(rel.lastIndexOf('/') + 1);
+const kids = [navIcon('file'), h('span', { class: 'fname' }, name)];
+return h(
+'li',
+{},
+texts[itemKey + rel]
+? h('button', { class: 'frow', 'data-file': rel, onclick: () => open(rel) }, ...kids)
+: h('span', { class: 'frow plain' }, ...kids),
+);
+};
+const folderRow = (name, node, rel, itemKey, texts, shut, open) => {
+const key = itemKey + rel;
+const isOpen = folderOpen.has(key) ? folderOpen.get(key) : !shut;
+const sub = h(
+'ul',
+{ class: 'ftree', hidden: !isOpen },
+...node.files.map((f) => fileRow(rel + '/' + f, texts, itemKey, open)),
+...[...node.dirs.entries()]
+.sort((a, b) => a[0].localeCompare(b[0]))
+.map(([n, d]) => folderRow(n, d, rel + '/' + n, itemKey, texts, shut, open)),
+);
+const btn = h(
+'button',
+{
+class: 'frow',
+'aria-expanded': String(isOpen),
+onclick: () => {
+const next = btn.getAttribute('aria-expanded') !== 'true';
+folderOpen.set(key, next);
+btn.setAttribute('aria-expanded', String(next));
+sub.hidden = !next;
+},
+},
+navIcon('caret'),
+h('span', { class: 'fname' }, name),
+h('span', { class: 'fcount mono' }, String(treeCount(node))),
+);
+return h('li', {}, btn, sub);
+};
+function fileTree(i, open) {
+const entry = D.trees[i.path];
+const paths = entry ? entry.files : i.files;
+const more = entry ? entry.more || 0 : 0;
+if (!paths || !paths.length) return null;
+const root = treeNode(paths);
+treeSort(root);
+const texts = docs();
+const itemKey = i.path + '/';
+const shut = new Set(paths).size + more > 12;
+const kids = [
+h(
+'ul',
+{ class: 'ftree' },
+...root.files.map((f) => fileRow(f, texts, itemKey, open)),
+...[...root.dirs.entries()]
+.sort((a, b) => a[0].localeCompare(b[0]))
+.map(([n, d]) => folderRow(n, d, n, itemKey, texts, shut, open)),
+),
+];
+if (more > 0) kids.push(h('p', { class: 'fmore' }, 'and ' + more + (more === 1 ? ' more file' : ' more files')));
+if (!Object.keys(texts).length) {
+kids.push(h('p', { class: 'fnote' }, 'The local board.html in the spec folder opens the documents.'));
+}
+return h('div', { class: 'ftreebox' }, ...kids);
+}
+function showReader(i, file, back) {
+const d = $('dialog');
+const text = docs()[i.path + '/' + file] || '';
+const head = h(
+'div',
+{ class: 'phead', tabindex: '-1' },
+h('div', {}, h('p', { class: 'kicker' }, i.title), h('h2', { id: 'pt', class: 'path' }, file)),
+h(
+'div',
+{ class: 'pact' },
+h('button', { class: 'btn', onclick: () => showPanel(i, back) }, 'Back'),
+h('button', { class: 'btn sq', 'aria-label': 'Close', onclick: () => d.close() }, navIcon('close')),
+),
+);
+d.classList.add('reading');
+d.replaceChildren(
+head,
+h(
+'div',
+{ class: 'pbody' },
+h(
+'article',
+{},
+file.toLowerCase().endsWith('.md')
+? markdown(text, { i, file, back })
+: h('pre', { class: 'docpre' }, text),
+),
+),
+);
+if (!d.open) d.showModal();
+d.scrollTop = 0;
+head.focus();
+}
+'use strict';
 const copyButton = (t) =>
 h(
 'button',
@@ -2833,19 +3698,27 @@ b.textContent = 'Select the path';
 },
 'Copy path',
 );
-function showPanel(i) {
+function showPanel(i, back) {
 const d = $('dialog');
-const go = (id) =>
-h(
+d.classList.remove('reading');
+const go = (id) => {
+const o = itemById.get(id);
+if (!o) return null;
+const s = STATE_NOW.get(id);
+return h(
 'button',
-{ class: 'link ' + STATE_NOW.get(id), onclick: () => showPanel(itemById.get(id)) },
-stateIcon(STATE_NOW.get(id)),
-h('span', { class: 't' }, itemById.get(id).title),
-h('span', { class: 'mono' }, STATE_WORDS[STATE_NOW.get(id)]),
+{ class: 'link ' + s, onclick: () => showPanel(o) },
+stateIcon(s),
+h('span', { class: 'ltext' }, h('span', { class: 'kicker' }, o.title), h('span', {}, itemText(o))),
+h('span', { class: 'mono' }, STATE_WORDS[s]),
 );
+};
 const ev = D.events.filter((e) => e.id === i.id);
 const part = (t, ...k) => h('section', {}, h('h3', {}, t), k);
 const fact = (t, v) => (v ? h('div', {}, h('dt', {}, t), h('dd', {}, v)) : null);
+const before = [...new Set([...i.after, ...i.from])].filter((id) => itemById.has(id));
+const after = [...new Set([...i.next, ...i.to])].filter((id) => itemById.has(id));
+const why = [troubleReason(i), unknownReason(i)].filter((x) => x && x !== itemText(i)).join('. ');
 d.replaceChildren(
 h(
 'div',
@@ -2853,9 +3726,8 @@ h(
 h(
 'div',
 {},
-h('p', { class: 'kicker' }, i.g.title),
-h('h2', { id: 'pt' }, i.title),
-h('p', { class: 'label2' }, i.label),
+h('p', { class: 'kicker' }, i.title),
+h('h2', { id: 'pt' }, itemText(i)),
 ),
 h(
 'button',
@@ -2866,25 +3738,12 @@ navIcon('close'),
 h(
 'div',
 { class: 'pbody' },
-part(
-'Spec folder',
-h(
-'div',
-{ class: 'where' },
-h('code', { class: 'mono path' }, i.path + '/'),
-copyButton(i.path),
-),
-i.files?.length
-? h(
-'ul',
-{ class: 'files' },
-i.files.map((x) => h('li', { class: 'chip' }, x)),
-)
-: null,
-),
+why ? h('p', { class: 'why' }, why) : null,
+i.note ? null : h('p', { class: 'note' }, 'No note yet.'),
 h(
 'dl',
 { class: 'facts' },
+fact('Group', i.g.title && i.g.title !== i.title ? i.g.title : ''),
 fact(
 'State',
 h('span', { class: 'stname' }, stateIcon(stateOf(i)), STATE_WORDS[stateOf(i)]),
@@ -2893,17 +3752,19 @@ fact('Proof', i.proof),
 fact('Last change', i.at && formatDate(i.at)),
 ),
 i.open ? h('p', { class: 'opencount' }, openBoxWords(i.open)) : null,
-agentList(i, part),
-troubleReason(i) && h('p', { class: 'why' }, troubleReason(i)),
+part(
+'Spec folder',
 h(
-'p',
-{ class: 'note' },
-stateOf(i) === 'trouble' ? unknownReason(i) || troubleReason(i) : i.note || 'No note yet.',
+'div',
+{ class: 'where' },
+h('code', { class: 'mono path' }, i.path + '/'),
+copyButton(i.path),
 ),
-i.after.length
-? part('Comes before this', h('div', { class: 'links' }, i.after.map(go)))
-: null,
-i.next.length ? part('Comes after this', h('div', { class: 'links' }, i.next.map(go))) : null,
+fileTree(i, (file) => showReader(i, file, { scroll: d.scrollTop, file })),
+),
+agentList(i, part),
+before.length ? part('Comes before this', h('div', { class: 'links' }, before.map(go))) : null,
+after.length ? part('Comes after this', h('div', { class: 'links' }, after.map(go))) : null,
 i.parts?.length
 ? part(
 'Parts, ' +
@@ -2948,7 +3809,11 @@ null,
 ),
 );
 if (!d.open) d.showModal();
-d.scrollTop = 0;
+d.scrollTop = back ? back.scroll : 0;
+if (back && back.file) {
+const b = [...d.querySelectorAll('[data-file]')].find((x) => x.dataset.file === back.file);
+if (b) b.focus();
+}
 }
 'use strict';
 function groupChart() {
@@ -3097,9 +3962,7 @@ working = panel(
 D.now,
 '',
 live.length
-? live.map((i) =>
-itemLine(i, (agentNames(i) ? agentNames(i) + '. ' : '') + i.note, formatDate(i.at)),
-)
+? live.map((i) => itemLine(i, agentNames(i), formatDate(i.at)))
 : emptyLine('Nothing is running.'),
 );
 return [
@@ -3134,232 +3997,279 @@ last.length
 ...(D.changes.length
 ? [
 partHead('Before and after', 'How it worked, what changed and how it works now'),
-...D.changes.map(changeBox),
+h('div', { class: 'topics' }, D.changes.map(changeBox)),
 ]
 : []),
 ];
 },
 };
 'use strict';
-VIEWS.board = {
-name: 'Board',
-draw() {
-return [
-...lead(),
+function setViewType(type) {
+viewType = type;
+try {
+localStorage.setItem('board-view', type);
+} catch {}
+}
+const viewTypeSwitch = () =>
+h(
+'div',
+{ class: 'viewtype' },
+h(
+'div',
+{ class: 'seg', role: 'group', 'aria-label': 'View type' },
+[
+['board', 'Board'],
+['list', 'List'],
+].map(([k, name]) =>
+switchButton('as-' + k, name, k, viewType === k, () => setViewType(k)),
+),
+),
 h(
 'p',
 { class: 'hint' },
-'Open a card to see what it waits for, what waits for it and its history.',
-),
-...lanes(),
-];
-},
-};
-'use strict';
-const shutGroups = new Set(
-isLarge
-? [
-...groups
-.filter((g) => g.items.every((i) => STATE_NOW.get(i.id) === 'done'))
-.map((g) => g.id),
-'done',
-]
-: [],
-);
-function listRows() {
-const l = shownItems();
-if (!l.length)
-return h(
-'p',
-{ class: 'none' },
-'No item matches. ',
-h('button', { class: 'btn', onclick: clearFilter }, 'Show all'),
-);
-const row = (i) =>
-h(
-'button',
-{ class: 'lrow ' + stateOf(i), onclick: () => showPanel(i) },
-stateIcon(stateOf(i)),
-h('span', { class: 'title' }, i.title, h('span', { class: 'mono' }, shortPath(i.path) + '/')),
-h(
-'span',
-{ class: 'tags' },
-waitingWords(i) ? h('span', { class: 'waits' }, waitingWords(i)) : null,
-troubleReason(i)
-? h('span', { class: 'tag trouble' }, troubleReason(i))
-: filter.by === 'group'
-? h('span', { class: 'state ' + stateOf(i) }, STATE_WORDS[stateOf(i)])
-: h('span', { class: 'chip' }, i.g.title),
-stateOf(i) === 'done' && i.open
-? h('span', { class: 'opencount' }, openBoxWords(i.open))
-: null,
-agentNames(i) && stateOf(i) !== 'done'
-? h(
-'span',
-{ class: 'waits' },
-i.agents[0].model +
-(i.agents.length > 1 ? ' and ' + (i.agents.length - 1) + ' more' : ''),
-)
-: null,
-),
-h('span', { class: 'mono date' }, formatDate(i.at, false)),
-);
-const secs =
-filter.by === 'group'
-? groups.map((g) => [g.id, null, g.title, l.filter((i) => i.g === g), true])
-: LIST_ORDER.map((s) => [
-s,
-h('span', { class: s }, stateIcon(s)),
-STATE_WORDS[s],
-l.filter((i) => stateOf(i) === s),
-]);
-return h(
-'div',
-{},
-secs
-.filter((s) => s[3].length)
-.map(([k, m, t, x, g]) =>
-h(
-'section',
-{ class: 'lgroup' },
-h(
-'h2',
-{},
-h(
-'button',
-{
-id: 'f-' + k,
-'aria-expanded': String(!shutGroups.has(k)),
-onclick: () => {
-shutGroups.has(k) ? shutGroups.delete(k) : shutGroups.add(k);
-refresh();
-$('#f-' + CSS.escape(k)).focus();
-},
-},
-navIcon('caret'),
-m,
-h('span', { class: 'name' }, t),
-h(
-'span',
-{ class: 'mono' },
-g ? countState('done', x) + ' of ' + x.length + ' done' : x.length,
-),
-),
-),
-shutGroups.has(k) && !filter.q ? null : x.map(row),
-),
+'Open an item to see its files, what it waits for and its history.',
 ),
 );
-}
-VIEWS.list = {
-name: 'List',
+VIEWS.board = {
+name: 'Board',
 draw() {
-const seg = (k, t, icon) =>
-h(
-'button',
-{
-id: 'by-' + k,
-'aria-pressed': String(filter.by === k),
-onclick: () => {
-filter.by = k;
-refresh();
-$('#by-' + k).focus();
-},
-},
-navIcon(icon),
-t,
-);
-return [
-figures(),
-h(
-'section',
-{ class: 'listbox' },
-h(
-'header',
-{},
-h(
-'h1',
-{},
-'Items',
-h('span', { class: 'mono' }, shownItems().length + ' of ' + items.length),
-),
-h(
-'div',
-{ class: 'seg' },
-seg('group', 'By group', 'group'),
-seg('state', 'By state', 'list'),
-),
-h(
-'button',
-{
-id: 'ready',
-class: 'toggle',
-'aria-pressed': String(filter.ready),
-onclick: () => {
-filter.ready = !filter.ready;
-refresh();
-$('#ready').focus();
-},
-},
-navIcon('check'),
-'Ready',
-),
-),
-listRows(),
-),
-];
+return [...lead(), viewTypeSwitch(), ...(viewType === 'list' ? [listBox()] : lanes())];
 },
 };
 'use strict';
+const MIN_ZOOM = 0.9;
+const roundPath = (pts) => {
+const p = pts.filter((q, i) => i === 0 || q[0] !== pts[i - 1][0] || q[1] !== pts[i - 1][1]);
+let d = `M${p[0][0]} ${p[0][1]}`;
+for (let i = 1; i < p.length - 1; i++) {
+const [x0, y0] = p[i - 1],
+[x1, y1] = p[i],
+[x2, y2] = p[i + 1],
+l1 = Math.hypot(x1 - x0, y1 - y0) || 1,
+l2 = Math.hypot(x2 - x1, y2 - y1) || 1,
+r1 = Math.min(10, l1 / 2),
+r2 = Math.min(10, l2 / 2);
+d += `L${x1 + ((x0 - x1) / l1) * r1} ${y1 + ((y0 - y1) / l1) * r1}Q${x1} ${y1} ${x1 + ((x2 - x1) / l2) * r2} ${y1 + ((y2 - y1) / l2) * r2}`;
+}
+const z = p[p.length - 1];
+return d + `L${z[0]} ${z[1]}`;
+};
 function layout(l) {
 const ids = new Set(l.map((i) => i.id)),
 depth = new Map();
 const dep = (id) => {
 if (depth.has(id)) return depth.get(id);
 depth.set(id, 0);
-const p = itemById.get(id).after.filter((a) => ids.has(a));
+const i = itemById.get(id),
+p = i.after.concat(i.from).filter((a) => ids.has(a));
 const d = p.length ? Math.max(...p.map(dep)) + 1 : 0;
 depth.set(id, d);
 return d;
 };
 l.forEach((i) => dep(i.id));
-const linked = l.filter((i) => i.after.some((x) => ids.has(x)) || i.next.some((x) => ids.has(x))),
+const linked = l.filter((i) => i.after.concat(i.from, i.next, i.to).some((x) => ids.has(x))),
 loose = l.filter((i) => !linked.includes(i));
-const cols = [];
-linked.forEach((i) => (cols[depth.get(i.id)] ||= []).push(i));
-const full = cols.filter(Boolean);
-const pos = new Map();
+const near = new Map(l.map((i) => [i.id, []]));
+for (const i of l)
+for (const a of i.after.concat(i.from))
+if (ids.has(a)) {
+near.get(i.id).push(a);
+near.get(a).push(i.id);
+}
+const seen = new Set(),
+parts = [];
+for (const i of linked) {
+if (seen.has(i.id)) continue;
+const part = [],
+queue = [i.id];
+seen.add(i.id);
+while (queue.length) {
+const id = queue.pop();
+part.push(itemById.get(id));
+for (const n of near.get(id))
+if (!seen.has(n)) {
+seen.add(n);
+queue.push(n);
+}
+}
+parts.push(part);
+}
+const margins = innerWidth <= 860 ? 32 : 48,
+availW = (innerWidth - margins) / MIN_ZOOM,
+perRow = Math.max(innerWidth <= 860 ? 1 : 3, Math.floor((availW - 128) / 280));
 const W = 216,
-H = 104,
+H = 124,
 GX = 64,
-GY = 22;
-const tall = Math.max(0, ...full.map((c) => c.length));
-full.forEach((c, x) => {
-const want = (i) => {
-const p = i.after.filter((a) => pos.has(a)).map((a) => pos.get(a).y);
+GY = 22,
+ML = 64,
+MR = 64,
+GAP = 40;
+const placePart = (part) => {
+const cols = [];
+part.forEach((i) => (cols[depth.get(i.id)] ||= []).push(i));
+const full = cols.filter(Boolean),
+C = full.length,
+colOf = new Map();
+full.forEach((col, c) => col.forEach((i) => colOf.set(i.id, c)));
+const per = part.length / C <= 2 ? Math.min(perRow, C) : C,
+R = Math.ceil(C / per),
+rowOf = (c) => (c / per) | 0,
+inRow = (c) => c % per,
+tall = [];
+full.forEach((col, c) => {
+const r = rowOf(c);
+tall[r] = Math.max(tall[r] || 0, col.length);
+});
+const wires = [];
+for (const i of part)
+for (const [kind, list] of [
+['after', i.after],
+['from', i.from],
+])
+for (const a of list) if (ids.has(a)) wires.push({ a, b: i.id, kind });
+const xCount = new Map(),
+aCount = new Map(),
+gCount = new Map(),
+bump = (m, k) => {
+const n = m.get(k) || 0;
+m.set(k, n + 1);
+return n;
+};
+for (const w of wires) {
+const cs = colOf.get(w.a),
+ct = colOf.get(w.b),
+rs = rowOf(cs),
+rt = rowOf(ct),
+js = inRow(cs),
+jt = inRow(ct);
+w.plain = rs === rt && jt === js + 1;
+w.js = js;
+w.jt = jt;
+if (!w.plain) {
+w.x = bump(xCount, js);
+w.m = bump(aCount, jt - 1);
+w.gap = rs === rt ? rs : rt - 1;
+w.g = bump(gCount, w.gap);
+}
+}
+const bandH = [],
+gapH = [],
+bandTop = [];
+for (let r = 0; r < R; r++) bandH[r] = tall[r] * (H + GY) - GY;
+for (let g = 0; g < R; g++) gapH[g] = Math.max(24, 16 + Math.min(gCount.get(g) || 0, 6) * 11);
+let y = 0;
+for (let r = 0; r < R; r++) {
+bandTop[r] = y;
+y += bandH[r];
+if (r < R - 1 || gCount.get(r)) y += gapH[r];
+}
+const ph = y,
+maxJ = Math.min(per, C) - 1,
+pw = ML + maxJ * (W + GX) + W + MR,
+colX = (j) => ML + j * (W + GX),
+colRight = (j) => colX(j) + W;
+const rel = new Map();
+full.forEach((col, c) => {
+const r = rowOf(c),
+off = ((tall[r] - col.length) * (H + GY)) / 2,
+want = (i) => {
+const p = i.after.concat(i.from).filter((a) => rel.has(a)).map((a) => rel.get(a).y);
 return p.length ? p.reduce((a, b) => a + b) / p.length : 1e3 + items.indexOf(i);
 };
-c.sort((a, b) => want(a) - want(b) || items.indexOf(a) - items.indexOf(b));
-const off = ((tall - c.length) * (H + GY)) / 2;
-c.forEach((i, y) => pos.set(i.id, { x: 64 + x * (W + GX), y: 40 + off + y * (H + GY) }));
-});
-const base = 80 + tall * (H + GY),
-per = Math.max(full.length, Math.ceil(Math.sqrt(loose.length * 1.6)), 1);
-loose.forEach((i, k) =>
-pos.set(i.id, { x: 64 + (k % per) * (W + GX), y: base + ((k / per) | 0) * (H + GY) }),
+col.sort((a, b) => want(a) - want(b) || items.indexOf(a) - items.indexOf(b));
+col.forEach((i, n) =>
+rel.set(i.id, { x: colX(inRow(c)), y: bandTop[r] + off + n * (H + GY) }),
 );
-return {
-pos,
-W,
-H,
-note: loose.length && full.length ? base - 28 : 0,
-w: 128 + per * (W + GX) - GX,
-h: (loose.length ? base + Math.ceil(loose.length / per) * (H + GY) : base - GY) + 30,
+});
+for (const w of wires) {
+const s = rel.get(w.a),
+t = rel.get(w.b),
+sy = s.y + H / 2,
+ty = t.y + H / 2;
+if (w.plain) {
+const m = t.x - 32;
+w.pts = [
+[s.x + W, sy],
+[m, sy],
+[m, ty],
+[t.x - 8, ty],
+];
+w.mid = [m, (sy + ty) / 2];
+} else {
+const xExit = colRight(w.js) + 6 + Math.min(w.x, 4) * 11,
+xApp = colX(w.jt) - 14 - Math.min(w.m, 4) * 11,
+yT = bandTop[w.gap] + bandH[w.gap] + 8 + Math.min(w.g, 5) * 11;
+w.pts = [
+[s.x + W, sy],
+[xExit, sy],
+[xExit, yT],
+[xApp, yT],
+[xApp, ty],
+[t.x - 8, ty],
+];
+w.mid = [(xExit + xApp) / 2, yT];
+}
+}
+return { rel, wires, pw, ph, cols: maxJ + 1 };
 };
+const placed = [];
+let px = ML,
+py = 40,
+rowW = 0,
+rowH = 0;
+for (const part of parts) {
+const lay = placePart(part);
+if (rowW && rowW + GAP + lay.pw > availW) {
+px = ML;
+py += rowH + GAP;
+rowW = 0;
+rowH = 0;
+}
+placed.push({ lay, px, py });
+px += lay.pw + GAP;
+rowW += (rowW ? GAP : 0) + lay.pw;
+rowH = Math.max(rowH, lay.ph);
+}
+const pos = new Map(),
+wires = [];
+for (const p of placed) {
+for (const [id, r] of p.lay.rel) pos.set(id, { x: p.px + r.x, y: p.py + r.y });
+for (const w of p.lay.wires)
+wires.push({
+a: w.a,
+b: w.b,
+kind: w.kind,
+pts: w.pts.map(([x, y]) => [p.px + x, p.py + y]),
+mid: [p.px + w.mid[0], p.py + w.mid[1]],
+});
+}
+const bottom = py + rowH,
+widest = Math.max(1, ...placed.map((p) => p.lay.cols)),
+loosePer = Math.max(widest, Math.ceil(Math.sqrt(loose.length * 1.6)), 1),
+hasNote = loose.length && parts.length,
+looseTop = (parts.length ? bottom + GAP : 40) + (hasNote ? 28 : 0),
+note = hasNote ? looseTop - 24 : 0;
+loose.forEach((i, k) =>
+pos.set(i.id, {
+x: ML + (k % loosePer) * (W + GX),
+y: looseTop + ((k / loosePer) | 0) * (H + GY),
+}),
+);
+let w = 0,
+h = 0;
+for (const p of placed) {
+w = Math.max(w, p.px + p.lay.pw);
+h = Math.max(h, p.py + p.lay.ph);
+}
+if (loose.length) {
+w = Math.max(w, ML + (loosePer - 1) * (W + GX) + W + MR);
+h = Math.max(h, looseTop + Math.ceil(loose.length / loosePer) * (H + GY) - GY);
+}
+return { pos, wires, W, H, note, w, h: h + 30 };
 }
 const openItems = () => {
 const o = itemsInGroup().filter((i) => stateOf(i) !== 'done'),
-need = new Set(o.flatMap((i) => i.after));
+need = new Set(o.flatMap((i) => i.after.concat(i.from)));
 return items.filter((i) => o.includes(i) || need.has(i.id));
 };
 function graph() {
@@ -3379,45 +4289,47 @@ stage = h(
 h('div', {}, plane),
 );
 const lines = sv('svg', { width: L.w, height: L.h, 'aria-hidden': 'true' }),
-marks = sv('svg', { width: L.w, height: L.h, 'aria-hidden': 'true', class: 'marks' });
+marks = sv('svg', { width: L.w, height: L.h, 'aria-hidden': 'true', class: 'marks' }),
+key = h('p', { class: 'key' });
 plane.append(lines);
 const edges = [];
-for (const i of l)
-for (const a of i.after)
-if (L.pos.has(a)) {
-const p = L.pos.get(a),
-q = L.pos.get(i.id);
-const x1 = p.x + L.W,
-y1 = p.y + L.H / 2,
-x2 = q.x,
-y2 = q.y + L.H / 2,
-m = x2 - 32,
-r = Math.min(10, Math.abs(y2 - y1) / 2),
-s = Math.sign(y2 - y1);
-const d = s
-? `M${x1} ${y1}H${m - r}Q${m} ${y1} ${m} ${y1 + s * r}V${y2 - s * r}Q${m} ${y2} ${m + r} ${y2}H${x2 - 8}`
-: `M${x1} ${y1}H${x2 - 8}`;
-const e = sv('g'),
+for (const w of L.wires) {
+const q = L.pos.get(w.b),
+d = roundPath(w.pts),
+e = sv('g'),
 line = sv('path', { d, class: 'wire' }),
 flow = sv('path', { d, class: 'dash' }),
 head = sv('path', {
-d: `M${x2 - 11} ${y2 - 6}L${x2} ${y2}L${x2 - 11} ${y2 + 6}Z`,
+d: `M${q.x - 11} ${q.y + L.H / 2 - 6}L${q.x} ${q.y + L.H / 2}L${q.x - 11} ${q.y + L.H / 2 + 6}Z`,
 class: 'tip',
 });
 e.append(line, flow, head);
+e.setAttribute('class', 'edge ' + w.kind);
 lines.append(e);
-edges.push({ e, a, b: i.id, at: [m, s ? (y1 + y2) / 2 : y1] });
+edges.push({ e, a: w.a, b: w.b, kind: w.kind, at: w.mid });
 }
 const nodes = new Map();
+const isTouch = matchMedia('(pointer: coarse)').matches;
+let picked = null;
+const press = (e, i) => {
+if (!isTouch || !e.detail || picked === i.id) return showPanel(i);
+picked = i.id;
+focus(i.id);
+say.textContent = i.title + '. Tap again to open it.';
+};
+const leave = () => {
+picked = null;
+focus();
+};
 for (const i of l) {
 const p = L.pos.get(i.id);
 const n = h('button', {
 style: `left:${p.x}px;top:${p.y}px`,
-onclick: () => showPanel(i),
+onclick: (e) => press(e, i),
 onmouseenter: () => focus(i.id),
-onmouseleave: () => focus(),
+onmouseleave: leave,
 onfocus: () => focus(i.id),
-onblur: () => focus(),
+onblur: leave,
 });
 nodes.set(i.id, n);
 plane.append(n);
@@ -3429,9 +4341,9 @@ let rel = new Set();
 function focus(id) {
 rel = new Set();
 if (id) {
+const i = itemById.get(id);
 rel.add(id);
-itemById.get(id).after.forEach((a) => rel.add(a));
-itemById.get(id).next.forEach((a) => rel.add(a));
+i.after.concat(i.from, i.next, i.to).forEach((a) => rel.add(a));
 }
 plane.classList.toggle('dim', !!id);
 nodes.forEach((n, k) => n.classList.toggle('rel', rel.has(k)));
@@ -3489,39 +4401,52 @@ n.replaceChildren(
 h(
 'span',
 { class: 'nhead' },
-h('span', { class: 'nid' }, id.replace(/[a-z]$/, '')),
+h('span', { class: 'ncap t', title: i.title }, i.title),
+),
+h('span', { class: 'title' }, itemText(i)),
 badge(s),
-),
-h('span', { class: 'title' }, i.title),
-h(
-'span',
-{ class: 'nfoot' },
-h('span', { class: 'kicker' }, h('span', { class: 't' }, i.g.title)),
-),
 );
 }
 marks.replaceChildren();
+const waitIn = new Set(edges.filter((x) => x.kind === 'after').map((x) => x.b));
 for (const x of edges) {
 const a = m.get(x.a),
 b = m.get(x.b),
+flow =
+x.kind === 'after'
+? ['running', 'review'].includes(a)
+? a
+: a === 'done' && b === 'ready'
+? 'ready'
+: ''
+: '',
 path =
+x.kind === 'after' &&
 replayStep == null &&
 criticalPath.includes(x.a) &&
 criticalPath.includes(x.b) &&
 itemById.get(x.a).next.includes(x.b) &&
-criticalPath.indexOf(x.b) === criticalPath.indexOf(x.a) + 1;
-const flow = ['running', 'review'].includes(a)
-? a
-: a === 'done' && b === 'ready'
-? 'ready'
-: '';
-const on = ev && x.b === ev.id;
+criticalPath.indexOf(x.b) === criticalPath.indexOf(x.a) + 1,
+on = ev && x.b === ev.id && (x.kind === 'after' || !waitIn.has(x.b));
+x.flow = flow;
+x.path = path;
 x.e.setAttribute(
 'class',
-'edge' + (flow ? ' flow ' + flow : '') + (path ? ' path' : '') + (on ? ' on' : ''),
+'edge ' + x.kind + (flow ? ' flow ' + flow : '') + (path ? ' path' : '') + (on ? ' on' : ''),
 );
 if (on) mark(x.at);
 }
+const hasPath = edges.some((x) => x.path),
+rows = [];
+if (edges.some((x) => x.kind === 'after' && !x.flow && !x.path))
+rows.push(h('span', { class: 'k-wait' }, h('i'), 'Waits for'));
+if (edges.some((x) => x.kind === 'from'))
+rows.push(h('span', { class: 'k-from' }, h('i'), 'Order named in the spec'));
+if (edges.some((x) => x.flow))
+rows.push(h('span', { class: 'k-flow' }, h('i'), 'Work flowing or ready'));
+if (hasPath) rows.push(h('span', { class: 'k-path' }, h('i'), 'Longest chain left'));
+key.replaceChildren(...rows);
+key.hidden = !rows.length;
 for (const x of edges) if (x.e.matches('.path,.flow,.on')) lines.append(x.e);
 if (ev && L.pos.has(ev.id) && !edges.some((x) => x.b === ev.id)) {
 const p = L.pos.get(ev.id);
@@ -3532,9 +4457,15 @@ range.style.setProperty('--at', (replayStep ?? total) / total);
 posn.textContent = (replayStep ?? total) + '/' + total;
 say.textContent =
 replayStep == null
-? 'Now. The thick line is the longest chain of work left, ' +
+? hasPath
+? 'Now. The thick line is the longest chain of work left, ' + criticalPath.length + ' items.'
+: criticalPath.length
+? 'Now. The longest chain of work left has ' +
 criticalPath.length +
-' items.'
+(criticalPath.length === 1 ? ' item.' : ' items.')
+: items.length
+? 'Now. All items are done.'
+: 'Now.'
 : ev
 ? itemById.get(ev.id).title +
 ' ' +
@@ -3606,13 +4537,7 @@ const fit = () => {
 isZoomed = true;
 scale(Math.min(stage.clientWidth / L.w, stage.clientHeight / L.h));
 };
-const auto = () =>
-scale(
-Math.max(
-innerWidth < 860 ? 0.66 : 0.68,
-Math.min(1.2, stage.clientWidth / L.w, stage.clientHeight / L.h),
-),
-);
+const auto = () => scale(Math.max(MIN_ZOOM, Math.min(1, stage.clientWidth / L.w)));
 const grown = new ResizeObserver(() => {
 if (!isZoomed && stage.clientWidth) auto();
 });
@@ -3660,6 +4585,9 @@ pick(true, 'Everything'),
 : null,
 h(
 'div',
+{ class: 'graphbox' },
+h(
+'div',
 { class: 'canvas' },
 stage,
 h(
@@ -3675,12 +4603,8 @@ scale(zoom - 0.15);
 }),
 sq('Fit all', 'fit', fit),
 ),
-h(
-'p',
-{ class: 'key' },
-h('span', { class: 'k-flow' }, h('i'), 'Work flowing or ready'),
-h('span', { class: 'k-path' }, h('i'), 'Longest chain left'),
 ),
+key,
 ),
 h(
 'div',
@@ -3818,7 +4742,7 @@ h('span', {}, v.name),
 n ? h('span', { class: 'n' }, n, h('span', { class: 'sr' }, ' ' + label)) : null,
 );
 const viewLinks = () => {
-const counts = { list: [items.length, 'items'], decisions: [D.need.length, 'questions'] };
+const counts = { board: [items.length, 'items'], decisions: [D.need.length, 'questions'] };
 return Object.entries(VIEWS).map(([k, v]) => viewLink(k, v, ...(counts[k] || [])));
 };
 const brand = () =>
@@ -3830,7 +4754,12 @@ h(
 'div',
 {},
 h('b', {}, h('span', { class: 't' }, D.title)),
-h('span', { class: 't', title: packet + '/' }, folderName(packet) + ' · ' + formatDate(D.at)),
+h(
+'span',
+{ class: 'made', title: packet + '/' },
+h('span', { class: 't' }, folderName(packet)),
+h('span', {}, '\u00a0· ' + formatDate(D.at)),
+),
 ),
 );
 const resultCount = () =>
@@ -3924,6 +4853,7 @@ drawMain();
 }
 function openRoute() {
 const v = location.hash.slice(1);
+if (v === 'list') viewType = 'list';
 openView = VIEWS[v] ? v : 'board';
 drawPage();
 scrollTo(0, 0);
@@ -4012,7 +4942,7 @@ h('span', { class: 'tag done' }, 'Done'),
 h('span', { class: 'tag trouble' }, 'Check failed'),
 h('span', { class: 'chip' }, 'spec.md'),
 h('span', { class: 'count' }, '12'),
-h('span', { class: 'kicker' }, 'Import engine'),
+h('span', { class: 'kicker' }, '002-copy-with-a-checksum'),
 ),
 section(
 'specimen-meter',
@@ -4060,5 +4990,6 @@ advice: 'Keep them in a separate folder.',
 );
 })();
 </script>
+<script type="application/json" id="docs">{}</script>
 </body>
 </html>

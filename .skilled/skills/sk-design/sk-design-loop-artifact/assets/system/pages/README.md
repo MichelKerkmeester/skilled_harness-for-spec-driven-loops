@@ -1,6 +1,6 @@
 # Pages
 
-The five views of the board and the router between them.
+The four views of the board and the router between them.
 
 ## 1. OVERVIEW
 
@@ -20,15 +20,9 @@ Where the work stands.
 
 ### [Board](./board/README.md)
 
-Items as cards in lanes.
+Items as cards in lanes or as rows in a list.
 
 ![Board](./board/board.png)
-
-### [List](./list/README.md)
-
-Every item as a row.
-
-![List](./list/list.png)
 
 ### [Graph](./graph/README.md)
 

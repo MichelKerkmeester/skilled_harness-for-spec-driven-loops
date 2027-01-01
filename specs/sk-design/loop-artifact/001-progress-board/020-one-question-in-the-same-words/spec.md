@@ -24,9 +24,9 @@ contextType: "general"
 | **Created** | 2027-01-01 |
 | **Branch** | `worktrees/834-loop-unstable-test` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 20 of 20 |
+| **Phase** | 20 of 21 |
 | **Predecessor** | 019-pages-in-the-packet |
-| **Successor** | None |
+| **Successor** | 021-board-and-list-in-one |
 | **Handoff Criteria** | The changed scenarios pass in real sessions, and the two red tests are green |
 <!-- /ANCHOR:metadata -->
 

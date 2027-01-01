@@ -29,7 +29,8 @@ How a thing worked before, what changed and how it works now.
 
 | Slot | Holds | Class |
 |---|---|---|
-| Topic | A title, three texts and its specs | `.topic` |
+| Topics | The cards in a grid, one to three columns, each at least 460 px wide | `.topics` |
+| Topic | A title, three texts and its specs, at most 960 px wide | `.topic` |
 | Before | How it worked, on a deeper ground | `.step.before` |
 | What changed | What is different | `.step.change` |
 | How it works now | What the reader does and sees, on a raised ground | `.step.after` |
@@ -42,7 +43,8 @@ How a thing worked before, what changed and how it works now.
 | State | What changes |
 |---|---|
 | No spec on this board | The row of specs is left out |
-| Under 860 px | The three texts stand under each other |
+| Wide screen | Two or more topics stand beside each other |
+| A topic of 680 px or less, or a phone | The three texts stand under each other |
 
 ---
 

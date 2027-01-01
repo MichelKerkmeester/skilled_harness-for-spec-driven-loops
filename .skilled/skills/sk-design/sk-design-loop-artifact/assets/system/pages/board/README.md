@@ -1,6 +1,6 @@
 # Board
 
-The items as cards in lanes, the view a board opens with.
+The items as cards in lanes or as rows in a list, the view a board opens with.
 
 ## 1. OVERVIEW
 
@@ -9,7 +9,7 @@ The items as cards in lanes, the view a board opens with.
 | Fact | Value |
 |---|---|
 | Layer | Page |
-| Code | [`board.js`](./board.js) |
+| Code | [`board.css`](./board.css), [`board.js`](./board.js) |
 | Address | `#board` |
 
 ---
@@ -17,7 +17,8 @@ The items as cards in lanes, the view a board opens with.
 ## 2. WHAT YOU CAN DO
 
 - See all items by state.
-- Open a card for its details.
+- Switch between cards in lanes and rows in a list with `View type`. The choice is remembered in this browser under `board-view`.
+- Open an item for its details.
 - Move to a lane from a figure.
 
 ---
@@ -27,7 +28,9 @@ The items as cards in lanes, the view a board opens with.
 | Area | Holds | Built from |
 |---|---|---|
 | Lead | Figures, next item, critical path and trouble | [Lead](../../organisms/lead/README.md) |
+| View type | The switch between cards and rows, above the items | `.viewtype` |
 | Lanes | One lane per state with its cards | [Lanes](../../organisms/lanes/README.md) |
+| List | Every item as a row, when the switch says list | [List](../../organisms/list/README.md) |
 
 ---
 
@@ -45,6 +48,7 @@ The items as cards in lanes, the view a board opens with.
 |---|---|
 | Filter | Only the cards that pass show |
 | Empty lane | The lane stays, with words |
+| The old address `#list` | The board opens with the list |
 
 ---
 
@@ -54,6 +58,15 @@ The items as cards in lanes, the view a board opens with.
 
 ---
 
-## 7. WHERE IT IS USED
+## 7. FUNCTIONS
+
+| Function | Gives |
+|---|---|
+| `setViewType` | Nothing. It chooses cards or rows and remembers the choice |
+| `viewTypeSwitch` | The switch between cards and rows, with its hint |
+
+---
+
+## 8. WHERE IT IS USED
 
 - [Router](../router/README.md)

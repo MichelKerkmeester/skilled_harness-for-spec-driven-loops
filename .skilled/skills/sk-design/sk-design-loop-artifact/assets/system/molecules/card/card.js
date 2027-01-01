@@ -121,8 +121,11 @@ const agentList = (i, part) => {
 // 3. CARD
 // ─────────────────────────────────────────────────────────────────────────────
 
+// What an item is about. An item without a description shows its name.
+const itemText = (i) => i.note || i.label || i.title;
+
 /**
- * Draws one item. A press opens its detail panel.
+ * Draws one item: its folder as the caption and what it is about as the text. A press opens its detail panel.
  *
  * @param {Object} i - Item of the board
  * @returns {HTMLElement} The card
@@ -137,13 +140,13 @@ function card(i) {
     h(
       'span',
       { class: 'ctop' },
-      h('span', { class: 'kicker' }, h('span', { class: 't' }, i.g.title)),
+      h('span', { class: 'kicker' }, h('span', { class: 't' }, i.title)),
       s === 'trouble' || nextItem === i ? stateTag(i) : null,
     ),
-    h('span', { class: 'title' }, i.title),
+    h('span', { class: 'title' }, itemText(i)),
     h('span', { class: 'idline mono' }, h('span', { class: 'path' }, shortPath(i.path) + '/')),
-    s === 'trouble' ? h('span', { class: 'blocker' }, unknownReason(i) || troubleReason(i)) : null,
-    ['running', 'review'].includes(s) && i.note ? h('span', { class: 'cnote' }, i.note) : null,
+    // The tag already names every other trouble, so only an unknown state has more to say.
+    s === 'trouble' && unknownReason(i) ? h('span', { class: 'blocker' }, unknownReason(i)) : null,
     kids.length
       ? h(
           'span',

@@ -8,7 +8,7 @@ trigger_phrases:
   - "chart catalog"
   - "flowchart"
   - "progress board"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # sk-design
@@ -26,7 +26,7 @@ version: 1.0.5.0
 | **Use it for** | Measuring a live surface, plotting values you supply, drawing a process, or boarding a loop or goal packet |
 | **Invoke with** | A plain-language request or a `/design:` command |
 | **Works on** | A live URL for extraction, material you supply for a canvas, or a packet's own records |
-| **Produces** | A `DESIGN.md` with captured tokens, one self-contained artifact file per canvas request, or one board page with five views |
+| **Produces** | A `DESIGN.md` with captured tokens, one self-contained artifact file per canvas request, or one board page with four views |
 
 ### What It Does
 
@@ -45,7 +45,7 @@ Each mode owns one artifact. No mode lives at the hub root. This hub has no root
 | `sk-design-md-generator` | `/design:extract <live-url> --output <dir>` | A measured Style Reference `DESIGN.md` plus the captured `tokens.json` |
 | `sk-design-chart` | `/design:chart <target-chart.html> <what the reader compares>` | A standalone HTML chart copied from one of 29 corpus forms |
 | `sk-design-diagram` | `/design:diagram <target>` | An HTML/SVG diagram from a 27-type library or an ASCII flowchart in markdown |
-| `sk-design-loop-artifact` | `/design:board` | A progress board: one page with five views for a loop or goal packet |
+| `sk-design-loop-artifact` | `/design:board` | A progress board: one page with four views for a loop or goal packet |
 
 ### What Stays Out of This Hub
 

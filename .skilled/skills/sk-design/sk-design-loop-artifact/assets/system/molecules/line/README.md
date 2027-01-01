@@ -32,7 +32,7 @@ Rows for a box: one item, or one question for the reader.
 | Slot | Holds | Class |
 |---|---|---|
 | Box | A title, a second line and the rows | `.box` |
-| Row | State icon, title, second line and a date | `.line` |
+| Row | State icon, the folder name as the caption, the description as the larger text, a last line and a date | `.line` |
 | Question | Group, title, detail and advice | `.ask` |
 | Advice | What the board recommends | `.adv` |
 | Empty | One line of words | `.none` |

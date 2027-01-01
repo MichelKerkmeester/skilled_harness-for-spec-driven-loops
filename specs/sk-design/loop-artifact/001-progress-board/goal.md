@@ -56,7 +56,7 @@ Frozen choices. Changing one is an amendment.
 | D13 | Ended on 2026-12-31. |
 | D14 | Small and quick: code only for what normal use can hit, one case per cause. |
 | D15 | Astra only when a pinned check needs it. |
-| D16 | From phase 010 on the page is the design in `010-board-redesign/scratch/designs/e-final/`: one page with Overview, Board, List, Graph and Decisions. |
+| D16 | From phase 010 on the page is the design in `010-board-redesign/scratch/designs/e-final/`: one page with Overview, Board, Graph and Decisions. Since phase 021 List is a switch in Board. |
 | D17 | The records give the whole board. Notes are optional. |
 | D18 | Only a typed `/design:board` is the yes of D2. A loop, a goal and a request in plain words ask once. |
 | D19 | After the yes a loop item and a save build the board again. An agent only brings it online. |
@@ -71,12 +71,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:binding -->
 ## 2. BINDING
 
-**Read the child goal before working a phase.** Each binds as if written here. Phases 001 to 018 are closed.
+**Read the child goal before working a phase.** Each binds as if written here. Phases 001 to 019 are closed.
 
 | Phase | Goal document |
 |-------|---------------|
-| 019-pages-in-the-packet | `019-pages-in-the-packet/goal.md` |
 | 020-one-question-in-the-same-words | `020-one-question-in-the-same-words/goal.md` |
+| 021-board-and-list-in-one | `021-board-and-list-in-one/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.

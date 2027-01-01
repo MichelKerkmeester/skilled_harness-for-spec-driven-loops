@@ -23,6 +23,12 @@ Progress by group and items by state.
 
 ![Charts](./chart/chart.png)
 
+### [Files](./files/README.md)
+
+The file tree of a spec folder and the reader for its documents.
+
+![Files](./files/files.png)
+
 ### [Lanes](./lanes/README.md)
 
 The columns of the board, one per state.
@@ -34,6 +40,12 @@ The columns of the board, one per state.
 Figures, next item, critical path and trouble.
 
 ![Lead](./lead/lead.png)
+
+### [List](./list/README.md)
+
+Every item as a row, in groups that fold.
+
+![List](./list/list.png)
 
 ### [Detail panel](./panel/README.md)
 

@@ -43,6 +43,12 @@
   min-height: var(--s-40);
 }
 .crow .t {
+  display: -webkit-box;
+  white-space: normal;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   text-align: right;
   font-size: var(--t-s);
   color: var(--ink-2);

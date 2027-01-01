@@ -59,6 +59,7 @@ const NAV_SHAPES = {
   search: '<circle cx="8" cy="8" r="4.5"/><path d="M11.5 11.5L15 15"/>',
   mark: '<circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="2.5"/><path d="M9 2.5v4M14.6 12.2l-3.4-2M3.4 12.2l3.4-2"/>',
   folder: '<path d="M2.5 4.5h4.5l1.5 2h7v8h-13z"/>',
+  file: '<path d="M4.5 2.5h6L14 6v9.5H4.5zM10.5 2.5V6H14"/>',
   close: '<path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/>',
   caret: '<path d="M5 7l4 4 4-4"/>',
   check: '<path d="M4 9.5l3.2 3.2L14 5.5"/>',

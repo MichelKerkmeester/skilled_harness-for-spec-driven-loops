@@ -84,7 +84,7 @@
         h('span', { class: 'tag trouble' }, 'Check failed'),
         h('span', { class: 'chip' }, 'spec.md'),
         h('span', { class: 'count' }, '12'),
-        h('span', { class: 'kicker' }, 'Import engine'),
+        h('span', { class: 'kicker' }, '002-copy-with-a-checksum'),
       ),
       section(
         'specimen-meter',

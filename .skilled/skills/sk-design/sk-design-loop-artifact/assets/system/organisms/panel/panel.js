@@ -33,22 +33,35 @@ const copyButton = (t) =>
  * Fills the panel with one item and opens it.
  *
  * @param {Object} i - Item of the board
+ * @param {Object} [back] - Where a return from the reader goes: the scroll place and the file opened
  */
-function showPanel(i) {
+function showPanel(i, back) {
   const d = $('dialog');
-  // A row that moves the panel to another item.
-  const go = (id) =>
-    h(
+  d.classList.remove('reading');
+  // A row that moves the panel to another item: the folder as the caption, what the
+  // item is about as the text, and its state.
+  const go = (id) => {
+    const o = itemById.get(id);
+    if (!o) return null;
+    const s = STATE_NOW.get(id);
+    return h(
       'button',
-      { class: 'link ' + STATE_NOW.get(id), onclick: () => showPanel(itemById.get(id)) },
-      stateIcon(STATE_NOW.get(id)),
-      h('span', { class: 't' }, itemById.get(id).title),
-      h('span', { class: 'mono' }, STATE_WORDS[STATE_NOW.get(id)]),
+      { class: 'link ' + s, onclick: () => showPanel(o) },
+      stateIcon(s),
+      h('span', { class: 'ltext' }, h('span', { class: 'kicker' }, o.title), h('span', {}, itemText(o))),
+      h('span', { class: 'mono' }, STATE_WORDS[s]),
     );
+  };
   const ev = D.events.filter((e) => e.id === i.id);
   // A titled section, and one fact that is left out when the record holds nothing.
   const part = (t, ...k) => h('section', {}, h('h3', {}, t), k);
   const fact = (t, v) => (v ? h('div', {}, h('dt', {}, t), h('dd', {}, v)) : null);
+  // What waits decides the state; what the spec names as before and after only draws
+  // the order. Both stand in the same rows, each id once.
+  const before = [...new Set([...i.after, ...i.from])].filter((id) => itemById.has(id));
+  const after = [...new Set([...i.next, ...i.to])].filter((id) => itemById.has(id));
+  // Why it is in trouble. A reason that already stands as the title is not said twice.
+  const why = [troubleReason(i), unknownReason(i)].filter((x) => x && x !== itemText(i)).join('. ');
   d.replaceChildren(
     h(
       'div',
@@ -56,9 +69,8 @@ function showPanel(i) {
       h(
         'div',
         {},
-        h('p', { class: 'kicker' }, i.g.title),
-        h('h2', { id: 'pt' }, i.title),
-        h('p', { class: 'label2' }, i.label),
+        h('p', { class: 'kicker' }, i.title),
+        h('h2', { id: 'pt' }, itemText(i)),
       ),
       h(
         'button',
@@ -69,25 +81,12 @@ function showPanel(i) {
     h(
       'div',
       { class: 'pbody' },
-      part(
-        'Spec folder',
-        h(
-          'div',
-          { class: 'where' },
-          h('code', { class: 'mono path' }, i.path + '/'),
-          copyButton(i.path),
-        ),
-        i.files?.length
-          ? h(
-              'ul',
-              { class: 'files' },
-              i.files.map((x) => h('li', { class: 'chip' }, x)),
-            )
-          : null,
-      ),
+      why ? h('p', { class: 'why' }, why) : null,
+      i.note ? null : h('p', { class: 'note' }, 'No note yet.'),
       h(
         'dl',
         { class: 'facts' },
+        fact('Group', i.g.title && i.g.title !== i.title ? i.g.title : ''),
         fact(
           'State',
           h('span', { class: 'stname' }, stateIcon(stateOf(i)), STATE_WORDS[stateOf(i)]),
@@ -96,17 +95,19 @@ function showPanel(i) {
         fact('Last change', i.at && formatDate(i.at)),
       ),
       i.open ? h('p', { class: 'opencount' }, openBoxWords(i.open)) : null,
-      agentList(i, part),
-      troubleReason(i) && h('p', { class: 'why' }, troubleReason(i)),
-      h(
-        'p',
-        { class: 'note' },
-        stateOf(i) === 'trouble' ? unknownReason(i) || troubleReason(i) : i.note || 'No note yet.',
+      part(
+        'Spec folder',
+        h(
+          'div',
+          { class: 'where' },
+          h('code', { class: 'mono path' }, i.path + '/'),
+          copyButton(i.path),
+        ),
+        fileTree(i, (file) => showReader(i, file, { scroll: d.scrollTop, file })),
       ),
-      i.after.length
-        ? part('Comes before this', h('div', { class: 'links' }, i.after.map(go)))
-        : null,
-      i.next.length ? part('Comes after this', h('div', { class: 'links' }, i.next.map(go))) : null,
+      agentList(i, part),
+      before.length ? part('Comes before this', h('div', { class: 'links' }, before.map(go))) : null,
+      after.length ? part('Comes after this', h('div', { class: 'links' }, after.map(go))) : null,
       i.parts?.length
         ? part(
             'Parts, ' +
@@ -151,5 +152,10 @@ function showPanel(i) {
     ),
   );
   if (!d.open) d.showModal();
-  d.scrollTop = 0;
+  // A return from the reader finds the same scroll place and the file it left from.
+  d.scrollTop = back ? back.scroll : 0;
+  if (back && back.file) {
+    const b = [...d.querySelectorAll('[data-file]')].find((x) => x.dataset.file === back.file);
+    if (b) b.focus();
+  }
 }
