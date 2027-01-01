@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: Install and safety"
 description: "Feature catalog for install and health and limits and safety."
-version: 1.0.5.0
+version: 1.0.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:

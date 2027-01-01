@@ -1305,6 +1305,8 @@ def _test_file_exists(file_cell: str, catalog_dir: Path, repo_root: Path) -> boo
     link = MD_LINK_RE.search(file_cell)
     raw = link.group(1) if link else file_cell.strip().strip('`')
     path = LINE_RANGE_SUFFIX_RE.sub('', raw.partition('#')[0])
+    if path.startswith('specs/') and not (repo_root / 'specs').is_dir():
+        return True  # A checkout may leave out specs/, and then it cannot tell whether the file exists.
     package = catalog_dir.parent.parent if catalog_dir.parent.name == 'references' else catalog_dir.parent
     bases = [catalog_dir] if link else [repo_root, package, catalog_dir]
     return bool(path) and any((base / path).is_file() for base in bases)
