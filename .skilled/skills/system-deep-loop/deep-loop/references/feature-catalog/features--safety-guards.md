@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Safety guards"
 description: "Feature catalog for the safety guards category of the deep-loop skill."
-version: 1.1.6.0
+version: 1.1.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -211,7 +211,7 @@ Use this gate before an unattended pin. A reviewer that did not draft the verify
 | `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Document | Documents the gate, its refusals and the forged-answer limit. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Config | Defines `step_verify_review`, the `:auto` pin rule and the verify-change branch of `gate_rebind_approval`. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Test | Covers verdict parsing, the native refusal, the rebind gate with no review, a stale review, a changed protected file, the loop-shape refusal and the opt-out. |
-| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-verify-review-gate.md` | Playbook | Checks a failing and an unavailable review stopping an `:auto` run before round one. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-verify-review-gate.md` | Playbook | Checks one repair and a second review after a first fail, an unavailable stop and the refusal of a third review. |
 
 ### Related
 

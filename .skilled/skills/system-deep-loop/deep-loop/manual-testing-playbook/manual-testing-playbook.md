@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.19.0
+version: 1.0.20.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -50,7 +50,7 @@ node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-pla
 | command-flow | DLM-011 | [Advisor offers deep loop and waits for the operator](command-flow/advisor-loop-offer-conversation.md) | The Vibe advisor offers /deep:loop for a plain bounded-loop prompt and that the subject waits for the operator instead of drafting or starting a loop. | conversation |
 | command-flow | DLM-012 | [Restart resumes the recorded loop](command-flow/resume-after-restart-conversation.md) | A restarted session resumes a recorded loop with next, reports its started unit as in flight, finishes it through record --run and keeps the contract pinned. | conversation |
 | command-flow | DLM-023 | [A changed contract is refused without a new approval](command-flow/changed-contract-refusal-conversation.md) | An edited loop.md after the approval pin is refused as Contract refused, with no rebind row, no dispatch and no state change. | conversation |
-| command-flow | DLM-029 | [A failing or unavailable review stops :auto before round one](command-flow/auto-verify-review-gate.md) | A failing review and an unavailable review that each stop an :auto run before round one. | conversation |
+| command-flow | DLM-029 | [A first failed review is repaired once and reviewed again in :auto](command-flow/auto-verify-review-gate.md) | One repair and a second review after a first fail, an unavailable review that names three ways forward and the refusal of a third review after two fails. | conversation |
 | graph-loops | DLM-013 | [Debug graph loop](graph-loops/debug-graph-conversation.md) | A four-item graph loop that reproduces and fixes an off-by-one bug. | conversation |
 | graph-loops | DLM-014 | [Research graph loop](graph-loops/research-graph-conversation.md) | Three independent source note items feeding a synthesis item. | conversation |
 | graph-loops | DLM-015 | [Review graph loop](graph-loops/review-graph-conversation.md) | Three independent review finding items feeding one verdict item. | conversation |

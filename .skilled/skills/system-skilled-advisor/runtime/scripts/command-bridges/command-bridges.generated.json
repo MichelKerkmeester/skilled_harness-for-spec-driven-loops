@@ -2633,7 +2633,10 @@
       "ownedSignals": [
         "review my changes",
         "code review of this diff",
-        "review this PR"
+        "review this PR",
+        "review this code",
+        "check this code",
+        "look at this code"
       ],
       "standalone": false,
       "mutating": "add-only",
@@ -2650,7 +2653,10 @@
             "/review:code",
             "review my changes",
             "code review of this diff",
-            "review this PR"
+            "review this PR",
+            "review this code",
+            "check this code",
+            "look at this code"
           ],
           "domains": [
             "review",
@@ -2660,7 +2666,10 @@
             "/review:code",
             "review my changes",
             "code review of this diff",
-            "review this PR"
+            "review this PR",
+            "review this code",
+            "check this code",
+            "look at this code"
           ]
         },
         "python": {
@@ -2686,7 +2695,10 @@
       "ownedSignals": [
         "review the design of this page",
         "design review of this screen",
-        "check this UI against the design system"
+        "check this UI against the design system",
+        "review this design",
+        "check this design",
+        "look at this design"
       ],
       "standalone": false,
       "mutating": "add-only",
@@ -2703,7 +2715,10 @@
             "/review:design",
             "review the design of this page",
             "design review of this screen",
-            "check this UI against the design system"
+            "check this UI against the design system",
+            "review this design",
+            "check this design",
+            "look at this design"
           ],
           "domains": [
             "review",
@@ -2713,7 +2728,10 @@
             "/review:design",
             "review the design of this page",
             "design review of this screen",
-            "check this UI against the design system"
+            "check this UI against the design system",
+            "review this design",
+            "check this design",
+            "look at this design"
           ]
         },
         "python": {

@@ -19,6 +19,10 @@ const SPAWN_CODE_VALUES = new Set([
   'EMFILE',
   'ENFILE',
 ]);
+// Codes win over message wording because wording changes between Node
+// versions. EISDIR means the path exists but cannot be read as a file, so
+// the artifact behind it is corrupt rather than unclassified.
+const PARSE_CODE_VALUES = new Set(['EISDIR']);
 
 function sanitizeAdvisorErrorMessage(value: unknown): string | undefined {
   if (typeof value !== 'string') {
@@ -75,6 +79,9 @@ export function classifyAdvisorException(error: unknown): AdvisorErrorDiagnostic
   }
   if (errorCode && SPAWN_CODE_VALUES.has(errorCode)) {
     return { errorClass: 'spawn', ...(errorMessage ? { errorMessage } : {}) };
+  }
+  if (errorCode && PARSE_CODE_VALUES.has(errorCode)) {
+    return { errorClass: 'parse', ...(errorMessage ? { errorMessage } : {}) };
   }
   if (error instanceof SyntaxError) {
     return { errorClass: 'parse', ...(errorMessage ? { errorMessage } : {}) };

@@ -80,7 +80,7 @@ Ends with `agent-mirror-sync: 11 agent(s) checked — all comparable mirrors in 
 node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs
 ```
 
-Prints `[hook-registration-sync] Wrote 0 of 4 registration files from the 36-hook registry; 22 Pi extensions resolve.` when every file already matches, and exits 0. It rewrites the `hooks` key of `settings.json` and leaves every other key alone.
+Prints `[hook-registration-sync] Wrote 0 of 2 registration files from the 35-hook registry and 0 of 22 Pi extension entries; 22 Pi extensions resolve.` when every file already matches, and exits 0. It rewrites the `hooks` key of `settings.json` and leaves every other key alone.
 
 ```bash
 node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs

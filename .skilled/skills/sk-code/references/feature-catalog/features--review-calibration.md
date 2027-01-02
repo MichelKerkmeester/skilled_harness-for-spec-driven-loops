@@ -1,7 +1,7 @@
 ---
 title: "sk-code: Review calibration"
 description: "Feature catalog for the review calibration category of the sk-code skill."
-version: 1.0.6.0
+version: 1.0.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -17,11 +17,15 @@ trigger_phrases:
   - "review agent advisory score"
   - "review gate follows severity"
   - "CODE-REVIEW marker"
+  - "single-pass review commands"
+  - "single-pass design review"
+  - "single-pass code review"
+  - "review command family"
 ---
 
 # sk-code: Review calibration
 
-[All features](feature-catalog.md) · [Review Reach Calibration](#review-reach-calibration) · [Review Floor, Default Lens And Rule Overrides](#review-floor-default-lens-and-rule-overrides) · [Review Agent Severity Verdict](#review-agent-severity-verdict)
+[All features](feature-catalog.md) · [Review Reach Calibration](#review-reach-calibration) · [Review Floor, Default Lens And Rule Overrides](#review-floor-default-lens-and-rule-overrides) · [Review Agent Severity Verdict](#review-agent-severity-verdict) · [Single-Pass Review Commands](#single-pass-review-commands)
 
 ---
 
@@ -184,4 +188,46 @@ Use this to know when the `@review` agent passes or fails a change. The agent ap
 ### Related
 
 - [Review Floor, Default Lens And Rule Overrides](#review-floor-default-lens-and-rule-overrides) for the rules the agent applies.
+- [Review Reach Calibration](#review-reach-calibration) for the reach rule every severity follows.
+
+---
+
+## Single-Pass Review Commands
+
+Use this when one review is wanted now, not a multi-pass loop. `/review:design` reviews a screen, page or component against the design sources of the repository. `/review:code` reviews uncommitted changes or a diff. Both show the report in the chat and write nothing unless a spec folder is named.
+
+**Example:** `/review:code`
+
+### How it works
+
+- Both commands are thin routers. Each binds its inputs, loads its own workflow asset and starts one review agent. The agent does the review, never the command inline.
+- `/review:design` takes an optional target, `--spec-folder=PATH`, `--figma=URL` and `--source=PATH`. It searches the design sources in a fixed order and asks one question only when none is found or two disagree.
+- When a Figma link exists, the design command starts a Figma reader once and passes its facts to the reviewer word for word. The code command has no Figma work.
+- Both agents stay read-only and start no other agent. A review fixes no finding.
+- Two checker scripts check the returned report before it is shown.
+- The report is saved in the scratch folder of the named spec folder. Without a spec folder the report stays in the chat and nothing is written.
+- A run that nobody can answer asks nothing and follows the contract.
+
+### Limits
+
+- The commands offer no `:auto` or `:confirm` suffix. The plain command is the only invocation form.
+- A multi-pass loop review belongs to `/deep:review`, not to these commands.
+
+### Source
+
+| File | Type | Role |
+|---|---|---|
+| `.skilled/commands/review/design.md` | Document | The router of `/review:design`: its inputs, owned assets and workflow summary |
+| `.skilled/commands/review/code.md` | Document | The router of `/review:code`: its inputs, owned assets and workflow summary |
+| `.skilled/commands/review/assets/review-design.yaml` | Config | The design workflow: source search order, Figma reader, reviewer dispatch and the save rule |
+| `.skilled/commands/review/assets/review-code.yaml` | Config | The code workflow: reviewer dispatch, report checks and the save rule |
+| `.skilled/skills/sk-code/command-metadata.json` | Config | The hub metadata that owns both commands under the sk-code-review mode |
+| `.skilled/agents/review-design.md` | Document | The read-only design review agent |
+| `.skilled/agents/review.md` | Document | The read-only code review agent |
+
+No test.
+
+### Related
+
+- [Review Agent Severity Verdict](#review-agent-severity-verdict) for the verdict the review agent returns.
 - [Review Reach Calibration](#review-reach-calibration) for the reach rule every severity follows.

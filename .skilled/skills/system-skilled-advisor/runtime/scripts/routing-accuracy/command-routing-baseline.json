@@ -1,47 +1,47 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "860565a7fe9",
-  "corpusSha256": "sha256:02b23e06ca94eb5bbc014fdec36558825ab480bcdd3c50fa34b429a6f4c5878d",
+  "capturedAtSha": "b226c954ba1",
+  "corpusSha256": "sha256:0dc16c1b5472b27e7ea79227a67285335aecef4d65f0f9830718797f01c234af",
   "bridgeCounts": {
-    "commandMetadata": 33,
+    "commandMetadata": 35,
     "doctorRoutes": 36,
-    "generated": 69,
-    "typescriptActive": 52,
-    "pythonActive": 58
+    "generated": 71,
+    "typescriptActive": 54,
+    "pythonActive": 60
   },
   "metrics": {
     "typed_recall_at_1": {
       "correct": 30,
-      "total": 51
+      "total": 53
     },
     "typed_reach_top3": {
-      "correct": 34,
-      "total": 51
+      "correct": 36,
+      "total": 53
     },
     "plain_recall_at_1": {
       "tune": {
         "correct": 16,
-        "total": 54
+        "total": 57
       },
       "holdout": {
         "correct": 3,
-        "total": 51
+        "total": 53
       }
     },
     "plain_reach_top3": {
       "tune": {
-        "correct": 21,
-        "total": 54
+        "correct": 22,
+        "total": 57
       },
       "holdout": {
         "correct": 4,
-        "total": 51
+        "total": 53
       }
     },
     "false_offer": {
       "count": 0,
-      "total": 57
+      "total": 56
     },
     "slash_variant": {
       "reached_top3": 0,
@@ -50,8 +50,8 @@
       "partial_total": 4
     },
     "agreement": {
-      "correct": 5,
-      "total": 12
+      "correct": 8,
+      "total": 15
     }
   },
   "declinePicks": {
@@ -901,6 +901,44 @@
         }
       }
     },
+    "/review:code": {
+      "typed": {
+        "rows": 1,
+        "top1": 0,
+        "top3": 1
+      },
+      "plain": {
+        "tune": {
+          "rows": 2,
+          "top1": 0,
+          "top3": 1
+        },
+        "holdout": {
+          "rows": 1,
+          "top1": 0,
+          "top3": 0
+        }
+      }
+    },
+    "/review:design": {
+      "typed": {
+        "rows": 1,
+        "top1": 0,
+        "top3": 1
+      },
+      "plain": {
+        "tune": {
+          "rows": 1,
+          "top1": 0,
+          "top3": 0
+        },
+        "holdout": {
+          "rows": 1,
+          "top1": 0,
+          "top3": 0
+        }
+      }
+    },
     "/speckit:ai-council": {
       "typed": {
         "rows": 1,
@@ -1671,6 +1709,34 @@
       "top3": true,
       "offered": true
     },
+    "cmd-review-code-typed-01": {
+      "expected_command": "/review:code",
+      "top": "sk-code",
+      "top1": false,
+      "top3": true,
+      "offered": true
+    },
+    "cmd-review-code-plain-tune-01": {
+      "expected_command": "/review:code",
+      "top": null,
+      "top1": false,
+      "top3": false,
+      "offered": false
+    },
+    "cmd-review-design-typed-01": {
+      "expected_command": "/review:design",
+      "top": "sk-code",
+      "top1": false,
+      "top3": true,
+      "offered": true
+    },
+    "cmd-review-design-plain-tune-01": {
+      "expected_command": "/review:design",
+      "top": "sk-code",
+      "top1": false,
+      "top3": false,
+      "offered": false
+    },
     "cmd-speckit-complete-typed-01": {
       "expected_command": "/speckit:complete",
       "top": "command-speckit-complete",
@@ -2218,11 +2284,11 @@
       "offered": false
     },
     "nm-system-deep-loop-18": {
-      "expected_command": null,
+      "expected_command": "/review:code",
       "top": "sk-code",
       "top1": false,
-      "top3": false,
-      "offered": false
+      "top3": true,
+      "offered": true
     },
     "nm-system-deep-loop-19": {
       "expected_command": null,
@@ -2252,33 +2318,33 @@
         "own": 16,
         "attached": 18,
         "combined": 34,
-        "total": 54
+        "total": 57
       },
       "holdout": {
         "own": 3,
         "attached": 2,
         "combined": 5,
-        "total": 51
+        "total": 53
       }
     },
     "plain_stages": {
       "tune": {
-        "total": 54,
+        "total": 57,
         "own": 16,
-        "ownerLed": 23,
-        "routed": 23,
+        "ownerLed": 25,
+        "routed": 25,
         "withCommand": 18,
         "attached": 18,
-        "neither": 15
+        "neither": 16
       },
       "holdout": {
-        "total": 51,
+        "total": 53,
         "own": 3,
         "ownerLed": 7,
         "routed": 4,
         "withCommand": 2,
         "attached": 2,
-        "neither": 41
+        "neither": 43
       }
     },
     "plain_by_family": {
@@ -2366,6 +2432,20 @@
           "total": 1
         }
       },
+      "review": {
+        "tune": {
+          "own": 0,
+          "attached": 0,
+          "combined": 0,
+          "total": 3
+        },
+        "holdout": {
+          "own": 0,
+          "attached": 0,
+          "combined": 0,
+          "total": 2
+        }
+      },
       "speckit": {
         "tune": {
           "own": 3,
@@ -2411,13 +2491,13 @@
     },
     "false_offer_attached": {
       "count": 0,
-      "total": 57
+      "total": 56
     },
     "typed": {
       "own": 30,
-      "attached": 20,
-      "combined": 50,
-      "total": 51
+      "attached": 22,
+      "combined": 52,
+      "total": 53
     },
     "typedRows": {
       "cmd-bots-cloud-typed-01": {
@@ -2721,6 +2801,20 @@
         "command": "/prompt:improve",
         "policy": "start"
       },
+      "cmd-review-code-typed-01": {
+        "expected_command": "/review:code",
+        "top": "sk-code",
+        "carried": "attached",
+        "command": "/review:code",
+        "policy": "start"
+      },
+      "cmd-review-design-typed-01": {
+        "expected_command": "/review:design",
+        "top": "sk-code",
+        "carried": "attached",
+        "command": "/review:design",
+        "policy": "start"
+      },
       "cmd-speckit-ai-council-typed-01": {
         "expected_command": "/speckit:ai-council",
         "top": "sk-git",
@@ -2818,7 +2912,7 @@
     },
     "needs_mode_floor": {
       "count": 1,
-      "total": 57
+      "total": 56
     },
     "needsModeRows": [
       "nm-system-skilled-advisor-01"

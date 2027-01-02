@@ -261,7 +261,7 @@ Add `:auto` to run without stopping, or `:confirm` to approve each step.
 
 Some work does not finish in one pass. A flaky test needs try, check, try again. A refactor needs fix, re-test, fix the next thing. A prompt or a scoring script gets better one measured change at a time. Deep loops run that kind of work for you, unattended, and stop when the evidence says done.
 
-**Build any loop you need.** `/deep:loop` turns a plain description into a loop that fits the job. You describe the situation, and it drafts the steps, the order between them and the check that proves each step worked. A step counts as done only when its check passes. Every loop has a round limit and a no-progress exit, so it always stops on its own: done, blocked, out of rounds or stuck.
+**Build any loop you need.** `/deep:loop` turns a plain description into a loop that fits the job. You describe the situation, and it drafts the steps, the order between them and the check that proves each step worked. A step counts as done only when its check passes. When the loop will run unattended, a second AI reviews the checks before work starts, to see whether each one can really fail. A first failed review is repaired once and reviewed again, and after two failures the runner refuses a third and you decide. Every loop has a round limit and a no-progress exit, so it always stops on its own: done, blocked, out of rounds or stuck.
 
 Three shapes cover most work:
 

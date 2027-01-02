@@ -141,7 +141,7 @@ The stub copies the command name and the canonical path. It does not copy the co
 | Roster coverage | `node .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs` | 0 covered / 1 drift / 2 checker error |
 | Mirror, generator and roster checks for every runtime | `/doctor-runtime-mirrors` | read-only |
 
-Each check prints a pass line or one line for each problem it finds. The agents check prints `[pi-agent-sync] PASS: 12 agents are in sync.` The prompts check prints `[pi-prompt-sync] PASS: 54 prompts are in sync.` The extension check prints `[hook-registration-sync] PASS: 4 registration files match the 36-hook registry; 22 Pi extensions resolve.` The roster check ends with `STATUS=OK agent-roster-mirror: every runtime covers the canonical roster`.
+Each check prints a pass line or one line for each problem it finds. The agents check prints `[pi-agent-sync] PASS: 12 agents are in sync.` The prompts check prints `[pi-prompt-sync] PASS: 54 prompts are in sync.` The extension check prints `[hook-registration-sync] PASS: 2 registration files match the 35-hook registry; 22 Pi extensions resolve.` The roster check ends with `STATUS=OK agent-roster-mirror: every runtime covers the canonical roster`.
 
 ---
 

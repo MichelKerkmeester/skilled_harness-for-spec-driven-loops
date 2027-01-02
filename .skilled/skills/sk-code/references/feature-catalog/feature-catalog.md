@@ -2,7 +2,7 @@
 title: "sk-code: Feature Catalog"
 description: "Current-state inventory for the sk-code hub, covering its two-axis registry-driven routing, the compiled-routing fast path, the quality gate and its repository config, the rule overrides a repository can set, the sk-code and CI doctors, review reach calibration and the review floor, lens and agent verdict."
 last_updated: "2026-12-16"
-version: 1.0.24.0
+version: 1.0.25.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -34,7 +34,7 @@ sk-code routes each code prompt to the workflow modes and surface packets that f
 | [Compiled routing](#compiled-routing) | 1 | [features--routing.md](features--routing.md) |
 | [Quality gate](#quality-gate) | 3 | [features--quality-gate-and-doctor.md](features--quality-gate-and-doctor.md) |
 | [Doctor commands](#doctor-commands) | 2 | [features--quality-gate-and-doctor.md](features--quality-gate-and-doctor.md) |
-| [Review calibration](#review-calibration) | 3 | [features--review-calibration.md](features--review-calibration.md) |
+| [Review calibration](#review-calibration) | 4 | [features--review-calibration.md](features--review-calibration.md) |
 
 ---
 
@@ -80,3 +80,4 @@ sk-code routes each code prompt to the workflow modes and surface packets that f
 | [Review Reach Calibration](features--review-calibration.md#review-reach-calibration) | Calibrates review severity: a blocking finding must name a real input or caller, and one that cannot is P2 hardening. |
 | [Review Floor, Default Lens And Rule Overrides](features--review-calibration.md#review-floor-default-lens-and-rule-overrides) | Keeps a fixed rule floor, a default lens a repository can change and one line that records every rule source. |
 | [Review Agent Severity Verdict](features--review-calibration.md#review-agent-severity-verdict) | Decides pass or fail for the @review agent from finding severity alone and keeps its 100-point score advisory. |
+| [Single-Pass Review Commands](features--review-calibration.md#single-pass-review-commands) | Runs one read-only design or code review through one agent and saves the report only when a spec folder is named. |

@@ -36,6 +36,8 @@ Use this skill for code-family workflows. Invoke it as `sk-code` with an optiona
 | **sk-code-quality** | Quality gate, P0/P1/P2 author checks, comment hygiene and surface checklists. | `sk-code/sk-code-quality/` |
 | **sk-code-review** | Findings-first review, security and correctness baseline, checklists, output contract and PR-state gates. | `sk-code/sk-code-review/` |
 
+The review mode also answers to the single-pass commands `/review:design` and `/review:code` under `.skilled/commands/review/`.
+
 **Surface axis** (read-only, advisor-invisible evidence. When a workflow mode scores, the hub bundles the surface after that primary mode. When no workflow mode scores, the hub routes the surface alone for a lookup, implement, debug or verify task, and the acting agent hands the author gates to `sk-code-quality` before it claims completion):
 
 | Surface | Carries | Packet |
@@ -105,6 +107,7 @@ sk-code/
   description.json       # hub advisor descriptor
   graph-metadata.json    # the ONE advisor identity for the whole skill
   leaf-manifest.json     # typed (workflowMode, leaf) pairs the router guards validate
+  command-metadata.json  # the commands this hub owns: /review:design and /review:code
   changelog/             # hub release notes, one v<version>.md per hub release
   references/            # feature catalog: current-state inventory of the hub's routing capabilities
   manual-testing-playbook/  # routing and disambiguation scenarios for the hub

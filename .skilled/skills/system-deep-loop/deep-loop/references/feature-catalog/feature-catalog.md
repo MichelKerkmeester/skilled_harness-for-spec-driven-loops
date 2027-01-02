@@ -2,7 +2,7 @@
 title: "deep-loop: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the deep-loop system."
 last_updated: "2026-12-24"
-version: 1.0.14.0
+version: 1.0.15.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -75,7 +75,7 @@ deep-loop runs a bounded work loop in the spec packet that owns the work. An ope
 |---|---|
 | [Single-writer rule](features--safety-guards.md#single-writer-rule) | Keeps one mutating writer active per worktree during dispatch. |
 | [Verified record guard](features--safety-guards.md#verified-record-guard) | Allows a verified row only after the runner observed the verify pass itself, plus a failed baseline or reasoned skip for mutating items. |
-| [Verify review gate](features--safety-guards.md#verify-review-gate) | Requires a passing second-executor review of every mutating verify before an :auto pin or a verify swap, unless `--no-review` skips the review for the pin. |
+| [Verify review gate](features--safety-guards.md#verify-review-gate) | Requires a passing review before an :auto pin or verify swap, unless `--no-review` opts out, and after a second fail an operator yes pins with a plain rebind. |
 | [Protected files guard](features--safety-guards.md#protected-files-guard) | Hashes declared project files into the approved contract and refuses stateful runner commands after a protected file changes. |
 | [Noisy verify trials guard](features--safety-guards.md#noisy-verify-trials-guard) | Grades a noisy mutating item over 4 to 20 runs and verifies the record only when it clears the baseline's Wilson interval. |
 | [Isolated workspace guard](features--safety-guards.md#isolated-workspace-guard) | Runs a mutating item in a throwaway copy and applies its diff to the live tree only after a pass on an unchanged tree. |
