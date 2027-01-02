@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 30,
     "missing-frontmatter": 6524,
-    "ok": 23102,
+    "ok": 23111,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31230,
+  "documentsScanned": 31239,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "b5d688dc99b7eb4418ada32db6826f2cb542fba41ceb200f1ce0cd45ae6a61e4",
+  "manifestHash": "b2fa9be9048cc8239698cec5aa24e87714185a45a55668b9f0e020e1471e12d4",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50899,
+      "ok": 50925,
       "prose-sentence": 24,
       "single-token": 158,
       "stop-word-only": 1,
@@ -59023,6 +59023,10 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/018-verify-review-cap/scratch",
       "reason": "excluded directory"
     },
     {

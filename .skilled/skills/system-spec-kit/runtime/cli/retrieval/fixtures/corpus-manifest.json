@@ -1,5 +1,5 @@
 {
-  "corpusHash": "601967a7c6b16c30627b2d863ab87cde71fbf40689b591468851bfd3ddb6ac20",
+  "corpusHash": "09986ad462b77a0936e4ab561d34db67e06f4ea8c10c7c8b0979997c82b00704",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -21,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31230,
+  "includedPathCount": 31239,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -988,6 +988,7 @@
     ".skilled/skills/sk-code/changelog/v3.12.21.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.22.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.23.0.md",
+    ".skilled/skills/sk-code/changelog/v3.12.24.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.3.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.4.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.5.0.md",
@@ -1249,6 +1250,7 @@
     ".skilled/skills/sk-code/sk-code-review/assets/test-quality-checklist.md",
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.0.0.0.md",
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.1.0.0.md",
+    ".skilled/skills/sk-code/sk-code-review/changelog/v1.10.0.0.md",
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.2.0.0.md",
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.3.0.0.md",
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.4.0.0.md",
@@ -1331,6 +1333,7 @@
     ".skilled/skills/sk-code/sk-code-review/manual-testing-playbook/user-authored-modes/user-security-surface-two-stage.md",
     ".skilled/skills/sk-code/sk-code-review/references/pr-state-dedup.md",
     ".skilled/skills/sk-code/sk-code-review/references/quick-reference.md",
+    ".skilled/skills/sk-code/sk-code-review/references/review-contract.md",
     ".skilled/skills/sk-code/sk-code-review/references/review-core.md",
     ".skilled/skills/sk-code/sk-code-review/references/review-ux-single-pass.md",
     ".skilled/skills/sk-code/sk-code-review/scripts/README.md",
@@ -6153,6 +6156,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.29.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.30.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.31.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.5.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.6.0.md",
@@ -6167,6 +6171,7 @@
     ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/scenarios/LPO-001-reachable-gain.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.0.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.1.0.md",
+    ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.10.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.2.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.3.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.4.0.md",
@@ -18151,6 +18156,10 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal/tasks.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/decision-record.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/018-verify-review-cap/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/018-verify-review-cap/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/018-verify-review-cap/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/018-verify-review-cap/tasks.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/context-index.md",
@@ -31255,7 +31264,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "b5d688dc99b7eb4418ada32db6826f2cb542fba41ceb200f1ce0cd45ae6a61e4",
+  "manifestHash": "b2fa9be9048cc8239698cec5aa24e87714185a45a55668b9f0e020e1471e12d4",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -39871,6 +39880,10 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/018-verify-review-cap/scratch",
       "reason": "excluded directory"
     },
     {
