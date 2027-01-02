@@ -35,15 +35,15 @@ The three commands stop carrying rules of their own and call the two entry point
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phase 012 has landed `catalog.py` and phase 013 has landed `playbook.cjs`
-- [ ] Phase 011 has landed the benchmark mode that `playbook.cjs benchmark` calls
-- [ ] The three command texts and their assets are read
+- [x] Phase 012 has landed `catalog.py` and phase 013 has landed `playbook.cjs`
+- [x] Phase 011 has landed the benchmark mode that `playbook.cjs benchmark` calls
+- [x] The three command texts and their assets are read
 
 ### Definition of Done
-- [ ] Every row in `acceptance-criteria.md` is Met
-- [ ] The options test exits 0 for all three commands
-- [ ] The sibling repository checks exit 0 through the old script names
-- [ ] Docs updated (spec/plan/tasks)
+- [x] Every row in `acceptance-criteria.md` is Met
+- [x] The options test exits 0 for all three commands
+- [x] The sibling repository checks exit 0 through the old script names
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "template-session"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-31 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -120,12 +120,12 @@ Keep every documented feature while Skilled carries 111 catalog files instead of
 | 7 | 007-loop-finish-the-feature-catalog/ | The loop that builds, checks and lands phases 1 to 6 | Complete |
 | 8 | 008-other-systems/ | 17 catalogs and the benchmark folders of six other systems | Complete |
 | 9 | 009-file-names/ | Detail files are named features.md or features--subject.md everywhere | Complete |
-| 10 | 010-reading-layout/ | Tables in the index and one short shape for each feature | In Progress |
-| 11 | 011-merge-benchmark-into-playbook-skill/ | One skill owns scenarios, their runs and their benchmarks, and `/create:benchmark` stays | In Progress |
-| 12 | 012-automate-the-feature-catalog/ | A writer writes what a feature does, and `catalog.py` writes and checks the rest | Planned |
-| 13 | 013-automate-the-playbook/ | The same split for the playbooks, with a pilot on one root playbook | Planned |
-| 14 | 014-commands-readmes-and-copies/ | Every command, README and copy says the same as the tools | Planned |
-| 15 | 015-loop-automate-catalog-and-playbook/ | One pinned graph loop holds the order and the proof of each step of phases 10 to 14 | Planned |
+| 10 | 010-reading-layout/ | Tables in the index and one short shape for each feature | Complete |
+| 11 | 011-merge-benchmark-into-playbook-skill/ | One skill owns scenarios, their runs and their benchmarks, and `/create:benchmark` stays | Complete |
+| 12 | 012-automate-the-feature-catalog/ | A writer writes what a feature does, and `catalog.py` writes and checks the rest | Complete |
+| 13 | 013-automate-the-playbook/ | The same split for the playbooks, with a pilot on one root playbook | Complete |
+| 14 | 014-commands-readmes-and-copies/ | Every command, README and copy says the same as the tools | Complete |
+| 15 | 015-loop-automate-catalog-and-playbook/ | One pinned graph loop holds the order and the proof of each step of phases 10 to 14 | Complete |
 
 ### Phase Transition Rules
 

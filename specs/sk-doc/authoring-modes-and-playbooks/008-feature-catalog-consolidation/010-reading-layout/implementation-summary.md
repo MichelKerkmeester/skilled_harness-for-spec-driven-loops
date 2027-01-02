@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/010-reading-layout"
-    last_updated_at: "2027-01-01T13:10:00Z"
+    last_updated_at: "2027-01-01T19:00:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Skilled is ready to land, the other systems follow"
-    next_safe_action: "Land the other systems and their Barter copies"
+    recent_action: "Closed the phase"
+    next_safe_action: "None, the phase is closed"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "feature-catalog-close"
       parent_session_id: null
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 010-reading-layout |
-| **Completed** | In progress |
+| **Completed** | 2027-01-01 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -57,6 +57,8 @@ You find a feature in a table of its catalog now and read its section in short p
 | `validate_document.py`, `template-rules.json` | Modified | Know a catalog index as a type of its own |
 | Templates, guide and create command | Modified | Describe the layout |
 | `capability-report.cjs` and two bots tests | Modified | Read the Source tables and the new sentences |
+| Catalogs of Media Editor, Transcriber, Moneybird, Proton, HolyArrs | Rewritten | The same layout in each system |
+| Catalogs of Product Owner and Document Writer | Synced | The vendor copies stay level |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -64,7 +66,7 @@ You find a feature in a table of its catalog now and read its section in short p
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-A script built the tables and moved 41 features out of the indexes. One worker per file, Mistral 5 Flash on high, then wrote the sentences. A check compared every command, path, number and link with the old text. The lead read the dropped items, every sentence with an exception, every example that a worker composed and a sample of each package.
+A script built the tables and moved 41 features out of the indexes. One worker per file wrote the sentences. A check compared every command, path, number and link with the old text. The lead read the dropped items, every sentence with an exception, every example that a worker composed and a sample of each package. A second reader compared each rewritten feature with its old text and found about 230 sentences that had dropped a condition, named another actor or claimed something the old text did not say. A repair commit gave them back.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -87,10 +89,13 @@ A script built the tables and moved 41 features out of the indexes. One worker p
 
 | Check | Result |
 |-------|--------|
-| Fact check on 118 files of Skilled | 118 pass |
-| `gate.sh` and `gate2.sh` | pass, two tests needed build output that a fresh worktree lacks |
-| Doubtful examples | 9 repaired, they missed a required option or used a test variable |
-| Changed meaning | 1 found in the Moneybird catalog and restored |
+| `test_catalog_layout.py` | ALL PASS |
+| `test_validate_catalog_package.py` | ALL PASS |
+| `validate_catalog_package.py` on the Skilled tree | exit 0 |
+| `validate_catalog_package.py` on a temp copy with a 200-character summary | exit 1, `summary_shape` and `category_table` faults |
+| `check.py read-skilled` | exit 0 |
+| `diff -rq` on five public and Barter pairs | 0 catalog differences |
+| Second reader repairs | fd2d98ec0dd, 90 files, about 230 sentences restored |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -98,6 +103,6 @@ A script built the tables and moved 41 features out of the indexes. One worker p
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. The fact check cannot see a changed meaning. The lead read samples and all exceptions, not every sentence.
+1. The fact check cannot see a changed meaning. The lead read samples and all exceptions, not every sentence. The second reader caught about 230 sentences the first pass missed.
 2. Changelogs, specs and run reports keep the old section names, because they record the past.
 <!-- /ANCHOR:limitations -->

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1ff68377577fec4a5ae126e4ee88360fd06f9acec0975c001391844880325be4",
+  "manifestHash": "4af7dd120d0af67527b392c60d96d4a177c37c111f70b13445025c8a841cf8d3",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3278,6 +3278,9 @@
     "011 loop model required operator decisions": [
       "011-loop-model-required operator decisions"
     ],
+    "011 merge benchmark into playbook skill implementation summary": [
+      "011-merge-benchmark-into-playbook-skill implementation summary"
+    ],
     "011 messaging channels operator decisions": [
       "011-messaging-channels operator decisions"
     ],
@@ -3433,6 +3436,9 @@
     ],
     "012 arc": [
       "012 arc"
+    ],
+    "012 automate the feature catalog implementation summary": [
+      "012-automate-the-feature-catalog implementation summary"
     ],
     "012 automation implementation summary": [
       "012 automation implementation summary"
@@ -3637,6 +3643,9 @@
     ],
     "013 adrs": [
       "013 ADRs"
+    ],
+    "013 automate the playbook implementation summary": [
+      "013-automate-the-playbook implementation summary"
     ],
     "013 automation supplemental implementation summary": [
       "013 automation supplemental implementation summary"
@@ -3908,6 +3917,9 @@
     "014 code graph status readiness snapshot": [
       "014 code graph status readiness snapshot"
     ],
+    "014 commands readmes and copies implementation summary": [
+      "014-commands-readmes-and-copies implementation summary"
+    ],
     "014 commit message ready": [
       "014 commit message ready"
     ],
@@ -4066,6 +4078,9 @@
     ],
     "015 llama cpp tasks": [
       "015 llama cpp tasks"
+    ],
+    "015 loop automate catalog and playbook implementation summary": [
+      "015-loop-automate-catalog-and-playbook implementation summary"
     ],
     "015 loop automate catalog and playbook operator decisions": [
       "015-loop-automate-catalog-and-playbook operator decisions"
@@ -97523,6 +97538,9 @@
     ],
     "playbook persistence wrapper": [
       "playbook persistence wrapper"
+    ],
+    "playbook pilot approval": [
+      "playbook pilot approval"
     ],
     "playbook preconditions changelog": [
       "playbook preconditions changelog"

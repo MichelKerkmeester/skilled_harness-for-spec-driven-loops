@@ -15,7 +15,8 @@
       "phase 12 automate the feature catalog",
       "automate the feature catalog plan",
       "automate the feature catalog tasks",
-      "automate the feature catalog acceptance criteria"
+      "automate the feature catalog acceptance criteria",
+      "012-automate-the-feature-catalog implementation summary"
     ],
     "key_topics": [
       "automate",
@@ -26,38 +27,46 @@
       "tasks",
       "acceptance",
       "criteria",
-      "writer",
-      "keeps",
-      "counts",
-      "tables"
+      "012-automate-the-feature-catalog",
+      "implementation",
+      "summary",
+      "writer"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      ".github/workflows/sk-doc-script-tests.yml"
+      "implementation-summary.md",
+      ".skilled/skills/sk-doc/sk-create-skill/scripts/catalog.py",
+      ".skilled/skills/sk-doc/sk-create-skill/scripts/tests/test_catalog_tool.py",
+      ".github/workflows/sk-doc-script-tests.yml",
+      ".skilled/skills/sk-doc/sk-create-skill/assets/catalog/second-reader-order.md",
+      ".skilled/commands/create/assets/tests/test_command_options.py",
+      ".skilled/skills/sk-doc/sk-create-skill/scripts/README.md"
     ],
     "entities": [],
     "causal_summary": "A writer keeps counts, tables, links, feature lists and names in step by hand",
     "created_at": "2027-01-01T14:25:54Z",
-    "last_save_at": "2027-01-01T14:37:59.755Z",
+    "last_save_at": "2027-01-02T06:40:24.393Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d797a08b06c8af7136f0dea750a55bd4454df18cf6fcbd7ef2ac497d1a021ded",
+    "source_fingerprint": "sha256:7fc8f391443388dc9a01c6de4e456e6d9b003675e733098bc4b5e4fbbe3b0d3d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e03234294cb5ead26ff5dab01f2325e8c95a4b649af630002d0523859a5a7481",
-      "plan.md": "d62efcb76816b2d50107bb5bc72ef47c07632fdfc784b0917e1df72850c5cc98",
-      "tasks.md": "21a4de6543500b592055c5f9f0411fd158d2329b05616eac99c2594ed8350423"
+      "spec.md": "bcf6ce6110d9a20e074ea2bc214c43089effa5b33304d5c06db0d3146a2c8c0d",
+      "plan.md": "03b09d09f79a4dc14fdcec9afa227e34517794434fe6e1eb622f5d34fd311bfe",
+      "tasks.md": "cb2f7ca9667d9ee89354f645be1a2c4acd3acc793400a171a2e9a419fb648a1d",
+      "implementation-summary.md": "52c6ae191d6780588e3ce9181e5880972ef9f44993d2296c19df2f7459912c03"
     },
     "last_active_child_id": null,
     "last_active_at": null

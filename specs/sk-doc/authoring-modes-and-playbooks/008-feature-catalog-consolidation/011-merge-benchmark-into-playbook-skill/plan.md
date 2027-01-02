@@ -35,12 +35,12 @@ A script has already moved the guide, the templates, the scenarios and the relea
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phase 010 is closed and on main
-- [ ] The old folder and the owner are inventoried
+- [x] Phase 010 is closed and on main
+- [x] The old folder and the owner are inventoried
 
 ### Definition of Done
-- [ ] Every row in `acceptance-criteria.md` is Met
-- [ ] The old folder is gone and the advisor probe reaches the owner for every old phrase
+- [x] Every row in `acceptance-criteria.md` is Met
+- [x] The old folder is gone and the advisor probe reaches the owner for every old phrase
 <!-- /ANCHOR:quality-gates -->
 
 ---

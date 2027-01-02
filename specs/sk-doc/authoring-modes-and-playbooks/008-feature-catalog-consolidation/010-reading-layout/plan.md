@@ -39,8 +39,8 @@ A script does the mechanical part. Then one worker per detail file rewrites the 
 - [x] Michel approved the layout
 
 ### Definition of Done
-- [ ] Every catalog passes the validator with the layout rules
-- [ ] Every row in `acceptance-criteria.md` is Met
+- [x] Every catalog passes the validator with the layout rules
+- [x] Every row in `acceptance-criteria.md` is Met
 <!-- /ANCHOR:quality-gates -->
 
 ---

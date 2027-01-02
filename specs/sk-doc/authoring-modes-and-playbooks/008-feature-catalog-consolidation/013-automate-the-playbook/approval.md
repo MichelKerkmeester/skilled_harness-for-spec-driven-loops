@@ -1,3 +1,12 @@
+---
+title: "Approval of the pilot"
+description: "The operator's answer that started the rollout of the playbook layout."
+trigger_phrases:
+  - "playbook pilot approval"
+importance_tier: "normal"
+contextType: "general"
+---
+
 # Approval of the pilot
 
 Date: 2027-01-01

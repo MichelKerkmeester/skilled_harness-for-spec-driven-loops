@@ -35,12 +35,12 @@ One entry point `catalog.py` sits over the tools that exist in `sk-create-skill/
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phase 011 is closed and on main
-- [ ] The existing tools and their tests are read
+- [x] Phase 011 is closed and on main
+- [x] The existing tools and their tests are read
 
 ### Definition of Done
-- [ ] Every row in `acceptance-criteria.md` is Met
-- [ ] The six commands work on a broken copy made by the check, and the gate refuses a commit with a planted fault
+- [x] Every row in `acceptance-criteria.md` is Met
+- [x] The six commands work on a broken copy made by the check, and the gate refuses a commit with a planted fault
 <!-- /ANCHOR:quality-gates -->
 
 ---

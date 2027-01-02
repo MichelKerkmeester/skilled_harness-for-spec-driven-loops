@@ -39,4 +39,6 @@ baseline: skip read-skilled because the repairs landed as fd2d98ec0dd before the
 
 baseline: skip land-transcriber because it landed as 8867b4c7c before the pin, and the same check failed on the two versions until then
 
+baseline: skip barter because the loop measured it only after the copies were pushed, and the same check failed on 2027-01-01 at 22:37 and named the Media Editor and Meeting Transcriber copies, a run that stands outside this loop
+
 protected: specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/015-loop-automate-catalog-and-playbook/check.py

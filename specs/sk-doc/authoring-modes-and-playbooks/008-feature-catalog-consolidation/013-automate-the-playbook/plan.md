@@ -35,15 +35,15 @@ One new script `playbook.cjs` sits over the tools that exist and takes over the 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phase 011 has landed the benchmark mode in the playbook skill
-- [ ] Phase 012 has landed `catalog.py` in `.skilled/skills/sk-doc/sk-create-skill/scripts/`
-- [ ] The pilot root playbook of average size is chosen and recorded in the phase scratch
+- [x] Phase 011 has landed the benchmark mode in the playbook skill
+- [x] Phase 012 has landed `catalog.py` in `.skilled/skills/sk-doc/sk-create-skill/scripts/`
+- [x] The pilot root playbook of average size is chosen and recorded in the phase scratch
 
 ### Definition of Done
-- [ ] Every row in `acceptance-criteria.md` is Met
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs check --all` exits 0
-- [ ] The token budget test prints the loaded size for one scenario below 60 KB
-- [ ] Docs updated (spec/plan/tasks)
+- [x] Every row in `acceptance-criteria.md` is Met
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs check --all` exits 0
+- [x] The token budget test prints the loaded size for one scenario below 60 KB
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

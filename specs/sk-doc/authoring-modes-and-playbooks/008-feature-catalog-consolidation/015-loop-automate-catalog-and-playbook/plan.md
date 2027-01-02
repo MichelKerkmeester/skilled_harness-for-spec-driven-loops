@@ -35,12 +35,12 @@ This phase writes the loop that holds phases 10 to 14 in this packet. `goal.md` 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Michel approved the loop contract
+- [x] Michel approved the loop contract
 
 ### Definition of Done
-- [ ] `loop.cjs check` prints `"ok":true`
-- [ ] `loop.cjs status` prints `"stop":"done"`
-- [ ] Every row in `acceptance-criteria.md` is Met
+- [x] `loop.cjs check` prints `"ok":true`
+- [x] `loop.cjs status` prints `"stop":"done"`
+- [x] Every row in `acceptance-criteria.md` is Met
 <!-- /ANCHOR:quality-gates -->
 
 ---

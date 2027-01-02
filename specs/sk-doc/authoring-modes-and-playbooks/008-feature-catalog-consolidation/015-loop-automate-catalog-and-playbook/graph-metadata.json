@@ -20,7 +20,8 @@
       "durable directive",
       "completion criteria",
       "goal binding",
-      "015-loop-automate-catalog-and-playbook operator decisions"
+      "015-loop-automate-catalog-and-playbook operator decisions",
+      "015-loop-automate-catalog-and-playbook implementation summary"
     ],
     "key_topics": [
       "loop",
@@ -37,7 +38,7 @@
       "durable"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -45,6 +46,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "decision-record.md",
+      "implementation-summary.md",
       "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/015-loop-automate-catalog-and-playbook/goal.md",
       "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/015-loop-automate-catalog-and-playbook/loop.md",
       "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/015-loop-automate-catalog-and-playbook/check.py"
@@ -52,7 +54,7 @@
     "entities": [],
     "causal_summary": "Phases 10 to 14 depend on each other and span several sessions, models and repositories",
     "created_at": "2027-01-01T14:25:57Z",
-    "last_save_at": "2027-01-01T21:04:12.857Z",
+    "last_save_at": "2027-01-02T06:40:24.464Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,15 +63,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "decision-record.md"
+      "decision-record.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2160edb5b1fca3f2607a517054dc4fbac8cd25d976c4645b9c44238c4cc37e71",
+    "source_fingerprint": "sha256:5786a1b386fa329777ca2f8583f9db8798b9501971dac91d788c6a6f47325620",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b40fd8ff2b40a9fd14f2ffda3459a448412bc8e04c7d58865dbc7d3584f93bba",
-      "plan.md": "42dee1cf65c1b16572e04589b3f8c6150de96e161189237a9f4d640f72c3f20b",
-      "tasks.md": "0a95d5eaadc793bbd001b29ac746791a70275604c685aeb4a3b9060cb47577ec",
-      "decision-record.md": "3bea2937a7101893fa80630a2edff3505db55b0ef40650178e755b4beeed3dce"
+      "spec.md": "13f7925c3749f81098519db12a6607237c69f52ba2dae731e033451c0099fa5e",
+      "plan.md": "f0cd4887f041ad5ce6c338a7c4206e3e0d26aecf2eb0fab628e0555c63121fb4",
+      "tasks.md": "864fd2083900f389237241f2bffd89faf66d072291e38ca5af58c93b65c9f011",
+      "decision-record.md": "3bba5deb7aa123fce5905f839d54b659a3511b9137774ddbc2ee0a50377b13b7",
+      "implementation-summary.md": "086d7bb8da0f6de6b5f7bf4fbdec085cbf0254b14b44d6eadae9b6829ab434ca"
     },
     "last_active_child_id": null,
     "last_active_at": null

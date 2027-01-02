@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | Complete |
 | **Created** | 2027-01-01 |
 | **Branch** | `worktrees/835-benchmark-into-playbook` |
 | **Parent Spec** | ../spec.md |

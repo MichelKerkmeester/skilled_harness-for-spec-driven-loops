@@ -15,7 +15,8 @@
       "phase 14 commands readmes and copies",
       "commands readmes and copies plan",
       "commands readmes and copies tasks",
-      "commands readmes and copies acceptance criteria"
+      "commands readmes and copies acceptance criteria",
+      "014-commands-readmes-and-copies implementation summary"
     ],
     "key_topics": [
       "commands",
@@ -26,45 +27,51 @@
       "tasks",
       "acceptance",
       "criteria",
-      "command",
-      "texts",
-      "written",
-      "hand"
+      "014-commands-readmes-and-copies",
+      "implementation",
+      "summary",
+      "command"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
       ".skilled/commands/create/feature-catalog.md",
+      ".skilled/commands/create/assets/tests/test_command_options.py",
       ".skilled/commands/create/assets/create-feature-catalog.yaml",
       ".skilled/skills/sk-doc/sk-create-skill/README.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/README.md",
       ".skilled/commands/README.txt",
       ".skilled/commands/create/README.txt",
+      ".skilled/skills/sk-doc/sk-create-skill/scripts/catalog.py",
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/playbook.cjs",
       ".skilled/commands/create/manual-testing-playbook.md",
       ".skilled/commands/create/benchmark.md"
     ],
     "entities": [],
     "causal_summary": "The command texts, the READMEs and the copies are written by hand",
     "created_at": "2027-01-01T14:25:56Z",
-    "last_save_at": "2027-01-01T14:54:28.384Z",
+    "last_save_at": "2027-01-02T06:40:24.465Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ee7fff5d55d6dc4cdf15e4a9623eefb290fbb28b9ed67432d3146dc3e0d0b671",
+    "source_fingerprint": "sha256:42e0316471aa38d978d2c9f5ed0409a65d3c3fbe1d2d04299d16e18b1ca9de50",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c35d81c9a66546ee3349754a8087dd1f2c916e42f2e02a00a1719af46760e6c2",
-      "plan.md": "16d680f5b31b05baf5b24b2eca1ec6a8b73229e6f55cbc29e76ba535b98f5fa1",
-      "tasks.md": "d3eaee4b2e8bc31fc8102028cec36bd5fe114ad0aba1852d09bdcb223d8ff351"
+      "spec.md": "1aace5264a04b90cda1286535d70a6579f90e3c00fae6a5af073b9e084eb2eec",
+      "plan.md": "47435722e3e5437b5b04a6629c5a0ff9f82f566b151ffcf55f9b7ead448262fd",
+      "tasks.md": "7295b0ad3154d02c066c3ba61171c0cbad5621ad6de4dce37dcc4dcc08a472be",
+      "implementation-summary.md": "0d1551dcc029aba75e6e821e7a0bba5aa36018a233095f1650f98d1a959797be"
     },
     "last_active_child_id": null,
     "last_active_at": null

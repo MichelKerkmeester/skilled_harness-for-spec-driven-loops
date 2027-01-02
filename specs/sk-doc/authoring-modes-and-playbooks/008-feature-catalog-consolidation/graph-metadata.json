@@ -55,16 +55,16 @@
     "entities": [],
     "causal_summary": "Skilled holds 681 catalog files for 651 features",
     "created_at": "2026-12-31T12:20:46Z",
-    "last_save_at": "2027-01-01T17:32:39.988Z",
+    "last_save_at": "2027-01-02T06:40:24.186Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:c272779190dd4bbc5bf8770de35fbfa437c7a4b544cefe6b74fc4bb7aea48272",
+    "source_fingerprint": "sha256:6d91b847fe5e8b784462c0a0cc4d419efaa03bd6c422d9d71714bccc4bd86dd2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "20a09d4c9aa1d834ef4d3092eed005b7c453005103d1a54ceb0f7edc5fd299ce"
+      "spec.md": "985a741b4787ba264f6ef23d5abe21f3ca1d878f64660e223654fe0f9a1b0702"
     },
     "last_active_child_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/015-loop-automate-catalog-and-playbook",
     "last_active_at": "2027-01-01T17:32:39.988Z"

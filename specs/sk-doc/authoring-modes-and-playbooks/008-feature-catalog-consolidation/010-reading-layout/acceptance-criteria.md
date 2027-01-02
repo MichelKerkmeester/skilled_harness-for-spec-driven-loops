@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/010-reading-layout"
-    last_updated_at: "2027-01-01T11:25:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Tools, templates and guide done, detail files of Skilled being rewritten by workers"
-    next_safe_action: "Check the worker results, run the gates, write changelogs and land Skilled"
+    last_updated_at: "2027-01-01T19:00:00Z"
+    last_updated_by: "claude-opus-5-6"
+    recent_action: "Closed the phase"
+    next_safe_action: "None, the phase is closed"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "scaffold-010-reading-layout"
+      session_id: "feature-catalog-close"
       parent_session_id: null
-    completion_pct: 40
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 010-reading-layout
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2027-01-01
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the catalogs are rewritten, When the gates run, Then no command, path, option, number or condition of a catalog is lost | pending | Unmet | - | - |
-| AC-002 | REQ-002 | Given the catalogs are rewritten, When the gates run, Then a catalog without the layout fails the validator | pending | Unmet | - | - |
-| AC-003 | REQ-003 | Given the catalogs are rewritten, When the gates run, Then each feature names an existing test or scenario, or says that it has none | pending | Unmet | - | - |
-| AC-004 | REQ-004 | Given the catalogs are rewritten, When the gates run, Then the own checks of each system pass before its change lands | pending | Unmet | - | - |
-| AC-005 | REQ-005 | Given the catalogs are rewritten, When the gates run, Then each public repository and its Barter copy hold the same catalogs | pending | Unmet | - | - |
+| AC-001 | REQ-001 | Given the catalogs are rewritten, When the gates run, Then no command, path, option, number or condition of a catalog is lost | `check.py read-skilled` exits 0. The second reader found about 230 sentences that had dropped a condition or changed a meaning, and fd2d98ec0dd gives them back | Met | - | fd2d98ec0dd |
+| AC-002 | REQ-002 | Given the catalogs are rewritten, When the gates run, Then a catalog without the layout fails the validator | a 200-character summary in a temp copy makes the validator exit 1 with `summary_shape` and `category_table` faults. `test_validate_catalog_package.py` prints ALL PASS with refused cases | Met | - | 1e41dbed822 |
+| AC-003 | REQ-003 | Given the catalogs are rewritten, When the gates run, Then each feature names an existing test or scenario, or says that it has none | the validator checks the Source tables, `check.py read-skilled` exits 0, `test_catalog_layout.py` prints ALL PASS with the case `a feature without a test says so` | Met | - | 1e41dbed822 |
+| AC-004 | REQ-004 | Given the catalogs are rewritten, When the gates run, Then the own checks of each system pass before its change lands | each system landed its own commit: Media Editor f639ad4, Transcriber 8867b4c7c, Moneybird b03fc30, Proton 4e4b7ab, HolyArrs 0b86aaba8 and edf71c3d5 | Met | - | fd2d98ec0dd |
+| AC-005 | REQ-005 | Given the catalogs are rewritten, When the gates run, Then each public repository and its Barter copy hold the same catalogs | `diff -rq` on the .skilled/skills trees of five public and Barter pairs prints 0 catalog differences | Met | - | fd2d98ec0dd |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -82,7 +82,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The criteria are open.
+Every criterion is met.
 <!-- /ANCHOR:closure -->

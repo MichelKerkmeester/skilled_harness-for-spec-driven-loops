@@ -181,4 +181,61 @@ Answer:
 Yes, repair it (Recommended)
 ```
 
+### Q008
+<!-- source: claude:bac55450-4852-4d11-90bb-a53be2aa1ed6:toolu_01C4zMKHq4tTFfexX5hArEVN:0 -->
+
+Question:
+```text
+May I skip one push check once for three pushes: Product Owner, Media Editor and the Barter repository? The check looks at the shared Skilled folder on this Mac. There the session DESIGN IMPROVER (20) has unfinished changes to system-deep-loop, and that session is waiting for an answer from you. My three commits do not touch system-deep-loop, and their own checks pass. Skilled main and Document Writer are already pushed.
+```
+
+Options:
+```text
+Yes, skip it once (Recommended)
+No, wait for the other session
+```
+
+Answer:
+```text
+Yes, skip it once (Recommended)
+```
+
+### Q009
+<!-- source: claude:bac55450-4852-4d11-90bb-a53be2aa1ed6:toolu_01WPTaMHGzXcV2gh8rNKorma:0 -->
+
+Question:
+```text
+May I skip the changelog layout check once for the Barter copy of Skilled - Meeting Transcriber? Two entries of the bundled frontend skill, v1.2.0.0 and v1.3.0.0 from December, are longer than the check allows (up to 34 words in a sentence, the limit is 22). They were published in Skilled before, and the rule says published entries are not rewritten. The check only complains because they are new in Barter.
+```
+
+Options:
+```text
+Yes, skip it once (Recommended)
+No, shorten both entries
+```
+
+Answer:
+```text
+Yes, skip it once (Recommended)
+```
+
+### Q010
+<!-- source: claude:bac55450-4852-4d11-90bb-a53be2aa1ed6:toolu_015Fg2QhWYw6sVB3dLwBokCX:0 -->
+
+Question:
+```text
+May I add one line to the locked loop file, so the last of the 18 steps (the Barter copies) can close? The work is done and pushed, and its check passes now. The loop wants to see that the same check failed before the work. It measured that too late, after I had already pushed the copies. Last night at 22:37 the check did fail, naming the Media Editor and Meeting Transcriber copies, but that run stands only in this session and not in the loop.
+```
+
+Options:
+```text
+Yes, add the line (Recommended)
+No, wait for the next update
+```
+
+Answer:
+```text
+Yes, add the line (Recommended)
+```
+
 <!-- /ANCHOR:operator-answers-verbatim -->

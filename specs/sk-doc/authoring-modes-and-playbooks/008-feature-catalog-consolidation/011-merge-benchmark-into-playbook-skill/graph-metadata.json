@@ -15,7 +15,8 @@
       "phase 11 merge benchmark into playbook skill",
       "merge benchmark into playbook skill plan",
       "merge benchmark into playbook skill tasks",
-      "merge benchmark into playbook skill acceptance criteria"
+      "merge benchmark into playbook skill acceptance criteria",
+      "011-merge-benchmark-into-playbook-skill implementation summary"
     ],
     "key_topics": [
       "merge",
@@ -27,17 +28,18 @@
       "tasks",
       "acceptance",
       "criteria",
-      "output",
-      "already",
-      "stands"
+      "011-merge-benchmark-into-playbook-skill",
+      "implementation",
+      "summary"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
       ".skilled/skills/sk-doc/mode-registry.json",
       ".skilled/commands/create/benchmark.md",
       ".skilled/commands/create/assets/create-benchmark.yaml",
@@ -47,21 +49,23 @@
     "entities": [],
     "causal_summary": "Benchmark output already stands in the playbook folder of a skill (`zbenchmark`), yet the skill that writes it is another one",
     "created_at": "2027-01-01T14:25:53Z",
-    "last_save_at": "2027-01-01T14:37:48.086Z",
+    "last_save_at": "2027-01-02T06:40:24.420Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4d35f5e8a8091902943a1e06bf991f022e7e0c7208df541e9b22994bb2568a03",
+    "source_fingerprint": "sha256:1382c6f1572ac8eb561f5f080fc436e8cf6024aae892cb30f022f4080d4231e7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "46599c78aff99bd7ca80ca1b1c12e5a986cb741d5f5747b53820f2f895791da7",
-      "plan.md": "66fd01c1fa0a23a0eb2304d2dae0293f7d9ac242a041b2edad512be3f122237a",
-      "tasks.md": "806420aee8423a16e4987837fd2545a86b29b29fde9d29d258fbf1850728c5aa"
+      "spec.md": "8772c6936730649b75db1be8b11ab5dcbe3bd4ff78c4d5d5a53e32b48bc1fd86",
+      "plan.md": "ce72680b85e87da5db6936e49683d0691285eaaa2024c924be39f2e2ae5e9303",
+      "tasks.md": "d13ff4f8c44de370736e18eacb7dd51c3d9b99315e0290fcfd8697c83b49825d",
+      "implementation-summary.md": "33bdb944ab21e3cd26d0a8d69a0fcea954854c53353493adb521e35ac62fdcc3"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -33,7 +33,7 @@
       "reader"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,7 +47,7 @@
     "entities": [],
     "causal_summary": "A reader had to work to find a feature",
     "created_at": "2027-01-01T13:03:38.998Z",
-    "last_save_at": "2027-01-01T13:03:38.998Z",
+    "last_save_at": "2027-01-02T06:40:24.420Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +57,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0528ae09a32f0db042cb235dc7f99b2439c126dcc9c2cbe59dbef68f72c12192",
+    "source_fingerprint": "sha256:4147da3316fadcc93bfcafeefc1d38bf709b6e45766d7949225c6edee0b8af29",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fbea3a52398df5188f4e829c9c519759657a64abb35fbd0c0bceb8af567516b2",
-      "plan.md": "ef45351b2667876613f44ea7e6ad7c3ed4a69ef2c1eb5780e4403b9659f2e21d",
-      "tasks.md": "e48c1323bf9ab33b57dfc6a0b1ebc6e086238974dfeb5b02f678731d5c980096",
-      "implementation-summary.md": "ebfb0a78e9774f4582debb947b59cda107a3791be03a2242cfd543c7a7d49749"
+      "spec.md": "ffea94bc212ff6b5e12f5e086a4b3bba85efc06410268aa3ffd1610f93c2d578",
+      "plan.md": "a0d6d67d53608508013b88202dbd9cfa47e31afc8575bc781c4cfa661c44f74c",
+      "tasks.md": "30d4473a2b1b102af47076bdb6ee1ed49726121446060177f0453d03f2b390f7",
+      "implementation-summary.md": "87c24249438691668d512f5c6d5cea9df64fd09233a488a383b9ccdfc22f6667"
     },
     "last_active_child_id": null,
     "last_active_at": null
