@@ -10,12 +10,12 @@ trigger_phrases:
   - "benchmark report contract"
 importance_tier: normal
 contextType: implementation
-version: 1.6.9.0
+version: 1.6.10.0
 ---
 
 # Benchmark Packages
 
-This reference is the benchmark workflow of the `sk-create-manual-testing-playbook` mode `sk-create-manual-testing-playbook-benchmark`. It owns `/create:benchmark`, the references in this folder and the templates in `assets/benchmark/`.
+This reference is the benchmark workflow of the `sk-create-manual-testing-playbook` mode `sk-create-manual-testing-playbook-benchmark`. It owns the `benchmark` operation of `/create:manual-testing-playbook`, the references in this folder and the templates in `assets/benchmark/`.
 
 This workflow covers two families:
 
@@ -377,7 +377,7 @@ This packet authors inputs and indexes.
 
 Filesystem outputs, template directories, and filenames use lowercase kebab-case. Router and JSON family keys remain snake_case machine identifiers; the router converts them to resource paths.
 
-`/create:benchmark` drives `mcp_promotion` (section 2 through 7) end-to-end. Author behavior directly from section 8; no command scaffolds it.
+The `benchmark` operation of `/create:manual-testing-playbook` drives `mcp_promotion` (section 2 through 7) end-to-end. Author behavior directly from section 8; no command scaffolds it.
 
 ---
 

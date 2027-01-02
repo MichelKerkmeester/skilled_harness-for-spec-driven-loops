@@ -235,16 +235,19 @@
   {
     "command": "/create:manual-testing-playbook",
     "ownerMode": "sk-create-manual-testing-playbook",
-    "description": "Create or update manual testing playbook packages via one unified command. Modes :auto, :confirm.",
-    "argumentHint": "<skill-name> [create|update] [--path <dir>] [:auto|:confirm]",
+    "description": "Create or update manual testing playbook and benchmark packages via one unified command. Modes :auto, :confirm.",
+    "argumentHint": "<skill-name> [create|update] [--path <dir>] [:auto|:confirm] | <skill-or-mode> benchmark <spec-packet> [create|update] --family=<family> [--date YYYY-MM-DD] [--path <dir>] [:auto|:confirm]",
     "mutating": "mutates",
-    "gate3_location": "a manual testing playbook package with scenario and evidence docs at the resolved --path",
+    "gate3_location": "a manual testing playbook package with scenario and evidence docs or a family-keyed benchmark package at --path or the resolved location",
     "userIntent": {
-      "job": "I want to author a deterministic manual testing playbook with evidence capture.",
+      "job": "I want to author a deterministic manual testing playbook with evidence capture or a benchmark package for a skill or mode.",
       "ownedSignals": [
         "create a testing playbook",
         "write deterministic test scenarios",
-        "plan evidence collection"
+        "plan evidence collection",
+        "author benchmark artifacts",
+        "create a conformance benchmark",
+        "write benchmark fixtures"
       ]
     },
     "choreography": [
@@ -265,42 +268,12 @@
         "skill": "create-manual-testing-playbook",
         "resource": ".skilled/commands/create/assets/create-manual-testing-playbook-presentation.txt",
         "action": "load the command presentation contract before resolving setup and execution mode"
-      }
-    ]
-  },
-  {
-    "command": "/create:benchmark",
-    "ownerMode": "sk-create-manual-testing-playbook-benchmark",
-    "description": "Author or update family-keyed benchmark packages. Modes :auto, :confirm.",
-    "argumentHint": "<skill-or-mode> <spec-packet> [create|update] --family=<family> [--date YYYY-MM-DD] [--path <dir>] [:auto|:confirm]",
-    "mutating": "mutates",
-    "gate3_location": "family-keyed benchmark artifacts and fixtures at --path or the family's resolved location",
-    "userIntent": {
-      "job": "I want to author benchmark artifacts, fixtures, or conformance packages for a skill or mode.",
-      "ownedSignals": [
-        "author benchmark artifacts",
-        "create a conformance benchmark",
-        "write benchmark fixtures"
-      ]
-    },
-    "choreography": [
-      {
-        "order": 1,
-        "skill": "sk-doc",
-        "resource": ".skilled/skills/sk-doc/SKILL.md",
-        "action": "load the sk-doc parent hub routing table"
       },
       {
-        "order": 2,
-        "skill": "create-benchmark",
-        "resource": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
-        "action": "load the benchmark-authoring mode contract, then apply the workflow to $ARGUMENTS"
-      },
-      {
-        "order": 3,
-        "skill": "create-benchmark",
-        "resource": ".skilled/commands/create/assets/create-benchmark-presentation.txt",
-        "action": "load the command presentation contract before resolving setup and execution mode"
+        "order": 4,
+        "skill": "create-manual-testing-playbook",
+        "resource": ".skilled/commands/create/assets/create-manual-testing-playbook-benchmark-presentation.txt",
+        "action": "load the benchmark presentation contract, replacing step 3 when the operation is benchmark"
       }
     ]
   },

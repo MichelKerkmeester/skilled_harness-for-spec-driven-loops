@@ -23,10 +23,10 @@ Commands are organized into eight groups:
 | Group | Path | Commands | Purpose |
 |-------|------|----------|---------|
 | **bots** | `commands/bots/` | 5 | Create, run, schedule, read and run normal agent work on the server |
-| **create** | `commands/create/` | 12 | Scaffold Skilled components, documentation packages, changelogs, charts, diagrams and repo rules |
+| **create** | `commands/create/` | 11 | Scaffold Skilled components, documentation packages, changelogs, charts, diagrams and repo rules |
 | **deep** | `commands/deep/` | 3 | Deep research, review and bounded loop workflows |
 | **doctor** | `commands/doctor/` | 18 | Setup overview, problem-to-command routing, spec-kit retrieval, skill advisor, deep-loop, runtime-mirror, sk-code setup, CI workflow switches, skill format check, git hook and standards, MCP, release-update, project-repo symlink check, link and unlink, ordered install guide, vendored-tree overlay status, apply and re-pin, root instruction-file check and embed, bot definition check, and environment-switch diagnostics |
-| **design** | `commands/design/` | 4 | Style Reference extraction, standalone charts, diagrams and progress boards |
+| **design** | `commands/design/` | 4 | Style Reference extraction, standalone charts, diagrams and loop progress artifacts |
 | **prompt** | `commands/prompt/` | 1 | Prompt engineering surface (`/prompt:improve`) via sk-prompt |
 | **review** | `commands/review/` | 2 | Single-pass read-only design and code review workflows |
 | **speckit** | `commands/speckit/` | 8 | Spec folder workflows (plan, implement, resume and complete), context save (save), lexical search (search), the manual trigger for the session handover loop (handoff) and a single-round AI council (ai-council) |
@@ -52,9 +52,8 @@ command/
 ├── prompt/                   # Prompt engineering command group
 │   └── improve.md            # Canonical prompt improvement command (/prompt:improve)
 ├── create/                   # Component creation commands, see create/README.txt for the
-│   │                         # full twelve-command table and per-command invocations
+│   │                         # full eleven-command table and per-command invocations
 │   ├── agent.md              # Create new agent
-│   ├── benchmark.md          # Promote a curated MCP benchmark folder
 │   ├── changelog.md          # Create changelog entry
 │   ├── command.md            # Create or update Skilled slash command set
 │   ├── feature-catalog.md    # Create or update feature catalog package
@@ -96,7 +95,7 @@ command/
 │   ├── extract.md             # Extract a measured Style Reference DESIGN.md
 │   ├── chart.md              # Author a standalone HTML data chart
 │   ├── diagram.md            # Create an HTML/SVG diagram or a validated ASCII flowchart
-│   ├── board.md              # Put a progress board online as a private artifact
+│   ├── board.md              # Put a loop progress artifact online as a private page
 │   └── assets/                # Auto/confirm/presentation workflow assets
 ├── review/                   # Single-pass read-only review commands
 │   ├── design.md             # Run a single-pass read-only design review
@@ -125,7 +124,6 @@ Scaffold Skilled components using the `sk-doc` skill. Each command supports `:au
 | Command | Invocation | Purpose |
 |---------|------------|---------|
 | Agent | `/create:agent <agent_name>` | Create agent with frontmatter, tool permissions, behavioral rules |
-| Benchmark | `/create:benchmark <skill-or-mode> <spec-packet> --family=<family>` | Author or update family-keyed benchmark packages |
 | Changelog | `/create:changelog <spec-folder-or-component>` | Create a global changelog entry in `.skilled/changelog/` from recent work |
 | Command | `/create:command <command_invocation> [command_request]` | Create or update a Skilled slash command set |
 | Feature Catalog | `/create:feature-catalog <skill> [create\|update]` | Create or update the feature catalog in the `references/feature-catalog/` folder of a skill |
@@ -134,7 +132,7 @@ Scaffold Skilled components using the `sk-doc` skill. Each command supports `:au
 | Parent Skill | `/create:skill-parent <skill-name> [create\|update] [--modes <m1,m2,...>]` | Scaffold a parent skill with nested mode packets (one hub identity, registry source of truth) |
 | Repo Rule | `/create:repo-rule <what the rule should bind> [create\|revise\|retire]` | Create, revise or retire a repo rule under `repo-rules/` |
 | Skill | `/create:sk-skill <name> <operation> [type]` | Unified skill create/update/reference/asset workflow |
-| Testing Playbook | `/create:manual-testing-playbook <skill> [create\|update]` | Create or update a rooted `manual-testing-playbook/` package |
+| Testing Playbook | `/create:manual-testing-playbook <skill> [create\|update] \| <skill-or-mode> benchmark <spec-packet> [create\|update] --family=<family>` | Create or update manual testing playbook and benchmark packages via one unified command |
 | With Human Voice | `/create:with-human-voice <file or passage> [apply\|score]` | Apply or score prose against the Human Voice Rules |
 
 ### Bots Commands
@@ -194,7 +192,7 @@ Extract a measured Style Reference from a live site using the `sk-design-md-gene
 | Extract | `/design:extract <live-url> --output <dir> [:auto\|:confirm]` | Extract a measured Style Reference DESIGN.md |
 | Chart | `/design:chart <target-chart.html> <what the reader compares>` | Author a standalone HTML chart from a catalog of 29 forms |
 | Diagram | `/design:diagram <target.html\|target.md> [description\|--import <src>]` | Create an HTML/SVG diagram, an ASCII/markdown flowchart, or a draw.io/Mermaid redraw |
-| Board | `/design:board <packet folder>` | Put the progress board of a packet online as a private artifact |
+| Board | `/design:board <packet folder>` | Put the loop progress artifact of a packet online as a private page |
 
 ### Review Commands
 
@@ -248,6 +246,7 @@ Structured workflows for the spec folder development lifecycle, plus packet cont
 ```
 /create:feature-catalog system-spec-kit create :confirm
 /create:manual-testing-playbook system-spec-kit update :auto
+/create:manual-testing-playbook system-spec-kit benchmark specs/my-track/042-memory-upgrade create --family=mcp_promotion :confirm
 /create:sk-skill my-new-skill full-create :auto
 /prompt:improve $improve "Build a clearer CLI handoff prompt" :auto
 /speckit:save specs/<track>/007-feature

@@ -122,8 +122,8 @@
       }
     },
     {
-      "id": "single-create-benchmark",
-      "prompt": "/create:benchmark",
+      "id": "single-benchmark-package",
+      "prompt": "benchmark package",
       "expectedAction": "route",
       "expectedSelectionKind": "single",
       "expectedModes": [

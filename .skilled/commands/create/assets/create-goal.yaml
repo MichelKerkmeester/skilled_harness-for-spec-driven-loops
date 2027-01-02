@@ -130,7 +130,7 @@ user_inputs:
   packet_path: "[PACKET_PATH] - the spec packet directory the goal belongs to. REQUIRED."
   operation: "[top-level|phase-parent|child|retrofit|phase-add|amend] - resolved from the packet's own files when omitted."
   execution_mode: ":auto or :confirm; AUTONOMOUS under :auto, INTERACTIVE under :confirm."
-  board_answer: "[live|local|none] - Answers the progress board question in advance. Without it, board.cjs ask --packet <dir> --starting parent-goal decides whether to ask, and the answer is stored with board.cjs set."
+  board_answer: "[live|local|none] - Answers the loop progress artifact question in advance. Without it, board.cjs ask --packet <dir> --starting parent-goal decides whether to ask, and the answer is stored with board.cjs set."
 
 field_handling:
   packet_path:
@@ -148,8 +148,8 @@ field_handling:
   execution_mode:
     validation: "AUTONOMOUS under :auto, INTERACTIVE under :confirm"
   board_answer:
-    validation: "live, local or none. Asked only for the operations phase-parent and phase-add, and for retrofit or amend of a phase parent, never for a single goal. Stored with board.cjs set --answer <value> --packet {packet_path}. A missing script means no board and no question."
-    ask_rule: "Without a bound value, run board.cjs ask --packet {packet_path} --starting parent-goal and ask the board question beside the setup prompt only when it prints ask: true. A packet without a folder yet has no stored answer, so the question is asked, and the answer is stored once the folder exists. :auto without the flag asks only this question. A run that cannot ask makes no board, stores nothing and says so in its result."
+    validation: "live, local or none. Asked only for the operations phase-parent and phase-add, and for retrofit or amend of a phase parent, never for a single goal. Stored with board.cjs set --answer <value> --packet {packet_path}. A missing script means no artifact and no question."
+    ask_rule: "Without a bound value, run board.cjs ask --packet {packet_path} --starting parent-goal and ask the artifact question beside the setup prompt only when it prints ask: true. A packet without a folder yet has no stored answer, so the question is asked, and the answer is stored once the folder exists. :auto without the flag asks only this question. A run that cannot ask makes no artifact, stores nothing and says so in its result."
   defaults:
     goal_file: goal.md
     durable_slice_limit: 4000
@@ -214,15 +214,15 @@ workflow:
         note: "retrofit is adding goal.md to an existing packet that has none; amend is revising an existing goal, including a parent amendment driven by a child change."
       step_board_question:
         action: >-
-          Ask the progress board question when the operation is phase-parent or phase-add,
+          Ask the loop progress artifact question when the operation is phase-parent or phase-add,
           or a retrofit or amend of a phase parent, and never for a single goal.
           --board=live|local|none answers it in advance; without the flag, run
           node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet '{packet_path}' --starting parent-goal
           and ask beside the setup prompt only when it prints ask: true.
           :auto without the flag asks only this question. Store the answer with
           node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --packet '{packet_path}' --answer {board_answer}.
-          A run that cannot ask makes no board, stores nothing and says so in its result.
-          A missing script means no board and no question.
+          A run that cannot ask makes no artifact, stores nothing and says so in its result.
+          A missing script means no artifact and no question.
         applies_when: "the board script exists and the operation is one that asks"
 
   step_2_plan_render:

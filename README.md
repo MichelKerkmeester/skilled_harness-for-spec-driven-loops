@@ -329,7 +329,7 @@ Fourteen skills ship with Skilled, and each one loads only when a task needs it.
 
 **[system-skilled-bots](.skilled/skills/system-skilled-bots/README.md)** runs AI bots on a schedule, each defined in one file. Use it for work that should happen without you: a nightly review, a morning summary or a recurring clean-up. Bots keep their own memory, ask you when they need a decision and can chat with you through a messaging channel: `bots channel` links a chat on any configured network through `bots channel link <channel>` ([messaging channels](.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md)). `bots list` shows at a glance which bots need you, which are working and which are done.
 
-**[sk-design](.skilled/skills/sk-design/SKILL.md)** turns one visual identity into finished work. Use it to measure the style of a live site into a reusable reference, draw a diagram, build a chart or follow a loop or packet on a progress board.
+**[sk-design](.skilled/skills/sk-design/SKILL.md)** turns one visual identity into finished work. Use it to measure the style of a live site into a reusable reference, draw a diagram, build a chart or follow a loop or packet on a loop progress artifact.
 
 **[mcp-tooling](.skilled/skills/mcp-tooling/README.md)** connects outside tools. Use it to work with ClickUp and Notion, or to pull design references from Figma, Refero and Mobbin.
 
@@ -623,15 +623,15 @@ Twelve agents each own one job. The agent you talk to calls them when a task fit
 
 ## 9. 💻 COMMANDS
 
-Fifty-three commands ship in eight groups. You rarely need to type one, because the advisor starts the right workflow from plain words. They are here for when you want a specific one.
+Fifty-two commands ship in eight groups. You rarely need to type one, because the advisor starts the right workflow from plain words. They are here for when you want a specific one.
 
 **Spec Kit (8).** `/speckit:complete`, `/speckit:plan`, `/speckit:implement`, `/speckit:resume`, `/speckit:save`, `/speckit:search`, `/speckit:handoff` and `/speckit:ai-council`. Carry a feature from idea to shipped, with a record, as [Everyday Workflows](#5--everyday-workflows) describes.
 
-**Create (12).** `/create:sk-skill`, `/create:skill-parent`, `/create:agent`, `/create:command`, `/create:readme`, `/create:changelog`, `/create:feature-catalog`, `/create:manual-testing-playbook`, `/create:goal`, `/create:benchmark`, `/create:repo-rule` and `/create:with-human-voice`. Each one builds or revises one kind of document to the repository's standards.
+**Create (11).** `/create:sk-skill`, `/create:skill-parent`, `/create:agent`, `/create:command`, `/create:readme`, `/create:changelog`, `/create:feature-catalog`, `/create:manual-testing-playbook`, `/create:goal`, `/create:repo-rule` and `/create:with-human-voice`. Each one builds or revises one kind of document to the repository's standards.
 
 **Deep (3).** `/deep:loop` builds any loop you describe. `/deep:research` and `/deep:review` run the ready-made research and review loops.
 
-**Design (4).** `/design:extract` measures a live site into a style reference. `/design:chart` builds a chart. `/design:diagram` draws a diagram. `/design:board` puts a progress board online.
+**Design (4).** `/design:extract` measures a live site into a style reference. `/design:chart` builds a chart. `/design:diagram` draws a diagram. `/design:board` puts a loop progress artifact online.
 
 **Review (2).** `/review:design` runs a single-pass read-only design review. `/review:code` runs a single-pass read-only code review.
 

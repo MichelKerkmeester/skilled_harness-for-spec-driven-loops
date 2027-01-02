@@ -426,6 +426,10 @@ describe('command attach on a small edit', () => {
     expect(attachCommand('sk-doc', SINGLE('sk-create-readme'), prompt)).toBeUndefined();
   });
 
+  it('offers no playbook command for fix a typo in the testing playbook', () => {
+    expect(attachCommand('sk-doc', SINGLE('sk-create-manual-testing-playbook'), 'fix a typo in the testing playbook')).toBeUndefined();
+  });
+
   it.each([
     'write a readme for the doctor scripts folder',
     'create a readme for the payments module, check it for typos when done',
@@ -513,11 +517,10 @@ describe('command attach on a small edit', () => {
     expect(attachCommand('sk-doc', SINGLE(mode!), prompt)).toBe('/create:repo-rule');
   });
 
-  it('keeps the benchmark command on benchmark how fast we fix typos', () => {
-    const docModes = MODE_COMMANDS['sk-doc'];
-    const mode = Object.keys(docModes).find((key) => docModes[key] === '/create:benchmark');
-    expect(mode, 'the generated table names the benchmark mode').toBeDefined();
-    expect(attachCommand('sk-doc', SINGLE(mode!), 'benchmark how fast we fix typos')).toBe('/create:benchmark');
+  it('keeps the command on the benchmark mode for benchmark how fast we fix typos', () => {
+    const mode = 'sk-create-manual-testing-playbook-benchmark';
+    expect(MODE_COMMANDS['sk-doc'][mode], 'the generated table names the benchmark mode').toBeDefined();
+    expect(attachCommand('sk-doc', SINGLE(mode), 'benchmark how fast we fix typos')).toBe('/create:manual-testing-playbook');
   });
 });
 

@@ -78,6 +78,7 @@ Required format: hyphen-case folder name.
 Q1. Operation (if missing)
 A) create
 B) update
+C) benchmark: switches to the benchmark presentation `create-manual-testing-playbook-benchmark-presentation.txt` and asks that file's questions instead
 
 Q2. Source Strategy
 A) Derive from existing feature catalog when present

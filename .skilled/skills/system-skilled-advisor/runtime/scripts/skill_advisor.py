@@ -2926,15 +2926,6 @@ GENERATED_COMMAND_BRIDGES = {
         "owner_mode": "system-spec-kit",
         "routing_enabled": True,
     },
-    "command-create-benchmark": {
-        "description": "",
-        "slash_markers": ["/create:benchmark"],
-        "inventory_id": "command-create-benchmark",
-        "command": "/create:benchmark",
-        "skill_id": "sk-doc",
-        "owner_mode": "sk-create-manual-testing-playbook-benchmark",
-        "routing_enabled": False,
-    },
     "command-create-command": {
         "description": "",
         "slash_markers": ["/create:command"],

@@ -128,16 +128,17 @@
   {
     "command": "/design:board",
     "ownerMode": "sk-design-loop-artifact",
-    "description": "Put the progress board of a packet online as a private artifact, in three calls.",
+    "description": "Put the loop progress artifact of a packet online as a private page, in three calls.",
     "argumentHint": "<packet folder>",
     "mutating": "mutates",
     "gate3_location": "the board.json answer and the built pages in the packet folder, written by board.cjs show",
     "userIntent": {
-      "job": "I want the progress board of a packet online without reading the mode docs first.",
+      "job": "I want the loop progress artifact of a packet online without reading the mode docs first.",
       "ownedSignals": [
         "put the progress board online",
-        "show the board of a packet",
-        "publish the board as an artifact"
+        "put the loop progress artifact online",
+        "show the artifact of a packet",
+        "publish the artifact as a page"
       ]
     },
     "choreography": [

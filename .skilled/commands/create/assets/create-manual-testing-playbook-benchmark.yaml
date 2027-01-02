@@ -2,7 +2,7 @@
 # SKILLED CREATE: BENCHMARK WORKFLOW
 # ─────────────────────────────────────────────────────────────────
 # Mode: :auto and :confirm in one file, resolved by execution_mode
-# Entrypoint: /create:benchmark
+# Entrypoint: /create:manual-testing-playbook (benchmark operation)
 # Operations: create | update
 # The tool holds the benchmark rules. This file holds only what a tool
 # cannot know: the steps, the checkpoints and the writer's judgment.

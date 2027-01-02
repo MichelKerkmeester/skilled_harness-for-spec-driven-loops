@@ -44,12 +44,11 @@ This document is a routing and reference surface only. Run the command entrypoin
 | Command | Invocation | Description |
 |---------|------------|-------------|
 | **agent** | `/create:agent <agent_name> [agent_description] [:auto\|:confirm]` | Create a new Skilled agent with frontmatter, tool permissions, and behavioral rules |
-| **benchmark** | `/create:benchmark <skill-or-mode> <spec-packet> [create\|update] --family=<family> [--date YYYY-MM-DD] [--path <dir>] [:auto\|:confirm]` | Author or update family-keyed benchmark packages |
 | **changelog** | `/create:changelog <spec-folder-or-component> [--bump <major\|minor\|patch\|build\|auto>] [--release] [:auto\|:confirm]` | Create a global changelog entry under `.skilled/changelog/` that search can find, with a GitHub release for the `skilled` line when asked |
 | **command** | `/create:command <command_invocation> [command_request] [:auto\|:confirm]` | Create or update a Skilled slash command set with router and `:auto`/`:confirm` workflow assets |
 | **feature-catalog** | `/create:feature-catalog <skill-name> [create\|update] [--path <dir>] [:auto\|:confirm]` | Create or update the feature catalog in the `references/feature-catalog/` folder of a skill using the shipped `sk-doc` contract |
 | **goal** | `/create:goal <packet path> [top-level\|phase-parent\|child\|retrofit\|phase-add\|amend] [:auto\|:confirm]` | Author or revise a packet `goal.md` for top-level, phase-parent, child, retrofit, phase-add and amend |
-| **manual-testing-playbook** | `/create:manual-testing-playbook <skill-name> [create\|update] [--path <dir>] [:auto\|:confirm]` | Create or update a rooted `manual-testing-playbook/` package using the shipped `sk-doc` contract |
+| **manual-testing-playbook** | `/create:manual-testing-playbook <skill-name> [create\|update] [--path <dir>] [:auto\|:confirm] \| <skill-or-mode> benchmark <spec-packet> [create\|update] --family=<family> [--date YYYY-MM-DD] [--path <dir>] [:auto\|:confirm]` | Create or update manual testing playbook and benchmark packages via one unified command |
 | **readme** | `/create:readme <target> [--type <project\|component\|feature\|skill>] [--output <path>] [:auto\|:confirm]` | Folder README creation with `sk-doc` quality standards |
 | **repo-rule** | `/create:repo-rule <what the rule should bind> [create\|revise\|retire] [--rule <name>] [:auto\|:confirm]` | Create, revise or retire a reply rule under `repo-rules/` and rebuild its card |
 | **skill** | `/create:sk-skill <skill-name> [operation] [type] [--path <dir>] [--chained] [:auto\|:confirm]` | Unified skill workflow (full-create, full-update, reference-only, asset-only) |
@@ -74,7 +73,6 @@ The `readme` operation in `/create:readme` accepts a `--type` flag:
 ```
 create/
 ├── agent.md                      # /create:agent command
-├── benchmark.md                  # /create:benchmark command
 ├── changelog.md                  # /create:changelog command
 ├── command.md                    # /create:command command
 ├── feature-catalog.md            # /create:feature-catalog command
@@ -141,6 +139,9 @@ The documentation-package commands preserve the live `sk-doc` contracts:
 
 # Update an existing testing playbook package
 /create:manual-testing-playbook system-spec-kit update :auto
+
+# Author a benchmark package for a spec packet
+/create:manual-testing-playbook system-spec-kit benchmark specs/my-track/042-memory-upgrade create --family=mcp_promotion :confirm
 
 # Add a reference doc to an existing skill
 /create:sk-skill my-skill reference-only debugging :confirm

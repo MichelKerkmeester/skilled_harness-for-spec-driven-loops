@@ -54,7 +54,7 @@
     "entities": [],
     "causal_summary": "Phases 10 to 14 depend on each other and span several sessions, models and repositories",
     "created_at": "2027-01-01T14:25:57Z",
-    "last_save_at": "2027-01-02T06:40:24.464Z",
+    "last_save_at": "2027-01-02T10:48:57.853Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,7 +66,7 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5786a1b386fa329777ca2f8583f9db8798b9501971dac91d788c6a6f47325620",
+    "source_fingerprint": "sha256:364dac44b2eded9703c07aee3527cad01cf0ff35f6669c538b7d3b9e90dd993a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "13f7925c3749f81098519db12a6607237c69f52ba2dae731e033451c0099fa5e",

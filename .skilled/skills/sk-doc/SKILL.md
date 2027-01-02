@@ -32,7 +32,7 @@ Use this skill for documentation and OpenCode-component authoring, and for docum
 | **sk-create-command** | Scaffold an OpenCode slash command (argument-hint + allowed-tools + router/presentation split) | `sk-create-command/` | `/create:command` |
 | **sk-create-skill-catalog** | Author a feature-catalog inventory package | `sk-create-skill/` | `/create:feature-catalog` |
 | **sk-create-manual-testing-playbook** | Author a manual-testing-playbook package | `sk-create-manual-testing-playbook/` | `/create:manual-testing-playbook` |
-| **sk-create-manual-testing-playbook-benchmark** | Author MCP-promotion and behavior packages or inputs | `sk-create-manual-testing-playbook/` | `/create:benchmark` |
+| **sk-create-manual-testing-playbook-benchmark** | Author MCP-promotion and behavior packages or inputs | `sk-create-manual-testing-playbook/` | `/create:manual-testing-playbook` with the `benchmark` operation |
 | **sk-create-changelog** | Author a global component changelog entry (version bump + topology-aware placement). Packet-local changelogs are deprecated | `sk-create-changelog/` | `/create:changelog` |
 | **sk-create-repo-rule** | Create, revise or retire a repo-local reply rule under `repo-rules/` and rebuild its card (four decision tests refuse most requests) | `sk-create-repo-rule/` | `/create:repo-rule` |
 | **sk-create-with-human-voice** | Apply the Human Voice Rules to prose, or score prose against them, with a scope gate and a re-scan | `sk-create-with-human-voice/` | `/create:with-human-voice` |

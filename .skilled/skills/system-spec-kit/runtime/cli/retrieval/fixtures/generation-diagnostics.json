@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 30,
     "missing-frontmatter": 6524,
-    "ok": 23111,
+    "ok": 23121,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31239,
+  "documentsScanned": 31249,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "bd781731dc0d076537bb817d441bfbd538a76fd96ff012698d452801239f62f5",
+  "manifestHash": "349fa46f8026f4f0ad76709843a9cde54d2d3ada4f123f52c451db3966fa4337",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50926,
+      "ok": 50948,
       "prose-sentence": 24,
       "single-token": 158,
       "stop-word-only": 1,
@@ -55918,6 +55918,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/sk-design/loop-artifact/001-progress-board/022-loop-progress-artifact-name/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/sk-design/loop-artifact/z_archive",
       "reason": "excluded directory"
     },
@@ -56471,6 +56475,10 @@
     },
     {
       "path": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/015-loop-automate-catalog-and-playbook/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/016-remove-create-benchmark-command/scratch",
       "reason": "excluded directory"
     },
     {

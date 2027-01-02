@@ -8,8 +8,8 @@ trigger_phrases:
   - "release readiness"
   - "benchmark package"
   - "behavior benchmark"
-  - "/create:benchmark"
-version: 1.0.12.0
+  - "/create:manual-testing-playbook benchmark"
+version: 1.0.13.0
 ---
 
 # create-manual-testing-playbook
@@ -25,7 +25,7 @@ version: 1.0.12.0
 | Aspect | What you get |
 |---|---|
 | **Use it for** | Authoring a `manual-testing-playbook/` package: deterministic operator scenarios with captured evidence and a binary verdict. Also authoring benchmark packages for MCP promotion and behavior benchmark families |
-| **Invoke with** | `/create:manual-testing-playbook`, "manual testing playbook", "deterministic scenario", `/create:benchmark` for MCP promotion |
+| **Invoke with** | `/create:manual-testing-playbook`, "manual testing playbook", "deterministic scenario", the `benchmark` operation for MCP promotion |
 | **Works on** | Skills and systems that need operator-facing manual validation before a release, plus MCP promotion folders and behavior-benchmark packages |
 | **Produces** | One root `manual-testing-playbook.md` plus one kebab-case file per feature ID in a category folder, or a benchmark report, source pointer, behavior index, scenario contracts and baseline |
 
@@ -37,7 +37,7 @@ The root file `manual-testing-playbook/manual-testing-playbook.md` holds shared 
 
 The mode also authors benchmark packages across two families. MCP promotion writes a ten-section `benchmark-report.md` and a `source.md` pointer into a consuming skill's `mcp-server/benchmarks/benchmark-<YYYY-MM-DD>/` folder. Behavior benchmark writes a `<mode>/behavior-benchmark/` package holding an index, one scenario contract per table row and a Claude baseline. The packet never runs a benchmark and never writes a scorer.
 
-The entry point is `/create:manual-testing-playbook` for playbooks and `/create:benchmark` for MCP promotion. A behavior package has no command; read the family table in `ROUTER.md`, then `references/benchmark/benchmark-workflow.md`. A request for a capability inventory rather than executable scenarios belongs to the catalog mode of `sk-create-skill`. A request to audit or score a playbook that already exists belongs to `create-quality-control`.
+The entry point is `/create:manual-testing-playbook` for playbooks and its `benchmark` operation for MCP promotion. A behavior package has no command; read the family table in `ROUTER.md`, then `references/benchmark/benchmark-workflow.md`. A request for a capability inventory rather than executable scenarios belongs to the catalog mode of `sk-create-skill`. A request to audit or score a playbook that already exists belongs to `create-quality-control`.
 
 ### Why This Skill Exists
 

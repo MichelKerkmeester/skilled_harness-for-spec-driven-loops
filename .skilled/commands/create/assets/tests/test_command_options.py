@@ -3,7 +3,7 @@
 # TEST: CREATE COMMAND OPTIONS AND LOAD BUDGETS
 # ───────────────────────────────────────────────────────────────
 
-"""Verify the three create commands name the same options as --help of the
+"""Verify the create commands name the same options as --help of the
 tools they call, that their argument hints stand the same in README.txt and
 command-metadata.json, and that the files their texts tell a model to load stay
 under budget.
@@ -40,8 +40,8 @@ CATALOG_COMMAND = ["feature-catalog.md", "assets/create-feature-catalog.yaml",
                    "assets/create-feature-catalog-presentation.txt"]
 PLAYBOOK_COMMAND = ["manual-testing-playbook.md", "assets/create-manual-testing-playbook.yaml",
                     "assets/create-manual-testing-playbook-presentation.txt"]
-BENCH_COMMAND = ["benchmark.md", "assets/create-benchmark.yaml",
-                 "assets/create-benchmark-presentation.txt"]
+BENCH_COMMAND = ["manual-testing-playbook.md", "assets/create-manual-testing-playbook-benchmark.yaml",
+                 "assets/create-manual-testing-playbook-benchmark-presentation.txt"]
 
 BUDGET_CATALOG = 30 * 1024
 BUDGET_PLAYBOOK = 60 * 1024
@@ -167,10 +167,10 @@ class CommandOptionsTest(unittest.TestCase):
 
 
 class CommandHintTest(unittest.TestCase):
-    """The three commands state one hint, and both copies carry it verbatim."""
+    """The commands state one hint, and both copies carry it verbatim."""
 
     def test_hints_match_readme_and_metadata(self):
-        for name in ("feature-catalog", "manual-testing-playbook", "benchmark"):
+        for name in ("feature-catalog", "manual-testing-playbook"):
             with self.subTest(command=name):
                 hint = frontmatter_hint(f"{name}.md")
                 self.assertTrue(hint, f"{name}: the command states no argument-hint")
@@ -196,7 +196,7 @@ class CommandBudgetTest(unittest.TestCase):
         self.check_budget("playbook-command", PLAYBOOK_COMMAND, BUDGET_PLAYBOOK)
 
     def test_benchmark_loads_below_60_kb(self):
-        self.check_budget("playbook-command", BENCH_COMMAND, BUDGET_PLAYBOOK)
+        self.check_budget("benchmark-command", BENCH_COMMAND, BUDGET_PLAYBOOK)
 
 
 if __name__ == "__main__":

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "e490f18ad8c",
-  "corpusSha256": "sha256:0dc16c1b5472b27e7ea79227a67285335aecef4d65f0f9830718797f01c234af",
+  "capturedAtSha": "81cab60496e",
+  "corpusSha256": "sha256:4d076b1c521166c2a96461b4f8f10b14d809e5db7e9a384191cb178f28b83776",
   "bridgeCounts": {
-    "commandMetadata": 35,
+    "commandMetadata": 34,
     "doctorRoutes": 36,
-    "generated": 71,
+    "generated": 70,
     "typescriptActive": 54,
     "pythonActive": 60
   },
   "metrics": {
     "typed_recall_at_1": {
-      "correct": 30,
+      "correct": 31,
       "total": 53
     },
     "typed_reach_top3": {
-      "correct": 36,
+      "correct": 37,
       "total": 53
     },
     "plain_recall_at_1": {
@@ -65,7 +65,6 @@
     }
   },
   "unreachable": [
-    "/create:benchmark",
     "/create:changelog",
     "/create:command",
     "/create:feature-catalog",
@@ -198,25 +197,6 @@
         }
       }
     },
-    "/create:benchmark": {
-      "typed": {
-        "rows": 1,
-        "top1": 0,
-        "top3": 0
-      },
-      "plain": {
-        "tune": {
-          "rows": 1,
-          "top1": 0,
-          "top3": 0
-        },
-        "holdout": {
-          "rows": 1,
-          "top1": 0,
-          "top3": 0
-        }
-      }
-    },
     "/create:changelog": {
       "typed": {
         "rows": 1,
@@ -295,18 +275,18 @@
     },
     "/create:manual-testing-playbook": {
       "typed": {
-        "rows": 1,
-        "top1": 1,
-        "top3": 1
+        "rows": 2,
+        "top1": 2,
+        "top3": 2
       },
       "plain": {
         "tune": {
-          "rows": 1,
+          "rows": 2,
           "top1": 1,
           "top3": 1
         },
         "holdout": {
-          "rows": 1,
+          "rows": 2,
           "top1": 0,
           "top3": 0
         }
@@ -1191,15 +1171,15 @@
       "top3": false,
       "offered": false
     },
-    "cmd-create-benchmark-typed-01": {
-      "expected_command": "/create:benchmark",
-      "top": "sk-doc",
-      "top1": false,
-      "top3": false,
-      "offered": false
+    "cmd-create-manual-testing-playbook-benchmark-typed-01": {
+      "expected_command": "/create:manual-testing-playbook",
+      "top": "create:manual-testing-playbook",
+      "top1": true,
+      "top3": true,
+      "offered": true
     },
-    "cmd-create-benchmark-plain-tune-01": {
-      "expected_command": "/create:benchmark",
+    "cmd-create-manual-testing-playbook-benchmark-plain-tune-01": {
+      "expected_command": "/create:manual-testing-playbook",
       "top": "sk-doc",
       "top1": false,
       "top3": false,
@@ -2494,8 +2474,8 @@
       "total": 56
     },
     "typed": {
-      "own": 30,
-      "attached": 22,
+      "own": 31,
+      "attached": 21,
       "combined": 52,
       "total": 53
     },
@@ -2542,13 +2522,6 @@
         "command": "/create:agent",
         "policy": "start"
       },
-      "cmd-create-benchmark-typed-01": {
-        "expected_command": "/create:benchmark",
-        "top": "sk-doc",
-        "carried": "attached",
-        "command": "/create:benchmark",
-        "policy": "start"
-      },
       "cmd-create-changelog-typed-01": {
         "expected_command": "/create:changelog",
         "top": "sk-doc",
@@ -2575,6 +2548,13 @@
         "top": "sk-doc",
         "carried": "attached",
         "command": "/create:goal",
+        "policy": "start"
+      },
+      "cmd-create-manual-testing-playbook-benchmark-typed-01": {
+        "expected_command": "/create:manual-testing-playbook",
+        "top": "create:manual-testing-playbook",
+        "carried": "own",
+        "command": "/create:manual-testing-playbook",
         "policy": "start"
       },
       "cmd-create-manual-testing-playbook-typed-01": {
@@ -2878,8 +2858,7 @@
       "cmd-bots-cloud-plain-tune-01": "/bots:cloud",
       "cmd-create-agent-plain-tune-01": "/create:agent",
       "cmd-create-agent-plain-tune-02": "/create:agent",
-      "cmd-create-benchmark-typed-01": "/create:benchmark",
-      "cmd-create-benchmark-plain-tune-01": "/create:benchmark",
+      "cmd-create-manual-testing-playbook-benchmark-plain-tune-01": "/create:manual-testing-playbook",
       "cmd-create-changelog-typed-01": "/create:changelog",
       "cmd-create-changelog-plain-tune-01": "/create:changelog",
       "cmd-create-command-typed-01": "/create:command",

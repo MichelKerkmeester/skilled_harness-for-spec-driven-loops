@@ -46,7 +46,7 @@ Frozen choices. Changing one is an amendment.
 |----|----------|
 | D1 | Loop: graph. Round cap: at most 20 rounds. No-progress exit: the loop stops when one step failed 3 times, and the lead reports the open steps with their last output. |
 | D2 | One entry point per skill: `sk-create-skill/scripts/catalog.py` for the catalogs and `sk-create-manual-testing-playbook/scripts/playbook.cjs` for the playbooks. A writer only writes what a feature does or how a scenario is run, and the tools keep the rest. Old script names keep working as thin calls, since HolyArrs, Moneybird, the Transcriber and the CI call them. |
-| D3 | The benchmark skill merges into `sk-create-manual-testing-playbook` as the mode `sk-create-manual-testing-playbook-benchmark`. `/create:benchmark` stays with its options. |
+| D3 | The benchmark skill merges into `sk-create-manual-testing-playbook` as the mode `sk-create-manual-testing-playbook-benchmark`. `/create:benchmark` stays with its options, as decided on 2027-01-01. The operator removed the command on 2027-01-02, see phase 016. |
 | D4 | Mistral 5 Flash on high or max builds. The lead reviews, commits and lands. |
 | D5 | The other playbooks wait for Michel's yes to the pilot, and nothing else waits for the rollout. |
 | D6 | No session handover happens before this loop is pinned. |

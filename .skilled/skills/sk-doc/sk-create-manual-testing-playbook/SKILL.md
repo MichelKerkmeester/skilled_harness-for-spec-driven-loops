@@ -20,7 +20,7 @@ Core principle: keep shared rules in the root playbook, keep execution truth in 
 Use this workflow when the request involves:
 
 - `/create:manual-testing-playbook`.
-- `/create:benchmark` for MCP promotion.
+- `/create:manual-testing-playbook` with the `benchmark` operation for MCP promotion.
 - Creating `manual-testing-playbook/manual-testing-playbook.md`.
 - Building one-file-per-feature manual test scenarios.
 - Designing deterministic prompts, command sequences, expected signals, evidence, pass/fail criteria, and failure triage.
@@ -133,7 +133,7 @@ Do not create:
 
 ### Benchmark Packages
 
-This packet also authors benchmark packages across two families. MCP promotion writes a ten-section `benchmark-report.md` and a `source.md` pointer into a consuming skill's `mcp-server/benchmarks/benchmark-<YYYY-MM-DD>/` folder. Behavior benchmark writes a `<mode>/behavior-benchmark/` package holding an index, one scenario contract per table row and a Claude baseline. The full workflow, report contract, naming convention and rules live in [`references/benchmark/benchmark-workflow.md`](references/benchmark/benchmark-workflow.md). `/create:benchmark` drives MCP promotion end-to-end. No command scaffolds a behavior package; author it from the reference.
+This packet also authors benchmark packages across two families. MCP promotion writes a ten-section `benchmark-report.md` and a `source.md` pointer into a consuming skill's `mcp-server/benchmarks/benchmark-<YYYY-MM-DD>/` folder. Behavior benchmark writes a `<mode>/behavior-benchmark/` package holding an index, one scenario contract per table row and a Claude baseline. The full workflow, report contract, naming convention and rules live in [`references/benchmark/benchmark-workflow.md`](references/benchmark/benchmark-workflow.md). The `benchmark` operation of `/create:manual-testing-playbook` drives MCP promotion end-to-end. No command scaffolds a behavior package; author it from the reference.
 
 ### Root Playbook Responsibilities
 

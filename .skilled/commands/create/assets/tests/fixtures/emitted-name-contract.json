@@ -2,8 +2,6 @@
   "sourceAssetFilenames": [
     "create-agent-presentation.txt",
     "create-agent.yaml",
-    "create-benchmark-presentation.txt",
-    "create-benchmark.yaml",
     "create-changelog-presentation.txt",
     "create-changelog.yaml",
     "create-command-presentation.txt",
@@ -12,6 +10,8 @@
     "create-feature-catalog.yaml",
     "create-goal-presentation.txt",
     "create-goal.yaml",
+    "create-manual-testing-playbook-benchmark-presentation.txt",
+    "create-manual-testing-playbook-benchmark.yaml",
     "create-manual-testing-playbook-presentation.txt",
     "create-manual-testing-playbook.yaml",
     "create-readme-presentation.txt",
@@ -30,7 +30,7 @@
       "Name for the agent in kebab-case",
       "[agent_path]/[agent_name].md"
     ],
-    "create-benchmark.yaml": [
+    "create-manual-testing-playbook-benchmark.yaml": [
       "mcp-server/benchmarks/benchmark-YYYY-MM-DD/benchmark-report.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/benchmark/benchmark-workflow.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/benchmark/benchmark-report-template.md",
@@ -70,7 +70,7 @@
     ]
   },
   "forbiddenTokens": {
-    "create-benchmark.yaml": [
+    "create-manual-testing-playbook-benchmark.yaml": [
       "mcp_server/benchmarks/benchmark-YYYY-MM-DD/benchmark_report.md",
       ".skilled/skills/sk-doc/sk-create-benchmark"
     ],

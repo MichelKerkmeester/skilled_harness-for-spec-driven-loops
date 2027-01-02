@@ -46,7 +46,7 @@ A request to set, bind or resend a session objective is not file work, so the hu
 An authoring or revision request loads [`references/parent-and-nested-goals.md`](references/parent-and-nested-goals.md) first, which holds the workflow for every goal kind.
 The same request also loads [`references/authoring-standards.md`](references/authoring-standards.md), [`assets/goal-exemplars.md`](assets/goal-exemplars.md) and the template for the goal's kind.
 A budget measurement or a chat-slice handoff loads [`references/budget-and-handoff.md`](references/budget-and-handoff.md).
-A request in normal words for a progress board over nested goals routes to `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md`, which holds the one question and its three answers.
+A request in normal words for a loop progress artifact over nested goals routes to `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md`, which holds the one question and its three answers.
 
 Read [`ROUTER.md`](./ROUTER.md) before selecting skill-local resources; open only the matched files.
 

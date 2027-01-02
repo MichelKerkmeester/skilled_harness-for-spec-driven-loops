@@ -83,7 +83,7 @@ Keep every documented feature while Skilled carries 111 catalog files instead of
 - The catalog moves from its own `feature-catalog/` folder into the skill's `references/` folder, on the operator's word of 2026-12-31
 - Each `benchmark/` folder moves into its playbook as `z_benchmark/`
 - The `sk-create-feature-catalog` mode becomes part of `sk-create-skill` after the rollout, as proposed by the operator on 2026-12-31. `/create:feature-catalog` stays as the entry point, and it still serves catalogs of apps that are not skills
-- The benchmark skill merges into `sk-create-manual-testing-playbook` as the mode `sk-create-manual-testing-playbook-benchmark`, and `/create:benchmark` stays with its options, on the operator's word of 2027-01-01
+- The benchmark skill merges into `sk-create-manual-testing-playbook` as the mode `sk-create-manual-testing-playbook-benchmark`, and `/create:benchmark` stays with its options, on the operator's word of 2027-01-01. The operator removed the command on 2027-01-02, see phase 016
 - One entry point per skill writes and checks what a tool can compute: `sk-create-skill/scripts/catalog.py` for the catalogs and `sk-create-manual-testing-playbook/scripts/playbook.cjs` for the playbooks, each with a pre-commit gate and a CI job
 - A writer only writes what a feature does or how a scenario is run, and the tools keep the counts, tables, links and lists
 - The commands, READMEs, skill texts and copies of both skills name the same options as the tools
@@ -121,11 +121,12 @@ Keep every documented feature while Skilled carries 111 catalog files instead of
 | 8 | 008-other-systems/ | 17 catalogs and the benchmark folders of six other systems | Complete |
 | 9 | 009-file-names/ | Detail files are named features.md or features--subject.md everywhere | Complete |
 | 10 | 010-reading-layout/ | Tables in the index and one short shape for each feature | Complete |
-| 11 | 011-merge-benchmark-into-playbook-skill/ | One skill owns scenarios, their runs and their benchmarks, and `/create:benchmark` stays | Complete |
+| 11 | 011-merge-benchmark-into-playbook-skill/ | One skill owns scenarios, their runs and their benchmarks, and `/create:benchmark` stays. The operator removed the command on 2027-01-02, see phase 016 | Complete |
 | 12 | 012-automate-the-feature-catalog/ | A writer writes what a feature does, and `catalog.py` writes and checks the rest | Complete |
 | 13 | 013-automate-the-playbook/ | The same split for the playbooks, with a pilot on one root playbook | Complete |
 | 14 | 014-commands-readmes-and-copies/ | Every command, README and copy says the same as the tools | Complete |
 | 15 | 015-loop-automate-catalog-and-playbook/ | One pinned graph loop holds the order and the proof of each step of phases 10 to 14 | Complete |
+| 16 | 016-remove-create-benchmark-command/ | The command `/create:benchmark` goes, and its work stays as the benchmark operation of `/create:manual-testing-playbook` | Implemented and tested, landing open |
 
 ### Phase Transition Rules
 
@@ -152,6 +153,7 @@ Keep every documented feature while Skilled carries 111 catalog files instead of
 | 012-automate-the-feature-catalog | 013-automate-the-playbook | `catalog.py` finds each planted fault on a broken copy, and sync repairs what it may | Loop item catalog-tool in `015-loop-automate-catalog-and-playbook/loop.md` |
 | 013-automate-the-playbook | 014-commands-readmes-and-copies | The commands call the tools and stay below 30 KB and 60 KB | Loop items catalog-command and playbook-command in `015-loop-automate-catalog-and-playbook/loop.md` |
 | 014-commands-readmes-and-copies | 015-loop-automate-catalog-and-playbook | The loop contract is pinned before any session handover | `loop-state.jsonl` in `015-loop-automate-catalog-and-playbook/` holds a rebind row |
+| 015-loop-automate-catalog-and-playbook | 016-remove-create-benchmark-command | Phase 015 is closed and the benchmark work stands in the playbook skill | The acceptance rows of 015-loop-automate-catalog-and-playbook |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "bd781731dc0d076537bb817d441bfbd538a76fd96ff012698d452801239f62f5",
+  "manifestHash": "349fa46f8026f4f0ad76709843a9cde54d2d3ada4f123f52c451db3966fa4337",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -36726,9 +36726,6 @@
     "create asset roster tasks": [
       "create asset roster tasks"
     ],
-    "create benchmark": [
-      "/create:benchmark"
-    ],
     "create benchmark behavior family": [
       "create-benchmark behavior family"
     ],
@@ -36980,6 +36977,9 @@
     ],
     "create manual testing playbook": [
       "/create:manual-testing-playbook"
+    ],
+    "create manual testing playbook benchmark": [
+      "/create:manual-testing-playbook benchmark"
     ],
     "create manual testing playbook v1 0 1 2": [
       "create-manual-testing-playbook v1.0.1.2"
@@ -72831,6 +72831,45 @@
     "loop progress artifact": [
       "loop progress artifact"
     ],
+    "loop progress artifact commands": [
+      "loop progress artifact commands"
+    ],
+    "loop progress artifact design system files": [
+      "loop progress artifact design system files"
+    ],
+    "loop progress artifact feature catalog": [
+      "loop progress artifact feature catalog"
+    ],
+    "loop progress artifact generator": [
+      "loop progress artifact generator"
+    ],
+    "loop progress artifact item state": [
+      "loop progress artifact item state"
+    ],
+    "loop progress artifact mode": [
+      "loop progress artifact mode"
+    ],
+    "loop progress artifact name": [
+      "loop progress artifact name"
+    ],
+    "loop progress artifact name acceptance criteria": [
+      "loop progress artifact name acceptance criteria"
+    ],
+    "loop progress artifact name implementation summary": [
+      "loop progress artifact name implementation summary"
+    ],
+    "loop progress artifact name plan": [
+      "loop progress artifact name plan"
+    ],
+    "loop progress artifact name tasks": [
+      "loop progress artifact name tasks"
+    ],
+    "loop progress artifact question": [
+      "loop progress artifact question"
+    ],
+    "loop progress artifact references": [
+      "loop progress artifact references"
+    ],
     "loop progress board question": [
       "loop progress board question"
     ],
@@ -91702,6 +91741,9 @@
     "phase 16 receiver claim under goal": [
       "phase 16 receiver claim under goal"
     ],
+    "phase 16 remove create benchmark command": [
+      "phase 16 remove create benchmark command"
+    ],
     "phase 16 research recommendations": [
       "phase 16 research recommendations"
     ],
@@ -92547,6 +92589,9 @@
     ],
     "phase 22 linked project host index": [
       "phase 22 linked project host index"
+    ],
+    "phase 22 loop progress artifact name": [
+      "phase 22 loop progress artifact name"
     ],
     "phase 22 one call refresh": [
       "phase 22 one call refresh"
@@ -100908,6 +100953,9 @@
     "publish and repin tasks": [
       "publish and repin tasks"
     ],
+    "publish loop progress artifact": [
+      "publish loop progress artifact"
+    ],
     "publish manifest provenance": [
       "publish manifest provenance"
     ],
@@ -106990,6 +107038,21 @@
     ],
     "remove cost tracking tasks": [
       "remove cost tracking tasks"
+    ],
+    "remove create benchmark command": [
+      "remove create benchmark command"
+    ],
+    "remove create benchmark command acceptance criteria": [
+      "remove create benchmark command acceptance criteria"
+    ],
+    "remove create benchmark command implementation summary": [
+      "remove create benchmark command implementation summary"
+    ],
+    "remove create benchmark command plan": [
+      "remove create benchmark command plan"
+    ],
+    "remove create benchmark command tasks": [
+      "remove create benchmark command tasks"
     ],
     "remove deep pi acceptance criteria": [
       "remove deep pi acceptance criteria"
@@ -153381,6 +153444,9 @@
     ],
     "write inventory plan": [
       "write inventory plan"
+    ],
+    "write loop progress artifact notes": [
+      "write loop progress artifact notes"
     ],
     "write outside repository": [
       "write outside repository"

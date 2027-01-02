@@ -1,6 +1,6 @@
-# /create:benchmark Presentation Contract
+# /create:manual-testing-playbook benchmark Presentation Contract
 
-This file is the single source of truth for user-facing presentation in `/create:benchmark`: startup questions, setup/status dashboards, and result display. The command router owns asset routing only. The workflow YAML owns execution behavior.
+This file is the single source of truth for user-facing presentation in `/create:manual-testing-playbook benchmark`: startup questions, setup/status dashboards, and result display. The command router owns asset routing only. The workflow YAML owns execution behavior.
 
 ## 1. Phase 0 Verification Display
 
@@ -27,14 +27,14 @@ Hard-block message:
 
 ```text
 This command requires @markdown for template-first benchmark authoring and sk-doc validation.
-Restart with: @markdown /create:benchmark <skill-or-mode> <spec-packet> [create|update] --family=<FAMILIES-key>
+Restart with: @markdown /create:manual-testing-playbook <skill-or-mode> benchmark <spec-packet> [create|update] --family=<FAMILIES-key>
 
 STATUS=FAIL ERROR="Markdown agent required"
 ```
 
 ## 2. Auto Setup Resolution
 
-For `:auto`, resolve setup using the system auto-mode contract, then load `create-benchmark.yaml` with `execution_mode` auto only when every required field is available.
+For `:auto`, resolve setup using the system auto-mode contract, then load `create-manual-testing-playbook-benchmark.yaml` with `execution_mode` auto only when every required field is available.
 
 Pre-bound setup schema:
 
@@ -59,7 +59,7 @@ Default resolution table:
 | --- | --- | --- | --- | --- |
 | `benchmark_family` | Yes | `--family=<FAMILIES-key>`, marker, or family choice | none | Yes |
 | `skill_name` | Yes | First positional token or marker | none | No |
-| `source_packet_path` | Yes | Second positional token or marker | none | No |
+| `source_packet_path` | Yes | Third positional token or marker | none | No |
 | `operation` | Yes | positional token, marker, or target existence | none | Yes |
 | `source_strategy` | MCP only | marker or targeted promotion type choice | `promote-benchmark` | Yes |
 | `benchmark_date` | MCP only | `--date`, marker, or benchmark evidence date | none | Yes |
@@ -68,6 +68,8 @@ Default resolution table:
 | `benchmark_folder` | MCP only | marker or derived from root/date | derived | No |
 | `execution_mode` | Yes | `:auto`, `:confirm`, or marker | `AUTONOMOUS` under `:auto` | No |
 | `memory_choice` | No | marker, prior-work detection, or default | `skip` when no prior continuity exists | No |
+
+The second positional token is the word `benchmark`, which selects this workflow.
 
 The command-bound family is `mcp_promotion`. Other
 keys remain valid benchmark workflow families but stop at this command boundary

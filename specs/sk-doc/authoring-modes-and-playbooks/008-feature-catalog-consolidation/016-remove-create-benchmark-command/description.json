@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/016-remove-create-benchmark-command",
+  "description": "Phase 16: remove-create-benchmark-command",
+  "keywords": [
+    "phase",
+    "remove-create-benchmark-command"
+  ],
+  "lastUpdated": "2027-01-02T10:03:09.719Z",
+  "specId": "016",
+  "folderSlug": "remove-create-benchmark-command",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

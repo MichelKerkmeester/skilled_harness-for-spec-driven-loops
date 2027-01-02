@@ -1,7 +1,7 @@
 ---
 title: "NC-012 A Command the Prompt Does Not Ask For Is Not Offered"
 description: "advisor_recommend withholds a hub's slash command when the prompt refuses it."
-version: 1.0.6.0
+version: 1.0.7.0
 id: NC-012
 category: native_cli_tools
 stage: routing
@@ -109,7 +109,7 @@ The scores and confidences can move after an index rebuild. The routes, the comm
 
 1. A refusal or question still carries a command: compare the prompt with `COMMAND_DECLINE_LEADS` and `COMMAND_ASK_LEADS` in `runtime/lib/command-attach.ts`, then run `runtime/tests/command-attach-guards.vitest.ts`.
 2. A no-edit request still carries a command: check `NO_EDIT_REQUEST` and `isNoEditRequest()`, then run the same test file.
-3. A typo fix still carries a command: check `SMALL_EDIT_WORDING`, `CORRECTION_VERB` and `SMALL_EDIT_GATED_COMMANDS` beside each other.
+3. A typo fix still carries a command: check `SMALL_EDIT_WORDING`, `CORRECTION_VERB` and `SMALL_EDIT_GATED_MODES` beside each other.
 4. The plain request carries no command: check the `sk-doc` entry for `sk-create-readme` in `MODE_COMMANDS`, and confirm the runtime build is current.
 5. The git command row carries a different command or policy: check the `/doctor:git setup` entry in `TRACKED_COMMANDS`.
 

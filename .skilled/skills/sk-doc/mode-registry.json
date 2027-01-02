@@ -292,7 +292,7 @@
       "packet": "sk-create-manual-testing-playbook",
       "packetSkillName": "sk-create-manual-testing-playbook",
       "grandfatheredFolderMismatch": false,
-      "command": "/create:benchmark",
+      "command": "/create:manual-testing-playbook",
       "aliases": [
         "benchmark-report.md",
         "source.md",

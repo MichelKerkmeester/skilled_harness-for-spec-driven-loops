@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "generatedBy": "scripts/command-bridges/derive-command-bridges.cjs",
   "counts": {
-    "commandMetadata": 35,
+    "commandMetadata": 34,
     "doctorRoutes": 36,
-    "generated": 71,
+    "generated": 70,
     "typescriptActive": 54,
     "pythonActive": 60
   },
@@ -388,29 +388,6 @@
       }
     },
     {
-      "id": "command-create-benchmark",
-      "command": "/create:benchmark",
-      "skillId": "sk-doc",
-      "ownerMode": "sk-create-manual-testing-playbook-benchmark",
-      "description": "Author or update family-keyed benchmark packages. Modes :auto, :confirm.",
-      "ownedSignals": [
-        "author benchmark artifacts",
-        "create a conformance benchmark",
-        "write benchmark fixtures"
-      ],
-      "standalone": false,
-      "mutating": "mutates",
-      "source": ".skilled/skills/sk-doc/command-metadata.json",
-      "runtime": {
-        "typescript": {
-          "enabled": false
-        },
-        "python": {
-          "enabled": false
-        }
-      }
-    },
-    {
       "id": "command-create-changelog",
       "command": "/create:changelog",
       "skillId": "sk-doc",
@@ -524,11 +501,14 @@
       "command": "/create:manual-testing-playbook",
       "skillId": "sk-doc",
       "ownerMode": "sk-create-manual-testing-playbook",
-      "description": "Create or update manual testing playbook packages via one unified command. Modes :auto, :confirm.",
+      "description": "Create or update manual testing playbook and benchmark packages via one unified command. Modes :auto, :confirm.",
       "ownedSignals": [
         "create a testing playbook",
         "write deterministic test scenarios",
-        "plan evidence collection"
+        "plan evidence collection",
+        "author benchmark artifacts",
+        "create a conformance benchmark",
+        "write benchmark fixtures"
       ],
       "standalone": false,
       "mutating": "mutates",
@@ -798,11 +778,12 @@
       "command": "/design:board",
       "skillId": "sk-design",
       "ownerMode": "sk-design-loop-artifact",
-      "description": "Put the progress board of a packet online as a private artifact, in three calls.",
+      "description": "Put the loop progress artifact of a packet online as a private page, in three calls.",
       "ownedSignals": [
         "put the progress board online",
-        "show the board of a packet",
-        "publish the board as an artifact"
+        "put the loop progress artifact online",
+        "show the artifact of a packet",
+        "publish the artifact as a page"
       ],
       "standalone": false,
       "mutating": "mutates",
@@ -3289,13 +3270,6 @@
     },
     {
       "command": "/create:agent",
-      "route": null,
-      "mutating": "mutates",
-      "askFirst": [],
-      "policy": "start"
-    },
-    {
-      "command": "/create:benchmark",
       "route": null,
       "mutating": "mutates",
       "askFirst": [],

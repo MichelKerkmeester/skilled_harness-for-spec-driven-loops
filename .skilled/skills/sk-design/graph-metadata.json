@@ -169,6 +169,7 @@
     "/design:extract",
     "/design:board",
     "progress board",
+    "loop progress artifact",
     "progress board for this loop",
     "make a progress board",
     "update the progress board",

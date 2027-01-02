@@ -30,7 +30,7 @@ export const MODE_COMMANDS: Readonly<Record<string, Readonly<Record<string, stri
     'sk-create-command': '/create:command',
     'sk-create-goal': '/create:goal',
     'sk-create-manual-testing-playbook': '/create:manual-testing-playbook',
-    'sk-create-manual-testing-playbook-benchmark': '/create:benchmark',
+    'sk-create-manual-testing-playbook-benchmark': '/create:manual-testing-playbook',
     'sk-create-readme': '/create:readme',
     'sk-create-repo-rule': '/create:repo-rule',
     'sk-create-skill': '/create:sk-skill',
@@ -147,7 +147,6 @@ export const TRACKED_COMMANDS: Readonly<Record<string, TrackedCommand>> = {
   '/bots:schedule': { policy: 'ask', ownerSkillId: 'system-skilled-bots', scorerRow: true },
   '/bots:status': { policy: 'run', ownerSkillId: 'system-skilled-bots', scorerRow: true },
   '/create:agent': { policy: 'start', ownerSkillId: 'sk-doc', scorerRow: true },
-  '/create:benchmark': { policy: 'start', ownerSkillId: 'sk-doc', scorerRow: false },
   '/create:changelog': { policy: 'ask', ownerSkillId: 'sk-doc', scorerRow: false },
   '/create:command': { policy: 'start', ownerSkillId: 'sk-doc', scorerRow: false },
   '/create:feature-catalog': { policy: 'start', ownerSkillId: 'sk-doc', scorerRow: false },
@@ -980,10 +979,13 @@ const CREATION_REQUEST = /\b(?:creat(?:e|es|ing)|writ(?:e|es|ing)|author(?:ing)?
 // A small edit names the correction to make, so the verb is what marks one.
 const CORRECTION_VERB = /\b(?:fix|correct|update|edit|change|tweak|repair)\b/;
 
-// These three creation commands write a whole document that is later corrected in
+// These three creation modes write a whole document that is later corrected in
 // place, so a correction request names an edit to it rather than a new one. Every
-// other creation command names a purpose that a correction word belongs to.
-const SMALL_EDIT_GATED_COMMANDS: ReadonlySet<string> = new Set(['/create:readme', '/create:feature-catalog', '/create:manual-testing-playbook']);
+// other creation mode names a purpose that a correction word belongs to. The gate
+// keys on the mode rather than the command because two modes can share one
+// command: the benchmark mode names its purpose, so a correction word inside a
+// benchmark request is no small edit even when its command is the playbook's.
+const SMALL_EDIT_GATED_MODES: ReadonlySet<string> = new Set(['sk-create-readme', 'sk-create-skill-catalog', 'sk-create-manual-testing-playbook']);
 
 // Wording that asks for an answer and rules out a change. One pattern serves
 // every gate that has to honour it, so a new gate cannot drift from the first.
@@ -1738,7 +1740,7 @@ export function attachCommand(
   // A correction inside one document is not a request for a creation workflow,
   // which scaffolds, reviews and validates a whole one.
   if (
-    SMALL_EDIT_GATED_COMMANDS.has(commands[servedMode])
+    SMALL_EDIT_GATED_MODES.has(servedMode)
     && SMALL_EDIT_REQUEST.test(prompt.toLowerCase())
     && !CREATION_REQUEST.test(prompt.toLowerCase())
     && CORRECTION_VERB.test(prompt.toLowerCase())

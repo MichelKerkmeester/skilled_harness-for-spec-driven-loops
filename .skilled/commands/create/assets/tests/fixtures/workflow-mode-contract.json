@@ -32,31 +32,6 @@
     "autoPauseConditions": [],
     "confirmNonNegotiable": []
   },
-  "benchmark": {
-    "steps": [
-      "step_1_preflight",
-      "step_2_source_discovery",
-      "step_3_template_loading",
-      "step_4_package_generation",
-      "step_5_validation",
-      "step_6_completion"
-    ],
-    "confirmCheckpoints": [
-      "step_1_preflight",
-      "step_2_source_discovery",
-      "step_4_package_generation"
-    ],
-    "hardGates": [
-      "H0_write_verified",
-      "H1_required_fields",
-      "H1_family_branch",
-      "H2_existence_semantics",
-      "H3_contract_shape",
-      "H4_validation_gate"
-    ],
-    "autoPauseConditions": [],
-    "confirmNonNegotiable": []
-  },
   "changelog": {
     "steps": [
       "step_1_context_analysis",
@@ -209,6 +184,31 @@
     "hardGates": [
       "H0_write_verified",
       "H1_required_fields",
+      "H2_existence_semantics",
+      "H3_contract_shape",
+      "H4_validation_gate"
+    ],
+    "autoPauseConditions": [],
+    "confirmNonNegotiable": []
+  },
+  "manual-testing-playbook-benchmark": {
+    "steps": [
+      "step_1_preflight",
+      "step_2_source_discovery",
+      "step_3_template_loading",
+      "step_4_package_generation",
+      "step_5_validation",
+      "step_6_completion"
+    ],
+    "confirmCheckpoints": [
+      "step_1_preflight",
+      "step_2_source_discovery",
+      "step_4_package_generation"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_fields",
+      "H1_family_branch",
       "H2_existence_semantics",
       "H3_contract_shape",
       "H4_validation_gate"
