@@ -1,5 +1,5 @@
 {
-  "manifestHash": "4af7dd120d0af67527b392c60d96d4a177c37c111f70b13445025c8a841cf8d3",
+  "manifestHash": "b5d688dc99b7eb4418ada32db6826f2cb542fba41ceb200f1ce0cd45ae6a61e4",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -97728,9 +97728,6 @@
     "playbook sweep findings remediation tasks": [
       "playbook sweep findings remediation tasks"
     ],
-    "playbook table of scenarios": [
-      "playbook table of scenarios"
-    ],
     "playbook table stale links": [
       "playbook table stale links"
     ],
@@ -131808,9 +131805,6 @@
     "skilled v4 2 3 0": [
       "skilled v4.2.3.0"
     ],
-    "skilled v4 2 4 0": [
-      "skilled v4.2.4.0"
-    ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
     ],
@@ -148565,9 +148559,6 @@
     ],
     "v4 2 3 0 release notes": [
       "v4.2.3.0 release notes"
-    ],
-    "v4 2 4 0 release notes": [
-      "v4.2.4.0 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"

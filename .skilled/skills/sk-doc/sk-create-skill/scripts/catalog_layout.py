@@ -87,6 +87,7 @@ def trim(lines: Sequence[str]) -> List[str]:
 
 
 def plain(text: str) -> str:
+    """Normalize text for comparison: strip markdown links and punctuation, casefold, collapse whitespace."""
     return ' '.join(re.sub(r'[^\w\s]+', ' ', re.sub(r'\]\([^)]*\)', ' ', text)).casefold().split())
 
 

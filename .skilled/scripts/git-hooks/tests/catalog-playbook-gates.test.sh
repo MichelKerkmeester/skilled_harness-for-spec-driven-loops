@@ -19,6 +19,8 @@
 # file, because a new scenario that names a feature adds a catalog fault. The
 # playbook stub reports an added FAULT line in a playbook file. The other sub-gates
 # are silenced through their own bypass flags.
+#
+# Exit 0 = all pass, 1 = any failure.
 set -uo pipefail
 
 # git resolves its repository from these in preference to -C/cwd. Clear them so the

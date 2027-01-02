@@ -1,5 +1,5 @@
 {
-  "manifestHash": "4af7dd120d0af67527b392c60d96d4a177c37c111f70b13445025c8a841cf8d3",
+  "manifestHash": "b5d688dc99b7eb4418ada32db6826f2cb542fba41ceb200f1ce0cd45ae6a61e4",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -19797,7 +19797,6 @@
     "da914e551c": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/047-handover-anchor-naming/tasks.md",
     "da932cd99c": "specs/system-skilled-bots/010-pi-bolt-app-design/020-readme-and-commands/implementation-summary.md",
     "da96b5d042": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/007-agents/implementation-summary.md",
-    "daa0014576": ".skilled/changelog/skilled/v4.2.4.0.md",
     "daa1286e72": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/changelog/v1.0.2.0.md",
     "daa46a1b7b": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/003-generated-title-carry/tasks.md",
     "daa81407ad": "specs/sk-doc/document-standards/006-readme-template-conformance/005-runtime-plugin-readmes/goal.md",
@@ -45601,7 +45600,7 @@
       "b1d1353c81"
     ],
     "catalog and playbook tools": [
-      "daa0014576"
+      "87ba7817e9"
     ],
     "catalog and readme alignment tasks": [
       "9fddfbb8e5"
@@ -127774,9 +127773,6 @@
     "playbook sweep findings remediation tasks": [
       "fabfa4382a"
     ],
-    "playbook table of scenarios": [
-      "daa0014576"
-    ],
     "playbook table stale links": [
       "e5c05e1819"
     ],
@@ -163152,9 +163148,6 @@
     "skilled v4 2 3 0": [
       "87ba7817e9"
     ],
-    "skilled v4 2 4 0": [
-      "daa0014576"
-    ],
     "skilled verification phase goal": [
       "0b7f47d4d2"
     ],
@@ -180911,9 +180904,6 @@
     ],
     "v4 2 3 0 release notes": [
       "87ba7817e9"
-    ],
-    "v4 2 4 0 release notes": [
-      "daa0014576"
     ],
     "v4 changelog": [
       "780ba972f4"

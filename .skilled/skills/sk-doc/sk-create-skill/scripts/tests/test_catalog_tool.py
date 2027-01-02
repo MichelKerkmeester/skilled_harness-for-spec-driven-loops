@@ -13,10 +13,12 @@ proves that the tool judges a package outside the checkout it stands in.
 
 import hashlib
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Dict, Optional, Sequence, Tuple
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[1]
 TOOL = Path(os.environ.get('CATALOG_TOOL_PATH', str(SCRIPT_ROOT / 'catalog.py')))
@@ -141,7 +143,7 @@ See [Feature two](.skilled/skills/demo/references/feature-catalog/features--alph
 failures = []
 
 
-def check(label, ok, detail=''):
+def check(label: str, ok: bool, detail: object = '') -> None:
     if not ok:
         failures.append(label)
         print(f'FAIL {label}\n  {str(detail)[:400]}')
@@ -149,14 +151,14 @@ def check(label, ok, detail=''):
         print(f'PASS {label}')
 
 
-def git(repo, *args):
+def git(repo: Path, *args: str) -> Tuple[int, str]:
     done = subprocess.run(['git', '-C', str(repo), '-c', 'user.name=Test',
                            '-c', 'user.email=test@example.invalid', *args],
                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
     return done.returncode, done.stdout + done.stderr
 
 
-def make_repo(root):
+def make_repo(root: Path) -> Path:
     """A small package in a git repository of its own, one commit in."""
     repo = root / 'repo'
     repo.mkdir(parents=True)
@@ -182,13 +184,13 @@ def make_repo(root):
     return repo
 
 
-def run(repo, *args, cwd=None):
+def run(repo: Path, *args: str, cwd: Optional[Path] = None) -> Tuple[int, str]:
     done = subprocess.run(['python3', str(TOOL), *args], cwd=str(cwd or repo),
                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
     return done.returncode, done.stdout + done.stderr
 
 
-def hashes(repo):
+def hashes(repo: Path) -> Dict[str, str]:
     found = {}
     for path in sorted(repo.rglob('*')):
         if path.is_file() and '.git' not in path.parts:
@@ -196,14 +198,14 @@ def hashes(repo):
     return found
 
 
-def plant(repo, rel, old, new, count=1):
+def plant(repo: Path, rel: str, old: str, new: str, count: int = 1) -> None:
     path = repo / rel
     text = path.read_text(encoding='utf-8')
     assert old in text, f'cannot plant in {rel}: {old!r}'
     path.write_text(text.replace(old, new, count), encoding='utf-8')
 
 
-def case_clean(repo):
+def case_clean(repo: Path) -> None:
     code, out = run(repo, 'check', 'demo')
     check('clean check exits 0', code == 0, out)
     check('clean check prints one line', len(out.strip().splitlines()) == 1, out)
@@ -217,7 +219,7 @@ def case_clean(repo):
           not (repo / SKILLS / 'sk-doc' / 'shared').exists())
 
 
-def case_count(repo):
+def case_count(repo: Path) -> None:
     plant(repo, INDEX, '| [Alpha bits](#alpha-bits) | 2 |', '| [Alpha bits](#alpha-bits) | 5 |')
     before = hashes(repo)
     code, out = run(repo, 'sync', 'demo')
@@ -234,7 +236,7 @@ def case_count(repo):
     check('a second sync changes nothing', code == 0 and hashes(repo) == before, out)
 
 
-def case_row(repo):
+def case_row(repo: Path) -> None:
     lines = (repo / INDEX).read_text(encoding='utf-8').splitlines(keepends=True)
     kept = [line for line in lines if '#feature-two)' not in line]
     assert len(kept) < len(lines)
@@ -248,7 +250,7 @@ def case_row(repo):
           (repo / INDEX).read_text(encoding='utf-8'))
 
 
-def case_rename(repo):
+def case_rename(repo: Path) -> None:
     plant(repo, ALPHA, '## Feature two\n', '## Feature two renamed\n')
     code, out = run(repo, 'check', 'demo')
     check('check names the detail file for a renamed heading',
@@ -266,7 +268,7 @@ def case_rename(repo):
     check('a second sync after a rename changes nothing', code == 0 and hashes(repo) == before, out)
 
 
-def case_rename_ambiguous(repo):
+def case_rename_ambiguous(repo: Path) -> None:
     text = (repo / ALPHA).read_text(encoding='utf-8')
     head, _sep, body = text.partition('## Feature two\n')
     copy = '\n---\n\n## Feature two copy\n' + body
@@ -277,7 +279,7 @@ def case_rename_ambiguous(repo):
     check('no link was guessed', '#feature-two)' in index and '#feature-two-renamed' not in index, index)
 
 
-def case_list(repo):
+def case_list(repo: Path) -> None:
     plant(repo, ALPHA, ' · [Feature two](#feature-two)', '')
     code, out = run(repo, 'check', 'demo')
     check('check names the detail file for a list gap',
@@ -289,7 +291,7 @@ def case_list(repo):
           (repo / ALPHA).read_text(encoding='utf-8'))
 
 
-def case_summary(repo):
+def case_summary(repo: Path) -> None:
     plant(repo, INDEX,
           '| [Feature one](features--alpha.md#feature-one) | Does the first thing for the demo. |',
           '| [Feature one](features--alpha.md#feature-one) |  |')
@@ -303,7 +305,7 @@ def case_summary(repo):
     check('check still refuses after sync', code == 1, out)
 
 
-def case_source(repo):
+def case_source(repo: Path) -> None:
     plant(repo, ALPHA, '.skilled/skills/demo/scripts/tool.sh',
           '.skilled/skills/demo/scripts/tool-gone.sh')
     code, out = run(repo, 'check', 'demo')
@@ -316,7 +318,7 @@ def case_source(repo):
     check('check still refuses after sync', code == 1, out)
 
 
-def case_backlink(repo):
+def case_backlink(repo: Path) -> None:
     with (repo / SCENARIO).open('a', encoding='utf-8') as held:
         held.write('\nFeature: [Feature one](../../references/feature-catalog/'
                    'features--alpha.md#feature-one)\n')
@@ -333,7 +335,7 @@ def case_backlink(repo):
     check('check is clean after the back link', code == 0 and len(out.strip().splitlines()) == 1, out)
 
 
-def case_add(repo):
+def case_add(repo: Path) -> None:
     code, out = run(repo, 'add', 'demo', '--category', 'Alpha bits', '--feature', 'Feature four',
                     '--source', '.skilled/skills/demo/scripts/tool.sh')
     check('add exits 0', code == 0, out)
@@ -351,7 +353,7 @@ def case_add(repo):
     check('sync after add extends the feature list', '[Feature four](#feature-four)' in alpha, alpha)
 
 
-def case_drift(repo):
+def case_drift(repo: Path) -> None:
     code, out = run(repo, 'drift', 'demo')
     check('drift is quiet on a clean package', code == 0 and 'nothing moved' in out, out)
     with (repo / TOOL_SH).open('a', encoding='utf-8') as held:
@@ -364,7 +366,7 @@ def case_drift(repo):
     check('drift --strict exits nonzero', code == 1, out)
 
 
-def case_facts(repo):
+def case_facts(repo: Path) -> None:
     lines = (repo / ALPHA).read_text(encoding='utf-8').splitlines(keepends=True)
     dropped = [line for line in lines if 'never' in line]
     assert len(dropped) == 1, dropped
@@ -378,7 +380,7 @@ def case_facts(repo):
     check('facts accepts a loss listed with a reason', code == 0, out)
 
 
-def case_facts_moved_to_new_file(repo):
+def case_facts_moved_to_new_file(repo: Path) -> None:
     text = (repo / ALPHA).read_text(encoding='utf-8')
     line = next(line for line in text.splitlines(keepends=True) if 'never' in line)
     (repo / ALPHA).write_text(text.replace(line, ''), encoding='utf-8')
@@ -387,7 +389,7 @@ def case_facts_moved_to_new_file(repo):
     check('facts reads a new file git does not track yet', code == 0, out)
 
 
-def case_facts_link_spelling(repo):
+def case_facts_link_spelling(repo: Path) -> None:
     text = (repo / ALPHA).read_text(encoding='utf-8')
     (repo / ALPHA).write_text(text + '\n[here](../feature-catalog/only.md)\n', encoding='utf-8')
     git(repo, 'add', '-A')
@@ -400,9 +402,8 @@ def case_facts_link_spelling(repo):
     check('facts names a link that really left', code == 1 and 'lost link' in out, out)
 
 
-def case_facts_playbook_only(repo):
+def case_facts_playbook_only(repo: Path) -> None:
     # Remove the catalog directory so only the playbook stands, then commit.
-    import shutil
     shutil.rmtree(repo / CATALOG)
     git(repo, 'add', '-A')
     git(repo, 'commit', '-q', '-m', 'drop the catalog')
@@ -419,7 +420,7 @@ def case_facts_playbook_only(repo):
           code == 1 and 'scenario-one.md' in out and 'demo-probe' in out, out)
 
 
-def case_facts_playbook_files(repo):
+def case_facts_playbook_files(repo: Path) -> None:
     scenario = repo / SCENARIO
     text = scenario.read_text(encoding='utf-8')
     scenario.write_text(text + '\nRun `demo-verify --deep` never twice.\n', encoding='utf-8')
@@ -431,21 +432,21 @@ def case_facts_playbook_files(repo):
           code == 1 and 'scenario-one.md' in out and 'demo-verify' in out, out)
 
 
-def case_convert(repo):
+def case_convert(repo: Path) -> None:
     code, out = run(repo, 'convert', 'demo')
     check('convert accepts an already converted package', code == 0 and 'already converted' in out, out)
     code, out = run(repo, 'check', 'demo')
     check('check is clean after convert', code == 0, out)
 
 
-def case_help(repo):
+def case_help(repo: Path) -> None:
     code, out = run(repo, '--help')
     check('--help exits 0', code == 0, out)
     for name in ('check', 'sync', 'add', 'drift', 'facts', 'convert'):
         check(f'--help names {name}', name in out, out)
 
 
-def case_foreign(repo):
+def case_foreign(repo: Path) -> None:
     # A missing row is only restored through git, so this run needs the real
     # repository root, not the working folder it starts in.
     lines = (repo / INDEX).read_text(encoding='utf-8').splitlines(keepends=True)
@@ -459,7 +460,7 @@ def case_foreign(repo):
           (repo / INDEX).read_text(encoding='utf-8'))
 
 
-def case_staged(repo):
+def case_staged(repo: Path) -> None:
     plant(repo, INDEX, '| [Alpha bits](#alpha-bits) | 2 |', '| [Alpha bits](#alpha-bits) | 5 |')
     git(repo, 'add', INDEX)
     code, out = run(repo, 'check', '--staged')
@@ -467,8 +468,8 @@ def case_staged(repo):
           code == 1 and 'feature-catalog.md' in out, out)
 
 
-def case_backlink_forms(repo):
-    """Rule 1: a backtick path with an anchor asks for a row, resolved like the proof."""
+def case_backlink_forms(repo: Path) -> None:
+    """A backtick path with an anchor asks for a row, resolved from the file, the package and the root."""
     with (repo / SCENARIO).open('a', encoding='utf-8') as held:
         held.write('\nFeature: `../../references/feature-catalog/features--alpha.md#feature-one`\n')
         held.write('Feature: `.skilled/skills/demo/references/feature-catalog/'
@@ -483,8 +484,8 @@ def case_backlink_forms(repo):
     check('check is clean after the backtick back links', code == 0, out)
 
 
-def case_backlink_cross_package(repo):
-    """Rule 1: a scenario of another package names this catalog and asks for a row."""
+def case_backlink_cross_package(repo: Path) -> None:
+    """A scenario of another package names this catalog and asks for a row."""
     other = repo / OTHER_SCENARIO
     other.parent.mkdir(parents=True, exist_ok=True)
     other.write_text('# Other scenario\n\nFeature: `.skilled/skills/demo/references/'
@@ -501,8 +502,8 @@ def case_backlink_cross_package(repo):
     check('check is clean after the cross-package row', code == 0, out)
 
 
-def case_backlink_scope(repo):
-    """Rule 1 scope: the root page and z_benchmark ask for no row, an untracked scenario does."""
+def case_backlink_scope(repo: Path) -> None:
+    """The root page and z_benchmark ask for no row, an untracked scenario does."""
     root_page = repo / (PKG + '/manual-testing-playbook/manual-testing-playbook.md')
     root_page.write_text('# Playbook\n\nSee `../references/feature-catalog/'
                          'features--alpha.md#feature-one`.\n', encoding='utf-8')
@@ -519,8 +520,8 @@ def case_backlink_scope(repo):
     check('an untracked scenario asks for a row', code == 1 and 'untracked-scenario.md' in out, out)
 
 
-def case_backlink_no_anchor(repo):
-    """Rule 2: a mention without an anchor is a writer fault unless one feature fits."""
+def case_backlink_no_anchor(repo: Path) -> None:
+    """A mention without an anchor is a writer fault unless one feature fits."""
     with (repo / SCENARIO).open('a', encoding='utf-8') as held:
         held.write('\nSee `../../references/feature-catalog/features--alpha.md` for alpha.\n')
         held.write('See `../../references/feature-catalog/feature-catalog.md` for the index.\n')
@@ -541,8 +542,8 @@ def case_backlink_no_anchor(repo):
     check('check still refuses the anchor-less mentions', code == 1 and 'without a feature' in out, out)
 
 
-def case_new_needs_staged(repo):
-    """Rule 3: --new without --staged is a usage error, exit 2."""
+def case_new_needs_staged(repo: Path) -> None:
+    """The flag --new without --staged is a usage error, exit 2."""
     code, out = run(repo, 'check', '--new')
     check('--new without --staged exits 2', code == 2, out)
     code, out = run(repo, 'check', 'demo', '--new')
@@ -551,8 +552,8 @@ def case_new_needs_staged(repo):
     check('--staged --new is accepted', code == 0, out)
 
 
-def case_path_alias(repo):
-    """Rule 4: --path is a second name of --skills-root on every command."""
+def case_path_alias(repo: Path) -> None:
+    """The flag --path is a second name of --skills-root on every command."""
     skills = str(repo / SKILLS)
     code, out = run(repo, 'check', 'demo', '--repo-root', str(repo), '--path', skills, cwd=repo.parent)
     check('check accepts --path', code == 0, out)
@@ -562,7 +563,7 @@ def case_path_alias(repo):
     check('drift accepts --path', code == 0, out)
 
 
-def case_staged_new(repo):
+def case_staged_new(repo: Path) -> None:
     """--staged --new judges the staged content against HEAD and reports only added faults."""
     plant(repo, INDEX, '| [Alpha bits](#alpha-bits) | 2 |', '| [Alpha bits](#alpha-bits) | 5 |')
     git(repo, 'add', '-A')
@@ -592,8 +593,8 @@ def case_staged_new(repo):
           code == 0 and 'feature-catalog.md' not in out, out)
 
 
-def case_staged_cross(repo):
-    """Rule 5: a staged scenario of another package selects the catalog it names."""
+def case_staged_cross(repo: Path) -> None:
+    """A staged scenario of another package selects the catalog it names."""
     other = repo / OTHER_SCENARIO
     other.parent.mkdir(parents=True, exist_ok=True)
     other.write_text('# Other scenario\n\nFeature: `.skilled/skills/demo/references/'
@@ -642,7 +643,7 @@ CASES = {
 }
 
 
-def main(argv):
+def main(argv: Optional[Sequence[str]]) -> int:
     names = argv or list(CASES)
     unknown = [name for name in names if name not in CASES]
     if unknown:

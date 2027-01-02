@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Playbook Tool Tests
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
 // Tests for playbook.cjs. Each rule of the tool gets one case that fails when
 // the rule is removed. The suite builds small fixture packages in temporary
 // repositories and runs the tool as a program, the way a writer runs it. The
@@ -8,7 +13,6 @@
 // Run from the scripts folder: node --test tests/playbook.test.cjs
 // Set PLAYBOOK_TOOL_SRC to a full copy of the skill tree to watch a case fail
 // against a mutated copy, which proves the case guards its rule.
-'use strict';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');

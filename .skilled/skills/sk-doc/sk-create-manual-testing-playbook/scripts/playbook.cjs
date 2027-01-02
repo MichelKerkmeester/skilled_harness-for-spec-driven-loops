@@ -1,11 +1,24 @@
 #!/usr/bin/env node
-// One entry point over the playbook tools. Keeps computed parts current. Never writes a catalog file.
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Playbook Tool
+// ───────────────────────────────────────────────────────────────────
 'use strict';
+
+// One entry point over the playbook tools. Keeps computed parts current. Never writes a catalog file.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const v = require('./validate-playbook-package.cjs');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. CONSTANTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 const EXIT_OK = 0, EXIT_FAULT = 1, EXIT_USAGE = 2;
 const INDEX_START = '<!-- playbook-index:start, written by playbook.cjs sync -->';
@@ -19,7 +32,9 @@ const RECORDER = path.join(__dirname, 'record-playbook-run.cjs');
 const VALIDATOR = path.join(__dirname, 'validate-playbook-package.cjs');
 const CATALOG_TOOL = path.join('sk-doc', 'sk-create-skill', 'scripts', 'catalog.py');
 
-// ── helpers ────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
 const readText = (file) => fs.readFileSync(file, 'utf8');
 const writeText = (file, text) => fs.writeFileSync(file, text);
 const posix = (rel) => rel.split(path.sep).join('/');
@@ -45,6 +60,7 @@ function findRepoRoot(start) {
 
 const defaultRepoRoot = () => path.resolve(__dirname, '../../../../..');
 
+// The roots a run reads: the options when given, else the working folder and its skills tree.
 function resolveRoots(opts) {
   const repoRoot = opts.repoRoot ? path.resolve(opts.repoRoot) : findRepoRoot(process.cwd()) || defaultRepoRoot();
   const skillsRoot = opts.skillsRoot ? path.resolve(opts.skillsRoot) : path.join(repoRoot, '.skilled', 'skills');
@@ -90,7 +106,9 @@ function parseArgs(argv, valueFlags, boolFlags, helpText) {
   return { opts, positionals };
 }
 
-// ── package resolution ─────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. PACKAGE RESOLUTION
+// ─────────────────────────────────────────────────────────────────────────────
 
 function loadManifestFor(repoRoot) {
   // The manifest names trees of this repository. Against another repo its entries are skipped.
@@ -148,7 +166,9 @@ function nextFreeId(idRows, rootText) {
   return hint ? hint[1] + '001' : null;
 }
 
-// ── the link model between a scenario and its catalog feature ──────
+// ─────────────────────────────────────────────────────────────────────────────
+// 5. LINKS BETWEEN SCENARIOS AND FEATURES
+// ─────────────────────────────────────────────────────────────────────────────
 
 function resolveMention(token, fromFile, packageDir, repoRoot) {
   // The repository file a mention points at, or null.
@@ -296,7 +316,9 @@ function oneWayMentions(forward, backward) {
   ));
 }
 
-// ── the computed parts of a root playbook ─────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 6. COMPUTED PARTS OF A ROOT PLAYBOOK
+// ─────────────────────────────────────────────────────────────────────────────
 
 function markerState(rootText) {
   const lines = rootText.split('\n');
@@ -545,7 +567,9 @@ function backlinkEdit(lines, mention, scenarioFile, style, replaceFalse) {
   return [{ at: section + 1, remove: 0, add: ['', '### Playbook Sources', '', ...head, row] }];
 }
 
-// ── the generated index block ──────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 7. GENERATED INDEX BLOCK
+// ─────────────────────────────────────────────────────────────────────────────
 
 function whatItChecks(text) {
   // Most descriptions open with "This scenario validates X for `ID`. It focuses on confirming ...".
@@ -604,8 +628,11 @@ function buildIndexBlock(ctx) {
   return out.join('\n');
 }
 
-// ── package state: everything check reports and sync repairs ────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. PACKAGE STATE
+// ─────────────────────────────────────────────────────────────────────────────
 
+// The full fault state of one package, computed once per check or sync run.
 function computeState(ctx) {
   const markers = markerState(ctx.rootText);
   // Blank the generated block so prose scans never read generated rows.
@@ -635,7 +662,9 @@ function computeState(ctx) {
   };
 }
 
-// ── fault reporting and check ──────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 9. FAULT REPORTING AND CHECK
+// ─────────────────────────────────────────────────────────────────────────────
 
 function toolRef(roots) {
   const rel = relTo(roots.repoRoot, __filename);
@@ -735,7 +764,9 @@ function collectPackages(argv, roots) {
   return { packages: named, manifest, json };
 }
 
-// ── check --staged --new: judge the staged content against HEAD ─────
+// ─────────────────────────────────────────────────────────────────────────────
+// 10. CHECK OF STAGED CONTENT
+// ─────────────────────────────────────────────────────────────────────────────
 
 const faultKey = (line) => line.replace(/^([^:]+):\d+:/, '$1:');
 
@@ -900,7 +931,9 @@ function commandCheck(argv, roots) {
   return allFaults.length > 0 ? EXIT_FAULT : EXIT_OK;
 }
 
-// ── sync: repair the computed parts ────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 11. SYNC
+// ─────────────────────────────────────────────────────────────────────────────
 
 function applyEdits(text, edits) {
   // Line replacements against the original text, applied bottom-up.
@@ -1038,7 +1071,9 @@ function commandSync(argv, roots) {
   return side.code === EXIT_OK ? EXIT_OK : side.code;
 }
 
-// ── add ────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 12. ADD
+// ─────────────────────────────────────────────────────────────────────────────
 
 function extractScaffold(templateText) {
   // The scaffold is the markdown fence inside the template page.
@@ -1128,7 +1163,9 @@ function commandAdd(argv, roots) {
   return EXIT_OK;
 }
 
-// ── drift ──────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 13. DRIFT
+// ─────────────────────────────────────────────────────────────────────────────
 
 function driftPackage(ctx) {
   const findings = [];
@@ -1222,7 +1259,9 @@ function commandDrift(argv, roots) {
   return opts.strict ? EXIT_FAULT : EXIT_OK;
 }
 
-// ── run and record: pass the options on unchanged ──────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 14. RUN AND RECORD
+// ─────────────────────────────────────────────────────────────────────────────
 
 function passthrough(script, argv) {
   const done = spawnSync(process.execPath, [script, ...argv], { stdio: 'inherit' });
@@ -1233,7 +1272,9 @@ function passthrough(script, argv) {
   return done.status === null ? EXIT_USAGE : done.status;
 }
 
-// ── benchmark ──────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 15. BENCHMARK
+// ─────────────────────────────────────────────────────────────────────────────
 
 // Templates stand flat in assets/benchmark/ of this skill. The benchmark skill is
 // merged into this one, so one root remains and a missing template is an error.
@@ -1320,7 +1361,9 @@ function commandBenchmark(argv, roots) {
   return EXIT_OK;
 }
 
-// ── facts ──────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 16. FACTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 function commandFacts(argv, roots) {
   const parsed = parseArgs(argv, ['against', 'accepted'], [],
@@ -1345,7 +1388,9 @@ function commandFacts(argv, roots) {
   return done.status === null ? EXIT_USAGE : done.status;
 }
 
-// ── entry point ────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// 17. COMMAND LINE ENTRY POINT
+// ─────────────────────────────────────────────────────────────────────────────
 
 function usage() {
   return [
@@ -1365,6 +1410,7 @@ function usage() {
   ].join('\n');
 }
 
+// The command dispatch: the roots first, then the command with its own options.
 function main(argv) {
   const [command, ...rest] = argv;
   const rootsOpts = {};
@@ -1403,5 +1449,9 @@ if (require.main === module) {
     process.exitCode = EXIT_USAGE;
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 18. EXPORTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = { INDEX_START, INDEX_END, buildIndexBlock, computeState, packageContext, resolveRoots, shortenDescription, nextFreeId, main };

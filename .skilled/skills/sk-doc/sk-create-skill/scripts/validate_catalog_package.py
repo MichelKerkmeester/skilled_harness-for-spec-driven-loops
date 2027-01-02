@@ -5,7 +5,7 @@
 
 """Strict package-level validator for sk-doc feature catalogs.
 
-Proves four things `validate_document.py`'s single-file scope cannot, because each
+Proves six things `validate_document.py`'s single-file scope cannot, because each
 needs cross-file or cross-directory state:
 
   (a) Root<->leaf bijection for every discovered package: every leaf `.md` file under
@@ -24,6 +24,8 @@ needs cross-file or cross-directory state:
       sk-doc/mode-registry.json.
   (e) A flat catalog has the reading layout: feature tables with short summaries in the
       index, and one shape for every feature section in the detail files.
+  (f) Index entries match their detail files in title and description, and no feature
+      carries packet history.
 
 The default invocation is fail-closed for every package. Pass --report-only for advisory output; --strict remains an alias
 for the default fail-closed behavior.
@@ -311,6 +313,7 @@ def check_root_catalog_bijection(
     skills_root: Path,
     packages: Optional[Sequence[Dict[str, str]]] = None,
 ) -> List[Dict[str, Any]]:
+    """Check every package's root catalog against its leaf files, in both directions."""
     violations: List[Dict[str, Any]] = []
     for pkg in packages or expected_root_packages(skills_root):
         catalog_dir = Path(pkg.get('catalog_dir', skills_root / pkg['name'] / CATALOG_DIRNAME))
@@ -1146,7 +1149,7 @@ def check_taxonomy(package_name: str, catalog_dir: Path, rules: Dict[str, Any]) 
 
 
 # ───────────────────────────────────────────────────────────────
-# 7. CHECKS (e): CATALOG ENTRY PARITY
+# 7. CHECK (f): CATALOG ENTRY PARITY
 # ───────────────────────────────────────────────────────────────
 
 
@@ -1202,7 +1205,7 @@ def check_root_leaf_parity(
 
 
 # ───────────────────────────────────────────────────────────────
-# 8. CHECKS (f): PACKET HISTORY AND SHIPPED LABELS
+# 8. CHECK (f): PACKET HISTORY AND SHIPPED LABELS
 # ───────────────────────────────────────────────────────────────
 
 
@@ -1579,6 +1582,7 @@ def run_all_checks(
     rules: Dict[str, Any],
     package_ids: Optional[Sequence[str]] = None,
 ) -> List[Dict[str, Any]]:
+    """Run every package-level check over the discovered catalogs and return all violations."""
     all_packages = expected_root_packages(skills_root)
     selected_ids = set(package_ids or ())
     packages = [pkg for pkg in all_packages if not selected_ids or pkg['name'] in selected_ids]
@@ -1620,6 +1624,7 @@ def package_verdicts(
     packages: Sequence[Dict[str, str]],
     violations: Sequence[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
+    """Return a PASS or FAIL verdict per package, counting only fail-severity violations."""
     verdicts = []
     for package in packages:
         package_violations = [
@@ -1647,6 +1652,7 @@ def format_report(
     violations: List[Dict[str, Any]],
     packages: Sequence[Dict[str, str]],
 ) -> str:
+    """Format per-package verdicts and every violation as a text report."""
     verdicts = package_verdicts(packages, violations)
     lines = [
         f"PACKAGE {item['package']}: {item['verdict']} tier={item['tier']} violations={item['violations']}"

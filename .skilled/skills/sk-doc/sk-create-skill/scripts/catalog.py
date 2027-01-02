@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# ───────────────────────────────────────────────────────────────
+# COMPONENT: FEATURE-CATALOG TOOL
+# ───────────────────────────────────────────────────────────────
+
 """One entry point over the catalog tools: check, sync, add, drift, facts, convert.
 
 A writer writes what a feature does. This tool writes and checks the parts that
@@ -198,7 +202,7 @@ def _category_table_end(cat: SimpleNamespace, category: str) -> int:
     heading = next((line for _raw, clean, _slug, line in _category_headings(cat) if clean == category), None)
     if heading is None:
         return len(lines)
-    index = heading  # the 1-based heading line is the 0-based index of the next line
+    index = heading  # The 1-based heading line is the 0-based index of the next line
     while index < len(lines) and not lines[index].lstrip().startswith('|'):
         index += 1
     while index < len(lines) and lines[index].lstrip().startswith('|'):
@@ -594,7 +598,7 @@ def _resolve_mention(token: str, file: Path, package_dir: Path, repo_root: Path)
 
     A .skilled/ path reads from the root, a path that starts with a package
     folder reads from the package and the root, any other path reads from the
-    file, the package and the root. This mirrors the proof's resolve_mention.
+    file, the package and the root.
     """
     token = token.strip().rstrip('.,;:')
     if not token or re.match(r'[a-z]+:', token):
@@ -617,7 +621,7 @@ def _resolve_mention(token: str, file: Path, package_dir: Path, repo_root: Path)
     return None
 
 def _mentions_of(line: str) -> List[Tuple[str, str]]:
-    """The (path, anchor) mentions of a catalog file one line carries, as the proof reads them."""
+    """The (path, anchor) mentions of a catalog file one line carries."""
     targets = MENTION_LINK_RE.findall(line)
     for span in SPAN_RE.findall(line):
         if 'feature-catalog' not in span:
@@ -716,7 +720,7 @@ def _source_table_end(text: str, feature: object) -> int:
 def diff_backlinks(cat: SimpleNamespace, repo_root: Path) -> Tuple[List[dict], Dict[Path, List[tuple]]]:
     """A scenario that names a feature needs a Playbook row in that feature's Source table.
 
-    Every mention the proof reads counts: a Markdown link or a backtick path,
+    Every mention counts: a Markdown link or a backtick path,
     resolved the way resolve_mention resolves, from the scenarios of every package
     under the skills root. The fault and the row land in the catalog the mention
     names, and a row for another package's scenario carries its full repository

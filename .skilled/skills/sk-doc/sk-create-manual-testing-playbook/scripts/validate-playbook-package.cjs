@@ -1655,21 +1655,14 @@ module.exports = {
   runValidation,
   formatText,
   // Shared with playbook.cjs so the entry point reuses these parsers instead of
-  // copying them. Added exports only; no behavior of the validator changed.
+  // copying them.
   isWithin,
   trimLinkTarget,
-  maskFencedCode,
-  lineNumberAt,
-  issue,
   PROMPT_LABEL_LINE,
-  promptValue,
   isTemplateSlot,
-  splitTableRow,
   contractPrompt,
   rootPromptIndex,
   extractRootIndexLinks,
-  parseRootCensus,
   discoverPackages,
   resolvePackageFilter,
-  packageId,
 };
