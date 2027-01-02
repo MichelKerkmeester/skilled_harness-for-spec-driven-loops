@@ -1,0 +1,64 @@
+{
+  "PRB-01": {
+    "repaired": [
+      ".skilled/skills/sk-code/command-metadata.json"
+    ],
+    "reason": "The phrase for uncommitted changes was added to /review:code. The live advisor now offers that command for this request. sk-git stays first because the request also names a commit."
+  },
+  "PRB-03": {
+    "reason": "The request asks to save a report to a spec folder. Those words belong to system-spec-kit, so its first place is right."
+  },
+  "D-01": {
+    "repaired": [
+      ".skilled/bin/agent-mirror-crosswalk.md"
+    ]
+  },
+  "D-02": {
+    "repaired": [
+      ".claude/SYNC.md"
+    ]
+  },
+  "D-03": {
+    "repaired": [
+      ".claude/SYNC.md"
+    ]
+  },
+  "D-05": {
+    "repaired": [
+      ".pi/SYNC.md"
+    ]
+  },
+  "D-06": {
+    "repaired": [
+      ".claude/agents/README.txt"
+    ]
+  },
+  "C-1": {
+    "repaired": [
+      ".codex/README.md"
+    ]
+  },
+  "C-2": {
+    "repaired": [
+      "README.md"
+    ]
+  },
+  "C-3": {
+    "repaired": [
+      ".skilled/changelog/skilled/v4.2.3.0.md"
+    ],
+    "reason": "The notes v4.2.4.0 were removed, because this work ships in v4.2.3.0. Its Spec folders block names every packet of the release, the two of this work included."
+  },
+  "BAT-01": {
+    "reason": "The same validator fails this generated playbook index on origin/main, because it has no rule for it and applies README rules. validate-playbook-package.cjs, the check made for it, passes with 0 violations."
+  },
+  "S2-validate-document:.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md": {
+    "reason": "The same validator fails this generated playbook index on origin/main, because it has no rule for it and applies README rules. validate-playbook-package.cjs, the check made for it, passes with 0 violations."
+  },
+  "laneB-001": {
+    "reason": "The same validator fails this generated playbook index on origin/main, because it has no rule for it and applies README rules. validate-playbook-package.cjs, the check made for it, passes with 0 violations."
+  },
+  "laneB-002": {
+    "reason": "The README of the command bridges was not changed in this range, so it stands outside the reviewed scope. Its one stale line is repaired right after this record."
+  }
+}
