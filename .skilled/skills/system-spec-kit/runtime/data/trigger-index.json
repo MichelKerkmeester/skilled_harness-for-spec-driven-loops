@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b2fa9be9048cc8239698cec5aa24e87714185a45a55668b9f0e020e1471e12d4",
+  "manifestHash": "bd781731dc0d076537bb817d441bfbd538a76fd96ff012698d452801239f62f5",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -101206,6 +101206,9 @@
     ],
     "loop progress": [
       "dbb915a658"
+    ],
+    "loop progress artifact": [
+      "87ba7817e9"
     ],
     "loop progress board question": [
       "ead0c104e4"
