@@ -1,20 +1,21 @@
 ---
-title: "Writing Board Notes"
-description: "What a good progress board note says, which form fits which moment, and weak notes beside better ones."
+title: "Writing Loop Progress Artifact Notes"
+description: "What a good loop progress artifact note says, which form fits which moment, and weak notes beside better ones."
 trigger_phrases:
   - "write progress board notes"
+  - "write loop progress artifact notes"
   - "board note examples"
   - "board note wording"
   - "item needs a note"
   - "write before and after"
 importance_tier: normal
 contextType: reference
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
-# Writing Board Notes
+# Writing Loop Progress Artifact Notes
 
-Open this before the first notes of a board, or when a note reads like a log entry.
+Open this before the first notes of an artifact, or when a note reads like a log entry.
 
 ---
 
@@ -22,12 +23,12 @@ Open this before the first notes of a board, or when a note reads like a log ent
 
 ### Purpose
 
-The states come from the records, but the notes carry the meaning. A board with good notes answers the owner's questions without a chat. A plain board needs no notes: an item never owes one, and its note falls back to the first sentence of the description in its spec.
+The states come from the records, but the notes carry the meaning. An artifact with good notes answers the owner's questions without a chat. A plain artifact needs no notes: an item never owes one, and its note falls back to the first sentence of the description in its spec.
 
 ### When to Use
 
 - `build` names other work without a note.
-- A question for the owner has to stand on the board.
+- A question for the owner has to stand on the artifact.
 - Somebody asks how a thing worked before, what changed or how it works now.
 - An existing note no longer says what is true.
 
@@ -48,7 +49,7 @@ Use one or two sentences. Which fact comes first depends on the state:
 | In review | What is being checked, or what failed and what happens now |
 | Done | What came out, with a number when there is one |
 
-A done item also shows its proof. The board fills that in from the records, so the note does not repeat it.
+A done item also shows its proof. The artifact fills that in from the records, so the note does not repeat it.
 
 ---
 
@@ -66,7 +67,7 @@ A done item also shows its proof. The board fills that in from the records, so t
 
 ## 4. QUESTIONS AND DECISIONS
 
-A question on the board must be answerable from the board alone.
+A question on the artifact must be answerable from the artifact alone.
 
 - **Title**: the question itself, such as "Keep blurred photos?".
 - **Text**: the facts that matter, with sizes or counts.
@@ -96,7 +97,7 @@ The list replaces the stored topics, so leave one out to drop it. To rewrite a s
 | `before` | How did it work, and what was annoying about it | "You copied photos from each phone by hand. Some were forgotten." |
 | `change` | What is different | "The archive now looks at every phone itself." |
 | `after` | What do I do, and what happens then | "Put your phone on the home network. New photos appear the same evening." |
-| `specs` | Which specs did this, as their ids on the board | `011` |
+| `specs` | Which specs did this, as their ids on the artifact | `011` |
 
 - **Plain words.** One to three short sentences per text. No file names, function names or phase numbers. Explain a term or leave it out.
 - **Talk to the reader.** Write "you" and name what they see or do.

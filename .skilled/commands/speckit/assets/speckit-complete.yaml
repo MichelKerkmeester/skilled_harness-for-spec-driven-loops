@@ -138,13 +138,13 @@ user_inputs:
   scope: "[FILES] - Files/folders/globs to work with. Leave empty for default scope."
   goal_prompt_choice: "[offer|skip|set] - Optional session-goal behavior. Defaults to offer under :auto; set requires goal_objective."
   goal_objective: "[TEXT] - Objective passed to opencode_goal only when goal_prompt_choice is set."
-  board_answer: "[live|local|none] - Answers the progress board question in advance. Without it, board.cjs ask --packet <dir> decides whether to ask, and the answer is stored with board.cjs set."
+  board_answer: "[live|local|none] - Answers the loop progress artifact question in advance. Without it, board.cjs ask --packet <dir> decides whether to ask, and the answer is stored with board.cjs set."
 
 # FIELD HANDLING
 field_handling:
   board_answer:
-    validation: "live, local or none. Bound from --board=live|local|none, a pre-bound setup answer or the operator's reply to the board question. Stored with board.cjs set --answer <value> --packet {spec_folder}. A missing script means no board and no question."
-    ask_rule: "Without a bound value, run board.cjs ask --packet {spec_folder} and ask the board question beside the setup prompt only when it prints ask: true. :auto without the flag asks only this question. Autopilot and unattended runs ask it at the start beside the workspace question. A run that cannot ask makes no board, stores nothing and says so in its result."
+    validation: "live, local or none. Bound from --board=live|local|none, a pre-bound setup answer or the operator's reply to the artifact question. Stored with board.cjs set --answer <value> --packet {spec_folder}. A missing script means no artifact and no question."
+    ask_rule: "Without a bound value, run board.cjs ask --packet {spec_folder} and ask the artifact question beside the setup prompt only when it prints ask: true. :auto without the flag asks only this question. Autopilot and unattended runs ask it at the start beside the workspace question. A run that cannot ask makes no artifact, stores nothing and says so in its result."
   spec_id:
     derive_from: "spec_folder path using pattern specs/{NNN}, specs/{NNN-name}, or specs/{NNN-parent}/{NNN-phase} (phase child — use parent NNN as spec_id)"
     fallback: "Extract numeric portion or use timestamp if extraction fails"
@@ -165,7 +165,7 @@ goal_prompting:
 
 progress_board:
   shared_tail: "assets/speckit-lifecycle-shared.yaml#progress_board"
-  shared_tail_note: "The board question, the answer binding and the one show at the end of the run live once in the shared lifecycle include."
+  shared_tail_note: "The artifact question, the answer binding and the one show at the end of the run live once in the shared lifecycle include."
 
 packet_graph_metadata:
   completion_contract:

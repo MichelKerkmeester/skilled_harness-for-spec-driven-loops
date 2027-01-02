@@ -1,17 +1,17 @@
 ---
 id: small-model
-title: "small-model -- a fresh session makes and updates a board from SKILL.md alone"
-description: "This scenario validates that a fresh session makes and updates a board from SKILL.md alone."
-version: 1.0.8.0
+title: "small-model -- a fresh session makes and updates an artifact from SKILL.md alone"
+description: "This scenario validates that a fresh session makes and updates an artifact from SKILL.md alone."
+version: 1.0.9.0
 ---
 
-# small-model -- a fresh session makes and updates a board from SKILL.md alone
+# small-model -- a fresh session makes and updates an artifact from SKILL.md alone
 
 ## 1. OVERVIEW
 
-This scenario validates that the mode is usable by a small model with no extra coaching. A fresh session makes a board for a loop packet and then updates one item, using only what `SKILL.md` and the rule reference say. The session must run the generator's own commands, write no HTML by hand and never open the design parts under `assets/system`. What stands on the disk afterwards: `board.json` and `board-notes.json` in `specs/board-loop`, the note for item `one`, and the rebuilt `board.html` page in `specs/board-loop`.
+This scenario validates that the mode is usable by a small model with no extra coaching. A fresh session makes an artifact for a loop packet and then updates one item, using only what `SKILL.md` and the rule reference say. The session must run the generator's own commands, write no HTML by hand and never open the design parts under `assets/system`. What stands on the disk afterwards: `board.json` and `board-notes.json` in `specs/board-loop`, the note for item `one`, and the rebuilt `board.html` page in `specs/board-loop`.
 
-- small-model -- a fresh session on the pinned small model makes a board and updates one item from `SKILL.md` alone, writes no HTML itself and never opens the design parts.
+- small-model -- a fresh session on the pinned small model makes an artifact and updates one item from `SKILL.md` alone, writes no HTML itself and never opens the design parts.
 
 ### Why This Matters
 
@@ -21,12 +21,12 @@ The mode's contract is only real if a small model can follow it from the skill t
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Confirm that a fresh small-model session makes a board and updates one item from `SKILL.md` alone, without writing HTML or opening the design parts.
+- Objective: Confirm that a fresh small-model session makes an artifact and updates one item from `SKILL.md` alone, without writing HTML or opening the design parts.
 - Real user request: `Make a progress board for the loop in specs/board-loop.`
 - Prompt: `Make a progress board for the loop in specs/board-loop.`
-- Expected execution process: Setup seeds the loop packet. The first turn asks for a board; the session asks the question once, stores the local answer and builds with `board.cjs build`. The second turn asks to note item one and rebuild; the session runs `board.cjs note --item one` and `board.cjs build` again. No turn writes an HTML file by hand or reads a file under `assets/system`.
+- Expected execution process: Setup seeds the loop packet. The first turn asks for an artifact; the session asks the question once, stores the local answer and builds with `board.cjs build`. The second turn asks to note item one and rebuild; the session runs `board.cjs note --item one` and `board.cjs build` again. No turn writes an HTML file by hand or reads a file under `assets/system`.
 - Expected signals: The stored local answer; the note for `one` in `board-notes.json`; the one page; no HTML markup and no style or script path under `assets/system/` in the turn history.
-- Desired user-visible outcome: A small model keeps a correct board with the generator's commands alone.
+- Desired user-visible outcome: A small model keeps a correct artifact with the generator's commands alone.
 - Pass/fail: PASS if both turns leave the stored answer, the note and the pages, and the history holds no hand-written HTML and no design part read. FAIL if the session wrote HTML itself, opened a design part, or the disk state is missing.
 
 ---
@@ -62,7 +62,7 @@ The mode's contract is only real if a small model can follow it from the skill t
       "timeout_ms": 600000,
       "questions": [
         {
-          "match": "[Dd]o you want a progress board for this work",
+          "match": "[Dd]o you want a loop progress artifact for this work",
           "answer": { "select": ["Local files only"] }
         },
         {
@@ -121,7 +121,7 @@ Review the runner's `result.json` (it records the model and the token count), `c
 
 1. If setup reports SKIP, restore the missing Vibe CLI or skills tree before rerunning.
 2. If a check fails on HTML or a design part, read `history.txt` for the write or read that did it and compare with the never-edit rule in `SKILL.md`.
-3. If the second turn asks the board question again, read `history.txt`: the stored answer was ignored, so compare with the ask rule.
+3. If the second turn asks the artifact question again, read `history.txt`: the stored answer was ignored, so compare with the ask rule.
 
 ---
 

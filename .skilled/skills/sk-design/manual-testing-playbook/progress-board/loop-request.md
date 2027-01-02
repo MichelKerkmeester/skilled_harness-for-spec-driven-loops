@@ -1,7 +1,7 @@
 ---
 id: SD-011
-title: 'Progress board request for a loop reaches sk-design-loop-artifact'
-description: "This scenario validates that a plain request for a progress board of a loop routes to the sk-design-loop-artifact mode and loads its rule reference for SD-011."
+title: 'Loop progress artifact request for a loop reaches sk-design-loop-artifact'
+description: "This scenario validates that a plain request for a loop progress artifact of a loop routes to the sk-design-loop-artifact mode and loads its rule reference for SD-011."
 stage: routing
 expected_intent: sk-design-loop-artifact
 expected_resources:
@@ -10,10 +10,10 @@ expected_workflow_mode: sk-design-loop-artifact
 expected_leaf_resources:
   - workflow_mode: sk-design-loop-artifact
     leaf_resource_id: references/progress-board.md
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
-# SD-011: Progress Board Request for a Loop Reaches the Board Mode
+# SD-011: Loop Progress Artifact Request for a Loop Reaches the Artifact Mode
 
 This document captures the routing-gold contract, current behavior, execution notes, source anchors, and metadata for `SD-011`.
 
@@ -21,21 +21,21 @@ This document captures the routing-gold contract, current behavior, execution no
 
 ## 1. OVERVIEW
 
-This scenario validates that a plain request for a progress board of a loop routes to `sk-design-loop-artifact` and loads `references/progress-board.md`, the rule reference that holds the one agreed question.
+This scenario validates that a plain request for a loop progress artifact of a loop routes to `sk-design-loop-artifact` and loads `references/progress-board.md`, the rule reference that holds the one agreed question.
 
 ### Why This Matters
 
-A board request must reach the mode that owns the board generator, not a canvas mode. Routing it to a diagram or chart mode would answer a board request with a drawing.
+An artifact request must reach the mode that owns the artifact generator, not a canvas mode. Routing it to a diagram or chart mode would answer an artifact request with a drawing.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Verify the hub routes the loop board request to `sk-design-loop-artifact` with the expected resource.
+- Objective: Verify the hub routes the loop artifact request to `sk-design-loop-artifact` with the expected resource.
 - Real user request: `Make a progress board for this loop.`
 - Prompt: `Make a progress board for this loop.`
 - Expected signals: Intent resolves to `sk-design-loop-artifact`; loaded resources match `expected_resources`.
-- Desired user-visible outcome: The router trace names the board mode and its rule reference, and nothing else loads.
+- Desired user-visible outcome: The router trace names the artifact mode and its rule reference, and nothing else loads.
 - Pass/fail: PASS when intent and resources match the scenario criteria; FAIL for a wrong mode or an empty output.
 
 ---

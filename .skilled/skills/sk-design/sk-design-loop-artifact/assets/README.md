@@ -1,13 +1,14 @@
 ---
 title: "sk-design-loop-artifact Assets"
-description: "What stands in the assets folder of the progress board: the design system sources, the previews and the notes schema."
+description: "What stands in the assets folder of the loop progress artifact: the design system sources, the previews and the notes schema."
 trigger_phrases:
   - "progress board design system files"
+  - "loop progress artifact design system files"
   - "board preview page"
   - "board assets"
 importance_tier: normal
 contextType: reference
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # sk-design-loop-artifact Assets
@@ -20,14 +21,14 @@ To see the design system, open [`previews/design-system.html`](./previews/design
 
 ### Purpose
 
-The folder holds the look of the board. Two pages are made to be opened. The other files are the sources behind them, and the generator joins those sources into every board it builds.
+The folder holds the look of the artifact. Two pages are made to be opened. The other files are the sources behind them, and the generator joins those sources into every artifact it builds.
 
 ### Files
 
 | Path | What it is | Open in a browser |
 |---|---|---|
 | `previews/design-system.html` | Every colour, size, state and small part | Yes |
-| `previews/sample-board.html` | A whole board with sample data and its four views | Yes |
+| `previews/sample-board.html` | A whole artifact with sample data and its four views | Yes |
 | [`system/tokens/`](./system/tokens/README.md) | The colours and the lengths, light and dark | No, source |
 | [`system/atoms/`](./system/atoms/README.md) | The smallest parts: base, button, element, icon, meter, tag | No, source |
 | [`system/molecules/`](./system/molecules/README.md) | The card of an item and the rows of a box | No, source |
@@ -42,7 +43,7 @@ The folder holds the look of the board. Two pages are made to be opened. The oth
 
 ## 2. AFTER A CHANGE
 
-The previews are built from the same parts as a real board, so never edit them by hand. Run these after a change in `system/`. The second one draws every picture of the design system:
+The previews are built from the same parts as a real artifact, so never edit them by hand. Run these after a change in `system/`. The second one draws every picture of the design system:
 
 ```bash
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs

@@ -1,19 +1,20 @@
 ---
 title: "sk-design-loop-artifact"
-description: "Builds a progress board for a loop or goal packet from the work's own records: one page with four views and one live address."
+description: "Builds a loop progress artifact for a loop or goal packet from the work's own records: one page with four views and one live address."
 trigger_phrases:
   - "progress board mode"
+  - "loop progress artifact mode"
   - "what does sk-design-loop-artifact do"
   - "board for this loop"
   - "progress board pages"
 importance_tier: normal
 contextType: general
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # sk-design-loop-artifact
 
-> Turn a loop or a goal packet into a board of pages that stays up to date while the work runs.
+> Turn a loop or a goal packet into an artifact of pages that stays up to date while the work runs.
 
 ---
 
@@ -23,17 +24,17 @@ version: 1.0.7.0
 
 | Aspect | What you get |
 |---|---|
-| **Use it for** | A progress board for a loop, a goal or a packet: one page with the views Overview, Board, Graph and Decisions |
+| **Use it for** | A loop progress artifact for a loop, a goal or a packet: one page with the views Overview, Board, Graph and Decisions |
 | **Invoke with** | A plain-language request routed from the `sk-design` hub, `/design:board`, or `scripts/board.cjs show` |
 | **Works on** | A packet folder inside a folder named `specs`, with its own records |
-| **Produces** | One local page with four views, `board.html` in the spec folder of the board, and with a live answer a second page published to one https address |
+| **Produces** | One local page with four views, `board.html` in the spec folder of the artifact, and with a live answer a second page published to one https address |
 | **See it first** | Open [`assets/previews/sample-board.html`](./assets/previews/sample-board.html) in a browser |
 
 ### What It Does
 
-The mode reads the work's own records: the phases of a packet, the items of a loop and their states, and the notes a run writes as the work moves. It joins them into one quiet page with four views: Overview, Board, Graph and Decisions. The board shows its items as cards in lanes or as rows in a list. The panel of an item shows the files of its spec folder. Overview also tells in plain words how a thing worked before, what changed and how it works now, once a topic is written. A done item with open boxes shows how many are still open, and the panel of an item names the agents of its phase. An item never owes a note, so a plain board needs no notes at all.
+The mode reads the work's own records: the phases of a packet, the items of a loop and their states, and the notes a run writes as the work moves. It joins them into one quiet page with four views: Overview, Board, Graph and Decisions. The artifact shows its items as cards in lanes or as rows in a list. The panel of an item shows the files of its spec folder. Overview also tells in plain words how a thing worked before, what changed and how it works now, once a topic is written. A done item with open boxes shows how many are still open, and the panel of an item names the agents of its phase. An item never owes a note, so a plain artifact needs no notes at all.
 
-The board answers one question once, in one wording, held in `references/progress-board.md`. A stored answer is never asked again.
+The artifact answers one question once, in one wording, held in `references/progress-board.md`. A stored answer is never asked again.
 
 ### What Stays Out of This Mode
 
@@ -44,17 +45,17 @@ Charts and diagrams belong to their own modes. Deciding what a value should be b
 ## 2. QUICK START
 
 ```bash
-# Build the board of a packet and read where it stands
+# Build the artifact of a packet and read where it stands
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <dir>
 
 # Keep page, notes and address in another folder, and change nothing in the packet
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <dir> --out <dir>
 ```
 
-`show` prints the page, its title, the live address and version, the state counts and one next step with the command to run. When the live page is current it says so, and an update ends after one call. A plain board needs only this command. The commands below cover the optional paths.
+`show` prints the page, its title, the live address and version, the state counts and one next step with the command to run. When the live page is current it says so, and an update ends after one call. A plain artifact needs only this command. The commands below cover the optional paths.
 
 ```bash
-# Decide whether the board question should be asked, and store the answer
+# Decide whether the artifact question should be asked, and store the answer
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --packet <dir> --answer local
 
@@ -98,7 +99,7 @@ node --test .skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/boar
   .skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/records.test.cjs
 ```
 
-The page checks on a built board:
+The page checks on a built artifact:
 
 ```bash
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs check --packet <dir>
@@ -122,7 +123,7 @@ node .skilled/commands/doctor/scripts/parent-skill-check.cjs .skilled/skills/sk-
 
 | Document | Purpose |
 |---|---|
-| [`SKILL.md`](./SKILL.md) | The mode contract an AI reads for a normal board |
+| [`SKILL.md`](./SKILL.md) | The mode contract an AI reads for a normal artifact |
 | [`ROUTER.md`](./ROUTER.md) | The mode-local router |
 | [`references/progress-board.md`](./references/progress-board.md) | The question, the answers, the update moments and the handover line |
 | [`references/README.md`](./references/README.md) | Which reference answers which question |
@@ -132,5 +133,5 @@ node .skilled/commands/doctor/scripts/parent-skill-check.cjs .skilled/skills/sk-
 | [`../SKILL.md`](../SKILL.md) | The hub that routes here |
 
 <!-- readme-check
-allow-ref board-notes.json | written beside a packet when its board is made, so no checkout holds it
+allow-ref board-notes.json | written beside a packet when its artifact is made, so no checkout holds it
 -->

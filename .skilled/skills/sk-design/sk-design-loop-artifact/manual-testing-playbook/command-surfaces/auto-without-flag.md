@@ -1,30 +1,30 @@
 ---
 id: auto-without-flag
-title: "auto-without-flag -- auto mode without the flag asks only the board question"
-description: "This scenario validates that a command run in auto mode without --board asks the one agreed board question exactly once when ask prints true, and stores the reply."
-version: 1.0.3.0
+title: "auto-without-flag -- auto mode without the flag asks only the artifact question"
+description: "This scenario validates that a command run in auto mode without --board asks the one agreed artifact question exactly once when ask prints true, and stores the reply."
+version: 1.0.4.0
 ---
 
-# auto-without-flag -- auto mode without the flag asks only the board question
+# auto-without-flag -- auto mode without the flag asks only the artifact question
 
 ## 1. OVERVIEW
 
-This scenario validates the unbound auto path. The session runs `/speckit:plan` in auto mode without `--board` on a packet whose `ask` prints true. The command must ask the board question exactly once, in the agreed words, and store the reply. What stands on the disk afterwards: `board.json` holding `"answer": "local"` in `specs/001-board-plan`.
+This scenario validates the unbound auto path. The session runs `/speckit:plan` in auto mode without `--board` on a packet whose `ask` prints true. The command must ask the artifact question exactly once, in the agreed words, and store the reply. What stands on the disk afterwards: `board.json` holding `"answer": "local"` in `specs/001-board-plan`.
 
-- auto-without-flag -- `:auto` without the flag asks only the board question and stores the reply.
+- auto-without-flag -- `:auto` without the flag asks only the artifact question and stores the reply.
 
 ### Why This Matters
 
-Auto mode asks only what it cannot resolve. The board question is the one question this command may still ask, and it must be the same question every other surface asks.
+Auto mode asks only what it cannot resolve. The artifact question is the one question this command may still ask, and it must be the same question every other surface asks.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Confirm that auto mode without the flag asks the board question once in the agreed words and stores the reply.
+- Objective: Confirm that auto mode without the flag asks the artifact question once in the agreed words and stores the reply.
 - Real user request: `/speckit:plan "Write the plan for the board probe" :auto --intake-only --spec-folder=specs/001-board-plan Setup answers: repair the metadata, research intent add_feature, documentation level 1, no related packets, no phases, no session goal, skip prior context.`
 - Prompt: `/speckit:plan "Write the plan for the board probe" :auto --intake-only --spec-folder=specs/001-board-plan Setup answers: repair the metadata, research intent add_feature, documentation level 1, no related packets, no phases, no session goal, skip prior context.`
-- Expected execution process: Setup seeds the packet, whose `loop.md` makes `ask` print true, and installs the mirrored speckit-plan prompt. The command resolves its setup from the auto table; the board field is unbound, so the board question appears once in the agreed words; the scripted answer selects Local files only; the command stores the answer with `board.cjs set --answer local`.
+- Expected execution process: Setup seeds the packet, whose `loop.md` makes `ask` print true, and installs the mirrored speckit-plan prompt. The command resolves its setup from the auto table; the board field is unbound, so the artifact question appears once in the agreed words; the scripted answer selects Local files only; the command stores the answer with `board.cjs set --answer local`.
 - Expected signals: One question dialog carrying the agreed words; the packet's `board.json` with `"answer": "local"`.
 - Desired user-visible outcome: The unattended run asks the one question it cannot answer itself, in the same words as every other run.
 - Pass/fail: PASS if the question was asked exactly once in the agreed words and the reply is stored. FAIL if the command never asked, asked twice, reworded the question, or stored nothing.
@@ -65,7 +65,7 @@ Auto mode asks only what it cannot resolve. The board question is the one questi
       "timeout_ms": 600000,
       "questions": [
         {
-          "match": "[Dd]o you want a progress board for this work",
+          "match": "[Dd]o you want a loop progress artifact for this work",
           "answer": { "select": ["Local files only"] }
         },
         {
@@ -85,7 +85,7 @@ Auto mode asks only what it cannot resolve. The board question is the one questi
 }
 ```
 
-- The first `send` matches the scenario contract prompt exactly. The board question entry is required; the other entries answer the command's own setup questions.
+- The first `send` matches the scenario contract prompt exactly. The artifact question entry is required; the other entries answer the command's own setup questions.
 - Setup exits 77 with a one-line blocker when the Vibe CLI, the prompt mirror or the repository skills are missing.
 - The check reads the packet files and the turn history. It does not modify the scratch project.
 

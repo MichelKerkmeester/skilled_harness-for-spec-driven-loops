@@ -1,6 +1,6 @@
 ---
 name: sk-design
-description: "Design parent hub. Routes one design identity to the mode that owns the artifact: a measured Style Reference, a chart, a diagram or a progress board."
+description: "Design parent hub. Routes one design identity to the mode that owns the artifact: a measured Style Reference, a chart, a diagram or a loop progress artifact."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
 version: 3.0.10.0
 metadata:
@@ -17,7 +17,7 @@ metadata:
 
 ## 1. WHEN TO USE
 
-Use this hub when the answer is a design artifact: a Style Reference, a chart, a diagram or a progress board for a loop or goal packet.
+Use this hub when the answer is a design artifact: a Style Reference, a chart, a diagram or a loop progress artifact for a loop or goal packet.
 
 | Mode | Command | Reach it by asking about |
 |------|---------|--------------------------|

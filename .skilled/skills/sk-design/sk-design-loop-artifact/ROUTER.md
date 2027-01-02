@@ -1,17 +1,17 @@
 ---
-title: "Progress Board Router"
+title: "Loop Progress Artifact Router"
 description: "Sibling router for sk-design-loop-artifact: intent signals and the no-match fallback."
 trigger_phrases:
   - "sk-design-loop-artifact router"
   - "sk-design-loop-artifact routing"
 importance_tier: normal
 contextType: general
-version: 1.0.7.0
+version: 1.0.8.0
 router_state: active
 skill_pointer: SKILL.md
 ---
 
-# Progress Board Router
+# Loop Progress Artifact Router
 
 The machine router for [`SKILL.md`](./SKILL.md). This file holds what a reader parses to decide what loads.
 
@@ -19,13 +19,13 @@ The machine router for [`SKILL.md`](./SKILL.md). This file holds what a reader p
 
 ## 1. OVERVIEW
 
-Requests reach this mode when the work itself is the subject: a progress board for a loop, a goal or a packet. Nothing loads before an intent selects it.
+Requests reach this mode when the work itself is the subject: a loop progress artifact for a loop, a goal or a packet. Nothing loads before an intent selects it.
 
 ---
 
 ## 2. INTENT MODEL
 
-- **`BOARD_SHOW`**: a request for a board itself. Runs `scripts/board.cjs show --packet <dir>` and loads `references/progress-board.md`.
+- **`BOARD_SHOW`**: a request for an artifact itself. Runs `scripts/board.cjs show --packet <dir>` and loads `references/progress-board.md`.
 - **`BOARD_WRITE`**: write a note or rebuild the page. Runs `note`, `story` or `show` and loads `references/writing-notes.md`.
 - **`BOARD_PUBLISH`**: put the live page up or update it. Does what the `next` line of `show` says.
 - **`BOARD_REPAIR`**: a state looks wrong or a command refuses. Loads `references/states-and-records.md` or `references/command-reference.md`.
@@ -54,4 +54,4 @@ def _guard_in_skill(relative_path: str) -> str:
     return resolved.relative_to(SKILL_ROOT).as_posix()
 ```
 
-A request that names no board, note or page matches no intent: return `UNKNOWN_FALLBACK` and confirm the target mode.
+A request that names no artifact, note or page matches no intent: return `UNKNOWN_FALLBACK` and confirm the target mode.

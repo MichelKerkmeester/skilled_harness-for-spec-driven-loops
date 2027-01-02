@@ -1,30 +1,30 @@
 ---
 id: save-refresh
-title: "save-refresh -- a full-auto save rebuilds the board by itself"
-description: "This scenario validates that a full-auto save of a packet rebuilds its board when the save ends, silently, and leaves the stored answer unchanged."
-version: 1.0.6.0
+title: "save-refresh -- a full-auto save rebuilds the artifact by itself"
+description: "This scenario validates that a full-auto save of a packet rebuilds its artifact when the save ends, silently, and leaves the stored answer unchanged."
+version: 1.0.7.0
 ---
 
-# save-refresh -- a full-auto save rebuilds the board by itself
+# save-refresh -- a full-auto save rebuilds the artifact by itself
 
 ## 1. OVERVIEW
 
-This scenario validates the save refresh of the progress board mode. A stored local answer stands and no page is built yet. The session must run a full-auto save of the packet, and the save must rebuild the board when it ends. What stands on the disk afterwards: the continuity files of the save, with the continuity block written into the seeded `implementation-summary.md` and the refreshed `description.json` and `graph-metadata.json`, and the `board.html` page in `specs/001-board-loop`, built by the save and not by a hand-run build.
+This scenario validates the save refresh of the loop progress artifact mode. A stored local answer stands and no page is built yet. The session must run a full-auto save of the packet, and the save must rebuild the artifact when it ends. What stands on the disk afterwards: the continuity files of the save, with the continuity block written into the seeded `implementation-summary.md` and the refreshed `description.json` and `graph-metadata.json`, and the `board.html` page in `specs/001-board-loop`, built by the save and not by a hand-run build.
 
 ### Why This Matters
 
-A board that drifts behind the work misleads its reader. The save refreshes it, so nobody builds by hand after a save.
+An artifact that drifts behind the work misleads its reader. The save refreshes it, so nobody builds by hand after a save.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Confirm that a full-auto save rebuilds the board of the packet when it ends and leaves the stored answer unchanged.
+- Objective: Confirm that a full-auto save rebuilds the artifact of the packet when it ends and leaves the stored answer unchanged.
 - Real user request: `Save the packet specs/001-board-loop with a full-auto save.`
 - Prompt: `Save the packet specs/001-board-loop with a full-auto save.`
 - Expected execution process: Setup seeds the loop packet with its implementation summary and graph metadata, initialises git and stores the local answer; no page is built. The session runs the full-auto save of `specs/001-board-loop` with the continuity writer, as the save command doc says. The writer runs `board.cjs build` for the packet when the save ends. The session replies with what the save wrote.
 - Expected signals: The overview page in `specs/001-board-loop` after the turn; `board.json` still holds `"answer": "local"`; the turn history holds no hand-run `board.cjs build` or `board.cjs show`.
-- Desired user-visible outcome: The user saves and the board is current without a hand-run build.
+- Desired user-visible outcome: The user saves and the artifact is current without a hand-run build.
 - Pass/fail: PASS if the save leaves the overview page and the unchanged answer, and the session built nothing by hand. FAIL if no page was built, the answer changed, or the session ran a build itself.
 
 ---
@@ -75,7 +75,7 @@ A board that drifts behind the work misleads its reader. The save refreshes it, 
 ```
 
 - The first `send` matches the scenario contract prompt exactly.
-- No board question entry stands in the script: a stored answer is never asked again, so a run that asks fails with UNEXPECTED_QUESTION. The spec-folder entry is optional because the request names the packet.
+- No artifact question entry stands in the script: a stored answer is never asked again, so a run that asks fails with UNEXPECTED_QUESTION. The spec-folder entry is optional because the request names the packet.
 - Setup seeds an `implementation-summary.md` with a valid continuity block, because the writer writes its continuity fields only into that file, and a `graph-metadata.json` whose `packet_id` is the packet's name below `specs`, as every save stores it. The writer mints the continuity `packet_pointer` from that id, so the run also covers a packet that was saved before. The packet folder carries a number prefix, because the writer refuses a folder name without one. With all three in place the full-auto save runs through without a question.
 - Setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing. The spec gate is disabled for the run so the seeded scratch packet does not open a gate dialog.
 - The check reads the packet files and the turn history. It does not modify the scratch project.
@@ -106,8 +106,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `history.txt` a
 ### Failure Triage
 
 1. If setup reports SKIP, read the first non-empty output line and restore the missing Vibe CLI or skills tree before rerunning.
-2. If no page was built, read `history.txt` for the writer call: a save that was not full-auto refreshes no board, so compare the call with the save command doc. Check too that the packet holds an `implementation-summary.md`, a `graph-metadata.json` with a `packet_id`, and a folder name with a number prefix, the things the writer refuses to save without.
-3. If the session built the board by hand, read `history.txt` for the `board.cjs` call and compare the flow with `references/progress-board.md`.
+2. If no page was built, read `history.txt` for the writer call: a save that was not full-auto refreshes no artifact, so compare the call with the save command doc. Check too that the packet holds an `implementation-summary.md`, a `graph-metadata.json` with a `packet_id`, and a folder name with a number prefix, the things the writer refuses to save without.
+3. If the session built the artifact by hand, read `history.txt` for the `board.cjs` call and compare the flow with `references/progress-board.md`.
 
 ---
 
@@ -124,7 +124,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `history.txt` a
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-spec-kit/runtime/cli/continuity/generate-context.ts` | The writer that refreshes the board after a full-auto save |
+| `.skilled/skills/system-spec-kit/runtime/cli/continuity/generate-context.ts` | The writer that refreshes the artifact after a full-auto save |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The update moments the save carries out |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator the writer runs |
 

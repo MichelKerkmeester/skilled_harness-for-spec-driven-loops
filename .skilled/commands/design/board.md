@@ -1,5 +1,5 @@
 ---
-description: Put the progress board of a packet online as a private artifact, in three calls.
+description: Put the loop progress artifact of a packet online as a private page, in three calls.
 argument-hint: "[packet folder]"
 allowed-tools: Read, Bash
 ---
@@ -8,7 +8,7 @@ allowed-tools: Read, Bash
 
 ## 1. PURPOSE
 
-Put the progress board of a packet online. Only the typed command is the yes for this packet.
+Put the loop progress artifact of a packet online. Only the typed command is the yes for this packet.
 
 ---
 

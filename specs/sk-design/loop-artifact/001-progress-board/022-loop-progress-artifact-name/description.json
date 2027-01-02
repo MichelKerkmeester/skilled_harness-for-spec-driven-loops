@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-design/loop-artifact/001-progress-board/022-loop-progress-artifact-name",
+  "description": "Phase 22: loop-progress-artifact-name",
+  "keywords": [
+    "phase",
+    "loop-progress-artifact-name"
+  ],
+  "lastUpdated": "2027-01-02T10:10:29.214Z",
+  "specId": "022",
+  "folderSlug": "loop-progress-artifact-name",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

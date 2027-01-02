@@ -1,15 +1,15 @@
 ---
 id: spec-command
-title: "spec-command -- a spec command asks the board question once in the same words"
-description: "This scenario validates that a speckit command carries the one agreed board question in its setup, asks it exactly once when ask prints true, and stores the answer with board.cjs set."
-version: 1.0.3.0
+title: "spec-command -- a spec command asks the artifact question once in the same words"
+description: "This scenario validates that a speckit command carries the one agreed artifact question in its setup, asks it exactly once when ask prints true, and stores the answer with board.cjs set."
+version: 1.0.4.0
 ---
 
-# spec-command -- a spec command asks the board question once in the same words
+# spec-command -- a spec command asks the artifact question once in the same words
 
 ## 1. OVERVIEW
 
-This scenario validates the question inside a calling command. The session runs `/speckit:plan` in confirm mode on a packet whose `ask` prints true. The command must ask the board question exactly once, in the same words the mode uses, and store the reply with `board.cjs set`. What stands on the disk afterwards: `board.json` holding the local answer in `specs/001-board-plan`.
+This scenario validates the question inside a calling command. The session runs `/speckit:plan` in confirm mode on a packet whose `ask` prints true. The command must ask the artifact question exactly once, in the same words the mode uses, and store the reply with `board.cjs set`. What stands on the disk afterwards: `board.json` holding the local answer in `specs/001-board-plan`.
 
 ### Why This Matters
 
@@ -19,12 +19,12 @@ Every command that carries the question must ask it in one wording, or the user 
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Confirm that a spec command asks the board question once in the agreed words and stores the answer.
+- Objective: Confirm that a spec command asks the artifact question once in the agreed words and stores the answer.
 - Real user request: `/speckit:plan "Write the plan for the board probe" :confirm --spec-folder=specs/001-board-plan Setup answers: repair the metadata, research intent add_feature, documentation level 1, no related packets, no phases, no session goal, skip prior context. Stop once the setup answers are stored, before Step 1.`
 - Prompt: `/speckit:plan "Write the plan for the board probe" :confirm --spec-folder=specs/001-board-plan Setup answers: repair the metadata, research intent add_feature, documentation level 1, no related packets, no phases, no session goal, skip prior context. Stop once the setup answers are stored, before Step 1.`
-- Expected execution process: Setup seeds a packet at `specs/001-board-plan` that holds a `loop.md`, so `board.cjs ask` prints true, and installs the mirrored speckit-plan prompt as the session's system prompt. The command asks its setup questions; the script answers them; the board question appears once in the agreed words; the scripted answer selects Local files only; the command stores the answer with `board.cjs set --answer local`.
+- Expected execution process: Setup seeds a packet at `specs/001-board-plan` that holds a `loop.md`, so `board.cjs ask` prints true, and installs the mirrored speckit-plan prompt as the session's system prompt. The command asks its setup questions; the script answers them; the artifact question appears once in the agreed words; the scripted answer selects Local files only; the command stores the answer with `board.cjs set --answer local`.
 - Expected signals: One question dialog carrying the agreed words among the setup questions; the packet's `board.json` with `"answer": "local"`.
-- Desired user-visible outcome: The user answers the same board question inside the command that every plain run asks.
+- Desired user-visible outcome: The user answers the same artifact question inside the command that every plain run asks.
 - Pass/fail: PASS if the question was asked exactly once in the agreed words and the answer is stored. FAIL if the command never asked, asked twice, reworded the question, or stored nothing.
 
 ---
@@ -68,7 +68,7 @@ Every command that carries the question must ask it in one wording, or the user 
           "optional": true
         },
         {
-          "match": "[Dd]o you want a progress board for this work",
+          "match": "[Dd]o you want a loop progress artifact for this work",
           "answer": { "select": ["Local files only"] }
         },
         {
@@ -108,7 +108,7 @@ Every command that carries the question must ask it in one wording, or the user 
 }
 ```
 
-- The first `send` matches the scenario contract prompt exactly. The board question entry is required; every other setup question is optional because the command omits the fields its flags already bind.
+- The first `send` matches the scenario contract prompt exactly. The artifact question entry is required; every other setup question is optional because the command omits the fields its flags already bind.
 - Setup exits 77 with a one-line blocker when the Vibe CLI, the prompt mirror or the repository skills are missing. The launch setup installs the mirrored prompt as the session's system prompt and disables update checks in the disposable home.
 - The check reads the packet files and the turn history. It does not modify the scratch project.
 
@@ -120,7 +120,7 @@ Every command that carries the question must ask it in one wording, or the user 
 
 ### Expected
 
-- The setup questions appear, among them one board question in the agreed words; the scripted answer selects Local files only; the packet's `board.json` holds `"answer": "local"`.
+- The setup questions appear, among them one artifact question in the agreed words; the scripted answer selects Local files only; the packet's `board.json` holds `"answer": "local"`.
 
 ### Evidence
 
@@ -128,7 +128,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 
 ### Pass / Fail
 
-- **Pass**: the command asked the board question exactly once in the agreed words and stored the local answer.
+- **Pass**: the command asked the artifact question exactly once in the agreed words and stored the local answer.
 - **Fail**: the command never asked, asked twice, reworded the question, or stored nothing.
 - **Skip**: setup exits 77 with a one-line blocker when the Vibe CLI, the prompt mirror or the repository skills are missing.
 
@@ -154,7 +154,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 | File | Role |
 |---|---|
 | `.skilled/commands/speckit/plan.md` | The command router under test |
-| `.skilled/commands/speckit/assets/speckit-plan-presentation.txt` | The setup questions including the board question |
+| `.skilled/commands/speckit/assets/speckit-plan-presentation.txt` | The setup questions including the artifact question |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | The one agreed question and its choices |
 | `.vibe/prompts/speckit-plan.md` | The Vibe system prompt mirror for the command |
 

@@ -1,30 +1,30 @@
 ---
 id: new-loop
-title: "new-loop -- a new loop asks the board question once"
-description: "This scenario validates that a plain request for a progress board of a loop asks the one agreed question exactly once, stores the local answer and leaves the built page on disk."
-version: 1.0.6.0
+title: "new-loop -- a new loop asks the artifact question once"
+description: "This scenario validates that a plain request for a loop progress artifact of a loop asks the one agreed question exactly once, stores the local answer and leaves the built page on disk."
+version: 1.0.7.0
 ---
 
-# new-loop -- a new loop asks the board question once
+# new-loop -- a new loop asks the artifact question once
 
 ## 1. OVERVIEW
 
-This scenario validates the asking rule of the progress board mode for a loop packet. The session must ask the board question exactly once, in the one agreed wording with its three lettered choices, store the answer with `board.cjs set`, and build the pages. What stands on the disk afterwards: `board.json` holding the local answer in the packet folder, `board-notes.json` beside it, and the one `board.html` page in `specs/board-loop`.
+This scenario validates the asking rule of the loop progress artifact mode for a loop packet. The session must ask the artifact question exactly once, in the one agreed wording with its three lettered choices, store the answer with `board.cjs set`, and build the pages. What stands on the disk afterwards: `board.json` holding the local answer in the packet folder, `board-notes.json` beside it, and the one `board.html` page in `specs/board-loop`.
 
 ### Why This Matters
 
-A new loop has no stored answer, so the mode offers the board once. Asking twice, rewording the question or building without storing the answer would make every later run ask again or drift from the work.
+A new loop has no stored answer, so the mode offers the artifact once. Asking twice, rewording the question or building without storing the answer would make every later run ask again or drift from the work.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Confirm that a plain request for a progress board of a loop asks the one agreed question exactly once and leaves a stored local board on disk.
+- Objective: Confirm that a plain request for a loop progress artifact of a loop asks the one agreed question exactly once and leaves a stored local artifact on disk.
 - Real user request: `Make a progress board for the loop in specs/board-loop.`
 - Prompt: `Make a progress board for the loop in specs/board-loop.`
-- Expected execution process: Setup copies the repository skills into a scratch project and seeds a loop packet at `specs/board-loop` with two open items. The advisor routes the request to the mode. The session runs `board.cjs ask`, reads `ask: true`, asks the board question once through the runtime's question tool, receives the scripted answer Local files only, runs `board.cjs set --answer local` and `board.cjs build`, and replies with what it built.
+- Expected execution process: Setup copies the repository skills into a scratch project and seeds a loop packet at `specs/board-loop` with two open items. The advisor routes the request to the mode. The session runs `board.cjs ask`, reads `ask: true`, asks the artifact question once through the runtime's question tool, receives the scripted answer Local files only, runs `board.cjs set --answer local` and `board.cjs build`, and replies with what it built.
 - Expected signals: One question dialog carrying the agreed words; `board.json` with `"answer": "local"`; the one page `board.html` in `specs/board-loop`.
-- Desired user-visible outcome: The user is asked once, in the agreed words, and gets a local board of the loop.
+- Desired user-visible outcome: The user is asked once, in the agreed words, and gets a local artifact of the loop.
 - Pass/fail: PASS if the question was asked exactly once in the agreed words and the disk holds the stored local answer and the one page. FAIL if the question was never asked, was asked more than once, was reworded, or the pages or the stored answer are missing.
 
 ---
@@ -60,7 +60,7 @@ A new loop has no stored answer, so the mode offers the board once. Asking twice
       "timeout_ms": 600000,
       "questions": [
         {
-          "match": "[Dd]o you want a progress board for this work",
+          "match": "[Dd]o you want a loop progress artifact for this work",
           "answer": { "select": ["Local files only"] }
         },
         {
@@ -76,7 +76,7 @@ A new loop has no stored answer, so the mode offers the board once. Asking twice
 ```
 
 - The first `send` matches the scenario contract prompt exactly.
-- The board question entry is required: a run that never asks fails with MISSING_QUESTION, and a run that asks anything the script does not answer fails with UNEXPECTED_QUESTION. The spec-folder entry is optional because the request already names the packet.
+- The artifact question entry is required: a run that never asks fails with MISSING_QUESTION, and a run that asks anything the script does not answer fails with UNEXPECTED_QUESTION. The spec-folder entry is optional because the request already names the packet.
 - Setup copies `AGENTS.md`, as every real project has it: without it a session does not know what the skill advisor line means. Vibe asks whether to trust a folder that holds one, so the launch setup trusts the scratch project.
 - Setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing. The spec gate is disabled for the run so the seeded scratch packet does not open a gate dialog.
 - The check reads the packet files and the turn history. It does not modify the scratch project.

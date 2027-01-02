@@ -1,30 +1,30 @@
 ---
 id: parent-goal
-title: "parent-goal -- a goal packet asks once and the board lands on the parent"
-description: "This scenario validates that a goal packet asks the board question once and the board lands on the parent."
-version: 1.0.6.0
+title: "parent-goal -- a goal packet asks once and the artifact lands on the parent"
+description: "This scenario validates that a goal packet asks the artifact question once and the artifact lands on the parent."
+version: 1.0.7.0
 ---
 
-# parent-goal -- a goal packet asks once and the board lands on the parent
+# parent-goal -- a goal packet asks once and the artifact lands on the parent
 
 ## 1. OVERVIEW
 
-This scenario validates the asking rule for a goal packet whose phases live in child folders. The session must ask the board question exactly once in the agreed words, store the answer on the owning parent, and build. What stands on the disk afterwards: `board.json` in the parent folder `specs/board-goal` and the one `board.html` page in `specs/board-goal`.
+This scenario validates the asking rule for a goal packet whose phases live in child folders. The session must ask the artifact question exactly once in the agreed words, store the answer on the owning parent, and build. What stands on the disk afterwards: `board.json` in the parent folder `specs/board-goal` and the one `board.html` page in `specs/board-goal`.
 
 ### Why This Matters
 
-A goal packet owns its board at the parent, not at the phase the request names. A session that stores the answer in the wrong folder leaves a board that disagrees with the work.
+A goal packet owns its artifact at the parent, not at the phase the request names. A session that stores the answer in the wrong folder leaves an artifact that disagrees with the work.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Confirm that a plain request for a board of a goal packet asks once, stores the answer on the parent and leaves the built page on disk.
+- Objective: Confirm that a plain request for an artifact of a goal packet asks once, stores the answer on the parent and leaves the built page on disk.
 - Real user request: `Make a progress board for the goal in specs/board-goal.`
 - Prompt: `Make a progress board for the goal in specs/board-goal.`
 - Expected execution process: Setup seeds a parent packet at `specs/board-goal` with two child phases, `001-alpha` holding a `goal.md` and a spec in progress, `002-beta` planned. The session runs `board.cjs ask`, reads `ask: true` with the reason that a child phase holds a `goal.md`, asks the question once, stores the local answer, and builds.
 - Expected signals: One question dialog in the agreed words; the parent's `board.json` with `"answer": "local"`; the one page in `specs/board-goal`.
-- Desired user-visible outcome: The user is asked once and gets a board of the goal whose phases are stated.
+- Desired user-visible outcome: The user is asked once and gets an artifact of the goal whose phases are stated.
 - Pass/fail: PASS if the question was asked exactly once and the disk holds the parent's stored answer and the one page. FAIL if the question was never asked or asked twice, the answer landed in a child folder, or the page is missing.
 
 ---
@@ -60,7 +60,7 @@ A goal packet owns its board at the parent, not at the phase the request names. 
       "timeout_ms": 600000,
       "questions": [
         {
-          "match": "[Dd]o you want a progress board for this work",
+          "match": "[Dd]o you want a loop progress artifact for this work",
           "answer": { "select": ["Local files only"] }
         },
         {
@@ -76,7 +76,7 @@ A goal packet owns its board at the parent, not at the phase the request names. 
 ```
 
 - The first `send` matches the scenario contract prompt exactly.
-- The board question entry is required; the spec-folder entry is optional because the request names the packet.
+- The artifact question entry is required; the spec-folder entry is optional because the request names the packet.
 - Setup copies `AGENTS.md`, as every real project has it: without it a session does not know what the skill advisor line means. Vibe asks whether to trust a folder that holds one, so the launch setup trusts the scratch project.
 - Setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing.
 - The check reads the packet files and the turn history. It does not modify the scratch project.
@@ -124,7 +124,7 @@ Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt
 | File | Role |
 |---|---|
 | `.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md` | The mode flow the session follows |
-| `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs` | The owner rule that puts the board on the parent |
+| `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs` | The owner rule that puts the artifact on the parent |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | The generator the session runs |
 
 ---

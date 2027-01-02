@@ -55,7 +55,7 @@ is a workflow input, never an execution mode.
 | `--repair-mode` | `MODE` | Selects the repair path when the folder needs metadata repair or an intake resume before planning. |
 | `--record-relationships` | `yes` \| `no` | Gate on writing packet relationships. Default `no`. |
 | `--depends-on`, `--related-to`, `--supersedes` | comma-separated packet ids | Seed the `depends_on`, `related_to` and `supersedes` lists, recorded only when `--record-relationships=yes`. |
-| `--board` | `live` \| `local` \| `none` | Answers the progress board question in advance. Without it, `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` decides whether to ask for the packet, and the answer is stored with `board.cjs set --answer live|local|none --packet <dir>`. A missing script means no board and no question. |
+| `--board` | `live` \| `local` \| `none` | Answers the loop progress artifact question in advance. Without it, `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` decides whether to ask for the packet, and the answer is stored with `board.cjs set --answer live|local|none --packet <dir>`. A missing script means no artifact and no question. |
 
 Under `:auto` a `PRE-BOUND SETUP ANSWERS:` block in the prompt body binds the required setup
 values without an interactive prompt.

@@ -1,12 +1,12 @@
-# Progress Board Design System
+# Loop Progress Artifact Design System
 
-Open this only when a view of the board has to look different.
+Open this only when a view of the artifact has to look different.
 
 ---
 
 ## 1. OVERVIEW
 
-A progress board shows a body of work as groups of items, each open, running, in review, done or unknown, in four views on one page: Overview, Board, Graph and Decisions. The page is quiet and neutral, with a colour only to mark a state. Whoever changes how one view looks reads this file and the files of that part, nothing else.
+A loop progress artifact shows a body of work as groups of items, each open, running, in review, done or unknown, in four views on one page: Overview, Board, Graph and Decisions. The page is quiet and neutral, with a colour only to mark a state. Whoever changes how one view looks reads this file and the files of that part, nothing else.
 
 To see it all, open [`assets/previews/design-system.html`](./assets/previews/design-system.html) in a browser.
 
@@ -97,4 +97,4 @@ To change a view, open these folders:
 3. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs` and open the two previews, in light and dark and on a narrow window.
 4. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-pictures.cjs` to draw the pictures again, or name the changed folders, such as `atoms/icon`. Look at each new picture.
 5. Bring the README of the part up to date when it looks or works in another way. A new part copies the headings of `assets/system/molecules/card/README.md`.
-6. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs check --packet <dir>` on a real board.
+6. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs check --packet <dir>` on a real artifact.

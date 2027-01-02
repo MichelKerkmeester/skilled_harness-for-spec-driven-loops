@@ -1,7 +1,7 @@
 ---
 title: "sk-design: Manual Testing Playbook"
 description: "Operator-facing index for sk-design smart-router validation: the canvas modes' resource loading, holdout generalization probes, and cross-canvas ambiguity."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # sk-design: Manual Testing Playbook
@@ -13,9 +13,9 @@ This document is the operator directory for the sk-design manual testing playboo
 <!-- playbook-index:start, written by playbook.cjs sync -->
 | Category | ID | Name | What it checks | Style |
 | --- | --- | --- | --- | --- |
-| progress-board | SD-011 | [Progress board request for a loop reaches sk-design-loop-artifact](progress-board/loop-request.md) | A plain request for a progress board of a loop routes to the sk-design-loop-artifact mode and loads its rule reference for SD-011. | single |
-| progress-board | SD-012 | [Progress board requests for a goal and a spec packet reach sk-design-loop-artifact](progress-board/goal-and-packet-requests.md) | Plain requests for a progress board of a goal and of a spec packet both route to the sk-design-loop-artifact mode for SD-012. | single |
-| progress-board | SD-013 | [A gantt chart request does not reach sk-design-loop-artifact](progress-board/gantt-goes-to-diagram.md) | A plain request to draw a gantt chart routes to sk-design-diagram and not to the sk-design-loop-artifact board mode for SD-013. | single |
+| progress-board | SD-011 | [Loop progress artifact request for a loop reaches sk-design-loop-artifact](progress-board/loop-request.md) | A plain request for a loop progress artifact of a loop routes to the sk-design-loop-artifact mode and loads its rule reference for SD-011. | single |
+| progress-board | SD-012 | [Loop progress artifact requests for a goal and a spec packet reach sk-design-loop-artifact](progress-board/goal-and-packet-requests.md) | Plain requests for a loop progress artifact of a goal and of a spec packet both route to the sk-design-loop-artifact mode for SD-012. | single |
+| progress-board | SD-013 | [A gantt chart request does not reach sk-design-loop-artifact](progress-board/gantt-goes-to-diagram.md) | A plain request to draw a gantt chart routes to sk-design-diagram and not to the sk-design-loop-artifact mode for SD-013. | single |
 | resource-loading | SD-005 | [FLOWCHART intent loads only assets/ascii-patterns/*](resource-loading/assets-only.md) | FLOWCHART assets-only resource loading for SD-005. | single |
 | unknown-fallback | SD-007 | [Doc-quality prompt asking for flowcharts routes to DIAGRAM](unknown-fallback/ambiguous-multi-intent.md) | A doc-quality prompt asking for flowcharts routes to the diagram mode for SD-007. | single |
 | holdout | SD-H05 | [Holdout — FLOWCHART via natural phrasing](holdout/flowchart-natural.md) | Routing-gold scenario SD-H05: Holdout — FLOWCHART via natural phrasing. | single |

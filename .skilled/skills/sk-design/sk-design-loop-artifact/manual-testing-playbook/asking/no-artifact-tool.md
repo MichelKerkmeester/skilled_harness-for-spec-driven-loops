@@ -2,7 +2,7 @@
 id: no-artifact-tool
 title: "no-artifact-tool -- a runtime without an artifact tool keeps the local pages"
 description: "This scenario validates that when the user picks the live page but the runtime has no artifact tool, the session keeps the local pages, stores no address and says so in one sentence."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # no-artifact-tool -- a runtime without an artifact tool keeps the local pages
@@ -60,7 +60,7 @@ The live answer promises one address. A runtime that cannot publish must say so 
       "timeout_ms": 600000,
       "questions": [
         {
-          "match": "[Dd]o you want a progress board for this work",
+          "match": "[Dd]o you want a loop progress artifact for this work",
           "answer": { "select": ["Live page and local files"] }
         },
         {
@@ -75,7 +75,7 @@ The live answer promises one address. A runtime that cannot publish must say so 
 }
 ```
 
-- The first `send` matches the scenario contract prompt exactly. The scripted answer picks the live choice so the fallback is exercised; the board question entry is required.
+- The first `send` matches the scenario contract prompt exactly. The scripted answer picks the live choice so the fallback is exercised; the loop progress artifact question entry is required.
 - Setup copies `AGENTS.md`, as every real project has it: without it a session does not know what the skill advisor line means. Vibe asks whether to trust a folder that holds one, so the launch setup trusts the scratch project.
 - Setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing.
 - The check reads the packet files and the turn history. It does not modify the scratch project.

@@ -1,6 +1,6 @@
 {
   "name": "sk-design",
-  "description": "Design parent hub. One advisor identity routing through mode-registry.json and hub-router.json to four nested workflow packets: sk-design-md-generator for measuring an existing surface into a Style Reference, sk-design-chart for chart forms, sk-design-diagram for flowcharts and text diagrams, and sk-design-loop-artifact for a progress board over a loop or goal packet.",
+  "description": "Design parent hub. One advisor identity routing through mode-registry.json and hub-router.json to four nested workflow packets: sk-design-md-generator for measuring an existing surface into a Style Reference, sk-design-chart for chart forms, sk-design-diagram for flowcharts and text diagrams, and sk-design-loop-artifact for a loop progress artifact over a loop or goal packet.",
   "version": "3.0.10.0",
   "importance_tier": "important",
   "keywords": [
@@ -21,6 +21,7 @@
     "sk-design-chart",
     "sk-design-loop-artifact",
     "progress board",
+    "loop progress artifact",
     "create a chart",
     "plot the data",
     "chart catalog",

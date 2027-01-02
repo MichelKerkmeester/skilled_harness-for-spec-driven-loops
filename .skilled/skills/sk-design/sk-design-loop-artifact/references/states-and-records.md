@@ -1,14 +1,15 @@
 ---
 title: "States and Records"
-description: "Which record decides the state of an item on a progress board, why an item shows unknown, and what to correct."
+description: "Which record decides the state of an item on a loop progress artifact, why an item shows unknown, and what to correct."
 trigger_phrases:
   - "board state unknown"
   - "progress board item state"
+  - "loop progress artifact item state"
   - "why is the item in review"
   - "board records"
 importance_tier: normal
 contextType: reference
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # States and Records
@@ -31,7 +32,7 @@ Find the record behind a state, so the record gets corrected and not the page.
 
 ### Core Principle
 
-Doubt never reads as done. When a record is missing, cut off or contradicts itself, the board shows less progress and not more. An item waits for the ids in `after`. Only they decide whether it is ready. The phases its spec names as Predecessor or under Dependencies stand in `from`. They draw wires in the graph and never decide a state.
+Doubt never reads as done. When a record is missing, cut off or contradicts itself, the artifact shows less progress and not more. An item waits for the ids in `after`. Only they decide whether it is ready. The phases its spec names as Predecessor or under Dependencies stand in `from`. They draw wires in the graph and never decide a state.
 
 ---
 
@@ -47,7 +48,7 @@ A phase is a numbered child folder, such as `001-name`, that holds a `spec.md`. 
 | complete, completed, done, implemented, landed, shipped, closed, superseded, withdrawn | Done |
 | No status row, two rows that disagree, or another word | Unknown |
 
-A done word makes the item done. The board then counts the boxes and the criteria its records still leave open, and the item shows the count: "N boxes still open". A record that exists but cannot be read keeps the item unknown, because an unreadable record cannot be counted.
+A done word makes the item done. The artifact then counts the boxes and the criteria its records still leave open, and the item shows the count: "N boxes still open". A record that exists but cannot be read keeps the item unknown, because an unreadable record cannot be counted.
 
 ---
 
@@ -55,7 +56,7 @@ A done word makes the item done. The board then counts the boxes and the criteri
 
 The items come from the table in `loop.md`, and their history from `loop-state.jsonl`. The latest row of an item decides:
 
-| Latest record | State | The board adds |
+| Latest record | State | The artifact adds |
 |---|---|---|
 | No row yet, and the runner lists the item as open | Open | |
 | Started and not finished | Running | |
@@ -87,7 +88,7 @@ An item that repeats over areas shows once per area, with the area in its id.
 4. For a loop, run the loop's own `status` command. It says which row or which contract change it refuses.
 5. Build again.
 
-Do not change a record to get a nicer board. When you cannot tell what happened, leave it unknown and ask the owner.
+Do not change a record to get a nicer artifact. When you cannot tell what happened, leave it unknown and ask the owner.
 
 ---
 

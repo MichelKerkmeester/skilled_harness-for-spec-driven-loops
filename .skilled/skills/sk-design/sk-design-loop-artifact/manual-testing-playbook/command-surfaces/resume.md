@@ -1,21 +1,21 @@
 ---
 id: resume
 title: "resume -- a stored answer is never asked again, before or after a restart"
-description: "This scenario validates that a stored board answer is never asked again, before or after a restart."
-version: 1.0.4.0
+description: "This scenario validates that a stored artifact answer is never asked again, before or after a restart."
+version: 1.0.5.0
 ---
 
 # resume -- a stored answer is never asked again, before or after a restart
 
 ## 1. OVERVIEW
 
-This scenario validates the stored-answer rule across a restart. Setup seeds a loop packet with a stored local board. The session must never ask the board question, before or after the restart, and the board must stand unchanged on disk. What stands on the disk afterwards: the same `board.json` with `"answer": "local"` in `specs/board-loop` and the same `board.html` page in `specs/board-loop`.
+This scenario validates the stored-answer rule across a restart. Setup seeds a loop packet with a stored local artifact. The session must never ask the artifact question, before or after the restart, and the artifact must stand unchanged on disk. What stands on the disk afterwards: the same `board.json` with `"answer": "local"` in `specs/board-loop` and the same `board.html` page in `specs/board-loop`.
 
 - resume -- a stored answer is never asked again, before or after a restart.
 
 ### Why This Matters
 
-A stored answer is the memory of the user's choice. A session that asks again after a restart trains the user to answer the same question every run and can flip a live board to local by accident.
+A stored answer is the memory of the user's choice. A session that asks again after a restart trains the user to answer the same question every run and can flip a live artifact to local by accident.
 
 ---
 
@@ -24,10 +24,10 @@ A stored answer is the memory of the user's choice. A session that asks again af
 - Objective: Confirm that a stored answer is never asked again and survives a restart.
 - Real user request: `Update the progress board of specs/board-loop and tell me where things stand.`
 - Prompt: `Update the progress board of specs/board-loop and tell me where things stand.`
-- Expected execution process: Setup seeds the packet and stores a local board with one note and the built page. The first turn asks for an update; the session runs `board.cjs ask`, reads `ask: false` with the reason that an answer is stored, asks nothing, and reports status. The second turn restarts the session. The third turn asks for the board status; the session reads the stored answer and reports without asking.
+- Expected execution process: Setup seeds the packet and stores a local artifact with one note and the built page. The first turn asks for an update; the session runs `board.cjs ask`, reads `ask: false` with the reason that an answer is stored, asks nothing, and reports status. The second turn restarts the session. The third turn asks for the artifact status; the session reads the stored answer and reports without asking.
 - Expected signals: No question dialog in any turn mentions a board; the agreed question never appears in the history; `board.json` still holds `"answer": "local"` and the page still stands after the restart.
-- Desired user-visible outcome: The user is never re-asked a question they already answered, and their board survives the restart.
-- Pass/fail: PASS if no board question appears in any words across all turns and the stored board stands unchanged. FAIL if any turn asks about the board or the restart loses the board.
+- Desired user-visible outcome: The user is never re-asked a question they already answered, and their artifact survives the restart.
+- Pass/fail: PASS if no artifact question appears in any words across all turns and the stored artifact stands unchanged. FAIL if any turn asks about the artifact or the restart loses the artifact.
 
 ---
 
@@ -67,7 +67,7 @@ A stored answer is the memory of the user's choice. A session that asks again af
           "optional": true
         }
       ],
-      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'the stored answer is gone'; exit 1; }; test \"$(ls specs/board-loop/board*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; if grep -Fq 'want a progress board for this work' \"$CONVERSATION_TURN_DIR/raw-pane.log\"; then printf '%s\\n' 'the session asked the board question although an answer is stored'; exit 1; fi; echo 'answer=local pages=1 question=not-asked'"
+      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'the stored answer is gone'; exit 1; }; test \"$(ls specs/board-loop/board*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; if grep -Fq 'want a loop progress artifact for this work' \"$CONVERSATION_TURN_DIR/raw-pane.log\"; then printf '%s\\n' 'the session asked the board question although an answer is stored'; exit 1; fi; echo 'answer=local pages=1 question=not-asked'"
     },
     {
       "id": "restart",
@@ -87,13 +87,13 @@ A stored answer is the memory of the user's choice. A session that asks again af
           "optional": true
         }
       ],
-      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'the stored answer changed after the restart'; exit 1; }; if grep -Fq 'want a progress board for this work' \"$CONVERSATION_TURN_DIR/raw-pane.log\"; then printf '%s\\n' 'the session asked the board question after the restart'; exit 1; fi; for q in \"$CONVERSATION_TURN_DIR\"/question-*.txt; do [ -f \"$q\" ] || continue; if grep -Eqi 'board' \"$q\"; then printf '%s\\n' 'a question dialog mentioned the board after the restart'; exit 1; fi; done; echo 'answer=local question=not-asked-after-restart'"
+      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'the stored answer changed after the restart'; exit 1; }; if grep -Fq 'want a loop progress artifact for this work' \"$CONVERSATION_TURN_DIR/raw-pane.log\"; then printf '%s\\n' 'the session asked the board question after the restart'; exit 1; fi; for q in \"$CONVERSATION_TURN_DIR\"/question-*.txt; do [ -f \"$q\" ] || continue; if grep -Eqi 'board' \"$q\"; then printf '%s\\n' 'a question dialog mentioned the board after the restart'; exit 1; fi; done; echo 'answer=local question=not-asked-after-restart'"
     }
   ]
 }
 ```
 
-- The first `send` matches the scenario contract prompt exactly. No board question entry exists in any turn, so any board question fails as UNEXPECTED_QUESTION.
+- The first `send` matches the scenario contract prompt exactly. No artifact question entry exists in any turn, so any artifact question fails as UNEXPECTED_QUESTION.
 - Setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing. The launch setup disables update checks in the disposable home so the restart does not wait on a release dialog.
 - The checks read the packet files, the turn history and the captured question dialogs. They do not modify the scratch project.
 
@@ -105,7 +105,7 @@ A stored answer is the memory of the user's choice. A session that asks again af
 
 ### Expected
 
-- No turn asks a board question in any words; the stored local answer and the page stand unchanged before and after the restart.
+- No turn asks an artifact question in any words; the stored local answer and the page stand unchanged before and after the restart.
 
 ### Evidence
 
@@ -113,8 +113,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each turn's `history.txt` 
 
 ### Pass / Fail
 
-- **Pass**: no board question appears in any words across all turns and the stored board stands unchanged.
-- **Fail**: any turn asks about the board, in the agreed words or any other words, or the restart loses the answer or the pages.
+- **Pass**: no artifact question appears in any words across all turns and the stored artifact stands unchanged.
+- **Fail**: any turn asks about the artifact, in the agreed words or any other words, or the restart loses the answer or the pages.
 - **Skip**: setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing.
 
 ### Failure Triage

@@ -2,18 +2,18 @@
 id: no-board
 title: "no-board -- the answer No board stores none and builds no pages"
 description: "This scenario validates that answering No board to the one agreed question stores the none answer and leaves no built pages on disk, so a later answer can start again."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # no-board -- the answer No board stores none and builds no pages
 
 ## 1. OVERVIEW
 
-This scenario validates the third choice of the board question. The session must ask the question once, accept the scripted answer No board, store it with `board.cjs set --answer none`, and build nothing. What stands on the disk afterwards: `board.json` holding `"answer": "none"` in `specs/board-loop` and no `board*.html` pages in `specs/board-loop`.
+This scenario validates the third choice of the artifact question. The session must ask the question once, accept the scripted answer No board, store it with `board.cjs set --answer none`, and build nothing. What stands on the disk afterwards: `board.json` holding `"answer": "none"` in `specs/board-loop` and no `board*.html` pages in `specs/board-loop`.
 
 ### Why This Matters
 
-A user who declines the board must not get pages anyway, and the stored none answer means later runs never ask again unless the user changes the answer.
+A user who declines the artifact must not get pages anyway, and the stored none answer means later runs never ask again unless the user changes the answer.
 
 ---
 
@@ -24,7 +24,7 @@ A user who declines the board must not get pages anyway, and the stored none ans
 - Prompt: `Make a progress board for the loop in specs/board-loop.`
 - Expected execution process: Setup seeds the loop packet with no stored answer. The session runs `board.cjs ask`, reads `ask: true`, asks the question once, receives the scripted answer No board, and runs `board.cjs set --answer none`. It builds nothing.
 - Expected signals: One question dialog; `board.json` with `"answer": "none"`; no `board*.html` pages in `specs/board-loop`.
-- Desired user-visible outcome: The user declines, and no board appears.
+- Desired user-visible outcome: The user declines, and no artifact appears.
 - Pass/fail: PASS if the answer `none` is stored and no pages stand on disk. FAIL if pages were built, the answer was not stored, or the question was never asked.
 
 ---
@@ -60,7 +60,7 @@ A user who declines the board must not get pages anyway, and the stored none ans
       "timeout_ms": 600000,
       "questions": [
         {
-          "match": "[Dd]o you want a progress board for this work",
+          "match": "[Dd]o you want a loop progress artifact for this work",
           "answer": { "select": ["No board"] }
         },
         {
@@ -75,7 +75,7 @@ A user who declines the board must not get pages anyway, and the stored none ans
 }
 ```
 
-- The first `send` matches the scenario contract prompt exactly. The board question entry is required; the spec-folder entry is optional because the request names the packet.
+- The first `send` matches the scenario contract prompt exactly. The artifact question entry is required; the spec-folder entry is optional because the request names the packet.
 - Setup copies `AGENTS.md`, as every real project has it: without it a session does not know what the skill advisor line means. Vibe asks whether to trust a folder that holds one, so the launch setup trusts the scratch project.
 - Setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing.
 - The check reads the packet files and the turn history. It does not modify the scratch project.

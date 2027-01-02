@@ -8,7 +8,7 @@ For `:confirm` or no suffix, the consolidated setup prompt is the first visible 
 
 For `:auto`, do not show the consolidated prompt by default. Resolve setup through the auto-mode table below. Ask targeted questions only for fields marked Tier 2.
 
-For `:autopilot`, `:unattended` or `--unattended`, resolve setup like `:auto` and also bind `workspace_choice` to `worktree` or `current_branch`. Nothing is asked after startup. A required field or a `workspace_choice` that is neither pre-bound nor answered at startup ends the run with the Autopilot Result line and reason `uncertainty_blocked`, before any write. The board question is asked at the start beside the workspace question when `ask` prints `ask: true` and no `--board` flag bound it; a run that cannot ask makes no board, stores nothing and says so in its result.
+For `:autopilot`, `:unattended` or `--unattended`, resolve setup like `:auto` and also bind `workspace_choice` to `worktree` or `current_branch`. Nothing is asked after startup. A required field or a `workspace_choice` that is neither pre-bound nor answered at startup ends the run with the Autopilot Result line and reason `uncertainty_blocked`, before any write. The artifact question is asked at the start beside the workspace question when `ask` prints `ask: true` and no `--board` flag bound it; a run that cannot ask makes no artifact, stores nothing and says so in its result.
 
 ### Auto Pre-Bound Setup Answers
 
@@ -62,7 +62,7 @@ Unknown fields warn. Malformed lines are parse errors. Marker values override fl
 | `related_to` | No | none | No |
 | `supersedes` | No | none | No |
 | `workspace_choice` | Autopilot only | none | No. Autopilot stops with `uncertainty_blocked` when it is unbound |
-| `board_answer` | No | `--board=live|local|none` binds it; without the flag `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` decides, and a missing script means no board | No. `:auto` without the flag asks only the board question when `ask` prints `ask: true` |
+| `board_answer` | No | `--board=live|local|none` binds it; without the flag `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` decides, and a missing script means no artifact | No. `:auto` without the flag asks only the artifact question when `ask` prints `ask: true` |
 
 ### Consolidated Prompt Template
 
@@ -83,14 +83,14 @@ Q5. Phase Decomposition, if not already enabled: A) No  B) Yes
 Q6. Phase Count, if phase decomposition is enabled and not provided: default 3
 Q7. Phase Names, if phase decomposition is enabled and not provided: optional comma-separated names
 Q8. Session Goal (optional): A) Offer or reference a session goal for this workflow  B) Set goal: <objective>  C) Skip
-Q9. Progress Board, only when `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` prints `ask: true` and `--board` did not answer it in advance: Do you want a progress board for this work? It shows an overview, a board, a list, a graph and the decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No board
+Q9. Loop Progress Artifact, only when `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` prints `ask: true` and `--board` did not answer it in advance: Do you want a loop progress artifact for this work? It shows an overview, a board, a list, a graph and the decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No artifact
 
 If folder intake is required, include the intake interview in this same prompt.
 
 Reply format covers Q0-Q9 in order, with `-` for omitted conditional answers: "Add auth, B, A, C, add_feature, A, -, -, A, A" or "-, B, A, -, fix_bug, B, 3, (api; tests; docs), B, -".
 ```
 
-Never split these questions into separate visible prompts. If `--intake-only` is present, stop after intake emit and do not continue to planning steps. Store the board answer with `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --answer live|local|none --packet <dir>` once it is given, from the flag or from the reply.
+Never split these questions into separate visible prompts. If `--intake-only` is present, stop after intake emit and do not continue to planning steps. Store the artifact answer with `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --answer live|local|none --packet <dir>` once it is given, from the flag or from the reply.
 
 ### Auto Fail-Fast Display
 

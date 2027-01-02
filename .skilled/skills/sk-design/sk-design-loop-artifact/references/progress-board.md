@@ -1,19 +1,20 @@
 ---
-title: "Progress Board Rule"
-description: "The one command that makes a board, the question a run may ask, the moments of an update and the handover line."
+title: "Loop Progress Artifact Rule"
+description: "The one command that makes a loop progress artifact, the question a run may ask, the moments of an update and the handover line."
 trigger_phrases:
   - "progress board question"
+  - "loop progress artifact question"
   - "board ask rule"
   - "progress board answers"
   - "board handover line"
 importance_tier: normal
 contextType: reference
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
-# Progress Board Rule
+# Loop Progress Artifact Rule
 
-How a board starts and how a session hands it over.
+How an artifact starts and how a session hands it over.
 
 ---
 
@@ -21,11 +22,11 @@ How a board starts and how a session hands it over.
 
 ### Purpose
 
-One command makes a board of any packet, and every session that ends tells the next where it stands.
+One command makes an artifact of any packet, and every session that ends tells the next where it stands.
 
 ### When to Use
 
-A run may start a board, or a session with one ends.
+A run may start an artifact, or a session with one ends.
 
 ---
 
@@ -39,33 +40,33 @@ A run may start a board, or a session with one ends.
 
 ## 3. THE QUESTION AND THE ANSWERS
 
-Only a typed `/design:board` is the yes. A loop, a goal and a request in plain words ask once, never reworded: "Do you want a progress board for this work?" `board.cjs ask --packet <dir>` prints `ask: true` with these words, or `ask: false`. A stored answer is never asked again. `--board` answers in advance.
+Only a typed `/design:board` is the yes. A loop, a goal and a request in plain words ask once, never reworded: "Do you want a loop progress artifact for this work?" `board.cjs ask --packet <dir>` prints `ask: true` with these words, or `ask: false`. A stored answer is never asked again. `--board` answers in advance.
 
 - **Live page and local files**: `set --answer live` keeps the local page and one live page at a single https address.
 - **Local files only**: `set --answer local` keeps the page and publishes nothing.
 - **No board**: `set --answer none` removes the built pages and keeps the notes.
 
-The local page is `board.html` in the folder that owns the board.
+The local page is `board.html` in the folder that owns the artifact.
 
 ---
 
 ## 4. THE MOMENTS OF AN UPDATE
 
-- An item is recorded in a loop: the loop runner rebuilds the board. Nobody writes a note per item.
-- The packet is saved with `--full-auto`: the save rebuilds the board once it is done, silently.
+- An item is recorded in a loop: the loop runner rebuilds the artifact. Nobody writes a note per item.
+- The packet is saved with `--full-auto`: the save rebuilds the artifact once it is done, silently.
 - The notes changed outside a loop: run `show` again.
 
-A board that fails or is missing changes no exit code and no word of a save.
+An artifact that fails or is missing changes no exit code and no word of a save.
 
 ---
 
 ## 5. THE HANDOVER LINE
 
-A run that leaves a board behind ends its handover note with one line:
+A run that leaves an artifact behind ends its handover note with one line:
 
 `Board: <packet>/board.html, <address or local>, <current or behind>`
 
-The word local stands for a board without an address. Current or behind is what `board.cjs status --packet <dir>` says of the live page.
+The word local stands for an artifact without an address. Current or behind is what `board.cjs status --packet <dir>` says of the live page.
 
 ---
 

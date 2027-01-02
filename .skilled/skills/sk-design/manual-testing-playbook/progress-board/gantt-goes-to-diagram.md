@@ -1,7 +1,7 @@
 ---
 id: SD-013
 title: 'A gantt chart request does not reach sk-design-loop-artifact'
-description: "This scenario validates that a plain request to draw a gantt chart routes to sk-design-diagram and not to the sk-design-loop-artifact board mode for SD-013."
+description: "This scenario validates that a plain request to draw a gantt chart routes to sk-design-diagram and not to the sk-design-loop-artifact mode for SD-013."
 stage: routing
 expected_intent: sk-design-diagram
 expected_resources:
@@ -13,10 +13,10 @@ expected_leaf_resources:
     leaf_resource_id: assets/ascii-patterns/simple-workflow.md
   - workflow_mode: sk-design-diagram
     leaf_resource_id: assets/ascii-patterns/decision-tree-flow.md
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
-# SD-013: A Gantt Chart Request Does Not Reach the Board Mode
+# SD-013: A Gantt Chart Request Does Not Reach the Artifact Mode
 
 This document captures the routing-gold contract, current behavior, execution notes, source anchors, and metadata for `SD-013`.
 
@@ -24,22 +24,22 @@ This document captures the routing-gold contract, current behavior, execution no
 
 ## 1. OVERVIEW
 
-This scenario validates the negative side of the board routing: a request to draw a gantt chart must route to `sk-design-diagram`, not to `sk-design-loop-artifact`. A gantt chart is a drawing a reader follows, not a board of the work's own states.
+This scenario validates the negative side of the artifact routing: a request to draw a gantt chart must route to `sk-design-diagram`, not to `sk-design-loop-artifact`. A gantt chart is a drawing a reader follows, not an artifact of the work's own states.
 
 ### Why This Matters
 
-The board mode and the diagram mode both produce HTML pages. Without a clean boundary, a chart request would load the board generator and a board request would load the drawing conventions.
+The artifact mode and the diagram mode both produce HTML pages. Without a clean boundary, a chart request would load the artifact generator and an artifact request would load the drawing conventions.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Verify the hub routes the gantt chart request to `sk-design-diagram` and not to the board mode.
+- Objective: Verify the hub routes the gantt chart request to `sk-design-diagram` and not to the artifact mode.
 - Real user request: `Draw a gantt chart of the release plan.`
 - Prompt: `Draw a gantt chart of the release plan.`
 - Expected signals: Intent resolves to `sk-design-diagram`; loaded resources match `expected_resources`; the board mode is not selected.
-- Desired user-visible outcome: The router trace names the diagram mode and the two files every diagram request starts from, and the board mode stays unloaded.
-- Pass/fail: PASS when the intent is the diagram mode with the expected resources; FAIL when the board mode is selected or the output is empty.
+- Desired user-visible outcome: The router trace names the diagram mode and the two files every diagram request starts from, and the artifact mode stays unloaded.
+- Pass/fail: PASS when the intent is the diagram mode with the expected resources; FAIL when the artifact mode is selected or the output is empty.
 
 ---
 
@@ -73,12 +73,12 @@ CLI transcript with intent, resources, and response shape.
 
 ### Pass / Fail
 
-- **Pass**: the intent is the diagram mode with the expected resource and the board mode is not selected.
-- **Fail**: the board mode is selected or the output is empty.
+- **Pass**: the intent is the diagram mode with the expected resource and the artifact mode is not selected.
+- **Fail**: the artifact mode is selected or the output is empty.
 
 ### Failure Triage
 
-Re-read the hub `ROUTER.md` and the mode registry, then compare the gantt vocabulary with the board mode's keyword triggers in `SKILL.md`.
+Re-read the hub `ROUTER.md` and the mode registry, then compare the gantt vocabulary with the artifact mode's keyword triggers in `SKILL.md`.
 
 ---
 

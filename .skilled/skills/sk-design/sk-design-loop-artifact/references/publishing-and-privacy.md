@@ -1,14 +1,15 @@
 ---
 title: "Publishing and Privacy"
-description: "How the live page of a progress board gets and keeps its one address, what the scan refuses, and which files stay out of git."
+description: "How the live page of a loop progress artifact gets and keeps its one address, what the scan refuses, and which files stay out of git."
 trigger_phrases:
   - "publish progress board"
+  - "publish loop progress artifact"
   - "live page address"
   - "board privacy scan"
   - "board page behind"
 importance_tier: normal
 contextType: reference
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Publishing and Privacy
@@ -21,7 +22,7 @@ Open this before the first publish, or when a build refuses a text.
 
 ### Purpose
 
-The owner keeps one address that always shows the newest board, and nothing private reaches it.
+The owner keeps one address that always shows the newest artifact, and nothing private reaches it.
 
 ### When to Use
 
@@ -51,7 +52,7 @@ To leave a packet untouched, give `--out <dir>` to every command. The page, `boa
 
 ## 3. ONE ADDRESS
 
-A board keeps one address, so a link that somebody saved keeps working. A different address is refused. Use `--replace` only when the owner agreed to it, for example because the old page is gone.
+An artifact keeps one address, so a link that somebody saved keeps working. A different address is refused. Use `--replace` only when the owner agreed to it, for example because the old page is gone.
 
 The address must be https, with a host and without credentials, a secret or a private host. A query is never shown in a message.
 
@@ -91,7 +92,7 @@ The local page links to the folders of this checkout. The live page links to the
 
 `set` and every build write the ignore lines into the exclude file of the repository, which also works in a linked worktree. `set --track yes` turns off the check that the pages are ignored, for a project that wants to commit them.
 
-Only the local `board.html` holds the texts of the documents of a spec folder. On it a press on a file opens the document in the panel, drawn from Markdown, with a Back button. The live page, a page made with `--out` and a page that git tracks hold the file tree with names only. No document text is ever in them. One document is at most 256 KB, all texts together at most 4 MB, one folder at most 300 files and one board at most 6000.
+Only the local `board.html` holds the texts of the documents of a spec folder. On it a press on a file opens the document in the panel, drawn from Markdown, with a Back button. The live page, a page made with `--out` and a page that git tracks hold the file tree with names only. No document text is ever in them. One document is at most 256 KB, all texts together at most 4 MB, one folder at most 300 files and one artifact at most 6000.
 
 ---
 

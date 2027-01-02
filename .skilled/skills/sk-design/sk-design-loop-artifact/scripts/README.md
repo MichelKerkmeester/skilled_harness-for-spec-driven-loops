@@ -1,29 +1,30 @@
 ---
 title: "sk-design-loop-artifact Scripts"
-description: "The progress board generator, its libraries, the preview builder and how to run their tests."
+description: "The loop progress artifact generator, its libraries, the preview builder and how to run their tests."
 trigger_phrases:
   - "progress board generator"
+  - "loop progress artifact generator"
   - "board.cjs libraries"
   - "board tests"
   - "build-previews"
 importance_tier: normal
 contextType: reference
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # sk-design-loop-artifact Scripts
 
-Three commands live here. `board.cjs` keeps the board of a packet, `build-previews.cjs` writes the pages that show the design system and `build-pictures.cjs` draws the pictures of the design system.
+Three commands live here. `board.cjs` keeps the artifact of a packet, `build-previews.cjs` writes the pages that show the design system and `build-pictures.cjs` draws the pictures of the design system.
 
 ---
 
 ## 1. OVERVIEW
 
 ```bash
-# build the board of a packet and read where it stands, the one command a plain board needs
+# build the artifact of a packet and read where it stands, the one command a plain artifact needs
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <dir>
 
-# keep a board
+# keep an artifact
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <command> --packet <dir>
 
 # write the design system previews, or only compare them with their parts

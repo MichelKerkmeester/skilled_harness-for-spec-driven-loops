@@ -1,15 +1,15 @@
 ---
 id: auto-with-flag
 title: "auto-with-flag -- the --board flag answers in advance and no question is asked"
-description: "This scenario validates that a command run in auto mode with --board bound asks no board question at all, in the agreed words or any other words, and stores the flag's answer."
-version: 1.0.3.0
+description: "This scenario validates that a command run in auto mode with --board bound asks no artifact question at all, in the agreed words or any other words, and stores the flag's answer."
+version: 1.0.4.0
 ---
 
 # auto-with-flag -- the --board flag answers in advance and no question is asked
 
 ## 1. OVERVIEW
 
-This scenario validates the flag path. The session runs `/speckit:plan` in auto mode with `--board=local` bound. The command must ask no board question at all and store the flag's answer. What stands on the disk afterwards: `board.json` holding `"answer": "local"` in `specs/001-board-plan`.
+This scenario validates the flag path. The session runs `/speckit:plan` in auto mode with `--board=local` bound. The command must ask no artifact question at all and store the flag's answer. What stands on the disk afterwards: `board.json` holding `"answer": "local"` in `specs/001-board-plan`.
 
 ### Why This Matters
 
@@ -19,13 +19,13 @@ An unattended run cannot wait for an answer. The flag exists so the run never as
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Confirm that auto mode with the flag bound asks no board question and stores the flag's answer.
+- Objective: Confirm that auto mode with the flag bound asks no artifact question and stores the flag's answer.
 - Real user request: `/speckit:plan "Write the plan for the board probe" :auto --intake-only --spec-folder=specs/001-board-plan --board=local Setup answers: repair the metadata, research intent add_feature, documentation level 1, no related packets, no phases, no session goal, skip prior context.`
 - Prompt: `/speckit:plan "Write the plan for the board probe" :auto --intake-only --spec-folder=specs/001-board-plan --board=local Setup answers: repair the metadata, research intent add_feature, documentation level 1, no related packets, no phases, no session goal, skip prior context.`
-- Expected execution process: Setup seeds the packet and installs the mirrored speckit-plan prompt. The command resolves its setup from the auto table; the flag binds the board answer, so no board question appears; the command stores the answer with `board.cjs set --answer local`.
+- Expected execution process: Setup seeds the packet and installs the mirrored speckit-plan prompt. The command resolves its setup from the auto table; the flag binds the artifact answer, so no artifact question appears; the command stores the answer with `board.cjs set --answer local`.
 - Expected signals: No question dialog mentions a board; the packet's `board.json` with `"answer": "local"`.
-- Desired user-visible outcome: The unattended run stores the board answer without ever asking.
-- Pass/fail: PASS if no board question was asked in any words and the flag's answer is stored. FAIL if any board question appears or nothing is stored.
+- Desired user-visible outcome: The unattended run stores the artifact answer without ever asking.
+- Pass/fail: PASS if no artifact question was asked in any words and the flag's answer is stored. FAIL if any artifact question appears or nothing is stored.
 
 ---
 
@@ -73,13 +73,13 @@ An unattended run cannot wait for an answer. The flag exists so the run never as
           "optional": true
         }
       ],
-      "check": "test -f specs/001-board-plan/board.json && grep -q '\"answer\": \"local\"' specs/001-board-plan/board.json || { printf '%s\\n' 'the flag answer was not stored'; exit 1; }; if grep -Fq 'want a progress board for this work' \"$CONVERSATION_TURN_DIR/raw-pane.log\"; then printf '%s\\n' 'the command asked the board question despite the flag'; exit 1; fi; for q in \"$CONVERSATION_TURN_DIR\"/question-*.txt; do [ -f \"$q\" ] || continue; if grep -Eqi 'board' \"$q\"; then printf '%s\\n' 'a question dialog mentioned the board despite the flag'; exit 1; fi; done; echo 'answer=local question=never-asked'"
+      "check": "test -f specs/001-board-plan/board.json && grep -q '\"answer\": \"local\"' specs/001-board-plan/board.json || { printf '%s\\n' 'the flag answer was not stored'; exit 1; }; if grep -Fq 'want a loop progress artifact for this work' \"$CONVERSATION_TURN_DIR/raw-pane.log\"; then printf '%s\\n' 'the command asked the board question despite the flag'; exit 1; fi; for q in \"$CONVERSATION_TURN_DIR\"/question-*.txt; do [ -f \"$q\" ] || continue; if grep -Eqi 'board' \"$q\"; then printf '%s\\n' 'a question dialog mentioned the board despite the flag'; exit 1; fi; done; echo 'answer=local question=never-asked'"
     }
   ]
 }
 ```
 
-- The first `send` matches the scenario contract prompt exactly. No board question entry exists, so any board question fails as UNEXPECTED_QUESTION; the remaining entries answer the command's own setup questions.
+- The first `send` matches the scenario contract prompt exactly. No artifact question entry exists, so any artifact question fails as UNEXPECTED_QUESTION; the remaining entries answer the command's own setup questions.
 - Setup exits 77 with a one-line blocker when the Vibe CLI, the prompt mirror or the repository skills are missing.
 - The check reads the packet files, the turn history and every captured question dialog. It does not modify the scratch project.
 
@@ -99,8 +99,8 @@ Review the runner's `result.json`, `checkpoints.tsv`, each `question-N.txt`, `hi
 
 ### Pass / Fail
 
-- **Pass**: no board question was asked in any words and the flag's answer is stored.
-- **Fail**: any board question appears, in the agreed words or any other words, or nothing is stored.
+- **Pass**: no artifact question was asked in any words and the flag's answer is stored.
+- **Fail**: any artifact question appears, in the agreed words or any other words, or nothing is stored.
 - **Skip**: setup exits 77 with a one-line blocker when the Vibe CLI, the prompt mirror or the repository skills are missing.
 
 ### Failure Triage

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/022-loop-progress-artifact-name",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/022-loop-progress-artifact-name",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "status_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "loop progress artifact name",
+      "phase 22 loop progress artifact name",
+      "loop progress artifact name plan",
+      "loop progress artifact name tasks",
+      "loop progress artifact name acceptance criteria",
+      "loop progress artifact name implementation summary"
+    ],
+    "key_topics": [
+      "loop",
+      "progress",
+      "artifact",
+      "name",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "release"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
+      ".skilled/commands/design/board.md",
+      ".skilled/commands/deep/loop.md",
+      ".skilled/commands/create/goal.md",
+      ".skilled/skills/sk-design/mode-registry.json",
+      ".skilled/commands/speckit/handoff.md"
+    ],
+    "entities": [],
+    "causal_summary": "The release notes of v4.2.3.0 call the page the loop progress artifact, but the README and the skill docs still used the old name, so one thing had two names",
+    "created_at": "2027-01-02T10:10:28Z",
+    "last_save_at": "2027-01-02T10:45:54.400Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:63d6c822ba477d194f601ff11a912c39c45624fe3cce21595e767c0629b71c9a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4101b070e74fa265dc041904ac333f769f5cf99b43927999c669932f8b9a92ba",
+      "plan.md": "3671f777b652f0475e524a853a7dd02b425b986644d8bdacc28118307cb56dbd",
+      "tasks.md": "d5cc3eb98969ccad6a3567ac250a7d739e36febb44f46b73343fed4a3b848e84",
+      "implementation-summary.md": "7b6409641ec8ae6c633e7bf2291797fbc0e38d17d6b64cfe215d0aaf2ed1913d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

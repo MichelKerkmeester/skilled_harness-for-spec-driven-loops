@@ -1,6 +1,6 @@
 # Design system
 
-The sources of the progress board. The generator joins them into one page.
+The sources of the loop progress artifact. The generator joins them into one page.
 
 ## 1. OVERVIEW
 

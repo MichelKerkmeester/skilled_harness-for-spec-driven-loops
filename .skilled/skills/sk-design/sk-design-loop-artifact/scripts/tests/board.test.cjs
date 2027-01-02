@@ -274,7 +274,7 @@ case_('[ask] a stored answer is never asked again', async () => {
     let x = await board(r, packet, 'ask');
     assert.strictEqual(x.code, 0, x.err);
     assert.ok(/^ask: true$/m.test(x.out) && /^reason: \S/m.test(x.out), 'without an answer the board is offered: ' + JSON.stringify(x.out));
-    assert.ok(/^question: Do you want a progress board for this work\?$/m.test(x.out), 'the agreed words come with the yes to ask: ' + x.out);
+    assert.ok(/^question: Do you want a loop progress artifact for this work\?$/m.test(x.out), 'the agreed words come with the yes to ask: ' + x.out);
     await board(r, packet, 'set', '--answer', 'local');
     x = await board(r, packet, 'ask');
     assert.ok(/^ask: false$/m.test(x.out) && /^reason: \S/m.test(x.out), 'a stored answer is not asked again: ' + JSON.stringify(x.out));

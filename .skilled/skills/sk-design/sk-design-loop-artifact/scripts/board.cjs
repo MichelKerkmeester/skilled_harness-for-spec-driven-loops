@@ -314,7 +314,7 @@ function cmdAsk(args, place) {
   console.log('reason: ' + reason);
   // A session words the question itself unless the words stand in what it reads right before asking.
   if (ask) {
-    console.log('question: Do you want a progress board for this work?');
+    console.log('question: Do you want a loop progress artifact for this work?');
     console.log('choices: Live page and local files | Local files only | No board');
     console.log('Ask exactly this question with exactly these choices, in no other words. Only a typed /design:board needs no question.');
   }

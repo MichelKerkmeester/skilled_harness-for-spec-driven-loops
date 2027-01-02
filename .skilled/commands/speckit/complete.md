@@ -49,7 +49,7 @@ is a workflow input, never an execution mode.
 | `--phases` | `N` | Number of phase children to decompose into. |
 | `--phase-names` | comma-separated list | Names for those children, in order. |
 | `--phase-folder` | `PATH` | Targets one existing child instead of decomposing. |
-| `--board` | `live` \| `local` \| `none` | Answers the progress board question in advance. Without it, `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` decides whether to ask for the packet, and the answer is stored with `board.cjs set --answer live|local|none --packet <dir>`. A missing script means no board and no question. |
+| `--board` | `live` \| `local` \| `none` | Answers the loop progress artifact question in advance. Without it, `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` decides whether to ask for the packet, and the answer is stored with `board.cjs set --answer live|local|none --packet <dir>`. A missing script means no artifact and no question. |
 
 Under `:auto` a `PRE-BOUND SETUP ANSWERS:` block in the prompt body binds the required setup
 values without an interactive prompt.

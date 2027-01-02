@@ -1,17 +1,18 @@
 ---
-title: "Board Command Reference"
-description: "Every progress board command with its options, output, exit codes and the usual repairs."
+title: "Loop Progress Artifact Command Reference"
+description: "Every loop progress artifact command with its options, output, exit codes and the usual repairs."
 trigger_phrases:
   - "board.cjs options"
   - "progress board commands"
+  - "loop progress artifact commands"
   - "board exit codes"
   - "board build refused"
 importance_tier: normal
 contextType: reference
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
-# Board Command Reference
+# Loop Progress Artifact Command Reference
 
 Look here for an option, an exit code or the meaning of a refusal.
 
@@ -34,7 +35,7 @@ Give the exact call for each step, so nobody has to read the generator.
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <command> --packet <dir> [options]
 ```
 
-`--packet` names the folder of the loop or the goal. The board may belong to a folder above it: the first folder with a `board.json` owns the board. Without one, a packet with child phases owns it, and otherwise its parent when that is a packet.
+`--packet` names the folder of the loop or the goal. The artifact may belong to a folder above it: the first folder with a `board.json` owns the artifact. Without one, a packet with child phases owns it, and otherwise its parent when that is a packet.
 
 ---
 
@@ -43,12 +44,12 @@ node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <comman
 | Command | Options | What it does |
 |---|---|---|
 | `show` | `--out <dir>` | Reads, checks and builds, then prints the page, its title, the local page to open without an artifact tool, the live address and version, the state counts and one next step. When the live page is current it prints no page and says so. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out` the page, its notes, its address and its version stand in that folder and the packet does not change. Give the same `--out` to `note`, `story` and `published` |
-| `ask` | `--starting loop\|parent-goal\|request` | Says whether to ask the board question, and prints its words. Writes nothing |
-| `set` | `--answer live\|local\|none`, `--include <dir>` (may repeat), `--track yes\|no` | Stores the answer. `--include` adds another packet to the board |
+| `ask` | `--starting loop\|parent-goal\|request` | Says whether to ask the artifact question, and prints its words. Writes nothing |
+| `set` | `--answer live\|local\|none`, `--include <dir>` (may repeat), `--track yes\|no` | Stores the answer. `--include` adds another packet to the artifact |
 | `note` | One form from the table below, `--out <dir>` | Writes one note. No item owes one |
 | `story` | `--out <dir>` | Prints the topics of the before and after, the done items no topic names, at most 40, and how to write them in one call |
 | `todo` | | Names other work that still owes a note or evidence, each with its command, else prints `nothing to write`. An item never owes a note |
-| `build` | | Checks everything, then writes `board.html` and, for a live board, `board-live.html` into the folder that owns the board. Pages an older version left in the `specs` folder go |
+| `build` | | Checks everything, then writes `board.html` and, for a live artifact, `board-live.html` into the folder that owns the artifact. Pages an older version left in the `specs` folder go |
 | `published` | `--url <https address>`, `--version <id>`, `--replace`, `--out <dir>` | Stores the address, the version and what was published. An update needs no `--url` |
 | `status` | | The answer, the counts, the local page, the address, and current or behind |
 | `check` | | Opens the built pages in a headless browser and reports faults |
@@ -64,7 +65,7 @@ One call takes one form. Options of another form are refused.
 | `--item <id>` | `--text` | `--title`, `--phase <folder>` |
 | `--now <text>` | | |
 | `--purpose <text>` | | |
-| `--title <text>`, the board title | | |
+| `--title <text>`, the artifact title | | |
 | `--other <title>` | `--state`, `--text`, and `--evidence` when done | `--kind` |
 | `--ask <title>` | `--text` | `--advice`, `--group` |
 | `--answered <title>` | | |
@@ -105,7 +106,7 @@ One call takes one form. Options of another form are refused.
 
 ## 6. THEME
 
-`board.json` may hold a `theme` object with token names and colours, for a board in the colours of a project:
+`board.json` may hold a `theme` object with token names and colours, for an artifact in the colours of a project:
 
 ```json
 { "answer": "local", "theme": { "--done": "light-dark(#047857, #10b981)" } }

@@ -7,7 +7,7 @@ trigger_phrases:
   - "design intent routing"
 importance_tier: important
 contextType: implementation
-version: 3.0.8.0
+version: 3.0.9.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -45,7 +45,7 @@ INTENT_SIGNALS = {
     "CHART": {"weight": 4, "keywords": ["create a chart", "make a chart", "chart this data", "chart the data", "plot the data", "plot this data", "standalone html chart", "chart catalog", "which chart type", "which chart should i use", "which chart fits", "what chart fits", "pick a chart", "choose a chart", "best chart for", "chart template", "chart color system", "chart colour system", "data visualization", "data visualisation", "data viz", "bar chart of", "line chart of", "scatter plot of", "treemap", "waterfall chart", "heat matrix", "heatmap", "heat map", "calendar heatmap", "box plot", "candlestick chart", "stacked area chart", "stacked bar chart", "grouped bar chart", "donut chart", "waffle chart", "histogram", "parallel coordinates", "measured site's look", "theme a chart", "theme this chart", "theme the chart", "bar chart", "line chart", "pie chart", "area chart", "scatter plot", "chart palette", "chart's palette", "restyle this chart", "restyle the chart"]},
     "FLOWCHART": {"weight": 4, "keywords": ["flowchart", "ascii", "text diagram", "text characters", "decision tree", "process diagram", "flow diagram", "diagram the", "as a diagram", "create diagram", "diagram", "architecture diagram", "sequence diagram", "er diagram", "entity relationship diagram", "data model diagram", "state machine diagram", "swimlane diagram", "swimlane", "venn diagram", "org chart", "quadrant diagram", "gantt chart", "radar chart", "high-level diagram", "medallion diagram", "data flow diagram", "draw.io", "drawio", "mermaid diagram", "redraw diagram", "self-contained html diagram", "editorial diagram", "create flowchart", "ascii flowchart", "workflow diagram", "decision branch", "parallel execution diagram", "approval loop diagram", "export diagram", "create:diagram", "/design:diagram", "theme diagram", "repaint diagram", "brand the diagram", "venn", "mermaid"]},
     "EXTRACT": {"weight": 4, "keywords": ["extract", "design.md", "style reference", "design tokens", "measure this surface", "from a url", "from a site", "css extraction", "validate design.md", "style guide from", "measure", "extract design tokens", "measure a surface", "extract css", "design tokens from a site", "style guide from a url"]},
-    "BOARD": {"weight": 4, "keywords": ["progress board", "progress board for this loop", "make a progress board", "update the progress board", "progress board of this packet", "board for this loop", "goal phases"]},
+    "BOARD": {"weight": 4, "keywords": ["progress board", "loop progress artifact", "progress board for this loop", "make a progress board", "update the progress board", "progress board of this packet", "board for this loop", "goal phases"]},
 }
 
 RESOURCE_MAP = {
