@@ -26,7 +26,7 @@ contextType: "general"
 | **Testing** | Routing probes, the board test file and the one test stage, which ran green on 2027-01-02 |
 
 ### Overview
-The docs say "loop progress artifact" where they said "progress board", across the mode `sk-design-loop-artifact`, the hub `sk-design`, its feature catalog and playbook prose, the commands that offer it, the root README and the docs of system-deep-loop, system-spec-kit and sk-create-goal. The question the program prints is now `Do you want a loop progress artifact for this work?`, in `board.cjs`, its test and the commands, and the extra keyword stands beside every old keyword. The proof is a set of greps and json reads over the working tree, which `tasks.md` lists with their output, plus the rebuild, the routing check and the one test stage that ran on 2027-01-02. The landing on main stays open.
+The docs say "loop progress artifact" where they said "progress board", across the mode `sk-design-loop-artifact`, the hub `sk-design`, its feature catalog and playbook prose, the commands that offer it, the root README and the docs of system-deep-loop, system-spec-kit and sk-create-goal. The question the program prints is now `Do you want a loop progress artifact for this work?`, in `board.cjs`, its test and the commands, and the extra keyword stands beside every old keyword. The proof is a set of greps and json reads over the working tree, which `tasks.md` lists with their output, plus the rebuild, the routing check and the one test stage that ran on 2027-01-02. The work landed on main through sk-git finish in commit `c421955f251`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -40,7 +40,7 @@ The docs say "loop progress artifact" where they said "progress board", across t
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
+- [x] All acceptance criteria met
 - [x] The one test stage ran green on 2027-01-02
 - [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->

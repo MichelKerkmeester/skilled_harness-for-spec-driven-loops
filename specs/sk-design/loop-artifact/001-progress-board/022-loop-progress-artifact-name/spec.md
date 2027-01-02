@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Implemented and tested, landing open |
+| **Status** | Complete |
 | **Created** | 2027-01-02 |
 | **Branch** | `worktrees/837-remove-create-benchmark-command` |
 | **Parent Spec** | ../spec.md |
@@ -210,7 +210,7 @@ N/A: the scaffold fixed the level at 2, and this phase renames prose across the 
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-None. The open work is the landing on main, and `tasks.md` holds it.
+None. The work landed on main in commit `c421955f251`, and `tasks.md` records the landing.
 <!-- /ANCHOR:questions -->
 
 ---

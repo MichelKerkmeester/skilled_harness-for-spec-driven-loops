@@ -11,14 +11,14 @@ _memory:
     last_updated_at: "2027-01-02T10:03:09Z"
     last_updated_by: "mistral-vibe"
     recent_action: "Authored the spec documents of the phase"
-    next_safe_action: "Land the work on main through sk-git finish"
+    next_safe_action: "None. The phase is complete and landed on main in commit 79950b71756"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-016-remove-create-benchmark-command"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 016-remove-create-benchmark-command |
-| **Status** | Implemented and tested, landing open |
+| **Status** | Complete |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -69,7 +69,7 @@ The operator wrote on 2027-01-02 that create benchmark should have been deleted 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Another worker made the code and catalog edits in this worktree, and this writing pass authored the spec documents of the phase. The edits are uncommitted. This pass checked them with reads over the working tree: `ls` on the deleted command, `git status --short` for the five deletions, `git show HEAD:` for the old options, `grep` over the command READMEs and the agent file, a json read of `mode-registry.json` and `sed` over the gate in `command-attach.ts`. Every check and its output stands in `tasks.md`. The rebuild and the one test stage ran on 2027-01-02 on the final code state, and the tests found two faults that were repaired: the three-column table in `.skilled/commands/create/manual-testing-playbook.md` and the pinned count in `command-metadata-e2e.vitest.ts`, from 35 to 34. The landing on main through sk-git finish stays open.
+Another worker made the code and catalog edits in this worktree, and this writing pass authored the spec documents of the phase. The edits landed on main through sk-git finish in commit `79950b71756`. This pass checked them with reads over the working tree: `ls` on the deleted command, `git status --short` for the five deletions, `git show HEAD:` for the old options, `grep` over the command READMEs and the agent file, a json read of `mode-registry.json` and `sed` over the gate in `command-attach.ts`. Every check and its output stands in `tasks.md`. The rebuild and the one test stage ran on 2027-01-02 on the final code state, and the tests found two faults that were repaired: the three-column table in `.skilled/commands/create/manual-testing-playbook.md` and the pinned count in `command-metadata-e2e.vitest.ts`, from 35 to 34. The 35 light gates were run again on the committed state and all 35 exit 0. CI on main passed all 25 runs on `c421955f251`.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -109,7 +109,7 @@ Another worker made the code and catalog edits in this worktree, and this writin
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The phase is not landed.** The work has not reached main through sk-git finish. It ships after v4.2.3.0.
+1. **The commit split is not clean.** The commit gates wanted some rename files together with the removal, so `79950b71756` carries part of the rename.
 2. **Old records keep the old name on purpose.** Changelogs, specs, `z_benchmark/`, fixtures and captured question screens are never edited.
 <!-- /ANCHOR:limitations -->
 

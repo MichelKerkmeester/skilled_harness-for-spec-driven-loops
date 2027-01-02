@@ -26,7 +26,7 @@ contextType: "general"
 | **Testing** | Routing probes, registry tests and the one test stage, which ran green on 2027-01-02 |
 
 ### Overview
-The command `/create:benchmark` and its four runtime copies are deleted, and its work stays as the third operation `benchmark` of `/create:manual-testing-playbook` with the same options. The hub mode `sk-create-manual-testing-playbook-benchmark` now names the playbook command, so two modes share one command, and the small-edit gate in `command-attach.ts` keys on the mode because of that sharing. The proof is a set of reads over the working tree, which `tasks.md` lists with their output, plus the rebuild and the one test stage that ran on 2027-01-02. The landing on main stays open.
+The command `/create:benchmark` and its four runtime copies are deleted, and its work stays as the third operation `benchmark` of `/create:manual-testing-playbook` with the same options. The hub mode `sk-create-manual-testing-playbook-benchmark` now names the playbook command, so two modes share one command, and the small-edit gate in `command-attach.ts` keys on the mode because of that sharing. The proof is a set of reads over the working tree, which `tasks.md` lists with their output, plus the rebuild and the one test stage that ran on 2027-01-02. The work landed on main through sk-git finish in commit `79950b71756`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -40,7 +40,7 @@ The command `/create:benchmark` and its four runtime copies are deleted, and its
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
+- [x] All acceptance criteria met
 - [x] The one test stage ran green on 2027-01-02
 - [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->

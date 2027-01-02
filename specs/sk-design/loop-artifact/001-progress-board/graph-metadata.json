@@ -78,17 +78,17 @@
     "entities": [],
     "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
     "created_at": "2026-12-30T19:56:59Z",
-    "last_save_at": "2027-01-02T10:46:54.395Z",
+    "last_save_at": "2027-01-02T10:59:49.005Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:3264cee8e562ae65d2d0236fa0defccee7b6a104292ef27ffec7a08fc6fc1719",
+    "source_fingerprint": "sha256:a955fe41caf34c8802660277a351bc7a8a82f9d8e37c72a03430d851d5e79d6e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "241ac75c1cc0c673f7ac3601ef91fe2e470e66282a60ce2eb792676d702546e7"
+      "spec.md": "1c80caa1f57b197739de4bc9a145fa191a86567201b21206fe85062eb8e72c63"
     },
     "last_active_child_id": "sk-design/loop-artifact/001-progress-board/015-design-system-build-loop",
     "last_active_at": "2026-12-31T18:51:47.020Z"

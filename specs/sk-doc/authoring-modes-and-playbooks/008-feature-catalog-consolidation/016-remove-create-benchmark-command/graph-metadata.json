@@ -3,7 +3,6 @@
   "packet_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/016-remove-create-benchmark-command",
   "spec_folder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/016-remove-create-benchmark-command",
   "parent_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation",
-  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -53,7 +52,7 @@
     "entities": [],
     "causal_summary": "Phase 011 merged the benchmark skill into the playbook skill but kept `/create:benchmark` as its own entry point, so benchmark authoring still had a second command next to the playbook command",
     "created_at": "2027-01-02T10:03:08Z",
-    "last_save_at": "2027-01-02T10:45:51.183Z",
+    "last_save_at": "2027-01-02T11:00:18.452Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,13 +62,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7cea4e109c0686842e744699faca307619880ad8fcc59a381bd08861352ea597",
+    "source_fingerprint": "sha256:e0dcc85a1dab8654dd6dc049f261e27a4f27b33ecdc01306ad5db70a09d7c31b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bb77cdb0e535a80087f8bce963c6016e5b382d8612fe81d6398d30d0fba1223a",
-      "plan.md": "b3443c899e8ddfee2040102ef03ceb5863be911207c69ed6dc374fc473163263",
-      "tasks.md": "2f049e666de6746555c61e6d75851b4a78a9523b598e3179e8663652a53f7301",
-      "implementation-summary.md": "16fe91a6ee534e216d177ffc4e2b9953b86002e3697c3276c17b0d6200988785"
+      "spec.md": "3e83d6256eaf801f8f0d19e7100b8d4b4704d87197cfe50f4d7347d91d150a89",
+      "plan.md": "da36abe7037cbe444f9013ac189d4172c3bc992e8e4927edf06150cbab2f978b",
+      "tasks.md": "5bdf803c93324612531ccec9ce9785672e20c6a427c100efd66ab593a98814f5",
+      "implementation-summary.md": "2fc7c181277cc0036dcdd4cd0ed90e4d6bac7c6c885451c9b7cde323ea18304a"
     },
     "last_active_child_id": null,
     "last_active_at": null

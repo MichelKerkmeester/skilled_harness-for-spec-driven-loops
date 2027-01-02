@@ -11,14 +11,14 @@ _memory:
     last_updated_at: "2027-01-02T10:10:29Z"
     last_updated_by: "mistral-vibe"
     recent_action: "Authored the spec documents of the phase"
-    next_safe_action: "Land the work on main through sk-git finish"
+    next_safe_action: "None. The phase is complete and landed on main in commit c421955f251"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-022-loop-progress-artifact-name"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 022-loop-progress-artifact-name |
-| **Status** | Implemented and tested, landing open |
+| **Status** | Complete |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -69,7 +69,7 @@ The operator asked on 2027-01-02 to name the thing loop progress artifact instea
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Another worker made the doc and catalog edits in this worktree, and this writing pass authored the spec documents of the phase. The edits are uncommitted. This pass checked them with greps and json reads over the working tree: the renamed references and hub files, board.cjs line 317 and board.test.cjs line 277, the commands that offer the artifact, README.md lines 332 and 634, the docs of the three other skills, and the alias list of `mode-registry.json`. Every check and its output stands in `tasks.md`. The rebuild, the routing check and the one test stage ran on 2027-01-02 on the final code state, and the routing check returns `/design:board` for "make a loop progress artifact for this packet". The landing on main through sk-git finish stays open.
+Another worker made the doc and catalog edits in this worktree, and this writing pass authored the spec documents of the phase. The edits landed on main through sk-git finish in commit `c421955f251`. This pass checked them with greps and json reads over the working tree: the renamed references and hub files, board.cjs line 317 and board.test.cjs line 277, the commands that offer the artifact, README.md lines 332 and 634, the docs of the three other skills, and the alias list of `mode-registry.json`. Every check and its output stands in `tasks.md`. The rebuild, the routing check and the one test stage ran on 2027-01-02 on the final code state, and the routing check returns `/design:board` for "make a loop progress artifact for this packet". The 35 light gates were run again on the committed state and all 35 exit 0. CI on main passed all 25 runs on `c421955f251`.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -110,7 +110,7 @@ Another worker made the doc and catalog edits in this worktree, and this writing
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The phase is not landed.** The work has not reached main through sk-git finish. It ships after v4.2.3.0.
+1. **The commit split is not clean.** The commit gates wanted some rename files together with the removal, so `79950b71756` carries part of the rename.
 2. **Old records keep the old name on purpose.** Changelogs, specs, captured question screens and the typed prompts in test scenarios are never edited.
 <!-- /ANCHOR:limitations -->
 

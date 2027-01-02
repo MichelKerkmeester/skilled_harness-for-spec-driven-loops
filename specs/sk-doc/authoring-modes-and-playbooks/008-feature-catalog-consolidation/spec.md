@@ -126,7 +126,7 @@ Keep every documented feature while Skilled carries 111 catalog files instead of
 | 13 | 013-automate-the-playbook/ | The same split for the playbooks, with a pilot on one root playbook | Complete |
 | 14 | 014-commands-readmes-and-copies/ | Every command, README and copy says the same as the tools | Complete |
 | 15 | 015-loop-automate-catalog-and-playbook/ | One pinned graph loop holds the order and the proof of each step of phases 10 to 14 | Complete |
-| 16 | 016-remove-create-benchmark-command/ | The command `/create:benchmark` goes, and its work stays as the benchmark operation of `/create:manual-testing-playbook` | Implemented and tested, landing open |
+| 16 | 016-remove-create-benchmark-command/ | The command `/create:benchmark` goes, and its work stays as the benchmark operation of `/create:manual-testing-playbook` | Complete |
 
 ### Phase Transition Rules
 

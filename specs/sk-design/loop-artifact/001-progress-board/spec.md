@@ -126,7 +126,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 19 | 019-pages-in-the-packet/ | The page of a board stands in its spec folder, where every runtime finds it. | Complete |
 | 20 | 020-one-question-in-the-same-words/ | A request in plain words asks once, in the words the tool prints. | Complete |
 | 21 | 021-board-and-list-in-one/ | Board and list in one view, file trees in the panel and a graph that shows how phases connect. | Complete |
-| 22 | 022-loop-progress-artifact-name/ | The docs name the page the loop progress artifact, and the command, the file names and the old keywords stay | Implemented and tested, landing open |
+| 22 | 022-loop-progress-artifact-name/ | The docs name the page the loop progress artifact, and the command, the file names and the old keywords stay | Complete |
 
 ### Phase Transition Rules
 
