@@ -44,7 +44,8 @@
         "review this PR",
         "review this code",
         "check this code",
-        "look at this code"
+        "look at this code",
+        "review the uncommitted changes"
       ],
       "notOwned": [
         "a multi-pass loop review, which belongs to /deep:review"

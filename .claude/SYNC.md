@@ -74,7 +74,7 @@ Everything below lives outside this folder on purpose.
 node .skilled/bin/check-agent-mirror-sync.cjs --all
 ```
 
-Ends with `agent-mirror-sync: 11 agent(s) checked — all comparable mirrors in sync — OK` and exits 0. The agent count follows the roster.
+Ends with `agent-mirror-sync: 12 agent(s) checked — all comparable mirrors in sync — OK` and exits 0. The agent count follows the roster.
 
 ```bash
 node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs
@@ -86,7 +86,7 @@ Prints `[hook-registration-sync] Wrote 0 of 2 registration files from the 35-hoo
 node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs
 ```
 
-Prints `[runtime-mirror-sync] Linked 0, removed 0, of 260 expected mirrors.` when every link already matches, and exits 0. A write run also removes a link that no source expects.
+Prints `[runtime-mirror-sync] Linked 0, removed 0, of 128 expected mirrors.` when every link already matches, and exits 0. A write run also removes a link that no source expects.
 
 ---
 

@@ -2636,7 +2636,8 @@
         "review this PR",
         "review this code",
         "check this code",
-        "look at this code"
+        "look at this code",
+        "review the uncommitted changes"
       ],
       "standalone": false,
       "mutating": "add-only",
@@ -2656,7 +2657,8 @@
             "review this PR",
             "review this code",
             "check this code",
-            "look at this code"
+            "look at this code",
+            "review the uncommitted changes"
           ],
           "domains": [
             "review",
@@ -2669,7 +2671,8 @@
             "review this PR",
             "review this code",
             "check this code",
-            "look at this code"
+            "look at this code",
+            "review the uncommitted changes"
           ]
         },
         "python": {

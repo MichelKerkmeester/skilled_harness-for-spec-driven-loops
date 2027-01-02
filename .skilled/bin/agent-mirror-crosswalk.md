@@ -121,7 +121,7 @@ repository promises otherwise.
 
 ### 2.3 `mode` — the role
 
-`.skilled` declares `mode: subagent` for ten agents and `mode: primary` for `orchestrate`.
+`.skilled` declares `mode: subagent` for eleven agents and `mode: primary` for `orchestrate`.
 
 | Tree | Lands as |
 |------|----------|
@@ -129,7 +129,7 @@ repository promises otherwise.
 | `.claude` | no key; the role survives only as description prose where the body states it |
 | `.pi` | nothing |
 | `.codex` | nothing |
-| `.vibe` | `agent_type = "subagent"` on the ten `mode: subagent` agents; `orchestrate` has none |
+| `.vibe` | `agent_type = "subagent"` on the eleven `mode: subagent` agents; `orchestrate` has none |
 
 The role key translates as a key only into `.vibe`. Routing that depends on it must be read from
 the `.skilled` tree.

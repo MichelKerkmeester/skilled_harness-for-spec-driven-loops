@@ -83,7 +83,7 @@ node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-agents-pi.cjs
 node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-prompts-pi.cjs
 ```
 
-With both trees in step, the first prints `[pi-agent-sync] Wrote 0 of 11 generated agents.` and the second prints `[pi-prompt-sync] Wrote 0 of 46 generated prompts.` Both exit 0. A write run prunes a generated file whose source is gone. It also refuses to write through a symlink at an output path.
+With both trees in step, the first prints `[pi-agent-sync] Wrote 0 of 12 generated agents.` and the second prints `[pi-prompt-sync] Wrote 0 of 54 generated prompts.` Both exit 0. A write run prunes a generated file whose source is gone. It also refuses to write through a symlink at an output path.
 
 ---
 
@@ -124,7 +124,7 @@ The stub copies the command name and the canonical path. It does not copy the co
 
 ## 7. REQUIRED PARITY
 
-- Every canonical agent has a file in `agents/`. `agent-roster-mirror-check.cjs` compares the runtime surfaces and prints `OK   pi        11/11 present`.
+- Every canonical agent has a file in `agents/`. `agent-roster-mirror-check.cjs` compares the runtime surfaces and prints `OK   pi        12/12 present`.
 - Every canonical command has a stub in `prompts/`. `goal-pi.md` stands beside them. `sync-prompts-pi.cjs --check` is authoritative.
 - Every Pi binding in `hook-registry.json` has an entry in `extensions/`. `sync-hook-registrations.cjs --check` is authoritative.
 - Every prompt stub names a canonical path that the generator derived. A deleted source leaves an extra stub, which the prompt check reports.
