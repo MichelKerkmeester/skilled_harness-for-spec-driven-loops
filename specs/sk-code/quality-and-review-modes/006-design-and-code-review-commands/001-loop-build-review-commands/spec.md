@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 1: loop-build-review-commands"
-description: "Plans the loop that builds the /review command family, the review-design agent and the Figma reader step in /review:design. Nothing is built yet."
+description: "Built the /review command family, the review-design agent and the Figma reader step in /review:design. Landed on origin/main at commit 056249c8792."
 trigger_phrases:
   - "loop build review commands"
   - "phase 1 loop build review commands"
@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2027-01-01 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -69,7 +69,13 @@ This phase plans one loop that builds a /review command family with /review:desi
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-N/A: nothing is built yet. No review command exists today, so there is no current behavior to measure.
+$ node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands
+{"shape":"graph","cap":12,"round":2,"items_done":8,"items_total":8,"open_items":[],"findings":{"p0":0,"p1":0,"fixed":0},"stop":"done","reason":"every item is verified",...}
+
+The eight verifies of loop.md exit 0. Evidence: loop-state.jsonl in this packet.
+The advisor suite passed on the landed tree: 190 files, 3423 tests.
+Four trial runs passed, one each for design with-folder, design no-folder, code with-folder and code no-folder. Evidence: scratch/trial-record.md.
+Two /local-alignment runs were done. The verify on the second run passed on its second attempt. Evidence: scratch/local-alignment/report.md and settled.json.
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -198,7 +204,7 @@ The loop items in order are review-contract, review-design-agent, review-agent-u
 |------|------|--------|------------|
 | Dependency | The mcp-figma transport for the Figma reader step | The design review cannot read Figma without it | The command marks the Figma pass NOT RUN with its reason and reviews the rest |
 | Risk | A verify that passes on the untouched tree would refuse every later verified row | High | All eight verifies ran on 2027-01-01 and exit nonzero today |
-| Risk | /review may collide with a built-in command of a runtime | Med | The routing item checks each runtime before landing, and a collision goes back to the operator |
+| Risk | /review may collide with a built-in command of a runtime | Med | Resolved: no collision with Codex's built-in /review. OpenCode lists its built-in `review` beside `review/code` and `review/design`. Claude Code lists review:code and review:design as skills. For Vibe it is UNKNOWN |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -206,6 +212,6 @@ The loop items in order are review-contract, review-design-agent, review-agent-u
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Does /review collide with a built-in command of a runtime? Open, not a fact.
-- Does the normal review agent need changes beyond naming the shared contract for use without a spec folder? Open, not a fact. REQ-003 covers the contract naming only.
+- Does /review collide with a built-in command of a runtime? Answered: no collision with Codex's built-in /review. OpenCode lists its built-in `review` beside `review/code` and `review/design`. Claude Code lists review:code and review:design as skills. For Vibe it is UNKNOWN.
+- Does the normal review agent need changes beyond naming the shared contract for use without a spec folder? Answered: the review agent needed only the contract and its target order.
 <!-- /ANCHOR:questions -->

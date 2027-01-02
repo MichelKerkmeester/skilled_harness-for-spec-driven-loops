@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2027-01-01 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -113,7 +113,7 @@ Summary only. Per-phase detail lives in the child plan.md.
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-loop-build-review-commands/ | Plan and run the loop that builds both review commands | Draft |
+| 1 | 001-loop-build-review-commands/ | Plan and run the loop that builds both review commands | Complete |
 
 ### Phase Transition Rules
 
@@ -134,8 +134,8 @@ Summary only. Per-phase detail lives in the child plan.md.
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- Does /review collide with a built-in command of a runtime? Open, not a fact. The routing item checks each runtime before landing.
-- Does the normal review agent need changes beyond naming the shared contract for use without a spec folder? Open, not a fact. The loop item for the review agent covers the contract naming only.
+- Does /review collide with a built-in command of a runtime? Answered: no collision with Codex's built-in /review. OpenCode lists its built-in `review` beside `review/code` and `review/design`. Claude Code lists review:code and review:design as skills. For Vibe it is UNKNOWN.
+- Does the normal review agent need changes beyond naming the shared contract for use without a spec folder? Answered: the review agent needed only the contract and its target order.
 <!-- /ANCHOR:questions -->
 
 ---

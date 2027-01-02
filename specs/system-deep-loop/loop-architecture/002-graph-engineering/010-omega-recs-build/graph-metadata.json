@@ -76,20 +76,20 @@
     "entities": [],
     "causal_summary": "The omega study (`../009-omega-study/`) found 56 ways the system-deep-loop hub and its research, review and loop modes let a run look better than it is",
     "created_at": "2026-12-13T06:27:46Z",
-    "last_save_at": "2027-01-01T20:30:46.436Z",
+    "last_save_at": "2027-01-02T08:30:04.263Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:9056f300bd5284fceeaccdf240a09e49edf17a4309da2e9475cea78bd0545b63",
+    "source_fingerprint": "sha256:d0974424209e0173e0bf00e6b8fa44c108b369de7fe83a0965a257493d66bd62",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f22e8fe1b12bc8f22bbebd7bfa61422e7a62518f309ba2ae867ab29fbe0b8e25",
+      "spec.md": "d71b8ff26025e51af27837cb3c64c766d03d40bf88a58565f3b14ee1dcbf6569",
       "decision-record.md": "9deb707f342ad77f379ce606b0736a91496fc6771126a30ab4a3630bd1ba13a8"
     },
-    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",
-    "last_active_at": "2026-12-18T14:01:18.802Z"
+    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/018-verify-review-cap",
+    "last_active_at": "2027-01-02T08:28:38.689Z"
   }
 }

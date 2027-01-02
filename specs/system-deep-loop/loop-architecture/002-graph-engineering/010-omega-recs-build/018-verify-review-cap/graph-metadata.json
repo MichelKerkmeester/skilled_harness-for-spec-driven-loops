@@ -39,7 +39,6 @@
       "tasks.md",
       "implementation-summary.md",
       ".skilled/commands/deep/loop.md",
-      ".skilled/skills/system-spec-kit/runtime/data/trigger-index.json",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
       ".skilled/commands/deep/assets/deep-loop.yaml",
@@ -51,8 +50,8 @@
     "entities": [],
     "causal_summary": "The verify review of a deep loop repeated without end before any work began",
     "created_at": "2027-01-01T20:30:45Z",
-    "last_save_at": "2027-01-01T21:43:40.685Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2027-01-02T08:28:38.658Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -60,13 +59,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:01b06feb84330df13b2e426b343faf37eca2ab3eab456ffa20353e73f381de36",
+    "source_fingerprint": "sha256:91666e7d62b6dc8fe9f2c965164cd70744144f8d2ac4365eef27f803b3922a36",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ac40d4f4b0124c1ccf0adedb5918bd5f9535ed388196c7f86679eeead4c52272",
       "plan.md": "23dae943eb7e1125946cf7e30fba0a0fcec98e65de1286abd6ce771a63aafab2",
       "tasks.md": "03b6873c1e54bf2a9551234205dabf1dcb57aad9f2339bffebc69b6b39bc42cb",
-      "implementation-summary.md": "740c9cfe9e52ef23c10b3e97f271d747157d6c9846a4736e08be6fb53f5fd26d"
+      "implementation-summary.md": "65baad59226909f999a2f17bce6a613b5d45ea817709a35f63067e15d0c25abc"
     },
     "last_active_child_id": null,
     "last_active_at": null

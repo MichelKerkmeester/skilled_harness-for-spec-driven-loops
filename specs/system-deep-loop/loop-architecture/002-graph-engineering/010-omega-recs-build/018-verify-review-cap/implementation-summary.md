@@ -20,7 +20,7 @@ _memory:
       - ".skilled/commands/deep/assets/deep-loop.yaml"
       - ".skilled/commands/deep/assets/deep-loop-presentation.txt"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:a629a0fb5a53cdedc53a4d20ff4bf8e3eddfb60de7a1f842e3fca50772ab4a47"
       session_id: "scaffold-018-verify-review-cap"
       parent_session_id: null
     completion_pct: 100
@@ -124,8 +124,8 @@ The suite ran once before the first edit and once after, both through `.skilled/
 ## Known Limitations
 
 1. **The command router was aligned in a follow-up.** `.skilled/commands/deep/loop.md` now agrees with the auto_fail_rule, and the vague repair condition is gone from the workflow, the display and the playbook overview.
-2. **The playbook scenario was not executed.** The DLM-029 conversation scenario needs the Vibe and Codex CLIs and was not run here. Only its overview sentence was updated, and its expected signals still hold because its request forbids the verify edit that a first-fail repair would make.
-3. **The trigger index was not rebuilt.** The new changelog files are not in `.skilled/skills/system-spec-kit/runtime/data/trigger-index.json` yet. That rebuild is a separate chore command.
+2. **The playbook scenario was rewritten but not executed live.** The DLM-029 conversation scenario was rewritten for the limit and its package check passes with 0 violations. The live scenario itself was not run.
+3. **The trigger index is rebuilt.** The trigger index was rebuilt with the commit that closes these records.
 <!-- /ANCHOR:limitations -->
 
 ---

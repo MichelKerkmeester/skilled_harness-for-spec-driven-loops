@@ -76,10 +76,10 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `test -f .skilled/commands/review/design.md && test -f .skilled/commands/review/code.md && test -f .skilled/agents/review-design.md` exits 0.
-- [ ] `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands` prints `"stop":"done"`.
-- [ ] `test -s specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch/trial-record.md && rg -q '^PASS design with-folder' specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch/trial-record.md && rg -q '^PASS design no-folder' specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch/trial-record.md && rg -q '^PASS code with-folder' specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch/trial-record.md && rg -q '^PASS code no-folder' specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch/trial-record.md` exits 0.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands --recursive --strict` prints `RESULT: PASSED`.
+- [x] `test -f .skilled/commands/review/design.md && test -f .skilled/commands/review/code.md && test -f .skilled/agents/review-design.md` exits 0.
+- [x] `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands` prints `"stop":"done"`.
+- [x] `test -s specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch/trial-record.md && rg -q '^PASS design with-folder' specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch/trial-record.md && rg -q '^PASS design no-folder' specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch/trial-record.md && rg -q '^PASS code with-folder' specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch/trial-record.md && rg -q '^PASS code no-folder' specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands/scratch/trial-record.md` exits 0.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/sk-code/quality-and-review-modes/006-design-and-code-review-commands --recursive --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -95,12 +95,13 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase 001 loop contract | Drafted | The child packet holds goal.md and loop.md. No work row exists. |
+| Phase 001 loop | Done | The child loop stopped done with 8 of 8 items verified. Landed on origin/main at commit 056249c8792. |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| Open questions | Whether /review collides with a built-in runtime command and whether the review agent needs changes beyond naming the shared contract for use without a spec folder are open, not facts. They live in the child spec. |
+| Open question 1, names | Answered: no collision with Codex's built-in /review. OpenCode lists its built-in `review` beside `review/code` and `review/design`. Claude Code lists review:code and review:design as skills. For Vibe it is UNKNOWN. |
+| Open question 2 | Answered: the review agent needed only the contract and its target order. |
 | Related work | specs/system-skilled-bots/007-software-factory/012-design-check-review plans a design review for a bot and is a draft. Reuse it, do not copy it. |
 <!-- /ANCHOR:log -->

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b2fa9be9048cc8239698cec5aa24e87714185a45a55668b9f0e020e1471e12d4",
+  "manifestHash": "6f5e674335a9d5fed64b26577fa594ad4126abcedbf2912d77b8b4a2c10b61d9",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -584,6 +584,7 @@
     "06f8614305": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/goal.md",
     "06f8ec99cb": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/007-deep-loop-and-cli-contract-drift/spec.md",
     "06faa6f3ad": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/002-memory-store-and-search/changelog-002-014-idempotency-flag-on-correctness.md",
+    "06fe70cfbd": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/spec.md",
     "0704c92e2d": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/016-residual-closeout/001-package-strict/implementation-summary.md",
     "070a072ba4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/011-embedding-stack-hardening/003-observability-model-switch/implementation-summary.md",
     "070e5aeed6": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/003-mode-contracts-migration-and-cutover/003-staged-state-migration-and-authority-cutover/changelog-002-per-mode-authority-flip.md",
@@ -908,6 +909,7 @@
     "0a79a8742a": "specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-deprecation/006-skill-package-doc-findings/plan.md",
     "0a83f774ff": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/008-search-index-integrity-sweep/spec.md",
     "0a86a90f42": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/029-align-runtime-code-with-sk-code-skilled/implementation-summary.md",
+    "0a88c542a4": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/plan.md",
     "0a8a1492b0": ".skilled/skills/system-skilled-bots/skilled-bot-status/changelog/v0.2.4.0.md",
     "0a8e3e29a5": "specs/system-speckit/memory-search-and-knowledge/006-open-knowledge-format-adoption/011-frontmatter-values-to-sk-doc/plan.md",
     "0a8ed0d66a": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/033-orphan-check-unsupervised-model-server/plan.md",
@@ -3757,6 +3759,7 @@
     "29b67972e4": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/022-stop-park-notices/acceptance-criteria.md",
     "29ba072716": "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/plan.md",
     "29bb1adfa7": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/001-research/spec.md",
+    "29bf009b03": "specs/system-skilled-bots/019-home-defender-bots/002-macbook-test-signal/spec.md",
     "29c1615515": "specs/system-speckit/spec-authoring-and-continuity/007-speckit-command-gates-step-order-drift/007-shared-blocks-and-retired-mechanisms/implementation-summary.md",
     "29c2c694e0": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/038-plugin-scanner-follow-ups/spec.md",
     "29c318327d": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/014-skill-authoring-ux-research/001-authoring-ux-research/tasks.md",
@@ -4532,6 +4535,7 @@
     "325c9f268c": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/006-research/004-fix-deep-research-findings/004-resource-leaks-silent-errors/tasks.md",
     "325cc441fd": "specs/sk-code/hub-architecture/002-rust-standards-for-code-skilled/004-parent-union-drift-guard/tasks.md",
     "3260000aa9": "specs/sk-doc/document-standards/003-changelog-system/002-skill-changelog-retrofit/014-system-deep-loop/tasks.md",
+    "326097e5e3": "specs/system-skilled-bots/019-home-defender-bots/003-log-event-source/plan.md",
     "3263e05ed1": "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/003-chat-pane-and-proof/plan.md",
     "3265b4ed6f": "specs/sk-code/hub-architecture/005-private-surface-skills/research/research.md",
     "3269d51834": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/005-citation-and-evidence-integrity/tasks.md",
@@ -4780,6 +4784,7 @@
     "35582a0ee7": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/005-follow-up-fixes/goal.md",
     "35596c1a9e": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/025-external-surface-priority-research/goal.md",
     "355c3f55b9": "specs/system-skilled-advisor/routing-and-scoring/003-doctor-command-surfacing/spec.md",
+    "355cd720c8": "specs/system-skilled-bots/019-home-defender-bots/006-macbook-real-logins/tasks.md",
     "355cee7e85": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/changelog/changelog-054-018-benchmark-redesign-and-remeasure.md",
     "355f080413": ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.6.0.md",
     "356168bdd7": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/006-doctor-update-fixes/acceptance-criteria.md",
@@ -5099,6 +5104,7 @@
     "385bb9b668": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/005-expected-daemon-classifier-and-process-sweep/plan.md",
     "385bec0b17": "specs/system-cli-orchestration/runtime-lifecycle/003-cli-hermes-deprecation/004-residue-and-machine-cleanup/tasks.md",
     "385c8481de": "specs/sk-doc/document-standards/003-changelog-system/002-skill-changelog-retrofit/001-tooling-and-pilot/plan.md",
+    "385f2b0194": "specs/system-skilled-bots/019-home-defender-bots/004-nas-router-receiver/spec.md",
     "3864d1df6a": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/002-deep-review/003-sealed-artifacts/spec.md",
     "38650ed8b8": "specs/system-deep-loop/loop-architecture/004-workflow-logic-hardening/006-ai-council-mode-deprecation/005-caller-sweep-and-verification/tasks.md",
     "3866b0a571": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/010-scouted-bugfix-train/001-scouted-bugfix-batch-1/plan.md",
@@ -8031,6 +8037,7 @@
     "58b0c2c20e": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/003-follow-up-routing-benchmark/plan.md",
     "58b4d523f5": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/plan.md",
     "58c1d1b019": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/005-verification-and-remediation/001-finding-remediation/005-bm25-indexing-fidelity/tasks.md",
+    "58c67b4c0d": "specs/system-skilled-bots/019-home-defender-bots/004-nas-router-receiver/implementation-summary.md",
     "58c7ddd0c8": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/017-factory-shard-fallback-for-hf-voyage-openai/tasks.md",
     "58cb322950": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/009-validation-rule-reduction/008-a-level-for-research/spec.md",
     "58cbc9269c": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/034-scorer-heredoc-redirect-fix/plan.md",
@@ -8245,6 +8252,7 @@
     "5b262cc289": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/058-deepseek-v4-1-flash-1017-default/implementation-summary.md",
     "5b26387c50": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/057-continuity-reader-vocabulary-and-flow-lists/spec.md",
     "5b27727214": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/010-scouted-bugfix-train/005-scouted-bugfix-batch-5/tasks.md",
+    "5b311ddf52": "specs/system-skilled-bots/019-home-defender-bots/002-macbook-test-signal/plan.md",
     "5b32feb097": "specs/hooks-plugins-extensions/goal/003-goal-isolation/001-goal-isolation-research/implementation-summary.md",
     "5b34a523ca": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--fanout-merge.md",
     "5b36496593": "specs/sk-doc/doc-validation-tooling/002-readme-validation-debt/001-repo-doc-debt/007-alignment-fixes/spec.md",
@@ -9071,6 +9079,7 @@
     "641c70da57": "specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-deprecation/009-review-remediation/acceptance-criteria.md",
     "64205884f4": "specs/mcp/mcp-browser-use/002-aside-2-0-alignment/003-hub-routing-aside-first/goal.md",
     "6420ac2ac1": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/007-mcp-daemon-reliability/019-dead-socket-reap-hardening/tasks.md",
+    "6426fbe5bb": "specs/system-skilled-bots/019-home-defender-bots/003-log-event-source/tasks.md",
     "6429ae8d05": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/001-spec-memory-cli/000-spec-memory-cli-research/plan.md",
     "642a69d746": ".skilled/skills/system-skilled-advisor/changelog/v0.15.4.0.md",
     "642df7936f": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/065-drop-old-deepseek-from-pi/spec.md",
@@ -11091,6 +11100,7 @@
     "7a400b8034": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/019-ci-push-gates-and-runtime-doc-truth/plan.md",
     "7a4a9027a4": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/013-root-cause-and-ux-research/001-compiled-route-manifest-suite/implementation-summary.md",
     "7a4af3b635": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/012-quarantine-retention-per-pass/implementation-summary.md",
+    "7a50f74cba": "specs/system-skilled-bots/019-home-defender-bots/goal.md",
     "7a57689065": "specs/sk-doc/document-standards/003-changelog-system/010-changelog-layout-retrofit/013-github-release-notes-sync/decision-record.md",
     "7a601b9fa8": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/001-unknowns-and-baseline/acceptance-criteria.md",
     "7a60e64e42": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/005-blocker-closeout/004-durable-write-boundaries/plan.md",
@@ -11484,6 +11494,7 @@
     "7e72379662": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/014-sk-create-skill-refinements/001-render-checks-and-gate/goal.md",
     "7e79740f70": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/020-operator-approved-closeout/plan.md",
     "7e7b4449ef": ".skilled/skills/sk-code/sk-code-skilled/references/typescript/quality-standards/tsdoc-errors-and-async.md",
+    "7e832a5a9e": "specs/system-skilled-bots/019-home-defender-bots/003-log-event-source/implementation-summary.md",
     "7e89be1888": "specs/sk-code/hub-architecture/001-sk-code-parent/021-playbook-gold-and-lane-c-rebaseline/plan.md",
     "7e931ef84b": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.0.0.md",
     "7e94a72715": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/040-reset-stuck-embedding-rows/spec.md",
@@ -12166,6 +12177,7 @@
     "863f532b72": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/014-sk-create-skill-refinements/004-alignment-fixes/implementation-summary.md",
     "863fe16733": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/tasks.md",
     "8641bc9338": "specs/sk-code/hub-architecture/002-rust-standards-for-code-skilled/007-code-skilled-rust-references/implementation-summary.md",
+    "8642f57df4": "specs/system-skilled-bots/019-home-defender-bots/006-macbook-real-logins/spec.md",
     "864adada08": ".skilled/skills/sk-code/sk-code-skilled/changelog/v2.1.1.0.md",
     "864c3c6301": "specs/sk-doc/document-standards/003-changelog-system/timeline.md",
     "864ca897fd": ".skilled/skills/mcp-tooling/mcp-click-up/mcp-servers/clickup-mcp/README.md",
@@ -13520,6 +13532,7 @@
     "9546fd69e0": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/013-sk-vision-v2-tools-and-loose-ends/implementation-summary.md",
     "9546fd8856": "specs/sk-code/hub-architecture/001-sk-code-parent/024-sk-code-advisor-routing-and-discovery/tasks.md",
     "9549b80f48": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/022-hardcoded-default-remediation-arc/spec.md",
+    "954a3c8fac": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/tasks.md",
     "9551dd9597": "specs/commands/002-doctor-audit-and-fixes/001-doctor-command-audit/014-doctor-env/tasks.md",
     "9552102e59": ".skilled/skills/sk-code/sk-code-quality/changelog/v1.13.12.0.md",
     "9552d7eaf0": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/023-cross-runtime-dispatch/tasks.md",
@@ -14385,6 +14398,7 @@
     "9f55ac5a1c": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/002-skin-contract/goal.md",
     "9f57b1b172": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/002-audit/003-documentation-truth-validation/tasks.md",
     "9f58d22913": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/016-astra-mockup-fidelity/acceptance-criteria.md",
+    "9f5e72bb46": "specs/system-skilled-bots/019-home-defender-bots/spec.md",
     "9f632adc5b": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/011-desktop-grade-look/decision-record.md",
     "9f66a4f8cd": "specs/hooks-plugins-extensions/hook-platform/008-hook-library-cleanup-and-readme-rewrite/006-codex-check-and-advisory-fixes/tasks.md",
     "9f6c9dbabf": "specs/system-skilled-advisor/codebase-conformance/004-advisor-status-truthfulness/003-status-contract-and-docs/acceptance-criteria.md",
@@ -14553,6 +14567,7 @@
     "a11af6f711": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/008-write-containment-scoping/tasks.md",
     "a121fa2cc1": ".skilled/skills/sk-doc/changelog/v2.3.1.0.md",
     "a122c589d3": "specs/sk-doc/document-standards/003-changelog-system/002-skill-changelog-retrofit/015-system-skill-advisor/implementation-summary.md",
+    "a12528d908": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/implementation-summary.md",
     "a127a91044": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/005-cross-cutting-quality/spec.md",
     "a127f5c7c8": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/002-release-readiness-deep-review-audits/004-cross-runtime-hook-parity-audit/review-report.md",
     "a1288e68c9": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/001-loop-verify-review-gate/plan.md",
@@ -15297,8 +15312,10 @@
     "a8cde9be61": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-001-001-stress-playbook-foundation.md",
     "a8cefee73a": ".skilled/skills/system-skilled-advisor/changelog/v0.18.5.0.md",
     "a8d0f82492": "specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md",
+    "a8d1d914a5": "specs/system-skilled-bots/019-home-defender-bots/006-macbook-real-logins/implementation-summary.md",
     "a8d2551d3a": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/spec.md",
     "a8d3af4f6b": "specs/system-deep-loop/loop-architecture/004-workflow-logic-hardening/005-command-and-skill-doc-alignment/plan.md",
+    "a8d5496a68": "specs/system-skilled-bots/019-home-defender-bots/006-macbook-real-logins/plan.md",
     "a8d6a2546f": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/011-round-four-remediation/005-doc-claims-hardening/goal.md",
     "a8da71d00b": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/007-openltm-continuity-resilience/implementation-summary.md",
     "a8db600b1a": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-013-006-catalog-playbook-accuracy.md",
@@ -15455,6 +15472,7 @@
     "aa6ca043f7": "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/007-conformance-hardening-and-proof/plan.md",
     "aa7085bef9": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/review/review.md",
     "aa72693a61": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/051-dispatch-lint-nested-quote-gap/tasks.md",
+    "aa78fbff3c": "specs/system-skilled-bots/019-home-defender-bots/002-macbook-test-signal/tasks.md",
     "aa79115116": "specs/system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps/tasks.md",
     "aa79781d6e": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/001-orphan-sweep-cursor-and-corpus-identity-repair/tasks.md",
     "aa7b2a92a0": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/003-spec-data-quality/changelog-003-031-generated-json-quality-research.md",
@@ -18164,6 +18182,7 @@
     "c83f108ff6": "specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/008-gate5-card-pilot/acceptance-criteria.md",
     "c845c25fd1": "specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/008-gate5-card-pilot/implementation-summary.md",
     "c8537936a1": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/plan.md",
+    "c8549600bd": "specs/system-skilled-bots/019-home-defender-bots/005-night-watch/spec.md",
     "c857df286c": ".skilled/skills/sk-code/sk-code-frontend/references/mobile-react-native-expo.md",
     "c85adfddbc": "specs/sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research/spec.md",
     "c85fe8c4b4": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/goal.md",
@@ -18466,6 +18485,7 @@
     "cb8ba49a7c": ".skilled/skills/system-spec-kit/changelog/v2.12.40.0.md",
     "cb8db13edb": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/014-skill-authoring-ux-research/003-unread-version-fields/implementation-summary.md",
     "cb8f842f60": "specs/system-speckit/spec-authoring-and-continuity/005-goldfish-cold-read-plan-review/001-research-egm-checks-and-chat-path-gaps/implementation-summary.md",
+    "cb903498ea": "specs/system-skilled-bots/019-home-defender-bots/004-nas-router-receiver/tasks.md",
     "cb9de96681": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/009-gate-3-menu-series-parent/acceptance-criteria.md",
     "cba09ff717": ".skilled/skills/sk-doc/changelog/v2.3.15.0.md",
     "cba0cc18d9": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/011-verification-and-rollout/spec.md",
@@ -18508,6 +18528,7 @@
     "cc260f4550": "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/010-reading-layout/spec.md",
     "cc2b9b9bba": "specs/commands/004-doctor-sk-skill-command/003-convert-legacy-skilled/plan.md",
     "cc30488efb": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/008-quarantine-destination-canonical/acceptance-criteria.md",
+    "cc35ac1e8b": "specs/system-skilled-bots/019-home-defender-bots/004-nas-router-receiver/plan.md",
     "cc37cb4c43": ".skilled/skills/sk-doc/sk-create-repo-rule/changelog/v1.1.6.0.md",
     "cc3814973a": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/001-transport-and-baseline/plan.md",
     "cc3bed1d2b": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/002-baseline-fixture/tasks.md",
@@ -18935,6 +18956,7 @@
     "d0e2ceedff": "specs/sk-design/loop-artifact/001-progress-board/goal.md",
     "d0e2d2df69": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/review/review.md",
     "d0e711cf0e": "specs/agents/007-agent-alignment-follow-ups/015-review-verdict-gate-rule/spec.md",
+    "d0e7f2b19e": "specs/system-skilled-bots/019-home-defender-bots/005-night-watch/tasks.md",
     "d0eb467a69": ".skilled/skills/system-skilled-advisor/changelog/v0.17.26.0.md",
     "d0eedad81a": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/004-spec-memory-embedder-bake-off/benchmark-results.md",
     "d0f3dad3d0": "specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/001-app-and-logic-improvements/implementation-summary.md",
@@ -19332,6 +19354,7 @@
     "d5375c8ccc": "specs/system-skilled-bots/007-software-factory/017-project-manager-bot/goal.md",
     "d538b96b63": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/001-deep-loop-market-research/plan.md",
     "d539c1aa21": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/018-mockup-pairs-fidelity/implementation-summary.md",
+    "d53a5c5ec2": "specs/system-skilled-bots/019-home-defender-bots/003-log-event-source/spec.md",
     "d53b7d6e6d": "specs/sk-code/quality-and-review-modes/004-portable-code-modes/012-verification-and-release/spec.md",
     "d53fba13f8": "specs/agents/007-agent-alignment-follow-ups/025-stop-path-live-proof/spec.md",
     "d54a5bff27": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/006-research/001-automation-self-management-research/implementation-summary.md",
@@ -20375,6 +20398,7 @@
     "e0f3008914": ".skilled/skills/system-deep-loop/changelog/v2.1.3.0.md",
     "e0f887bd80": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/tasks.md",
     "e0f9934ef0": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/023-readme-freshness-research/spec.md",
+    "e0fa1b6508": "specs/system-skilled-bots/019-home-defender-bots/005-night-watch/plan.md",
     "e0fa25bf6a": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/008-round-two-recommendations/002-review-contract/tasks.md",
     "e0fa516449": "specs/sk-prompt/007-sk-prompt-parent/002-architecture-decision/spec.md",
     "e0faa962ac": "specs/system-skilled-bots/015-bots-open-items/008-build-many-questions/goal.md",
@@ -20870,6 +20894,7 @@
     "e6b7deeaa8": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/016-research-recommendations/014-gate-3-menu-parity/plan.md",
     "e6bcf5b906": "specs/sk-prompt/007-sk-prompt-parent/007-routing-benchmark-and-review/plan.md",
     "e6be060621": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/018-pre-existing-test-triage/implementation-summary.md",
+    "e6c1bea994": "specs/system-skilled-bots/019-home-defender-bots/005-night-watch/implementation-summary.md",
     "e6c4694c95": ".skilled/skills/system-deep-loop/shared/rollout/README.md",
     "e6c497fbf0": ".skilled/skills/system-spec-kit/references/feature-catalog/features--validation.md",
     "e6c5ff3a9d": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/038-goal-and-workflow-resume/017-handover-docs-and-harness/plan.md",
@@ -22627,6 +22652,7 @@
     "fa0ca6035b": "specs/hooks-plugins-extensions/directive-lifecycle/001-injection-bloat-reduction/006-pi-dispatch-and-compaction/plan.md",
     "fa0d933769": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/005-agent-improvement/005-resume-adapter/spec.md",
     "fa1432db9b": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/002-mistral-provider-roster/spec.md",
+    "fa19da10c2": "specs/system-skilled-bots/019-home-defender-bots/002-macbook-test-signal/implementation-summary.md",
     "fa1b6e5d41": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/001-resource-map-deep-loop-fix/001-reverse-parent-research-review-folders/implementation-summary.md",
     "fa1c79ab87": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/010-catalog-playbook-coverage-audit/spec.md",
     "fa2078f31b": "specs/sk-code/code-surfaces/006-frontend-upstream-proposals/004-playbook-scenarios/tasks.md",
@@ -92849,6 +92875,12 @@
     "home config cutover checklist": [
       "edc7686fe0"
     ],
+    "home defender bots goal": [
+      "7a50f74cba"
+    ],
+    "home defender bots phase parent spec": [
+      "9f5e72bb46"
+    ],
     "home screen web app answers": [
       "d516b5aa7c"
     ],
@@ -100833,6 +100865,18 @@
     "log elapsed time": [
       "95811db4bd"
     ],
+    "log event source": [
+      "d53a5c5ec2"
+    ],
+    "log event source implementation summary": [
+      "7e832a5a9e"
+    ],
+    "log event source plan": [
+      "326097e5e3"
+    ],
+    "log event source tasks": [
+      "6426fbe5bb"
+    ],
     "log every credentials gated skip": [
       "05b086ae17"
     ],
@@ -101445,6 +101489,30 @@
     ],
     "mac unlock sh": [
       "54d6d37370"
+    ],
+    "macbook real logins": [
+      "8642f57df4"
+    ],
+    "macbook real logins implementation summary": [
+      "a8d1d914a5"
+    ],
+    "macbook real logins plan": [
+      "a8d5496a68"
+    ],
+    "macbook real logins tasks": [
+      "355cd720c8"
+    ],
+    "macbook test signal": [
+      "29bf009b03"
+    ],
+    "macbook test signal implementation summary": [
+      "fa19da10c2"
+    ],
+    "macbook test signal plan": [
+      "5b311ddf52"
+    ],
+    "macbook test signal tasks": [
+      "aa78fbff3c"
     ],
     "machine and consumer cutover implementation summary": [
       "8547ac623f"
@@ -111303,6 +111371,18 @@
     "narrow the alignment drift guard so it skips": [
       "6bb97c46fe"
     ],
+    "nas router receiver": [
+      "385f2b0194"
+    ],
+    "nas router receiver implementation summary": [
+      "58c67b4c0d"
+    ],
+    "nas router receiver plan": [
+      "cc35ac1e8b"
+    ],
+    "nas router receiver tasks": [
+      "cb903498ea"
+    ],
     "native": [
       "6e632c2f5c",
       "9d4707fd56",
@@ -111953,6 +112033,18 @@
     ],
     "nfkc unification hardening": [
       "6fe989cffa"
+    ],
+    "night watch": [
+      "c8549600bd"
+    ],
+    "night watch implementation summary": [
+      "e6c1bea994"
+    ],
+    "night watch plan": [
+      "e0fa1b6508"
+    ],
+    "night watch tasks": [
+      "d0e7f2b19e"
     ],
     "nightly backup on the mac": [
       "c8af6847b0"
@@ -120550,6 +120642,9 @@
       "29bb1adfa7",
       "891053443d"
     ],
+    "phase 1 research home defender bots": [
+      "06fe70cfbd"
+    ],
     "phase 1 research merge unslop anything": [
       "4728f7e5a6"
     ],
@@ -121968,6 +122063,9 @@
     "phase 2 loop runner record rows": [
       "cce82460b5"
     ],
+    "phase 2 macbook test signal": [
+      "29bf009b03"
+    ],
     "phase 2 mcp aside devtools": [
       "3672ef9a73"
     ],
@@ -122767,6 +122865,9 @@
     "phase 3 literal hook renames": [
       "cdfea732ca"
     ],
+    "phase 3 log event source": [
+      "d53a5c5ec2"
+    ],
     "phase 3 loop scorer isolation": [
       "27787520bc"
     ],
@@ -123269,6 +123370,9 @@
     "phase 4 name file in plan phase lines": [
       "0ab0544fd4"
     ],
+    "phase 4 nas router receiver": [
+      "385f2b0194"
+    ],
     "phase 4 navigation and help": [
       "30f2391c91"
     ],
@@ -123629,6 +123733,9 @@
     "phase 5 move into frontend": [
       "de19db8c20"
     ],
+    "phase 5 night watch": [
+      "c8549600bd"
+    ],
     "phase 5 open ends": [
       "83c831b824"
     ],
@@ -123984,6 +124091,9 @@
     ],
     "phase 6 live trials": [
       "879d138fa5"
+    ],
+    "phase 6 macbook real logins": [
+      "8642f57df4"
     ],
     "phase 6 mcp mobbin": [
       "fa08fbfc82"
@@ -139619,6 +139729,18 @@
     ],
     "research graph stop blockers": [
       "83c66598ac"
+    ],
+    "research home defender bots": [
+      "06fe70cfbd"
+    ],
+    "research home defender bots implementation summary": [
+      "a12528d908"
+    ],
+    "research home defender bots plan": [
+      "0a88c542a4"
+    ],
+    "research home defender bots tasks": [
+      "954a3c8fac"
     ],
     "research how close skilled bots can get": [
       "4c90d57392",

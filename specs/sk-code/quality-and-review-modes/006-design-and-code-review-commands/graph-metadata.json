@@ -34,7 +34,7 @@
       "completion"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -43,19 +43,19 @@
     "entities": [],
     "causal_summary": "Skilled has a review agent and a design agent",
     "created_at": "2027-01-01T18:20:49Z",
-    "last_save_at": "2027-01-01T20:20:49.597Z",
+    "last_save_at": "2027-01-02T08:29:18.183Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:44ba8fc0d5029de32abf312e55bbc1f6ecf6690ec573c085ed4baba572385f45",
+    "source_fingerprint": "sha256:79df7b75e83163d47ab630381072c1061ccb9c5255f3cecd34bca6ae0c2457bc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "19eb45fa8cfb3e2f6642e332d22cb3ecadd31cd6c73f793d9c1166a3c28dfcf8"
+      "spec.md": "b67223716bf9c2bf53f8b503685fd47eac746c2cb56f65a8a2077fa36341c6ad"
     },
     "last_active_child_id": "sk-code/quality-and-review-modes/006-design-and-code-review-commands/001-loop-build-review-commands",
-    "last_active_at": "2027-01-01T20:20:49.597Z"
+    "last_active_at": "2027-01-02T08:28:50.850Z"
   }
 }
